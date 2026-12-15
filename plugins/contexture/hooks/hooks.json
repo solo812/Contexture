@@ -1,5 +1,5 @@
 {
-  "description": "When enabled, Contexture checks guide access, loads project guidance and flags guide entries affected by your edits.",
+  "description": "Contexture checks for plugin updates on new threads. Optional hooks check guide access, load guidance and flag entries affected by edits.",
   "hooks": {
     "SessionStart": [
       {
@@ -10,6 +10,17 @@
             "statusMessage": "Checking whether the product guide is available",
             "command": "root=\"${CLAUDE_PLUGIN_ROOT:-${CODEX_PLUGIN_ROOT:-${PLUGIN_ROOT:-}}}\"; if [ -n \"$root\" ]; then sh \"$root/hooks/session-start.sh\"; fi",
             "timeout": 3
+          }
+        ]
+      },
+      {
+        "matcher": "startup|fork",
+        "hooks": [
+          {
+            "type": "command",
+            "statusMessage": "Checking the Contexture release on main",
+            "command": "root=\"${CLAUDE_PLUGIN_ROOT:-${CODEX_PLUGIN_ROOT:-${PLUGIN_ROOT:-}}}\"; if [ -n \"$root\" ]; then exec \"${CONTEXTURE_NODE:-node}\" \"$root/hooks/update.mjs\" check; fi",
+            "timeout": 5
           }
         ]
       },

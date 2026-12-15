@@ -119,6 +119,8 @@ The local portal opens with owner access for anyone who can reach it. Keep it on
 
 Anyone who can read your repository can read committed excerpts. Keep credentials and private service state outside Git. [Background agent tasks](contexture-developer-guide.md#run-an-agent-task) are off by default. An enabled provider can receive the inputs you select.
 
+On new or forked threads, the plugin checks [release tags on GitHub](contexture-developer-guide.md#update-the-plugin-from-main) and asks before updating. Set `CONTEXTURE_UPDATE_CHECK=0` in the client environment to skip the network check.
+
 ## Community
 
 <a href="https://discord.gg/JH9fq9tNr"><img alt="Join Discord" src="https://img.shields.io/badge/Join%20Discord-5865F2?style=for-the-badge&amp;logo=discord&amp;logoColor=white" height="32"></a>

@@ -47,13 +47,13 @@ Resolve `{repo, worktree?, product, ref?}` before querying. Product is an explic
 ## Example resolver exchange
 
 ```http
-GET /api/v1/search?repo=scbas&worktree=pilot&product=fd-maintain&q=create%20visit&limit=8
+GET /api/v1/search?repo=fd-suite&worktree=pilot&product=fd-maintain&q=create%20visit&limit=8
 ```
 
 ```json
 {
   "scope": {
-    "repo": "scbas",
+    "repo": "fd-suite",
     "worktree": "pilot",
     "product": "fd-maintain",
     "snapshot_id": "fixture-snapshot-1",
@@ -68,7 +68,7 @@ GET /api/v1/search?repo=scbas&worktree=pilot&product=fd-maintain&q=create%20visi
       "title": "Create Service Visit",
       "match_reason": "title_terms",
       "review_state": "verified",
-      "href": "/r/scbas/business-operation/create-service-visit?product=fd-maintain&worktree=pilot"
+      "href": "/r/fd-suite/business-operation/create-service-visit?product=fd-maintain&worktree=pilot"
     }
   ],
   "next_cursor": null

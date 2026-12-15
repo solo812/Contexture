@@ -1,6 +1,49 @@
 # Release Contexture
 
-Contexture uses [Release Please](https://github.com/googleapis/release-please-action) to turn Conventional Commits into a changelog, a reviewable pull request and a GitHub release. The [workflow](../.github/workflows/release.yml) follows the repository’s current default branch, including a name with a slash. It never merges a PR or approves one.
+Each squash merge to `main` creates a [commit tag](../.github/workflows/tag-main.yml). Separately, [Release Please](https://github.com/googleapis/release-please-action) can turn Conventional Commits into a changelog, a reviewable pull request and a GitHub source release. Neither workflow approves or merges pull requests.
+
+## Protect main
+
+The [active rulesets](https://github.com/solo812/Contexture/settings/rules) apply together. The JSON files are copies for review and recovery. Editing them in Git does not change GitHub settings.
+
+- [Main](../.github/rulesets/main.json) requires an up-to-date PR, resolved conversations and passing [verify and rust jobs](../.github/workflows/docs.yml) from GitHub Actions. It permits only squash merges and blocks force pushes and deletion. The bypass list is empty.
+- [Owner review](../.github/rulesets/owner-review.json) requires one current approval from [the code owner](../.github/CODEOWNERS) for all files, including workflows and the ownership file. GitHub reads ownership from the base branch. Changed diffs dismiss stale approvals. Only `@solo812` can use the review bypass on a PR, including a self-authored PR. Choose **Squash and merge** and the review bypass when GitHub offers it. This exception also allows the owner to merge another author's PR personally. It never grants direct push or a CI exception.
+- [Tag protection](../.github/rulesets/release-tags.json) blocks edits and deletion of `release-*` and `contexture-*` tags. Only trusted identities should have write access to the upstream repository. Outside contributors should fork it.
+
+Run these read-only checks as an administrator. Compare the live conditions, rules and bypass actors with the files before restoring any settings. An admin can restore a missing ruleset using `gh api -X POST repos/solo812/Contexture/rulesets --input .github/rulesets/main.json` with the corresponding file. Update existing rulesets by ID instead of creating duplicates.
+
+```sh
+gh api repos/solo812/Contexture/rules/branches/main
+gh api repos/solo812/Contexture/rulesets
+gh api repos/solo812/Contexture/actions/permissions
+gh api repos/solo812/Contexture/actions/permissions/workflow
+```
+
+## When opening the project to the public
+
+Before changing visibility, review the full history, commit emails, assets, examples, past workflow logs and artifacts for private data. Rotate exposed credentials. Keep Actions pinned to full commit SHAs, PR jobs read-only and credentials out of fork runs. Never check out untrusted PR code in a privileged workflow. Verify Dependabot alerts and leave Actions PR approvals disabled.
+
+GitHub exposes the public fork approval policy after publication. As repository admin, require approval for every outside contributor's workflow runs and enable private security reports. Inspect workflow changes before approving a run. Run approval is separate from PR review.
+
+```sh
+gh api -X PUT repos/solo812/Contexture/actions/permissions/fork-pr-contributor-approval -f approval_policy=all_external_contributors
+gh api -X PUT repos/solo812/Contexture/private-vulnerability-reporting
+gh api repos/solo812/Contexture/actions/permissions/fork-pr-contributor-approval
+gh api repos/solo812/Contexture/private-vulnerability-reporting
+```
+
+Expect `all_external_contributors` and `enabled: true`. Confirm secret scanning and push protection under **Settings → Code security**. Check the three rulesets again after changing visibility.
+
+## Verify a commit tag
+
+[Tag main commit](../tools/tag-main.sh) pushes a lightweight tag such as `release-0.14.2-0123456789ab` to the exact pushed commit. It uses the built-in token with Contents write permission, independently of the release credential below. Each push runs separately. Another commit with the same plugin version gets its own tag. A retry with the same target succeeds. If a name is already bound to a different target, investigate the conflict and ship a correction through a new PR.
+
+```sh
+git ls-remote --refs origin refs/heads/main 'refs/tags/release-*'
+node --test tests/release-tag.test.mjs tests/plugin-update.test.mjs
+```
+
+Check that the full hash on the newest main commit matches one tag and its 12-character suffix. [Plugin update checks](../contexture-developer-guide.md#update-the-plugin-from-main) compare the numeric version with the installed client. Keep `version.txt` and both client manifests aligned. Existing installations that predate the update hook need a one-time manual plugin refresh.
 
 ## Configure the release credential
 
@@ -25,7 +68,7 @@ docs: add translated setup guides and Fieldwork examples
 ## Review and publish
 
 1. On a qualifying push the action creates or updates one release PR. Review its notes and [changelog](../CHANGELOG.md), add highlights or upgrade instructions to both if needed, and check the linked commits. Automation can regenerate the PR on later pushes.
-2. Before merging, verify [the manifest](../.release-please-manifest.json), [version.txt](../version.txt), Cargo manifest and lockfile, portal package and lockfile and both plugin manifests. The first release brings the original CLI and portal version 0.1.0 and plugin version 0.14.1 together at **0.15.0**. The starting manifest value `0.0.0` means no prior release. It creates no historical tag.
+2. Before merging, verify [the manifest](../.release-please-manifest.json), [version.txt](../version.txt), Cargo manifest and lockfile, portal package and lockfile and both plugin manifests. The first source release brings the CLI, portal and plugin together at **0.15.0**. The starting manifest value `0.0.0` means no prior source release.
 3. Preserve the generated title, notes structure and pending label. **Merging the release PR authorizes publication.** The resulting push creates a Git tag such as `contexture-0.15.0` and a GitHub release titled **contexture: v0.15.0** with the PR notes. This publishes source releases only. It does not deploy a site, publish a registry package or update an installed host.
 4. Check [tags](https://github.com/solo812/Contexture/tags) and [releases](https://github.com/solo812/Contexture/releases). The release commit should match the merged PR, with the same notes and version. Later entries link to the previous tag for comparison.
 

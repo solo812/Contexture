@@ -1,6 +1,6 @@
 {
   "name": "contexture",
-  "version": "0.14.1",
+  "version": "0.14.2",
   "description": "Better Context Management for Humans and Agents",
   "skills": "./skills/",
   "hooks": "./hooks/hooks.json",

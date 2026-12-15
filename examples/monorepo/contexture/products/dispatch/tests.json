@@ -1,0 +1,14 @@
+[
+  {
+    "path": "apps/dispatch/Features/Visits/tests/placement.mjs",
+    "digest": "33133e8ba0912d55000dca730522c6c4a1a28bff0d31cbdeaacbd59b73796359"
+  },
+  {
+    "path": "apps/dispatch/Features/Visits/tests/save.test.mjs",
+    "digest": "438228ebe7dc121c653ffdbd12205cc329d538b12b8886bddff9c1b488ea51fd"
+  },
+  {
+    "path": "apps/dispatch/Features/Visits/tests/worker.test.mjs",
+    "digest": "c797e33c74af20e3c6391884e7e1199c525f2828841b6bc04363a222fd0e43fe"
+  }
+]

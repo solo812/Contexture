@@ -1,0 +1,146 @@
+[
+  {
+    "title": "Start with the outcome",
+    "research": "Backstage groups components, APIs and resources into systems and business domains. DeepWiki generates diagrams and links to code.",
+    "choice": "A support lead can start with a refund. An engineer can enter through a method. Both land on the same decision, with a single operation in view.",
+    "sources": [
+      [
+        "Backstage · System model",
+        "https://backstage.io/docs/features/software-catalog/system-model/"
+      ],
+      [
+        "DeepWiki · Repository wikis",
+        "https://docs.devin.ai/work-with-devin/deepwiki"
+      ]
+    ],
+    "page": "overview"
+  },
+  {
+    "title": "Show impact in both directions",
+    "research": "dbt traces dependencies at column level. Sourcegraph distinguishes language-aware references from search matches and calls out gaps in indexing.",
+    "choice": "Select a method to reveal its callers. Keep shared code separate from each placement’s roles, exceptions and test cases. A missing caller warrants investigation.",
+    "sources": [
+      [
+        "dbt · Column lineage",
+        "https://docs.getdbt.com/docs/explore/column-level-lineage"
+      ],
+      [
+        "Sourcegraph · Code navigation",
+        "https://sourcegraph.com/docs/code-navigation"
+      ]
+    ],
+    "page": "code"
+  },
+  {
+    "title": "Keep the reason and the time",
+    "research": "AWS preserves accepted decisions and supersedes them through review. Zep distinguishes when a fact applied from when it was recorded.",
+    "choice": "Store each owner decision with its previous version, reason, effective date and evidence revision. A new code scan can challenge the decision without replacing it.",
+    "sources": [
+      [
+        "AWS · Decision records",
+        "https://docs.aws.amazon.com/prescriptive-guidance/latest/architectural-decision-records/adr-process.html"
+      ],
+      [
+        "Zep · Facts",
+        "https://help.getzep.com/v4/facts"
+      ]
+    ],
+    "page": "history"
+  },
+  {
+    "title": "Retrieve a small brief first",
+    "research": "Anthropic describes fetching relevant details as a task unfolds. GitHub ties repository memories to code citations and access settings.",
+    "choice": "Preview exactly what goes to an agent. Resolve product, revision and task before loading assertions. Keep editable guidance apart from authoritative rules.",
+    "sources": [
+      [
+        "Anthropic · Context engineering",
+        "https://www.anthropic.com/research/effective-context-engineering-for-ai-agents"
+      ],
+      [
+        "GitHub · Copilot Memory",
+        "https://docs.github.com/en/copilot/concepts/prompting-and-context/copilot-memory"
+      ]
+    ],
+    "page": "memory"
+  },
+  {
+    "title": "Keep the original evidence available",
+    "research": "Hatchery’s memory experiments found that direct log search can recover details lost in summaries. Temporal uses event history to reconstruct workflow execution.",
+    "choice": "Retain authorized source references, decision receipts and run identifiers. Regenerate summaries when their inputs change. Avoid collecting every chat or customer payload. The illustrated path here comes from source.",
+    "sources": [
+      [
+        "Hatchery · Agent memory",
+        "https://hatchery.build/blog/the-bitter-lesson-for-agent-memory"
+      ],
+      [
+        "Temporal · Event history",
+        "https://docs.temporal.io/encyclopedia/event-history"
+      ]
+    ],
+    "page": "index"
+  },
+  {
+    "title": "Test one claim at a time",
+    "research": "Bend expresses invariants as laws checked by a proof system. Codecov distinguishes changed-line from project line coverage. Neither measure alone answers a support lead’s boundary question.",
+    "choice": "List explicit scenarios and the assertions that cover them. Keep a failure, an unwritten test, an old run and a formal proof distinct. This demo contains no formal proofs.",
+    "sources": [
+      [
+        "Bend · Laws and proofs",
+        "https://bend-lang.com/"
+      ],
+      [
+        "Codecov · Coverage metrics",
+        "https://docs.codecov.com/docs/coverage-percentages"
+      ]
+    ],
+    "page": "tests"
+  },
+  {
+    "title": "Recheck the link when a source changes",
+    "research": "Swimm describes keeping references in sync as code moves. Jama’s trace view distinguishes suspect links from valid connections between requirements and tests.",
+    "choice": "Treat a rename as a navigation update. If a comparison changes, reopen the affected decision and callers for review. The Indexing queue shows which items need attention.",
+    "sources": [
+      [
+        "Swimm · Code references",
+        "https://swimm.io/blog/advanced-documentation-editor-how-to-create-code-coupled-docs-in-seconds"
+      ],
+      [
+        "Jama · Live Trace Explorer",
+        "https://help.jamasoftware.com/en/manage-content/coverage-and-traceability/live-trace-explorer---beta/understanding-the-diagram.html"
+      ]
+    ],
+    "page": "index"
+  },
+  {
+    "title": "Carry acceptance checks into the app",
+    "research": "Kiro connects requirements, design and implementation tasks. Storybook pairs a component state with an interaction and assertions.",
+    "choice": "Bring a specific example into the conversation. An owner can change the amount, see the branch, and propose wording. A developer can open the matching assertion with the same placement selected.",
+    "sources": [
+      [
+        "Kiro · Specs",
+        "https://kiro.dev/docs/getting-started/first-project/"
+      ],
+      [
+        "Storybook · Interaction tests",
+        "https://storybook.js.org/docs/writing-tests/interaction-testing"
+      ]
+    ],
+    "page": "app"
+  },
+  {
+    "title": "Preserve the starting point",
+    "research": "Sentry links issue details to event evidence and suspected changes. A compact detail panel lets a person investigate while keeping the source screen visible.",
+    "choice": "Open the blade on the exact field or button. Carry its placement and evidence into a request, excluding the customer and entered values.",
+    "sources": [
+      [
+        "Sentry · Issue details",
+        "https://docs.sentry.io/product/issues/issue-details/"
+      ],
+      [
+        "Linear · Panel reference on Mobbin",
+        "https://mobbin.com/screens/cef36326-d8ec-4c6f-acd4-a9f1e1060d33?utm_source=chatgpt&utm_medium=ai-assistant&utm_source_platform=mcp"
+      ]
+    ],
+    "page": "app"
+  }
+]

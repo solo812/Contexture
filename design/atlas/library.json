@@ -1,0 +1,430 @@
+[
+  {
+    "id": "DEC-001",
+    "scope": "refund",
+    "kind": "Decision",
+    "title": "Allow routine refunds through $500",
+    "body": "Allow support agents to settle exactly $500. Larger refunds require manager approval.",
+    "rule": "R-42",
+    "owner": "Ava Morgan",
+    "status": "Approved",
+    "why": "Reduce waiting time without removing oversight for larger credits.",
+    "source": "Payments review · Dec 10"
+  },
+  {
+    "id": "TODO-001",
+    "scope": "refund",
+    "kind": "To-do",
+    "title": "Fix the approval boundary",
+    "body": "Use a strict comparison and verify all three boundary amounts in both entry points.",
+    "rule": "R-42",
+    "owner": "Lena Ortiz",
+    "status": "In progress",
+    "priority": "P1",
+    "category": "Bug",
+    "branch": "fix/refund-limit",
+    "answer": "The returns desk must use the same limit."
+  },
+  {
+    "id": "TODO-002",
+    "scope": "refund",
+    "kind": "To-do",
+    "title": "Check the replay contract",
+    "body": "Can the provider deduplicate retries for more than 24 hours?",
+    "rule": "R-44",
+    "owner": "Ava Morgan",
+    "status": "Open",
+    "category": "Question",
+    "priority": "P2"
+  },
+  {
+    "id": "FUT-001",
+    "scope": "refund",
+    "kind": "Enhancement",
+    "title": "Preview approvals before submission",
+    "body": "Show when a refund will need manager approval before a support agent submits it.",
+    "rule": "R-42",
+    "owner": "Ava Morgan",
+    "status": "Open",
+    "size": "M",
+    "priority": "P2",
+    "category": "Idea"
+  },
+  {
+    "id": "NOTE-001",
+    "scope": "refund",
+    "kind": "Agent note",
+    "title": "Compare integer cents",
+    "body": "Approval checks run after currency normalization. Follow both callers of RequiresApproval when changing the limit.",
+    "rule": "R-42",
+    "owner": "Ava Morgan",
+    "status": "Open",
+    "source": "payments/RefundPolicy.cs:24",
+    "commit": "8e41a0f",
+    "category": "Gotcha"
+  },
+  {
+    "id": "DOC-001",
+    "scope": "refund",
+    "kind": "Document",
+    "title": "How support handles refunds",
+    "body": "A refund returns money to the original payment method. A manager reviews a request above $500.",
+    "rule": "R-42",
+    "owner": "Ava Morgan",
+    "status": "Published",
+    "audience": "Stakeholders",
+    "blocks": [
+      [
+        "Heading",
+        "What happens at the limit?"
+      ],
+      [
+        "Paragraph",
+        "A request for exactly $500 should go through. The latest build holds it. Escalate these cases until the fix is verified."
+      ],
+      [
+        "Rule",
+        "R-42"
+      ],
+      [
+        "Test",
+        "T-03"
+      ]
+    ]
+  },
+  {
+    "id": "DOC-002",
+    "scope": "refund",
+    "kind": "Document",
+    "title": "Refund approval and delivery",
+    "body": "Check permissions before looking up the balance. A pending refund creates a review task. Only settlement starts the receipt worker.",
+    "rule": "R-44",
+    "owner": "Ava Morgan",
+    "status": "Review",
+    "audience": "Developers",
+    "blocks": [
+      [
+        "Diagram",
+        ""
+      ],
+      [
+        "Heading",
+        "Retry behavior"
+      ],
+      [
+        "Paragraph",
+        "Use the refund ID as the mail provider’s deduplication key."
+      ],
+      [
+        "Test",
+        "T-08"
+      ]
+    ]
+  },
+  {
+    "id": "DOC-003",
+    "scope": "refund",
+    "kind": "Document",
+    "title": "Acceptance criteria for refunds",
+    "body": "Run the boundary cases as a support agent with enough refundable balance.",
+    "rule": "R-42",
+    "owner": "Ava Morgan",
+    "status": "Review",
+    "audience": "QA",
+    "blocks": [
+      [
+        "Test",
+        "T-02"
+      ],
+      [
+        "Test",
+        "T-03"
+      ],
+      [
+        "Test",
+        "T-04"
+      ],
+      [
+        "Checklist",
+        "Confirm no email is queued for a hold.\nRecord the run ID and source revision."
+      ]
+    ]
+  },
+  {
+    "id": "DEC-002",
+    "scope": "F001",
+    "kind": "Decision",
+    "title": "Keep scheduling independent from email delivery",
+    "body": "Save the visit even if the site has no contact. Flag missing recipients for the dispatcher.",
+    "rule": "SV-011",
+    "owner": "Ava Morgan",
+    "status": "Approved",
+    "why": "A missing contact should never prevent a technician from receiving an assignment.",
+    "source": "Dispatch review · Dec 9"
+  },
+  {
+    "id": "TODO-003",
+    "scope": "F001",
+    "kind": "To-do",
+    "title": "Prevent fallback to billing contact",
+    "body": "When the site has no contact, return a warning and leave the email queue empty.",
+    "rule": "SV-011",
+    "owner": "Lena Ortiz",
+    "status": "In progress",
+    "category": "Bug",
+    "priority": "P1",
+    "branch": "fix/visit-recipient",
+    "answer": "Keep the appointment. Show a warning in the activity timeline."
+  },
+  {
+    "id": "TODO-004",
+    "scope": "F001",
+    "kind": "To-do",
+    "title": "Verify reschedules from the field",
+    "body": "Should an offline time change send a confirmation after sync?",
+    "rule": "SV-007",
+    "owner": "Ava Morgan",
+    "status": "Open",
+    "category": "Question",
+    "priority": "P2"
+  },
+  {
+    "id": "FUT-002",
+    "scope": "F001",
+    "kind": "Enhancement",
+    "title": "Offer the next three free slots",
+    "body": "If a dispatcher chooses a conflicting slot, show nearby openings ranked by driving time.",
+    "rule": "SV-005",
+    "owner": "Ava Morgan",
+    "status": "Open",
+    "category": "Future",
+    "size": "M",
+    "priority": "P2"
+  },
+  {
+    "id": "NOTE-002",
+    "scope": "F001",
+    "kind": "Agent note",
+    "title": "Two email paths share a policy",
+    "body": "A new visit and a moved visit share the recipient policy. Only a moved visit includes the previous time in the email.",
+    "rule": "SV-007",
+    "owner": "Ava Morgan",
+    "status": "Open",
+    "source": "Core/Notifications/NotificationPolicy.cs:38",
+    "commit": "fa316de",
+    "category": "Gotcha"
+  },
+  {
+    "id": "NOTE-003",
+    "scope": "F001",
+    "kind": "Agent note",
+    "title": "Check the service location’s clock",
+    "body": "The planner sends local time. Convert the time using the site zone before checking technician availability.",
+    "rule": "SV-002",
+    "owner": "Ava Morgan",
+    "status": "Open",
+    "source": "Scheduling/VisitWindow.cs:27",
+    "commit": "9cb331a",
+    "category": "Finding"
+  },
+  {
+    "id": "DOC-004",
+    "scope": "F001",
+    "kind": "Document",
+    "title": "Scheduling a service visit",
+    "body": "Dispatchers select a site, assign a technician and reserve a time. When the dispatcher requests a confirmation, the intended recipient is the primary site contact.",
+    "rule": "SV-007",
+    "owner": "Ava Morgan",
+    "status": "Published",
+    "audience": "Stakeholders",
+    "blocks": [
+      [
+        "Heading",
+        "If a contact is missing"
+      ],
+      [
+        "Rule",
+        "SV-011"
+      ],
+      [
+        "Paragraph",
+        "The visit should stay on the schedule. Check the delivery history before sending a confirmation again."
+      ],
+      [
+        "Heading",
+        "How to confirm the outcome"
+      ],
+      [
+        "Test",
+        "CASE-003"
+      ]
+    ]
+  },
+  {
+    "id": "DOC-005",
+    "scope": "F001",
+    "kind": "Document",
+    "title": "From Save visit to the email worker",
+    "body": "The portal posts the visit to the scheduling API. The service writes the visit and one event in the same transaction.",
+    "rule": "SV-007",
+    "owner": "Ava Morgan",
+    "status": "Review",
+    "audience": "Developers",
+    "blocks": [
+      [
+        "Diagram",
+        ""
+      ],
+      [
+        "Heading",
+        "Delivery contract"
+      ],
+      [
+        "Rule",
+        "SV-008"
+      ],
+      [
+        "Code",
+        "await outbox.enqueueOnce(visit.id, \"VisitScheduled\")"
+      ],
+      [
+        "Test",
+        "CASE-004"
+      ]
+    ]
+  },
+  {
+    "id": "DOC-006",
+    "scope": "F001",
+    "kind": "Document",
+    "title": "Visit confirmation acceptance plan",
+    "body": "Verify the saved appointment and the outgoing message independently.",
+    "rule": "SV-007",
+    "owner": "Ava Morgan",
+    "status": "Review",
+    "audience": "QA",
+    "blocks": [
+      [
+        "Test",
+        "CASE-001"
+      ],
+      [
+        "Test",
+        "CASE-002"
+      ],
+      [
+        "Test",
+        "CASE-003"
+      ],
+      [
+        "Test",
+        "CASE-004"
+      ]
+    ]
+  },
+  {
+    "id": "CASE-001",
+    "scope": "F001",
+    "kind": "Test",
+    "title": "Save and notify the assigned site",
+    "body": "Exactly one event targets the primary site contact.",
+    "rule": "SV-007",
+    "owner": "Ava Morgan",
+    "status": "Passed",
+    "given": "A site with a verified primary contact and an available technician",
+    "when": "The dispatcher saves with Send confirmation selected",
+    "level": "Integration",
+    "assertion": "Assert.Single(outbox.For(site.PrimaryContact));",
+    "source": "tests/VisitConfirmationTests.cs:51",
+    "run": "#8241",
+    "commit": "fa316de",
+    "checks": [
+      [
+        "One event targets the primary contact",
+        "Passed"
+      ],
+      [
+        "The provider delivers the email",
+        "Unchecked"
+      ]
+    ]
+  },
+  {
+    "id": "CASE-002",
+    "scope": "F001",
+    "kind": "Test",
+    "title": "Do not send when unchecked",
+    "body": "The visit is scheduled with no confirmation event.",
+    "rule": "SV-007",
+    "owner": "Ava Morgan",
+    "status": "Passed",
+    "given": "A valid appointment and a primary contact",
+    "when": "The dispatcher clears Send confirmation and saves",
+    "level": "Browser",
+    "assertion": "await expect(status).toHaveText(\"Scheduled\");\nexpect(queuedEmails).toHaveLength(0);",
+    "source": "e2e/visit.spec.ts:71",
+    "run": "#8241",
+    "commit": "fa316de",
+    "checks": [
+      [
+        "The visit shows Scheduled",
+        "Passed"
+      ],
+      [
+        "The email queue stays empty",
+        "Passed"
+      ]
+    ]
+  },
+  {
+    "id": "CASE-003",
+    "scope": "F001",
+    "kind": "Test",
+    "title": "No site contact available",
+    "body": "Save the visit, show a warning and send no email.",
+    "rule": "SV-011",
+    "owner": "Ava Morgan",
+    "status": "Failed",
+    "given": "Only a billing contact exists",
+    "when": "A dispatcher saves with Send confirmation selected",
+    "level": "Integration",
+    "assertion": "Assert.True(result.Saved);\nAssert.Empty(outbox.Messages);",
+    "source": "tests/VisitConfirmationTests.cs:88",
+    "run": "#8241",
+    "commit": "fa316de",
+    "actual": "One message went to the billing contact. The visit was saved.",
+    "checks": [
+      [
+        "The visit is saved",
+        "Passed"
+      ],
+      [
+        "The email queue stays empty",
+        "Failed"
+      ],
+      [
+        "The dispatcher sees a follow-up warning",
+        "Unchecked"
+      ]
+    ]
+  },
+  {
+    "id": "CASE-004",
+    "scope": "F001",
+    "kind": "Test",
+    "title": "Retry after a provider timeout",
+    "body": "The provider delivers exactly one email for the visit.",
+    "rule": "SV-008",
+    "owner": "Ava Morgan",
+    "status": "Gap",
+    "given": "The provider accepted a message but the job timed out",
+    "when": "The worker retries the same event",
+    "level": "Integration",
+    "checks": [
+      [
+        "The provider delivers exactly one email",
+        "Unchecked"
+      ]
+    ]
+  }
+]

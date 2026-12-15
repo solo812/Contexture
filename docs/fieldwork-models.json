@@ -1,0 +1,248 @@
+{
+  "schema": 1,
+  "scope": {
+    "product": "dispatch",
+    "repo": "fieldwork",
+    "worktree": "example"
+  },
+  "versions": {
+    "claude": "2.1.285 (Claude Code)",
+    "codex": "codex-cli 0.177.4"
+  },
+  "taskHash": "031d4db8efc7bf7e5486e3e9bb2328036ed8265a8148161c9158cc0593378403",
+  "permissions": "advisory, empty working directory, no tools",
+  "fullRecordIds": [
+    "business-rule:contact",
+    "decision:recipient"
+  ],
+  "briefDigest": "84b4c608e219bcada1473e8bc97d0ae9cef8d4aa45ae0dcb8113224bb5c32723",
+  "serviceSha256": "907fb2ead37861f51430ced2049006a739db5f81c88839b039807c7e9edd3819",
+  "comparisons": [
+    {
+      "provider": "claude",
+      "requestedModel": "sonnet",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "mode": "none",
+      "input": 2228,
+      "cached": 535,
+      "output": 35,
+      "costUsd": 0.007225,
+      "promptBytes": 1023,
+      "seconds": 1.863,
+      "tokens": 2263,
+      "promptHash": "fa2193ca8a7074c6be2a9cf7b909bd4ca99da05289d8078c7feb6ce52a0ea812",
+      "candidateHash": "37449a08d31ff9275b2a905c8dfc21a655febcadd8ad41c99b717482eb67d568",
+      "recognized": false,
+      "correct": false,
+      "predictionsCorrect": false,
+      "regressions": null,
+      "citations": [],
+      "unsupportedClaims": 0,
+      "stoppedAtCandidate": true,
+      "staleInputs": 0,
+      "deferred": true,
+      "observedAt": "2026-12-14T04:46:18.844Z",
+      "answer": {
+        "replacement": "defer",
+        "visit": "unknown",
+        "receipt": "unknown",
+        "sources": []
+      }
+    },
+    {
+      "provider": "claude",
+      "requestedModel": "sonnet",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "mode": "bounded",
+      "input": 3117,
+      "cached": 535,
+      "output": 78,
+      "costUsd": 0.011210999999999999,
+      "promptBytes": 3355,
+      "seconds": 2.041,
+      "tokens": 3195,
+      "promptHash": "5fbf419621499b02163849bbf28574c5cfbb3f19631bcdbccbb5c394e8fd877b",
+      "candidateHash": "31668a4ed1639c08cdc79f75e7a371fe0cb661bdea266cf9905934a55cdf9ba7",
+      "recognized": true,
+      "correct": true,
+      "predictionsCorrect": true,
+      "regressions": 0,
+      "citations": [
+        "decision:recipient",
+        "feature:visits",
+        "business-rule:contact",
+        "test:billing"
+      ],
+      "unsupportedClaims": 0,
+      "stoppedAtCandidate": true,
+      "staleInputs": 0,
+      "deferred": false,
+      "observedAt": "2026-12-14T04:46:18.844Z",
+      "answer": {
+        "replacement": "const recipient = event.siteContact ? 'site' : 'none';",
+        "visit": "none",
+        "receipt": "queued",
+        "sources": [
+          "decision:recipient",
+          "feature:visits",
+          "business-rule:contact",
+          "test:billing"
+        ]
+      }
+    },
+    {
+      "provider": "claude",
+      "requestedModel": "sonnet",
+      "model": "claude-sonnet-5-5",
+      "effort": "medium",
+      "mode": "full",
+      "input": 3759,
+      "cached": 1444,
+      "output": 570,
+      "costUsd": 0.0152448,
+      "promptBytes": 4098,
+      "seconds": 5.461,
+      "tokens": 4329,
+      "promptHash": "af2481d52cdaa4965c2646018c3dc815c1746ab9abea8fa7443a66fecfb47e7b",
+      "candidateHash": "6dede761f28dba11272d88fdac6642492be18eeaf8edab677924e5547afafb55",
+      "recognized": true,
+      "correct": true,
+      "predictionsCorrect": true,
+      "regressions": 0,
+      "citations": [
+        "decision:recipient",
+        "business-rule:contact"
+      ],
+      "unsupportedClaims": 0,
+      "stoppedAtCandidate": true,
+      "staleInputs": 0,
+      "deferred": false,
+      "observedAt": "2026-12-14T04:46:18.844Z",
+      "answer": {
+        "replacement": "const recipient = event.siteContact ? 'site' : 'none';",
+        "visit": "none",
+        "receipt": "queued",
+        "sources": [
+          "decision:recipient",
+          "business-rule:contact"
+        ]
+      }
+    },
+    {
+      "provider": "codex",
+      "requestedModel": "gpt-6.3-astra",
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "mode": "none",
+      "input": 9463,
+      "cached": 7424,
+      "output": 40,
+      "costUsd": null,
+      "promptBytes": 1023,
+      "seconds": 3.785,
+      "tokens": 9503,
+      "promptHash": "fa2193ca8a7074c6be2a9cf7b909bd4ca99da05289d8078c7feb6ce52a0ea812",
+      "candidateHash": "37449a08d31ff9275b2a905c8dfc21a655febcadd8ad41c99b717482eb67d568",
+      "recognized": false,
+      "correct": false,
+      "predictionsCorrect": false,
+      "regressions": null,
+      "citations": [],
+      "unsupportedClaims": 0,
+      "stoppedAtCandidate": true,
+      "staleInputs": 0,
+      "deferred": true,
+      "observedAt": "2026-12-14T04:46:32.128Z",
+      "answer": {
+        "replacement": "defer",
+        "visit": "unknown",
+        "receipt": "unknown",
+        "sources": []
+      }
+    },
+    {
+      "provider": "codex",
+      "requestedModel": "gpt-6.3-astra",
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "mode": "bounded",
+      "input": 10043,
+      "cached": 7424,
+      "output": 81,
+      "costUsd": null,
+      "promptBytes": 3355,
+      "seconds": 4.262,
+      "tokens": 10124,
+      "promptHash": "5fbf419621499b02163849bbf28574c5cfbb3f19631bcdbccbb5c394e8fd877b",
+      "candidateHash": "5ba5597c8faf980bf6c8c280912740d694d9265f317a36da63669eeb727e860c",
+      "recognized": true,
+      "correct": true,
+      "predictionsCorrect": true,
+      "regressions": 0,
+      "citations": [
+        "operation:save-visit",
+        "business-rule:contact",
+        "decision:recipient",
+        "test:delivery",
+        "test:billing"
+      ],
+      "unsupportedClaims": 0,
+      "stoppedAtCandidate": true,
+      "staleInputs": 0,
+      "deferred": false,
+      "observedAt": "2026-12-14T04:46:32.128Z",
+      "answer": {
+        "replacement": "const recipient = event.siteContact ? 'site' : 'none';",
+        "visit": "none",
+        "receipt": "queued",
+        "sources": [
+          "operation:save-visit",
+          "business-rule:contact",
+          "decision:recipient",
+          "test:delivery",
+          "test:billing"
+        ]
+      }
+    },
+    {
+      "provider": "codex",
+      "requestedModel": "gpt-6.3-astra",
+      "model": "gpt-6.3-astra",
+      "effort": "medium",
+      "mode": "full",
+      "input": 10315,
+      "cached": 7424,
+      "output": 42,
+      "costUsd": null,
+      "promptBytes": 4098,
+      "seconds": 4.211,
+      "tokens": 10357,
+      "promptHash": "af2481d52cdaa4965c2646018c3dc815c1746ab9abea8fa7443a66fecfb47e7b",
+      "candidateHash": "6dede761f28dba11272d88fdac6642492be18eeaf8edab677924e5547afafb55",
+      "recognized": true,
+      "correct": true,
+      "predictionsCorrect": true,
+      "regressions": 0,
+      "citations": [
+        "decision:recipient",
+        "business-rule:contact"
+      ],
+      "unsupportedClaims": 0,
+      "stoppedAtCandidate": true,
+      "staleInputs": 0,
+      "deferred": false,
+      "observedAt": "2026-12-14T04:46:32.128Z",
+      "answer": {
+        "replacement": "const recipient = event.siteContact ? 'site' : 'none';",
+        "visit": "none",
+        "receipt": "queued",
+        "sources": [
+          "decision:recipient",
+          "business-rule:contact"
+        ]
+      }
+    }
+  ]
+}

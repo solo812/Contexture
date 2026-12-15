@@ -1,0 +1,39 @@
+{
+  "id": "test:delivery",
+  "kind": "test",
+  "key": "delivery",
+  "title": "Only the verified billing contact receives a receipt",
+  "summary": "assert.deepEqual(result, { paid: true, status: 'queued', warning: false });",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:receipts",
+    "business-rule:contact",
+    "operation:send-receipt"
+  ],
+  "fields": {
+    "Title": "Only the verified billing contact receives a receipt",
+    "Description": "assert.deepEqual(result, { paid: true, status: 'queued', warning: false });",
+    "Related records": "feature:receipts\nbusiness-rule:contact\noperation:send-receipt",
+    "Given": "No site contact and a verified billing contact",
+    "When": "Record payment",
+    "Criteria": "[{\"key\":\"recipient\",\"level\":\"Unit\",\"then\":\"queued\",\"setup\":\"Synthetic order 042\",\"path\":\"apps/billing/Features/Receipts/tests/send.test.mjs\",\"line\":7,\"end\":7,\"assertion\":\"assert.deepEqual(result, { paid: true, status: 'queued', warning: false });\"}]"
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": [],
+  "evidence": [
+    {
+      "role": "Recipient assertion",
+      "path": "apps/billing/Features/Receipts/tests/send.test.mjs",
+      "line": 7,
+      "sha256": "117959d969f3bc68e66c50af4544602e99e8e438b6eff40c8153ba802a203403"
+    }
+  ]
+}

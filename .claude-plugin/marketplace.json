@@ -1,0 +1,16 @@
+{
+  "name": "contexture-local",
+  "description": "Better Context Management for Humans and Agents",
+  "owner": {
+    "name": "Contexture"
+  },
+  "plugins": [
+    {
+      "name": "contexture",
+      "displayName": "Contexture",
+      "author": {"name": "Contexture"},
+      "source": "./plugins/contexture",
+      "description": "Better Context Management for Humans and Agents"
+    }
+  ]
+}

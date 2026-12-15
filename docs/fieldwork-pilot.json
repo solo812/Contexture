@@ -1,0 +1,3588 @@
+{
+  "schema": 1,
+  "workload": "Fieldwork · local Compose · synthetic data and role accounts",
+  "started": "2026-12-14T04:59:45.450Z",
+  "denials": [
+    {
+      "role": "reader",
+      "path": "/studio",
+      "product": "billing",
+      "status": 404
+    },
+    {
+      "role": "reader",
+      "path": "/cases",
+      "product": "billing",
+      "status": 404
+    },
+    {
+      "role": "reader",
+      "path": "/lookup",
+      "product": "dispatch",
+      "status": 403
+    },
+    {
+      "role": "reader",
+      "path": "/studio",
+      "product": "dispatch",
+      "status": 403
+    },
+    {
+      "role": "reader",
+      "path": "/tasks",
+      "product": "dispatch",
+      "status": 403
+    },
+    {
+      "role": "reader",
+      "path": "/proposals",
+      "product": "dispatch",
+      "status": 403
+    },
+    {
+      "role": "reporter",
+      "path": "/studio",
+      "product": "billing",
+      "status": 404
+    },
+    {
+      "role": "reporter",
+      "path": "/cases",
+      "product": "billing",
+      "status": 404
+    },
+    {
+      "role": "reporter",
+      "path": "/lookup",
+      "product": "dispatch",
+      "status": 403
+    },
+    {
+      "role": "reporter",
+      "path": "/studio",
+      "product": "dispatch",
+      "status": 403
+    },
+    {
+      "role": "reporter",
+      "path": "/tasks",
+      "product": "dispatch",
+      "status": 403
+    },
+    {
+      "role": "reporter",
+      "path": "/proposals",
+      "product": "dispatch",
+      "status": 403
+    },
+    {
+      "role": "reader",
+      "path": "/explore",
+      "product": "billing",
+      "status": 404
+    },
+    {
+      "role": "owner",
+      "path": "/studio/runs",
+      "product": "dispatch",
+      "status": 401
+    },
+    {
+      "role": "runner",
+      "path": "/studio/runs",
+      "product": "billing",
+      "status": 401
+    },
+    {
+      "role": "runner",
+      "path": "/studio/runs",
+      "product": "dispatch",
+      "status": 409
+    },
+    {
+      "role": "runner",
+      "path": "/studio/runs",
+      "product": "dispatch",
+      "status": 409
+    },
+    {
+      "role": "runner",
+      "path": "/studio/runs",
+      "product": "dispatch",
+      "status": 409
+    },
+    {
+      "role": "runner",
+      "path": "/studio/runs",
+      "product": "dispatch",
+      "status": 409
+    },
+    {
+      "role": "runner",
+      "path": "/studio/runs",
+      "product": "dispatch",
+      "status": 409
+    },
+    {
+      "role": "runner",
+      "path": "/studio/runs",
+      "product": "dispatch",
+      "status": 409
+    },
+    {
+      "role": "runner",
+      "path": "/studio/runs",
+      "product": "dispatch",
+      "status": 409
+    },
+    {
+      "role": "runner",
+      "path": "/studio/runs",
+      "product": "dispatch",
+      "status": 409
+    },
+    {
+      "role": "owner",
+      "path": "/studio/runs",
+      "product": "dispatch",
+      "status": 401
+    },
+    {
+      "role": "runner",
+      "path": "/studio/runs",
+      "product": "billing",
+      "status": 401
+    },
+    {
+      "role": "runner",
+      "path": "/studio/runs",
+      "product": "dispatch",
+      "status": 409
+    },
+    {
+      "role": "runner",
+      "path": "/studio/runs",
+      "product": "dispatch",
+      "status": 409
+    },
+    {
+      "role": "runner",
+      "path": "/studio/runs",
+      "product": "dispatch",
+      "status": 409
+    },
+    {
+      "role": "runner",
+      "path": "/studio/runs",
+      "product": "dispatch",
+      "status": 409
+    },
+    {
+      "role": "runner",
+      "path": "/studio/runs",
+      "product": "dispatch",
+      "status": 409
+    },
+    {
+      "role": "runner",
+      "path": "/studio/runs",
+      "product": "dispatch",
+      "status": 409
+    },
+    {
+      "role": "runner",
+      "path": "/studio/runs",
+      "product": "dispatch",
+      "status": 409
+    },
+    {
+      "role": "runner",
+      "path": "/studio/runs",
+      "product": "dispatch",
+      "status": 409
+    },
+    {
+      "role": "reporter",
+      "path": "/cases",
+      "product": "dispatch",
+      "action": "report",
+      "status": 422
+    },
+    {
+      "role": "reader",
+      "path": "/cases",
+      "product": "dispatch",
+      "action": "report",
+      "status": 403
+    },
+    {
+      "role": "customer",
+      "path": "/cases",
+      "product": "dispatch",
+      "status": 401
+    },
+    {
+      "role": "agent",
+      "path": "/cases",
+      "product": "billing",
+      "status": 404
+    },
+    {
+      "role": "customer",
+      "path": "/cases",
+      "product": "dispatch",
+      "status": 401
+    },
+    {
+      "role": "agent",
+      "path": "/cases",
+      "product": "dispatch",
+      "action": "confirm",
+      "status": 409
+    },
+    {
+      "role": "agent",
+      "path": "/cases",
+      "product": "dispatch",
+      "action": "candidate",
+      "status": 422
+    },
+    {
+      "role": "reporter",
+      "path": "/cases",
+      "product": "dispatch",
+      "action": "candidate",
+      "status": 403
+    },
+    {
+      "role": "reader",
+      "path": "/cases",
+      "product": "dispatch",
+      "action": "candidate",
+      "status": 403
+    },
+    {
+      "role": "runner",
+      "path": "/cases/receipts",
+      "product": "dispatch",
+      "action": "replay",
+      "status": 422
+    },
+    {
+      "role": "runner",
+      "path": "/cases/receipts",
+      "product": "dispatch",
+      "action": "replay",
+      "status": 422
+    },
+    {
+      "role": "agent",
+      "path": "/cases",
+      "product": "dispatch",
+      "action": "replay",
+      "status": 409
+    },
+    {
+      "role": "owner",
+      "path": "/cases",
+      "product": "dispatch",
+      "action": "approve",
+      "status": 409
+    },
+    {
+      "role": "agent",
+      "path": "/cases",
+      "product": "dispatch",
+      "action": "approve",
+      "status": 409
+    },
+    {
+      "role": "reporter",
+      "path": "/cases",
+      "product": "dispatch",
+      "action": "approve",
+      "status": 403
+    },
+    {
+      "role": "qa",
+      "path": "/cases/receipts",
+      "product": "dispatch",
+      "action": "approve",
+      "status": 409
+    },
+    {
+      "role": "owner",
+      "path": "/cases",
+      "product": "dispatch",
+      "action": "handoff",
+      "status": 409
+    },
+    {
+      "role": "release",
+      "path": "/cases/receipts",
+      "product": "dispatch",
+      "action": "merge",
+      "status": 409
+    },
+    {
+      "role": "release",
+      "path": "/cases/receipts",
+      "product": "dispatch",
+      "action": "deploy",
+      "status": 409
+    },
+    {
+      "role": "runner",
+      "path": "/cases/receipts",
+      "product": "dispatch",
+      "action": "post-merge",
+      "status": 409
+    },
+    {
+      "role": "release",
+      "path": "/cases/receipts",
+      "product": "dispatch",
+      "action": "deploy",
+      "status": 409
+    },
+    {
+      "role": "agent",
+      "path": "/cases",
+      "product": "dispatch",
+      "action": "confirm",
+      "status": 409
+    },
+    {
+      "role": "agent",
+      "path": "/cases",
+      "product": "dispatch",
+      "action": "candidate",
+      "status": 422
+    },
+    {
+      "role": "reporter",
+      "path": "/cases",
+      "product": "dispatch",
+      "action": "candidate",
+      "status": 403
+    },
+    {
+      "role": "reader",
+      "path": "/cases",
+      "product": "dispatch",
+      "action": "candidate",
+      "status": 403
+    },
+    {
+      "role": "runner",
+      "path": "/cases/receipts",
+      "product": "dispatch",
+      "action": "replay",
+      "status": 422
+    },
+    {
+      "role": "runner",
+      "path": "/cases/receipts",
+      "product": "dispatch",
+      "action": "replay",
+      "status": 422
+    },
+    {
+      "role": "agent",
+      "path": "/cases",
+      "product": "dispatch",
+      "action": "replay",
+      "status": 409
+    },
+    {
+      "role": "owner",
+      "path": "/cases",
+      "product": "dispatch",
+      "action": "approve",
+      "status": 409
+    },
+    {
+      "role": "agent",
+      "path": "/cases",
+      "product": "dispatch",
+      "action": "approve",
+      "status": 409
+    },
+    {
+      "role": "reporter",
+      "path": "/cases",
+      "product": "dispatch",
+      "action": "approve",
+      "status": 403
+    },
+    {
+      "role": "qa",
+      "path": "/cases/receipts",
+      "product": "dispatch",
+      "action": "approve",
+      "status": 409
+    },
+    {
+      "role": "owner",
+      "path": "/cases",
+      "product": "dispatch",
+      "action": "handoff",
+      "status": 409
+    },
+    {
+      "role": "release",
+      "path": "/cases/receipts",
+      "product": "dispatch",
+      "action": "merge",
+      "status": 409
+    },
+    {
+      "role": "release",
+      "path": "/cases/receipts",
+      "product": "dispatch",
+      "action": "deploy",
+      "status": 409
+    },
+    {
+      "role": "runner",
+      "path": "/cases/receipts",
+      "product": "dispatch",
+      "action": "post-merge",
+      "status": 409
+    },
+    {
+      "role": "owner",
+      "path": "/cases",
+      "product": "dispatch",
+      "action": "verify",
+      "status": 409
+    },
+    {
+      "role": "agent",
+      "path": "/cases",
+      "product": "dispatch",
+      "action": "verify",
+      "status": 409
+    },
+    {
+      "role": "reader",
+      "path": "/cases",
+      "product": "dispatch",
+      "action": "verify",
+      "status": 403
+    }
+  ],
+  "healthyBuild": "bb8f2d067edc58d40ec210a4f5c9aada87662102aad2f5f06d690ac82c1639fc",
+  "accounts": {
+    "distinct": 9,
+    "directory": {
+      "owner": [
+        "billing",
+        "dispatch"
+      ],
+      "reader": [
+        "dispatch"
+      ],
+      "reporter": [
+        "dispatch"
+      ],
+      "agent": [
+        "billing",
+        "dispatch"
+      ],
+      "runner": "denied",
+      "qa": "denied",
+      "engineering": "denied",
+      "release": "denied",
+      "customer": "denied"
+    }
+  },
+  "searches": [
+    {
+      "id": "fieldwork-1",
+      "product": "dispatch",
+      "role": "reader",
+      "q": "business-rule:contact",
+      "target": "business-rule:contact",
+      "exact": true,
+      "rank": 1,
+      "reason": "Exact ID"
+    },
+    {
+      "id": "fieldwork-2",
+      "product": "dispatch",
+      "role": "reader",
+      "q": "operation:save-visit",
+      "target": "operation:save-visit",
+      "exact": true,
+      "rank": 1,
+      "reason": "Exact ID"
+    },
+    {
+      "id": "fieldwork-3",
+      "product": "dispatch",
+      "role": "reader",
+      "q": "test:worker",
+      "target": "test:worker",
+      "exact": true,
+      "rank": 1,
+      "reason": "Exact ID"
+    },
+    {
+      "id": "fieldwork-4",
+      "product": "dispatch",
+      "role": "reader",
+      "q": "decision:recipient",
+      "target": "decision:recipient",
+      "exact": true,
+      "rank": 1,
+      "reason": "Exact ID"
+    },
+    {
+      "id": "fieldwork-5",
+      "product": "dispatch",
+      "role": "reader",
+      "q": "visist",
+      "target": "feature:visits",
+      "exact": false,
+      "rank": 2,
+      "reason": "Similar spelling"
+    },
+    {
+      "id": "fieldwork-6",
+      "product": "dispatch",
+      "role": "reader",
+      "q": "scheudle",
+      "target": "operation:save-visit",
+      "exact": false,
+      "rank": 1,
+      "reason": "Similar spelling"
+    },
+    {
+      "id": "fieldwork-7",
+      "product": "dispatch",
+      "role": "reader",
+      "q": "repeateed",
+      "target": "test:duplicate",
+      "exact": false,
+      "rank": 1,
+      "reason": "Similar spelling"
+    },
+    {
+      "id": "fieldwork-8",
+      "product": "dispatch",
+      "role": "reader",
+      "q": "worker.mjs",
+      "target": "operation:save-visit",
+      "exact": false,
+      "rank": 2,
+      "reason": "Source path or symbol"
+    },
+    {
+      "id": "fieldwork-9",
+      "product": "dispatch",
+      "role": "reader",
+      "q": "Visits/api/save.mjs",
+      "target": "operation:save-visit",
+      "exact": false,
+      "rank": 2,
+      "reason": "Source path or symbol"
+    },
+    {
+      "id": "fieldwork-10",
+      "product": "dispatch",
+      "role": "reader",
+      "q": "/dispatch",
+      "target": "operation:save-visit",
+      "exact": false,
+      "rank": 2,
+      "reason": "Route"
+    },
+    {
+      "id": "fieldwork-11",
+      "product": "dispatch",
+      "role": "reader",
+      "q": "skip confirmation",
+      "target": "business-rule:contact",
+      "exact": false,
+      "rank": 1,
+      "reason": "All words"
+    },
+    {
+      "id": "fieldwork-12",
+      "product": "dispatch",
+      "role": "reader",
+      "q": "missing warning",
+      "target": "test:warning",
+      "exact": false,
+      "rank": 5,
+      "reason": "All words"
+    },
+    {
+      "id": "fieldwork-13",
+      "product": "dispatch",
+      "role": "reader",
+      "q": "recipients separate",
+      "target": "decision:recipient",
+      "exact": false,
+      "rank": 1,
+      "reason": "Title"
+    },
+    {
+      "id": "fieldwork-14",
+      "product": "dispatch",
+      "role": "reader",
+      "q": "payment timing",
+      "target": "note:separate",
+      "exact": false,
+      "rank": 1,
+      "reason": "Exact title"
+    },
+    {
+      "id": "fieldwork-15",
+      "product": "billing",
+      "role": "agent",
+      "q": "business-rule:contact",
+      "target": "business-rule:contact",
+      "exact": true,
+      "rank": 1,
+      "reason": "Exact ID"
+    },
+    {
+      "id": "fieldwork-16",
+      "product": "billing",
+      "role": "agent",
+      "q": "operation:send-receipt",
+      "target": "operation:send-receipt",
+      "exact": true,
+      "rank": 1,
+      "reason": "Exact ID"
+    },
+    {
+      "id": "fieldwork-17",
+      "product": "billing",
+      "role": "agent",
+      "q": "receitps",
+      "target": "feature:receipts",
+      "exact": false,
+      "rank": 1,
+      "reason": "Similar spelling"
+    },
+    {
+      "id": "fieldwork-18",
+      "product": "billing",
+      "role": "agent",
+      "q": "paymnet",
+      "target": "operation:send-receipt",
+      "exact": false,
+      "rank": 1,
+      "reason": "Similar spelling"
+    },
+    {
+      "id": "fieldwork-19",
+      "product": "billing",
+      "role": "agent",
+      "q": "send.mjs",
+      "target": "operation:send-receipt",
+      "exact": false,
+      "rank": 2,
+      "reason": "Source path or symbol"
+    },
+    {
+      "id": "fieldwork-20",
+      "product": "billing",
+      "role": "agent",
+      "q": "verified contact",
+      "target": "business-rule:contact",
+      "exact": false,
+      "rank": 1,
+      "reason": "All words"
+    }
+  ],
+  "accountSwitch": {
+    "ownerSearch": true,
+    "backDenied": true,
+    "readerSearch": true,
+    "restrictedResponses": 0,
+    "storageClean": true
+  },
+  "trace": {
+    "mode": "Fieldwork read-only service comparison",
+    "products": [
+      {
+        "product": "dispatch",
+        "contact": "site contact",
+        "operation": "operation:save-visit",
+        "expectation": "missing-contact",
+        "policy": "1b391137b769606cb61cc17082510efa3107456f43bbb793363b6ce4bc145ca0",
+        "fingerprint": "01d34166c0ac77e1fdab582bdf76cea700c3510847f7d85e7e3c97a74e844499",
+        "total": 4,
+        "states": {
+          "traced": 1,
+          "pending": 3
+        },
+        "accounts": {
+          "owner": {
+            "capture": "b831694e38b3817e18792dba62d2a0450ab72daee8ab3bcf22783e45ad15634a",
+            "rule": "business-rule:contact",
+            "status": "Example",
+            "version": 1,
+            "wording": "faa5ee9d5fb83dfbceb3c634c682680b62a0daea6081bed31c7eee841c34b654",
+            "review": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "reviewCount": 0
+          },
+          "reader": {
+            "capture": "f159fb4ba5b922eb632006de003d3748b660bb0ee9caa05759714d56b5ddf113",
+            "rule": "business-rule:contact",
+            "status": "Example",
+            "version": 1,
+            "wording": "faa5ee9d5fb83dfbceb3c634c682680b62a0daea6081bed31c7eee841c34b654",
+            "review": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "reviewCount": 0
+          }
+        },
+        "readerCapture": "f159fb4ba5b922eb632006de003d3748b660bb0ee9caa05759714d56b5ddf113"
+      },
+      {
+        "product": "billing",
+        "contact": "verified billing contact",
+        "operation": "operation:send-receipt",
+        "expectation": "queued",
+        "policy": "1b391137b769606cb61cc17082510efa3107456f43bbb793363b6ce4bc145ca0",
+        "fingerprint": "45710474d0d8198fa948a65914ba07c421561bb0a1456e1346a75b9f6b5e6cd7",
+        "total": 4,
+        "states": {
+          "traced": 1,
+          "pending": 3
+        },
+        "readerDenied": true,
+        "accounts": {
+          "owner": {
+            "capture": "6bafce169c0cd6ab2ce492e57a5e1cc0b0f63519035b75ac9b5ce508b461358f",
+            "rule": "business-rule:contact",
+            "status": "Example",
+            "version": 1,
+            "wording": "e75f1895b1d7d2c8c76fee9a1b6685833302ae03bee5e0f3ea8725cc37eac4af",
+            "review": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "reviewCount": 0
+          },
+          "agent": {
+            "capture": "46216f68b7d2c8bc23d564091c2247eebee990749bcd72d286efed273a012692",
+            "rule": "business-rule:contact",
+            "status": "Example",
+            "version": 1,
+            "wording": "e75f1895b1d7d2c8c76fee9a1b6685833302ae03bee5e0f3ea8725cc37eac4af",
+            "review": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "reviewCount": 0
+          }
+        },
+        "readerCapture": "46216f68b7d2c8bc23d564091c2247eebee990749bcd72d286efed273a012692"
+      }
+    ],
+    "workbook": {
+      "scope": "fieldwork/example/dispatch",
+      "access": "Private comparison, no publication or import",
+      "xlsx": "ced162c696d4ad906747818aa922c7820a7f1a84d60e38eea81474788f1e9498",
+      "file": "pilot-trace-dispatch.xlsx",
+      "snapshot": "78868201bf87b142a346884b753290bb7f8b1f6a6e68abf8d6797626a106dd09",
+      "counts": {
+        "WB-01": {
+          "rows": 1,
+          "identityRows": 0,
+          "distinct": 0,
+          "outside": 0
+        },
+        "WB-02": {
+          "rows": 1,
+          "identityRows": 1,
+          "distinct": 1,
+          "outside": 0
+        },
+        "WB-03": {
+          "rows": 1,
+          "identityRows": 1,
+          "distinct": 1,
+          "outside": 1
+        },
+        "WB-04": {
+          "rows": 1,
+          "identityRows": 1,
+          "distinct": 1,
+          "outside": 0
+        },
+        "WB-05": {
+          "rows": 1,
+          "identityRows": 1,
+          "distinct": 1,
+          "outside": 0
+        },
+        "WB-06": {
+          "rows": 1,
+          "identityRows": 1,
+          "distinct": 1,
+          "outside": 0
+        },
+        "WB-07": {
+          "rows": 1,
+          "identityRows": 1,
+          "distinct": 1,
+          "outside": 0
+        },
+        "WB-08": {
+          "rows": 1,
+          "identityRows": 1,
+          "distinct": 1,
+          "outside": 0
+        },
+        "WB-09": {
+          "rows": 1,
+          "identityRows": 1,
+          "distinct": 1,
+          "outside": 0
+        },
+        "WB-10": {
+          "rows": 2,
+          "identityRows": 2,
+          "distinct": 1,
+          "outside": 1
+        },
+        "WB-11": {
+          "rows": 1,
+          "identityRows": 1,
+          "distinct": 1,
+          "outside": 0
+        },
+        "WB-12": {
+          "rows": 1,
+          "identityRows": 1,
+          "distinct": 1,
+          "outside": 0
+        },
+        "WB-13": {
+          "rows": 2,
+          "identityRows": 0,
+          "distinct": 0,
+          "outside": 0
+        },
+        "WB-14": {
+          "rows": 1,
+          "identityRows": 1,
+          "distinct": 1,
+          "outside": 0
+        }
+      },
+      "ledger": [
+        {
+          "locator": "WB-01/2",
+          "digest": "7235d1391bdffd651342400b1cfa8f358bbf538f828b3c54b9d08d357c377f3a",
+          "outside": false,
+          "disposition": "guidance only",
+          "target": "00_START"
+        },
+        {
+          "locator": "WB-02/2",
+          "digest": "b9abffa5dd8c89710976fdfab5bd770627ae8c39f773765273236b4ff4d005a5",
+          "outside": false,
+          "disposition": "same wording",
+          "target": "feature:visits"
+        },
+        {
+          "locator": "WB-03/4",
+          "digest": "63273ab96510a62a7e1b8410c52e8a6978f4fa87dca59aca5a69e5b1f7952b83",
+          "outside": true,
+          "disposition": "same wording",
+          "target": "business-rule:contact"
+        },
+        {
+          "locator": "WB-04/2",
+          "digest": "dc8678c3dd41a489a9eacbc78908044d9e1c84e8d33e1b922a044ecd84ffa4b1",
+          "outside": false,
+          "disposition": "draft only",
+          "target": "architecture-rule:delivery"
+        },
+        {
+          "locator": "WB-05/2",
+          "digest": "4ffe3f5e3faeb42400af2d8967e04ce020b765ce35018b5b4d1deed5375a0a78",
+          "outside": false,
+          "disposition": "source only",
+          "target": "todo:verify/2"
+        },
+        {
+          "locator": "WB-06/2",
+          "digest": "d772934ae00fd3cf810f77742126bcc04d70c496e53c4c8ed0dfe5a84ca8e6bd",
+          "outside": false,
+          "disposition": "source only",
+          "target": "idea:reminder/2"
+        },
+        {
+          "locator": "WB-07/2",
+          "digest": "a9b8cab9128102a5c3f55174d14345e7c3332b24d42304f8fa4d0799b845813a",
+          "outside": false,
+          "disposition": "source only",
+          "target": "gap:missing-address/2"
+        },
+        {
+          "locator": "WB-08/2",
+          "digest": "7afec289caf78db910e81e9e87c5f647223681edbcc174b9b76ab0793515e1f5",
+          "outside": false,
+          "disposition": "source only",
+          "target": "tag:dispatch/2"
+        },
+        {
+          "locator": "WB-09/2",
+          "digest": "4510fa99644181d786fc727a1dbb4cf6fe35daf404f2e5259327110dee628e55",
+          "outside": false,
+          "disposition": "source only",
+          "target": "note:contact-policy/2"
+        },
+        {
+          "locator": "WB-10/2",
+          "digest": "dca6864633e409ad08d1a9e7b40b8344eb53308c6bc1cad21c660d9fab06f690",
+          "outside": false,
+          "disposition": "source only",
+          "target": "work:review/2"
+        },
+        {
+          "locator": "WB-10/4",
+          "digest": "bb044f41b9451ded5384562da1767a12888f92f08cdb8046b661f620f5f05d62",
+          "outside": true,
+          "disposition": "source only",
+          "target": "work:review/4"
+        },
+        {
+          "locator": "WB-11/2",
+          "digest": "2c95beba929ecf0b83eff3da7641c28f6590f407156441f98cfd816c8ccf10ec",
+          "outside": false,
+          "disposition": "cached calculation",
+          "target": "design:visit/2"
+        },
+        {
+          "locator": "WB-12/2",
+          "digest": "c57b60591d2f74632976eb7c88f137dce8c52d210f4d54a3abb54fd124611bef",
+          "outside": false,
+          "disposition": "inactive draft",
+          "target": "agent-rule:1"
+        },
+        {
+          "locator": "WB-13/2",
+          "digest": "02cb1fa01842ad8d3b005b284377a09c18f1474de22eafd2de29c3d67cacb6b1",
+          "outside": false,
+          "disposition": "hidden metadata",
+          "target": "99_LISTS"
+        },
+        {
+          "locator": "WB-13/3",
+          "digest": "0eca2ba358d7411ffedc2ef609f7a0fbcc3c8276f85a09f0ea4ce54336c66fb8",
+          "outside": false,
+          "disposition": "hidden metadata",
+          "target": "99_LISTS"
+        },
+        {
+          "locator": "WB-14/2",
+          "digest": "26c9d8aacf740d0676dad71c1f4d9df185c17386fa14b4f10eb255335619a38e",
+          "outside": false,
+          "disposition": "inactive proposal",
+          "target": "job:delivery-audit/2"
+        }
+      ],
+      "cells": [
+        {
+          "source": "00_START!A1",
+          "column": "Instruction",
+          "locator": "WB-01/1",
+          "type": "string",
+          "hidden": false,
+          "header": true,
+          "outside": false,
+          "digest": "2109b196388ce25d844628f61fd50dbfa849397a38be55e77a57b0dc539ea592"
+        },
+        {
+          "source": "00_START!A2",
+          "column": "Instruction",
+          "locator": "WB-01/2",
+          "type": "string",
+          "hidden": false,
+          "header": false,
+          "outside": false,
+          "digest": "bdaa0c9ae766552015956204a14a817e19d3de619d30c0eaa64ad97c5fa5f7a0"
+        },
+        {
+          "source": "01_FEATURES!A1",
+          "column": "Feature ID",
+          "locator": "WB-02/1",
+          "type": "string",
+          "hidden": false,
+          "header": true,
+          "outside": false,
+          "digest": "5bb12c266e469e65cd70d5e35a9b99330c7ffe28a4dc76aa072b2b79334a7582"
+        },
+        {
+          "source": "01_FEATURES!B1",
+          "column": "Friendly name",
+          "locator": "WB-02/1",
+          "type": "string",
+          "hidden": false,
+          "header": true,
+          "outside": false,
+          "digest": "9c2702e4b1d41aef31e85515eb377a1ea9dd39cbf6765648c7bb036de7aca46a"
+        },
+        {
+          "source": "01_FEATURES!C1",
+          "column": "One-line summary",
+          "locator": "WB-02/1",
+          "type": "string",
+          "hidden": false,
+          "header": true,
+          "outside": false,
+          "digest": "ba9d3a377332f85ce9a53877c2a992ac61c8257a2c978e106733803443217f47"
+        },
+        {
+          "source": "01_FEATURES!D1",
+          "column": "Feature rules (02)",
+          "locator": "WB-02/1",
+          "type": "string",
+          "hidden": false,
+          "header": true,
+          "outside": false,
+          "digest": "e6fec5191cf67d482c86556ba3f3beaf3d77f610531e3746a0abecec07267e23"
+        },
+        {
+          "source": "01_FEATURES!E1",
+          "column": "Architecture rules (03)",
+          "locator": "WB-02/1",
+          "type": "string",
+          "hidden": false,
+          "header": true,
+          "outside": false,
+          "digest": "cb86282e927c8abdb8e245eab218f94ceebb8d57a20033b5d503332bd158f38c"
+        },
+        {
+          "source": "01_FEATURES!A2",
+          "column": "Feature ID",
+          "locator": "WB-02/2",
+          "type": "string",
+          "hidden": false,
+          "header": false,
+          "outside": false,
+          "digest": "20e66814c095156d502e3d334cb45cf035b1ceca418fd03e498268c80278762b"
+        },
+        {
+          "source": "01_FEATURES!B2",
+          "column": "Friendly name",
+          "locator": "WB-02/2",
+          "type": "string",
+          "hidden": false,
+          "header": false,
+          "outside": false,
+          "digest": "6aed3700bf56e3a95c322ee528588eeb473713296a9b3651ba0557dad9faf2cf"
+        },
+        {
+          "source": "01_FEATURES!C2",
+          "column": "One-line summary",
+          "locator": "WB-02/2",
+          "type": "string",
+          "hidden": false,
+          "header": false,
+          "outside": false,
+          "digest": "aa9d92322e56059d71c3cb78f06b8cf43375da0cd4ac926c6fee76c2420d3752"
+        },
+        {
+          "source": "01_FEATURES!D2",
+          "column": "Feature rules (02)",
+          "locator": "WB-02/2",
+          "type": "string",
+          "hidden": false,
+          "header": false,
+          "outside": false,
+          "digest": "44f4060f6923a4d0bea4f53668caa5b47e8886c3b36ac27df4d643831174e180"
+        },
+        {
+          "source": "01_FEATURES!E2",
+          "column": "Architecture rules (03)",
+          "locator": "WB-02/2",
+          "type": "string",
+          "hidden": false,
+          "header": false,
+          "outside": false,
+          "digest": "ca1aa783591b1252842d8fa18a4f600147c46b16600a24c2d1cb79cab8d8e541"
+        },
+        {
+          "source": "02_RULES!A1",
+          "column": "Rule ID",
+          "locator": "WB-03/1",
+          "type": "string",
+          "hidden": false,
+          "header": true,
+          "outside": false,
+          "digest": "8e72093a8fe905905772f6aedd6e8155f9b8267a67dd3561aea6935c9ec25f0f"
+        },
+        {
+          "source": "02_RULES!B1",
+          "column": "Feature ID",
+          "locator": "WB-03/1",
+          "type": "string",
+          "hidden": false,
+          "header": true,
+          "outside": false,
+          "digest": "583c1004a32866d500ce67764b52f36372f9d8fc3e81f7303e65bc9f07f4e208"
+        },
+        {
+          "source": "02_RULES!C1",
+          "column": "Friendly name",
+          "locator": "WB-03/1",
+          "type": "string",
+          "hidden": false,
+          "header": true,
+          "outside": false,
+          "digest": "a8e3cfb49d133760bcc23683754b80d54f7ee6d3175438fac445b41de1ae5424"
+        },
+        {
+          "source": "02_RULES!D1",
+          "column": "Plain-English rule",
+          "locator": "WB-03/1",
+          "type": "string",
+          "hidden": false,
+          "header": true,
+          "outside": false,
+          "digest": "e03b3739d20ce9e1c4bd6b75a7dbcf11dc8e717f2c1075c752135e5fca07eb73"
+        },
+        {
+          "source": "02_RULES!E1",
+          "column": "Unit tests",
+          "locator": "WB-03/1",
+          "type": "string",
+          "hidden": false,
+          "header": true,
+          "outside": false,
+          "digest": "c753afad92adb0f7a595c905f636971ec1da6e4ecf6b31bb0eaeaff9754f0e86"
+        },
+        {
+          "source": "02_RULES!F1",
+          "column": "Integration tests",
+          "locator": "WB-03/1",
+          "type": "string",
+          "hidden": false,
+          "header": true,
+          "outside": false,
+          "digest": "9937a2fb9582454c82e8a413554f83bbdd88459dfad72468389eaf7b9c1f1902"
+        },
+        {
+          "source": "02_RULES!G1",
+          "column": "Detail link",
+          "locator": "WB-03/1",
+          "type": "string",
+          "hidden": false,
+          "header": true,
+          "outside": false,
+          "digest": "f72dded94bf38cf26711582af1ea02f596a82a147e77958f41b835423b0e495d"
+        },
+        {
+          "source": "02_RULES!H1",
+          "column": "Text hash",
+          "locator": "WB-03/1",
+          "type": "string",
+          "hidden": false,
+          "header": true,
+          "outside": false,
+          "digest": "a182914f55281418a5ce4dd2bbbbfad1d4d4272bc4c9338bf0a2dcd6c78d86d1"
+        },
+        {
+          "source": "02_RULES!A4",
+          "column": "Rule ID",
+          "locator": "WB-03/4",
+          "type": "string",
+          "hidden": false,
+          "header": false,
+          "outside": true,
+          "digest": "a383d3560683a1be13f82c68d0b3036d58ce6e7d28230c1eb15d71580d7c370c"
+        },
+        {
+          "source": "02_RULES!B4",
+          "column": "Feature ID",
+          "locator": "WB-03/4",
+          "type": "string",
+          "hidden": false,
+          "header": false,
+          "outside": true,
+          "digest": "6157f0164aed40f36998e7a799bd1996e7cd7f2c831cfd62cefceeec904fcb7b"
+        },
+        {
+          "source": "02_RULES!C4",
+          "column": "Friendly name",
+          "locator": "WB-03/4",
+          "type": "string",
+          "hidden": false,
+          "header": false,
+          "outside": true,
+          "digest": "45f2be9549ae68f04c7385667aeb66d40741f52dc408dbbfd540a1dd8c8d2206"
+        },
+        {
+          "source": "02_RULES!D4",
+          "column": "Plain-English rule",
+          "locator": "WB-03/4",
+          "type": "string",
+          "hidden": false,
+          "header": false,
+          "outside": true,
+          "digest": "83467fefc1ed0277f0a70d12f712cf65af454864d755b537fd97395968dd9e65"
+        },
+        {
+          "source": "02_RULES!E4",
+          "column": "Unit tests",
+          "locator": "WB-03/4",
+          "type": "number",
+          "hidden": false,
+          "header": false,
+          "outside": true,
+          "digest": "37ebfb9cd36d4774d837cef2338a8ca5c173e9cb152ed5a4170bd7ba8774b838"
+        },
+        {
+          "source": "02_RULES!F4",
+          "column": "Integration tests",
+          "locator": "WB-03/4",
+          "type": "number",
+          "hidden": false,
+          "header": false,
+          "outside": true,
+          "digest": "d73c492a27a85397d8be2ea6670415f21ba0b7bf7744e9e77db2b8d77a25491c"
+        },
+        {
+          "source": "02_RULES!G4",
+          "column": "Detail link",
+          "locator": "WB-03/4",
+          "type": "string",
+          "hidden": false,
+          "header": false,
+          "outside": true,
+          "digest": "3768b4ed8764d139ed32e4029a7a8c789526f64db01923c2ca62c2cd234b29fe"
+        },
+        {
+          "source": "02_RULES!H4",
+          "column": "Text hash",
+          "locator": "WB-03/4",
+          "type": "string",
+          "hidden": false,
+          "header": false,
+          "outside": true,
+          "digest": "216a46ecb2ab7f02a09893f6f468ae9988d4565e57add6fc2db2960b48e058f5"
+        },
+        {
+          "source": "03_ARCHITECTURE!A1",
+          "column": "Rule ID",
+          "locator": "WB-04/1",
+          "type": "string",
+          "hidden": false,
+          "header": true,
+          "outside": false,
+          "digest": "953e5b8fcf7c6562a0df1cec5cc22a79b5b143b94cacf4a97ce2619d179181b3"
+        },
+        {
+          "source": "03_ARCHITECTURE!B1",
+          "column": "Feature ID",
+          "locator": "WB-04/1",
+          "type": "string",
+          "hidden": false,
+          "header": true,
+          "outside": false,
+          "digest": "6da55e798d57b7917d6e860ccc67030693cd61498a4459cbd04fffae24093a7a"
+        },
+        {
+          "source": "03_ARCHITECTURE!C1",
+          "column": "Friendly name",
+          "locator": "WB-04/1",
+          "type": "string",
+          "hidden": false,
+          "header": true,
+          "outside": false,
+          "digest": "2f817efbd0acbc40f3f51ac6e0009bf53655296591ca74bbea4c254a63f80284"
+        },
+        {
+          "source": "03_ARCHITECTURE!D1",
+          "column": "Plain-English rule",
+          "locator": "WB-04/1",
+          "type": "string",
+          "hidden": false,
+          "header": true,
+          "outside": false,
+          "digest": "1463b48e06d865a495095120d30f00650c241a5a2ef72403c8a3a5c1583b20c0"
+        },
+        {
+          "source": "03_ARCHITECTURE!E1",
+          "column": "Detail link",
+          "locator": "WB-04/1",
+          "type": "string",
+          "hidden": false,
+          "header": true,
+          "outside": false,
+          "digest": "eb4ad9c318580444c1efb1408b153f1f2a764c08d0c35549823594d4ebf4b4fd"
+        },
+        {
+          "source": "03_ARCHITECTURE!F1",
+          "column": "Text hash",
+          "locator": "WB-04/1",
+          "type": "string",
+          "hidden": false,
+          "header": true,
+          "outside": false,
+          "digest": "19215d8915e61f48c0d69c401aae41551e2c1af34c19112f81e01dd4f71f37c0"
+        },
+        {
+          "source": "03_ARCHITECTURE!A2",
+          "column": "Rule ID",
+          "locator": "WB-04/2",
+          "type": "string",
+          "hidden": false,
+          "header": false,
+          "outside": false,
+          "digest": "50c18ab5c365fe36f097df32f6a1530598e1ce56d09106e8be1490786ceabfd7"
+        },
+        {
+          "source": "03_ARCHITECTURE!B2",
+          "column": "Feature ID",
+          "locator": "WB-04/2",
+          "type": "string",
+          "hidden": false,
+          "header": false,
+          "outside": false,
+          "digest": "1b4c0e2b338bdda826fc19ad77a608c2b98a394f6d18251b0658a3e81cf0bb8e"
+        },
+        {
+          "source": "03_ARCHITECTURE!C2",
+          "column": "Friendly name",
+          "locator": "WB-04/2",
+          "type": "string",
+          "hidden": false,
+          "header": false,
+          "outside": false,
+          "digest": "f7b5b86a5732da707917a9f2c49b93bdcd38170e758554868b85904f763a2143"
+        },
+        {
+          "source": "03_ARCHITECTURE!D2",
+          "column": "Plain-English rule",
+          "locator": "WB-04/2",
+          "type": "string",
+          "hidden": false,
+          "header": false,
+          "outside": false,
+          "digest": "37d0b1bb5273a04525331c345f248023bb32729bfb8e5fb5281c9a0729e2c6f6"
+        },
+        {
+          "source": "03_ARCHITECTURE!E2",
+          "column": "Detail link",
+          "locator": "WB-04/2",
+          "type": "string",
+          "hidden": false,
+          "header": false,
+          "outside": false,
+          "digest": "debc0c3b6f9555e11c4299119bd0996809ec16e242edfff526abfaa395461825"
+        },
+        {
+          "source": "03_ARCHITECTURE!F2",
+          "column": "Text hash",
+          "locator": "WB-04/2",
+          "type": "string",
+          "hidden": false,
+          "header": false,
+          "outside": false,
+          "digest": "889cdb091dfeed2d414419534f29435f924c0bf09041fffed59b00729545457f"
+        },
+        {
+          "source": "04_TODO!A1",
+          "column": "To-do ID",
+          "locator": "WB-05/1",
+          "type": "string",
+          "hidden": false,
+          "header": true,
+          "outside": false,
+          "digest": "8c50a8591052be1a9099af1d29e3f9d611e907b3cd64d0151854b8fc4b68e6ba"
+        },
+        {
+          "source": "04_TODO!B1",
+          "column": "Title",
+          "locator": "WB-05/1",
+          "type": "string",
+          "hidden": false,
+          "header": true,
+          "outside": false,
+          "digest": "1022da9d47a8103d2955ae5a77c2e79741b856279169fd7d0f2d0139c7f671f5"
+        },
+        {
+          "source": "04_TODO!C1",
+          "column": "Rule IDs",
+          "locator": "WB-05/1",
+          "type": "string",
+          "hidden": false,
+          "header": true,
+          "outside": false,
+          "digest": "4def124c3f323d3b93d6a012c1fb47e86426553b9a8f18bb599a4b19554141d2"
+        },
+        {
+          "source": "04_TODO!A2",
+          "column": "To-do ID",
+          "locator": "WB-05/2",
+          "type": "string",
+          "hidden": false,
+          "header": false,
+          "outside": false,
+          "digest": "707e06296177bc65eb5b9694ab8b916323a614e23c86d75a0928fb0a834f5484"
+        },
+        {
+          "source": "04_TODO!B2",
+          "column": "Title",
+          "locator": "WB-05/2",
+          "type": "string",
+          "hidden": false,
+          "header": false,
+          "outside": false,
+          "digest": "0db6ddc861c90fa7e2da4d251377bf95950323bd10acafb1ba71edabe582144f"
+        },
+        {
+          "source": "04_TODO!C2",
+          "column": "Rule IDs",
+          "locator": "WB-05/2",
+          "type": "string",
+          "hidden": false,
+          "header": false,
+          "outside": false,
+          "digest": "45787a6b0b77bf5da63dcd99bc1368c7999615917dde4ba7c2adc887aefdec71"
+        },
+        {
+          "source": "05_FUTURE!A1",
+          "column": "Future ID",
+          "locator": "WB-06/1",
+          "type": "string",
+          "hidden": false,
+          "header": true,
+          "outside": false,
+          "digest": "fe140e1f1848965c9f27c724312eb07ddaf6717fc8610bd0831853898794cf00"
+        },
+        {
+          "source": "05_FUTURE!B1",
+          "column": "Title",
+          "locator": "WB-06/1",
+          "type": "string",
+          "hidden": false,
+          "header": true,
+          "outside": false,
+          "digest": "02eb0fa0bf68ed69c29215d1b133838f499956a264a784fd5ecc74955f8bd1f8"
+        },
+        {
+          "source": "05_FUTURE!A2",
+          "column": "Future ID",
+          "locator": "WB-06/2",
+          "type": "string",
+          "hidden": false,
+          "header": false,
+          "outside": false,
+          "digest": "38965b9991d877cd5b1c856047cca81710dc7581447cc4d4385df87403145ec4"
+        },
+        {
+          "source": "05_FUTURE!B2",
+          "column": "Title",
+          "locator": "WB-06/2",
+          "type": "string",
+          "hidden": false,
+          "header": false,
+          "outside": false,
+          "digest": "b3e0cd7c9af261cfaa56a6bd8782e9f6a213c7dc667bbd6d48a6a871da22d50c"
+        },
+        {
+          "source": "06_GAPS!A1",
+          "column": "Gap ID",
+          "locator": "WB-07/1",
+          "type": "string",
+          "hidden": false,
+          "header": true,
+          "outside": false,
+          "digest": "cf054d18e74373a084bc7f5091715053bf16c3304c1f0968b53a860705ce3742"
+        },
+        {
+          "source": "06_GAPS!B1",
+          "column": "Title",
+          "locator": "WB-07/1",
+          "type": "string",
+          "hidden": false,
+          "header": true,
+          "outside": false,
+          "digest": "3ecfa3ccdd3b3d6328254099d27798a7a0df12a4b4abb4b28b00ca9b18677b77"
+        },
+        {
+          "source": "06_GAPS!A2",
+          "column": "Gap ID",
+          "locator": "WB-07/2",
+          "type": "string",
+          "hidden": false,
+          "header": false,
+          "outside": false,
+          "digest": "5444816081b494794ce360d4b5ba6bc376351c7225c31678592ec97faeb4a3b3"
+        },
+        {
+          "source": "06_GAPS!B2",
+          "column": "Title",
+          "locator": "WB-07/2",
+          "type": "string",
+          "hidden": false,
+          "header": false,
+          "outside": false,
+          "digest": "f2e22e35e8706521aab0376d747b8aab534d3f419c2d30ab748306695d4f6fad"
+        },
+        {
+          "source": "07_TAGS!A1",
+          "column": "Tag",
+          "locator": "WB-08/1",
+          "type": "string",
+          "hidden": false,
+          "header": true,
+          "outside": false,
+          "digest": "9ecab063562746c8451f04b38be43436428571f117f9d1e037d37d0eb3a00047"
+        },
+        {
+          "source": "07_TAGS!B1",
+          "column": "Description",
+          "locator": "WB-08/1",
+          "type": "string",
+          "hidden": false,
+          "header": true,
+          "outside": false,
+          "digest": "ce69558f9a25904e035242f6e9088699419338e2bfe97df5cb2bb989089ae25b"
+        },
+        {
+          "source": "07_TAGS!A2",
+          "column": "Tag",
+          "locator": "WB-08/2",
+          "type": "string",
+          "hidden": false,
+          "header": false,
+          "outside": false,
+          "digest": "c5635107b72ba888ab7e9d9d90e0c07f6bca4da5aafe00168265d9eea9662e09"
+        },
+        {
+          "source": "07_TAGS!B2",
+          "column": "Description",
+          "locator": "WB-08/2",
+          "type": "string",
+          "hidden": false,
+          "header": false,
+          "outside": false,
+          "digest": "2f6edc8d8e151b268e99daa59e073956dd1aadaa01264249bd9b47ac54e09d70"
+        },
+        {
+          "source": "08_NOTES!A1",
+          "column": "Note ID",
+          "locator": "WB-09/1",
+          "type": "string",
+          "hidden": false,
+          "header": true,
+          "outside": false,
+          "digest": "14b1f1ed99cbb59db5f7ff27e0e6052be4f343cb0d853a53719560a7af4c95a4"
+        },
+        {
+          "source": "08_NOTES!B1",
+          "column": "Text",
+          "locator": "WB-09/1",
+          "type": "string",
+          "hidden": false,
+          "header": true,
+          "outside": false,
+          "digest": "663647519120f691229737fc402d23a60ba1451911fdf87880fbba232a8b28a7"
+        },
+        {
+          "source": "08_NOTES!C1",
+          "column": "Tags",
+          "locator": "WB-09/1",
+          "type": "string",
+          "hidden": false,
+          "header": true,
+          "outside": false,
+          "digest": "42df07c10049d402ab763ebb49158f6b5d9de5b5ef35105ca49bc5663d115a40"
+        },
+        {
+          "source": "08_NOTES!A2",
+          "column": "Note ID",
+          "locator": "WB-09/2",
+          "type": "string",
+          "hidden": false,
+          "header": false,
+          "outside": false,
+          "digest": "7555b0277a539ac9342b4fd258e66d2b7a1607b90049e55f4814e7dc82def317"
+        },
+        {
+          "source": "08_NOTES!B2",
+          "column": "Text",
+          "locator": "WB-09/2",
+          "type": "string",
+          "hidden": false,
+          "header": false,
+          "outside": false,
+          "digest": "1e9ae4d1b4850d0179b7f29fc06a16b9bb24d8feff55262e4acf8d7820170b80"
+        },
+        {
+          "source": "08_NOTES!C2",
+          "column": "Tags",
+          "locator": "WB-09/2",
+          "type": "string",
+          "hidden": false,
+          "header": false,
+          "outside": false,
+          "digest": "cd2d0759a59a5197262f789124b95e29ebb4da45f5fae09349ebbef2a35dfc07"
+        },
+        {
+          "source": "09_IN_FLIGHT!A1",
+          "column": "Work ID",
+          "locator": "WB-10/1",
+          "type": "string",
+          "hidden": false,
+          "header": true,
+          "outside": false,
+          "digest": "72a79b2a6b147a040a748b2066f480f7a9cb51a263ada57e606356d502c35747"
+        },
+        {
+          "source": "09_IN_FLIGHT!B1",
+          "column": "Step",
+          "locator": "WB-10/1",
+          "type": "string",
+          "hidden": false,
+          "header": true,
+          "outside": false,
+          "digest": "d12856bc23eed9a8477cc8f66ba7c8e5aa3461b512cadb71e5bf7a4bdd170274"
+        },
+        {
+          "source": "09_IN_FLIGHT!C1",
+          "column": "Action",
+          "locator": "WB-10/1",
+          "type": "string",
+          "hidden": false,
+          "header": true,
+          "outside": false,
+          "digest": "08df5622a12083ec8f9ca4baaca9ad7596b89f55bfc812c00be7babbbe7123a0"
+        },
+        {
+          "source": "09_IN_FLIGHT!D1",
+          "column": "Todo IDs",
+          "locator": "WB-10/1",
+          "type": "string",
+          "hidden": false,
+          "header": true,
+          "outside": false,
+          "digest": "7d81a2a8fb48e89bcc2059445cae7ee7c57f630fe53e9a4f2623e8b62d03ccb9"
+        },
+        {
+          "source": "09_IN_FLIGHT!A2",
+          "column": "Work ID",
+          "locator": "WB-10/2",
+          "type": "string",
+          "hidden": false,
+          "header": false,
+          "outside": false,
+          "digest": "0c8fff6ba3ffef3df31c73202e837bf8dce080ef817776fc2d3487bf595e9d5d"
+        },
+        {
+          "source": "09_IN_FLIGHT!B2",
+          "column": "Step",
+          "locator": "WB-10/2",
+          "type": "number",
+          "hidden": false,
+          "header": false,
+          "outside": false,
+          "digest": "88dc04c85330ee845c6df87939ef6d57ee788a9d58413977f86bd6fb32dfe6c2"
+        },
+        {
+          "source": "09_IN_FLIGHT!C2",
+          "column": "Action",
+          "locator": "WB-10/2",
+          "type": "string",
+          "hidden": false,
+          "header": false,
+          "outside": false,
+          "digest": "fbcb95f5430920e0dc0f4c522b149edbe2c8028ff890c9debbeff7c0de477736"
+        },
+        {
+          "source": "09_IN_FLIGHT!D2",
+          "column": "Todo IDs",
+          "locator": "WB-10/2",
+          "type": "string",
+          "hidden": false,
+          "header": false,
+          "outside": false,
+          "digest": "8fe477b3461242e605c0de6ec64fe8e1b92618c2ffed285ad9dd7d5588596b17"
+        },
+        {
+          "source": "09_IN_FLIGHT!A4",
+          "column": "Work ID",
+          "locator": "WB-10/4",
+          "type": "string",
+          "hidden": false,
+          "header": false,
+          "outside": true,
+          "digest": "fedc699c57bd2f7d24656d95bb4ac02af9bdfa25463dbe51ed1d9c2725190d00"
+        },
+        {
+          "source": "09_IN_FLIGHT!B4",
+          "column": "Step",
+          "locator": "WB-10/4",
+          "type": "number",
+          "hidden": false,
+          "header": false,
+          "outside": true,
+          "digest": "c6223bff240d8abd8fb0b9b5c9a1ecbd784dda53178f603c63bef1a40ac72276"
+        },
+        {
+          "source": "09_IN_FLIGHT!C4",
+          "column": "Action",
+          "locator": "WB-10/4",
+          "type": "string",
+          "hidden": false,
+          "header": false,
+          "outside": true,
+          "digest": "6e8b730633524ed3f1166634993ad2290a9ed39ea30cfe2481dc2f851d343f9e"
+        },
+        {
+          "source": "09_IN_FLIGHT!D4",
+          "column": "Todo IDs",
+          "locator": "WB-10/4",
+          "type": "string",
+          "hidden": false,
+          "header": false,
+          "outside": true,
+          "digest": "e24716f52f23f147444e39bb2a3b44af2eb2f96d47a6104fdb6242c2e7b0b7af"
+        },
+        {
+          "source": "10_DESIGN!A1",
+          "column": "Item ID",
+          "locator": "WB-11/1",
+          "type": "string",
+          "hidden": false,
+          "header": true,
+          "outside": false,
+          "digest": "3d765aa8b1f9786432d4c4664836017bb020d2de12aa75ffd1ca96a9ae6952a7"
+        },
+        {
+          "source": "10_DESIGN!B1",
+          "column": "Title",
+          "locator": "WB-11/1",
+          "type": "string",
+          "hidden": false,
+          "header": true,
+          "outside": false,
+          "digest": "a1f5cab79d816a57a094968d2b93048b39a2cbfb52d7404241bde18d3eb052ef"
+        },
+        {
+          "source": "10_DESIGN!C1",
+          "column": "Steps",
+          "locator": "WB-11/1",
+          "type": "string",
+          "hidden": false,
+          "header": true,
+          "outside": false,
+          "digest": "665bf179bbc64fe18f926074ae70d096c302b38414e8f3d45879669e1b59462f"
+        },
+        {
+          "source": "10_DESIGN!A2",
+          "column": "Item ID",
+          "locator": "WB-11/2",
+          "type": "string",
+          "hidden": false,
+          "header": false,
+          "outside": false,
+          "digest": "daceeb5d8aa75d7c67c73125623cca6d51a7ec5f847ceaa4c2adad938c053da0"
+        },
+        {
+          "source": "10_DESIGN!B2",
+          "column": "Title",
+          "locator": "WB-11/2",
+          "type": "string",
+          "hidden": false,
+          "header": false,
+          "outside": false,
+          "digest": "cafbdc73e80503e993224b4def3c8b29201790dfd5fbb4f5b9a3890e6b947f6c"
+        },
+        {
+          "source": "10_DESIGN!C2",
+          "column": "Steps",
+          "locator": "WB-11/2",
+          "type": "number",
+          "hidden": false,
+          "header": false,
+          "outside": false,
+          "digest": "bfc296b6a3eba14e8156538b6bf9785aceedd0ff7b92a15cfe841b8758aa1bd0"
+        },
+        {
+          "source": "99_AGENT_RULES!A1",
+          "column": "No.",
+          "locator": "WB-12/1",
+          "type": "string",
+          "hidden": false,
+          "header": true,
+          "outside": false,
+          "digest": "c0f91c2d68a59a69614b81cf25ad8fc3d8a3cd0fa9faeb4695d8a940f1004688"
+        },
+        {
+          "source": "99_AGENT_RULES!B1",
+          "column": "Rule",
+          "locator": "WB-12/1",
+          "type": "string",
+          "hidden": false,
+          "header": true,
+          "outside": false,
+          "digest": "03308303f5030805b5cf2abf9fe95169ac291064013a63dea28da7feb9c5940e"
+        },
+        {
+          "source": "99_AGENT_RULES!C1",
+          "column": "Applies when",
+          "locator": "WB-12/1",
+          "type": "string",
+          "hidden": false,
+          "header": true,
+          "outside": false,
+          "digest": "631b52b58fbf8956b15e243c9a389da756d7becf62970b463c1f5ad49cec2f22"
+        },
+        {
+          "source": "99_AGENT_RULES!A2",
+          "column": "No.",
+          "locator": "WB-12/2",
+          "type": "number",
+          "hidden": false,
+          "header": false,
+          "outside": false,
+          "digest": "150cae26b73f5c2b3c7e20d898eaae638d6826805d13074401bd000cad350379"
+        },
+        {
+          "source": "99_AGENT_RULES!B2",
+          "column": "Rule",
+          "locator": "WB-12/2",
+          "type": "string",
+          "hidden": false,
+          "header": false,
+          "outside": false,
+          "digest": "583330e136fcca3e60eb42bb44ea78fdf98502fc96f92bee3871d6476fbbc29a"
+        },
+        {
+          "source": "99_AGENT_RULES!C2",
+          "column": "Applies when",
+          "locator": "WB-12/2",
+          "type": "string",
+          "hidden": false,
+          "header": false,
+          "outside": false,
+          "digest": "e25e16f608a95c6700c65c43a3b411a5e143e31ef112645e26b541e8debcbd56"
+        },
+        {
+          "source": "99_LISTS!A1",
+          "column": "Rules",
+          "locator": "WB-13/1",
+          "type": "string",
+          "hidden": true,
+          "header": true,
+          "outside": false,
+          "digest": "a8489686a4b1417243b2e79ad32dba3632825d16de0500f1639fdda77d350418"
+        },
+        {
+          "source": "99_LISTS!B1",
+          "column": "To-do",
+          "locator": "WB-13/1",
+          "type": "string",
+          "hidden": true,
+          "header": true,
+          "outside": false,
+          "digest": "c4230c8120da7976c15e0fc8353e41b42257343f507494b1dae852e5fce7cdc2"
+        },
+        {
+          "source": "99_LISTS!C1",
+          "column": "Work",
+          "locator": "WB-13/1",
+          "type": "string",
+          "hidden": true,
+          "header": true,
+          "outside": false,
+          "digest": "a4633709291c149d4468176c3e2c6405a81b5602944528a532a021eb585d7794"
+        },
+        {
+          "source": "99_LISTS!A2",
+          "column": "Rules",
+          "locator": "WB-13/2",
+          "type": "string",
+          "hidden": true,
+          "header": false,
+          "outside": false,
+          "digest": "f3465a80bbd166a34edf4d1e677c383148cc29f54980dae19fadcc9c43433a3f"
+        },
+        {
+          "source": "99_LISTS!B2",
+          "column": "To-do",
+          "locator": "WB-13/2",
+          "type": "string",
+          "hidden": true,
+          "header": false,
+          "outside": false,
+          "digest": "ca31dc5b55bb86dc03ffdcaa2ed16e6c5f4657b4b18526c811a1905643097c88"
+        },
+        {
+          "source": "99_LISTS!C2",
+          "column": "Work",
+          "locator": "WB-13/2",
+          "type": "string",
+          "hidden": true,
+          "header": false,
+          "outside": false,
+          "digest": "cd17da6e603be557387054751ec257ce2eeaee57e52d1443fc18f5805e7e9297"
+        },
+        {
+          "source": "99_LISTS!A3",
+          "column": "Rules",
+          "locator": "WB-13/3",
+          "type": "string",
+          "hidden": true,
+          "header": false,
+          "outside": false,
+          "digest": "d0c014d137193ca0d464486c631d1dc489e0da10a0c6cf4e2efdcda4aa4681be"
+        },
+        {
+          "source": "99_AGENT_RECURRING_JOBS!A1",
+          "column": "Job ID",
+          "locator": "WB-14/1",
+          "type": "string",
+          "hidden": false,
+          "header": true,
+          "outside": false,
+          "digest": "954a39c3ecbe81751f25aea45b2ab082f014bd8d8170e638a1ad00c811db314f"
+        },
+        {
+          "source": "99_AGENT_RECURRING_JOBS!B1",
+          "column": "Enabled",
+          "locator": "WB-14/1",
+          "type": "string",
+          "hidden": false,
+          "header": true,
+          "outside": false,
+          "digest": "2fa8a286708a8e792972727d41e79ac769475d60bcea99a286ddf1e16e0b9243"
+        },
+        {
+          "source": "99_AGENT_RECURRING_JOBS!C1",
+          "column": "Interval",
+          "locator": "WB-14/1",
+          "type": "string",
+          "hidden": false,
+          "header": true,
+          "outside": false,
+          "digest": "a4bc971554e7e30b8485ed42decaf6b6a0c62024f574ab5719db0e91a5949c55"
+        },
+        {
+          "source": "99_AGENT_RECURRING_JOBS!D1",
+          "column": "Provider",
+          "locator": "WB-14/1",
+          "type": "string",
+          "hidden": false,
+          "header": true,
+          "outside": false,
+          "digest": "e6316522c0e03cf33041130977de3121add52e45cfbf5bca19331441a9deff6d"
+        },
+        {
+          "source": "99_AGENT_RECURRING_JOBS!A2",
+          "column": "Job ID",
+          "locator": "WB-14/2",
+          "type": "string",
+          "hidden": false,
+          "header": false,
+          "outside": false,
+          "digest": "2404b9616dd4afeab35b707b4f9c8da95b88a4fc5f167a07926487f6bf6dc692"
+        },
+        {
+          "source": "99_AGENT_RECURRING_JOBS!B2",
+          "column": "Enabled",
+          "locator": "WB-14/2",
+          "type": "boolean",
+          "hidden": false,
+          "header": false,
+          "outside": false,
+          "digest": "07119a87e7d9d89252951b5a9b3562d3d1e380d47212c5c4c8b04b72470aaf23"
+        },
+        {
+          "source": "99_AGENT_RECURRING_JOBS!C2",
+          "column": "Interval",
+          "locator": "WB-14/2",
+          "type": "string",
+          "hidden": false,
+          "header": false,
+          "outside": false,
+          "digest": "0ded61731a8db2c6c2cbf29855fd47588a9e12f77ac72030bf45e4c6b4db9314"
+        },
+        {
+          "source": "99_AGENT_RECURRING_JOBS!D2",
+          "column": "Provider",
+          "locator": "WB-14/2",
+          "type": "string",
+          "hidden": false,
+          "header": false,
+          "outside": false,
+          "digest": "ea56e1acad48926b169c80d4617304662b362a45ffa8c506146b1e2d61b9aa54"
+        }
+      ],
+      "gaps": [
+        {
+          "sheet": "02_RULES",
+          "row": 2
+        },
+        {
+          "sheet": "02_RULES",
+          "row": 3
+        },
+        {
+          "sheet": "09_IN_FLIGHT",
+          "row": 3
+        }
+      ],
+      "readers": {
+        "plugin": "ee2e16e1c7b2399affdb34bc0148955ee0158d70aeaa41c10bf8fa247bdaed6e",
+        "independent": "ee2e16e1c7b2399affdb34bc0148955ee0158d70aeaa41c10bf8fa247bdaed6e"
+      },
+      "rejected": [
+        "outside-rule",
+        "step-number",
+        "hidden-identity",
+        "hidden-state",
+        "formula",
+        "cached-total",
+        "work-table-end",
+        "inactive-job"
+      ],
+      "pages": [
+        {
+          "id": "business-rule:contact",
+          "target": "business-rule:contact",
+          "source": "apps/dispatch/docs/contact.html#contact",
+          "digest": "483681e11b4d54600328bc4c38b66acaf6e59f03cfad6798bafc6802ae8c8626",
+          "status": "match"
+        },
+        {
+          "id": "architecture-rule:delivery",
+          "target": "component:delivery",
+          "source": "apps/dispatch/docs/delivery.html#delivery",
+          "digest": "4c99cbaa7a9be36aa1f2204f65ab84ddb6893656980ee4229b681385e0046168",
+          "status": "match"
+        }
+      ],
+      "conflict": {
+        "authored": 1,
+        "annotations": 0,
+        "passed": 1,
+        "test": "test:delivery",
+        "path": "apps/dispatch/Features/Visits/tests/save.test.mjs",
+        "line": 7,
+        "sha256": "438228ebe7dc121c653ffdbd12205cc329d538b12b8886bddff9c1b488ea51fd",
+        "resolution": "One unit test passed. The scanner counts zero annotations independently."
+      },
+      "unsupported": [
+        {
+          "type": "Excel formula execution",
+          "cell": "10_DESIGN!C2",
+          "retained": true,
+          "resolution": "COUNT result verified against numeric steps in 09_IN_FLIGHT!B2:B4.",
+          "verified": 2
+        }
+      ],
+      "review": [
+        {
+          "id": "feature:visits",
+          "status": "Pending review",
+          "source": "pilot-trace-dispatch.xlsx · 01_FEATURES · row 2"
+        },
+        {
+          "id": "business-rule:contact",
+          "status": "Pending review",
+          "source": "pilot-trace-dispatch.xlsx · 02_RULES · row 4"
+        },
+        {
+          "id": "architecture-rule:delivery",
+          "status": "Pending review",
+          "source": "pilot-trace-dispatch.xlsx · 03_ARCHITECTURE · row 2"
+        },
+        {
+          "id": "agent-rule:1",
+          "status": "Pending review",
+          "source": "pilot-trace-dispatch.xlsx · 99_AGENT_RULES · row 2"
+        }
+      ],
+      "hidden": {
+        "rules": {
+          "missing": [],
+          "extra": [],
+          "duplicates": 0,
+          "rows": 2
+        },
+        "todo": {
+          "missing": [],
+          "extra": [],
+          "duplicates": 0,
+          "rows": 1
+        },
+        "work": {
+          "missing": [],
+          "extra": [],
+          "duplicates": 0,
+          "rows": 1
+        }
+      },
+      "derived": [
+        {
+          "sheet": "10_DESIGN",
+          "cell": "C2",
+          "formula": "COUNT('09_IN_FLIGHT'!B2:B4)",
+          "cached": "2"
+        }
+      ],
+      "drafts": [
+        "feature:visits",
+        "business-rule:contact",
+        "architecture-rule:delivery",
+        "agent-rule:1"
+      ],
+      "exceptions": [],
+      "ownerExceptionsApproved": 0,
+      "hiddenSubstitutionRejected": true,
+      "handbookOnly": [
+        "component:delivery",
+        "decision:recipient",
+        "document:dispatch",
+        "feature:apps",
+        "feature:delivery",
+        "note:clock",
+        "note:separate",
+        "operation:save-visit",
+        "test:billing",
+        "test:delivery",
+        "test:disabled",
+        "test:duplicate",
+        "test:valid",
+        "test:warning",
+        "test:worker",
+        "todo:recipient"
+      ],
+      "accountCheck": {
+        "before": {
+          "owner": {
+            "capture": "b831694e38b3817e18792dba62d2a0450ab72daee8ab3bcf22783e45ad15634a",
+            "rule": "business-rule:contact",
+            "status": "Example",
+            "version": 1,
+            "wording": "faa5ee9d5fb83dfbceb3c634c682680b62a0daea6081bed31c7eee841c34b654",
+            "review": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "reviewCount": 0
+          },
+          "reader": {
+            "capture": "f159fb4ba5b922eb632006de003d3748b660bb0ee9caa05759714d56b5ddf113",
+            "rule": "business-rule:contact",
+            "status": "Example",
+            "version": 1,
+            "wording": "faa5ee9d5fb83dfbceb3c634c682680b62a0daea6081bed31c7eee841c34b654",
+            "review": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "reviewCount": 0
+          }
+        },
+        "after": {
+          "owner": {
+            "capture": "b831694e38b3817e18792dba62d2a0450ab72daee8ab3bcf22783e45ad15634a",
+            "rule": "business-rule:contact",
+            "status": "Example",
+            "version": 1,
+            "wording": "faa5ee9d5fb83dfbceb3c634c682680b62a0daea6081bed31c7eee841c34b654",
+            "review": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "reviewCount": 0
+          },
+          "reader": {
+            "capture": "f159fb4ba5b922eb632006de003d3748b660bb0ee9caa05759714d56b5ddf113",
+            "rule": "business-rule:contact",
+            "status": "Example",
+            "version": 1,
+            "wording": "faa5ee9d5fb83dfbceb3c634c682680b62a0daea6081bed31c7eee841c34b654",
+            "review": "4f53cda18c2baa0c0354bb5f9a3ecbe5ed12ab4d8e11ba873c2f11161202b945",
+            "reviewCount": 0
+          }
+        },
+        "unchanged": true,
+        "readerBillingStatus": 404,
+        "readerPlanStatus": 403
+      }
+    },
+    "traces": {
+      "counts": [
+        {
+          "step": "Guidance changed",
+          "byProduct": {
+            "dispatch": {
+              "total": 6,
+              "review": 4,
+              "pending": 2,
+              "byState": {
+                "pending": 2,
+                "claimed": 0,
+                "reviewed": 0,
+                "stale": 4,
+                "conflict": 0,
+                "unmapped": 0
+              }
+            },
+            "billing": {
+              "total": 6,
+              "review": 4,
+              "pending": 2,
+              "byState": {
+                "pending": 2,
+                "claimed": 0,
+                "reviewed": 0,
+                "stale": 4,
+                "conflict": 0,
+                "unmapped": 0
+              }
+            }
+          }
+        },
+        {
+          "step": "Workbook count conflicts with annotations",
+          "byProduct": {
+            "dispatch": {
+              "total": 6,
+              "blocked": 1,
+              "review": 3,
+              "pending": 2,
+              "byState": {
+                "pending": 2,
+                "claimed": 0,
+                "reviewed": 0,
+                "stale": 3,
+                "conflict": 1,
+                "unmapped": 0
+              }
+            },
+            "billing": {
+              "total": 6,
+              "review": 4,
+              "pending": 2,
+              "byState": {
+                "pending": 2,
+                "claimed": 0,
+                "reviewed": 0,
+                "stale": 4,
+                "conflict": 0,
+                "unmapped": 0
+              }
+            }
+          }
+        },
+        {
+          "step": "Claimed backend",
+          "byProduct": {
+            "dispatch": {
+              "total": 6,
+              "active": 1,
+              "review": 3,
+              "pending": 2,
+              "byState": {
+                "pending": 2,
+                "claimed": 1,
+                "reviewed": 0,
+                "stale": 3,
+                "conflict": 0,
+                "unmapped": 0
+              }
+            },
+            "billing": {
+              "total": 6,
+              "active": 1,
+              "review": 3,
+              "pending": 2,
+              "byState": {
+                "pending": 2,
+                "claimed": 1,
+                "reviewed": 0,
+                "stale": 3,
+                "conflict": 0,
+                "unmapped": 0
+              }
+            }
+          }
+        },
+        {
+          "step": "Submitted backend",
+          "byProduct": {
+            "dispatch": {
+              "total": 6,
+              "traced": 1,
+              "review": 3,
+              "pending": 2,
+              "byState": {
+                "pending": 2,
+                "claimed": 0,
+                "reviewed": 1,
+                "stale": 3,
+                "conflict": 0,
+                "unmapped": 0
+              }
+            },
+            "billing": {
+              "total": 6,
+              "traced": 1,
+              "review": 3,
+              "pending": 2,
+              "byState": {
+                "pending": 2,
+                "claimed": 0,
+                "reviewed": 1,
+                "stale": 3,
+                "conflict": 0,
+                "unmapped": 0
+              }
+            }
+          }
+        },
+        {
+          "step": "Claimed frontend",
+          "byProduct": {
+            "dispatch": {
+              "total": 6,
+              "traced": 1,
+              "active": 2,
+              "review": 1,
+              "pending": 2,
+              "byState": {
+                "pending": 2,
+                "claimed": 2,
+                "reviewed": 1,
+                "stale": 1,
+                "conflict": 0,
+                "unmapped": 0
+              }
+            },
+            "billing": {
+              "total": 6,
+              "traced": 1,
+              "active": 2,
+              "review": 1,
+              "pending": 2,
+              "byState": {
+                "pending": 2,
+                "claimed": 2,
+                "reviewed": 1,
+                "stale": 1,
+                "conflict": 0,
+                "unmapped": 0
+              }
+            }
+          }
+        },
+        {
+          "step": "Unmapped billing",
+          "byProduct": {
+            "dispatch": {
+              "total": 6,
+              "traced": 1,
+              "active": 2,
+              "review": 1,
+              "pending": 2,
+              "byState": {
+                "pending": 2,
+                "claimed": 2,
+                "reviewed": 1,
+                "stale": 1,
+                "conflict": 0,
+                "unmapped": 0
+              }
+            },
+            "billing": {
+              "total": 6,
+              "traced": 1,
+              "active": 1,
+              "blocked": 1,
+              "review": 1,
+              "pending": 2,
+              "byState": {
+                "pending": 2,
+                "claimed": 1,
+                "reviewed": 1,
+                "stale": 1,
+                "conflict": 0,
+                "unmapped": 1
+              }
+            }
+          }
+        },
+        {
+          "step": "Unmapped dispatch",
+          "byProduct": {
+            "dispatch": {
+              "total": 6,
+              "traced": 1,
+              "active": 1,
+              "blocked": 1,
+              "review": 1,
+              "pending": 2,
+              "byState": {
+                "pending": 2,
+                "claimed": 1,
+                "reviewed": 1,
+                "stale": 1,
+                "conflict": 0,
+                "unmapped": 1
+              }
+            },
+            "billing": {
+              "total": 6,
+              "traced": 3,
+              "review": 1,
+              "pending": 2,
+              "byState": {
+                "pending": 2,
+                "claimed": 0,
+                "reviewed": 3,
+                "stale": 1,
+                "conflict": 0,
+                "unmapped": 0
+              }
+            }
+          }
+        },
+        {
+          "step": "Submitted frontend",
+          "byProduct": {
+            "dispatch": {
+              "total": 6,
+              "traced": 3,
+              "review": 1,
+              "pending": 2,
+              "byState": {
+                "pending": 2,
+                "claimed": 0,
+                "reviewed": 3,
+                "stale": 1,
+                "conflict": 0,
+                "unmapped": 0
+              }
+            },
+            "billing": {
+              "total": 6,
+              "traced": 3,
+              "review": 1,
+              "pending": 2,
+              "byState": {
+                "pending": 2,
+                "claimed": 0,
+                "reviewed": 3,
+                "stale": 1,
+                "conflict": 0,
+                "unmapped": 0
+              }
+            }
+          }
+        },
+        {
+          "step": "Claimed tests",
+          "byProduct": {
+            "dispatch": {
+              "total": 6,
+              "traced": 3,
+              "active": 1,
+              "pending": 2,
+              "byState": {
+                "pending": 2,
+                "claimed": 1,
+                "reviewed": 3,
+                "stale": 0,
+                "conflict": 0,
+                "unmapped": 0
+              }
+            },
+            "billing": {
+              "total": 6,
+              "traced": 3,
+              "active": 1,
+              "pending": 2,
+              "byState": {
+                "pending": 2,
+                "claimed": 1,
+                "reviewed": 3,
+                "stale": 0,
+                "conflict": 0,
+                "unmapped": 0
+              }
+            }
+          }
+        },
+        {
+          "step": "Submitted tests",
+          "byProduct": {
+            "dispatch": {
+              "total": 6,
+              "traced": 4,
+              "pending": 2,
+              "byState": {
+                "pending": 2,
+                "claimed": 0,
+                "reviewed": 4,
+                "stale": 0,
+                "conflict": 0,
+                "unmapped": 0
+              }
+            },
+            "billing": {
+              "total": 6,
+              "traced": 4,
+              "pending": 2,
+              "byState": {
+                "pending": 2,
+                "claimed": 0,
+                "reviewed": 4,
+                "stale": 0,
+                "conflict": 0,
+                "unmapped": 0
+              }
+            }
+          }
+        },
+        {
+          "step": "Claimed documentation",
+          "byProduct": {
+            "dispatch": {
+              "total": 6,
+              "traced": 4,
+              "active": 1,
+              "pending": 1,
+              "byState": {
+                "pending": 1,
+                "claimed": 1,
+                "reviewed": 4,
+                "stale": 0,
+                "conflict": 0,
+                "unmapped": 0
+              }
+            },
+            "billing": {
+              "total": 6,
+              "traced": 4,
+              "active": 1,
+              "pending": 1,
+              "byState": {
+                "pending": 1,
+                "claimed": 1,
+                "reviewed": 4,
+                "stale": 0,
+                "conflict": 0,
+                "unmapped": 0
+              }
+            }
+          }
+        },
+        {
+          "step": "Submitted documentation",
+          "byProduct": {
+            "dispatch": {
+              "total": 6,
+              "traced": 5,
+              "pending": 1,
+              "byState": {
+                "pending": 1,
+                "claimed": 0,
+                "reviewed": 5,
+                "stale": 0,
+                "conflict": 0,
+                "unmapped": 0
+              }
+            },
+            "billing": {
+              "total": 6,
+              "traced": 5,
+              "pending": 1,
+              "byState": {
+                "pending": 1,
+                "claimed": 0,
+                "reviewed": 5,
+                "stale": 0,
+                "conflict": 0,
+                "unmapped": 0
+              }
+            }
+          }
+        },
+        {
+          "step": "Claimed provider",
+          "byProduct": {
+            "dispatch": {
+              "total": 6,
+              "traced": 5,
+              "active": 1,
+              "byState": {
+                "pending": 0,
+                "claimed": 1,
+                "reviewed": 5,
+                "stale": 0,
+                "conflict": 0,
+                "unmapped": 0
+              }
+            },
+            "billing": {
+              "total": 6,
+              "traced": 5,
+              "active": 1,
+              "byState": {
+                "pending": 0,
+                "claimed": 1,
+                "reviewed": 5,
+                "stale": 0,
+                "conflict": 0,
+                "unmapped": 0
+              }
+            }
+          }
+        },
+        {
+          "step": "Submitted provider",
+          "byProduct": {
+            "dispatch": {
+              "total": 6,
+              "traced": 6,
+              "byState": {
+                "pending": 0,
+                "claimed": 0,
+                "reviewed": 6,
+                "stale": 0,
+                "conflict": 0,
+                "unmapped": 0
+              }
+            },
+            "billing": {
+              "total": 6,
+              "traced": 6,
+              "byState": {
+                "pending": 0,
+                "claimed": 0,
+                "reviewed": 6,
+                "stale": 0,
+                "conflict": 0,
+                "unmapped": 0
+              }
+            }
+          }
+        },
+        {
+          "step": "Recheck operation digests",
+          "byProduct": {
+            "dispatch": {
+              "total": 6,
+              "review": 1,
+              "traced": 5,
+              "byState": {
+                "pending": 0,
+                "claimed": 0,
+                "reviewed": 5,
+                "stale": 1,
+                "conflict": 0,
+                "unmapped": 0
+              }
+            },
+            "billing": {
+              "total": 6,
+              "review": 1,
+              "traced": 5,
+              "byState": {
+                "pending": 0,
+                "claimed": 0,
+                "reviewed": 5,
+                "stale": 1,
+                "conflict": 0,
+                "unmapped": 0
+              }
+            }
+          }
+        },
+        {
+          "step": "Current after refresh",
+          "byProduct": {
+            "dispatch": {
+              "total": 6,
+              "traced": 6,
+              "byState": {
+                "pending": 0,
+                "claimed": 0,
+                "reviewed": 6,
+                "stale": 0,
+                "conflict": 0,
+                "unmapped": 0
+              }
+            },
+            "billing": {
+              "total": 6,
+              "traced": 6,
+              "byState": {
+                "pending": 0,
+                "claimed": 0,
+                "reviewed": 6,
+                "stale": 0,
+                "conflict": 0,
+                "unmapped": 0
+              }
+            }
+          }
+        }
+      ],
+      "sequentialMatch": true,
+      "evidence": "097bc8ecb6b6a382a59d5a1b4e155b9e8376b0f4d0eee02577a49bff58ffe99b",
+      "verified": {
+        "dispatch": 6,
+        "billing": 6
+      }
+    }
+  },
+  "control": {
+    "fingerprint": "01d34166c0ac77e1fdab582bdf76cea700c3510847f7d85e7e3c97a74e844499",
+    "observations": [
+      {
+        "id": "test:delivery#recipient",
+        "status": "passed"
+      },
+      {
+        "id": "test:worker#result",
+        "status": "passed"
+      },
+      {
+        "id": "test:valid#result",
+        "status": "passed"
+      },
+      {
+        "id": "test:disabled#result",
+        "status": "passed"
+      },
+      {
+        "id": "test:duplicate#result",
+        "status": "passed"
+      },
+      {
+        "id": "test:billing#result",
+        "status": "passed"
+      },
+      {
+        "id": "test:warning#result",
+        "status": "passed"
+      }
+    ]
+  },
+  "placement": {
+    "missing": "none",
+    "valid": "site",
+    "duplicate": "duplicate",
+    "disabled": "disabled",
+    "mapRequests": 1,
+    "portalRequests": 0
+  },
+  "guides": {
+    "product": "dispatch",
+    "contexts": 3,
+    "guides": [
+      {
+        "audience": "Stakeholders",
+        "blocks": 6,
+        "textBytes": 656
+      },
+      {
+        "audience": "Developers",
+        "blocks": 7,
+        "textBytes": 821
+      },
+      {
+        "audience": "QA",
+        "blocks": 7,
+        "textBytes": 763
+      }
+    ],
+    "currentCriteria": 1,
+    "customerBytes": 216,
+    "denials": 14,
+    "unsafeRejected": 9,
+    "externalRequests": 0,
+    "pageErrors": 0,
+    "internalSearches": 3,
+    "hiddenSearches": 10,
+    "storageChecked": 3,
+    "previewMatchedReader": true,
+    "cancelPreservedDraft": true,
+    "invalidDiagramRecovered": true,
+    "withdrawalBlockedDownload": true,
+    "unchangedSourceRecords": 3,
+    "elapsedMs": 7505
+  },
+  "workflows": {
+    "scope": "fieldwork/example/dispatch",
+    "xlsx": "ced162c696d4ad906747818aa922c7820a7f1a84d60e38eea81474788f1e9498",
+    "automated": true,
+    "roles": [
+      "owner",
+      "reader",
+      "agent",
+      "customer"
+    ],
+    "requests": {
+      "owner": 156,
+      "reader": 62,
+      "agent": 17,
+      "customer": 7
+    },
+    "workflow": {
+      "WB-01": {
+        "role": "start",
+        "source": [
+          {
+            "row": 2,
+            "digest": "7235d1391bdffd651342400b1cfa8f358bbf538f828b3c54b9d08d357c377f3a"
+          }
+        ],
+        "id": "start:wb1eccd3b7a5-orientation",
+        "action": "Edit the startup guidance and check product boundaries",
+        "owner": {
+          "version": 2,
+          "digest": "47d89b5168868977cc2b663b36d67a13e06af360f6e74c990c03ed1b3c5dfa14"
+        },
+        "reader": {
+          "version": 2,
+          "digest": "47d89b5168868977cc2b663b36d67a13e06af360f6e74c990c03ed1b3c5dfa14",
+          "rendered": "a58a1fec67f0e98f2a48acd28b0ad10ed0b6079e116368e9a7301611ef09f31f"
+        }
+      },
+      "WB-02": {
+        "role": "feature",
+        "source": [
+          {
+            "row": 2,
+            "digest": "b9abffa5dd8c89710976fdfab5bd770627ae8c39f773765273236b4ff4d005a5"
+          }
+        ],
+        "id": "feature:wb1eccd3b7a5-visits",
+        "action": "Filter an edited feature by area and recompute its rule totals",
+        "owner": {
+          "version": 2,
+          "digest": "3bb606b96f504ef4917a0b1b5cc96ee189618590c888fe7910f8c60d7727c1e8"
+        },
+        "reader": {
+          "version": 2,
+          "digest": "3bb606b96f504ef4917a0b1b5cc96ee189618590c888fe7910f8c60d7727c1e8",
+          "rendered": "e191d64ed54ece0a5ab6799e17be2742b41aaa40c1631f48b35c60536d85ba1d"
+        },
+        "businessRules": 1,
+        "architectureRules": 1
+      },
+      "WB-03": {
+        "role": "business-rule",
+        "source": [
+          {
+            "row": 4,
+            "digest": "63273ab96510a62a7e1b8410c52e8a6978f4fa87dca59aca5a69e5b1f7952b83"
+          }
+        ],
+        "id": "business-rule:wb1eccd3b7a5-contact",
+        "action": "Reject a proposal, review new wording and restore the original",
+        "owner": {
+          "version": 3,
+          "digest": "5a30cf4e4ba6f23c4ca19c021c1f3c043cf9cb70bc817c8b89fe6d55338e4551"
+        },
+        "reader": {
+          "version": 3,
+          "digest": "5a30cf4e4ba6f23c4ca19c021c1f3c043cf9cb70bc817c8b89fe6d55338e4551",
+          "rendered": "aaf6cd0af2e12af85884c2d48a6a3379c659a830e0c9b19ed1828982f259aa60"
+        },
+        "priorReaderCapture": "4d94a7e36e94b5861862d18a3774fc807a7923529d3f9b0d1367519fc694c0ee",
+        "wordingDigest": "faa5ee9d5fb83dfbceb3c634c682680b62a0daea6081bed31c7eee841c34b654"
+      },
+      "WB-04": {
+        "role": "architecture-rule",
+        "source": [
+          {
+            "row": 2,
+            "digest": "dc8678c3dd41a489a9eacbc78908044d9e1c84e8d33e1b922a044ecd84ffa4b1"
+          }
+        ],
+        "id": "architecture-rule:wb1eccd3b7a5-delivery",
+        "action": "Check the separate architecture rule and its unrun assertion",
+        "owner": {
+          "version": 1,
+          "digest": "585380885037ac05ef3fbc3334c474ebf9d3326c6a6a8e45ddc2007337d79581"
+        },
+        "reader": {
+          "version": 1,
+          "digest": "585380885037ac05ef3fbc3334c474ebf9d3326c6a6a8e45ddc2007337d79581",
+          "rendered": "a8a1897220349e6420a6a89f5ba0632a2b252d680aafc9db8dc1045b296bca1c"
+        },
+        "evidence": "not run",
+        "wordingDigest": "b9900075a63fbc266c2d905ce69625051fdfe74a8e30bcb06189d44a5a9e3c92"
+      },
+      "WB-05": {
+        "role": "todo",
+        "source": [
+          {
+            "row": 2,
+            "digest": "4ffe3f5e3faeb42400af2d8967e04ce020b765ce35018b5b4d1deed5375a0a78"
+          }
+        ],
+        "id": "todo:wb1eccd3b7a5-verify",
+        "action": "Reject incomplete resolution, then answer and verify a question in the portal",
+        "owner": {
+          "version": 2,
+          "digest": "8030755928a3131f89ef4cad1f22b9d6f8fd852d21a686e8cd3bbcd54659c29e"
+        },
+        "reader": {
+          "version": 2,
+          "digest": "8030755928a3131f89ef4cad1f22b9d6f8fd852d21a686e8cd3bbcd54659c29e",
+          "rendered": "983a5c8a4657c6f566d891aa06d2cf13fddfe001685325bb46cc2ef70baa0e79"
+        }
+      },
+      "WB-06": {
+        "role": "idea",
+        "source": [
+          {
+            "row": 2,
+            "digest": "d772934ae00fd3cf810f77742126bcc04d70c496e53c4c8ed0dfe5a84ca8e6bd"
+          }
+        ],
+        "id": "idea:wb1eccd3b7a5-reminder",
+        "action": "Unpark and promote once, checking the reverse link and effort history",
+        "owner": {
+          "version": 3,
+          "digest": "31f7279e5bfccb0dd0570e612340ebb25576de948a46fb11c70d8193dee6e5bf"
+        },
+        "reader": {
+          "version": 3,
+          "digest": "31f7279e5bfccb0dd0570e612340ebb25576de948a46fb11c70d8193dee6e5bf",
+          "rendered": "d2e14f1a07e6d4af3c38c67845a0b21f918e9f9985b5ce03858bdbe41df3bb20"
+        }
+      },
+      "WB-07": {
+        "role": "gap",
+        "source": [
+          {
+            "row": 2,
+            "digest": "a9b8cab9128102a5c3f55174d14345e7c3332b24d42304f8fa4d0799b845813a"
+          }
+        ],
+        "id": "gap:wb1eccd3b7a5-missing-address",
+        "action": "Close the linked bug and keep the unverified gap open",
+        "owner": {
+          "version": 5,
+          "digest": "c1ebbe0750175d35d7a70cd49829b00a1d89180957e3fc33151ed78c424fc47d"
+        },
+        "reader": {
+          "version": 5,
+          "digest": "c1ebbe0750175d35d7a70cd49829b00a1d89180957e3fc33151ed78c424fc47d",
+          "rendered": "7278c9d98d7fb36c25efe8c823864189aa1ba484dd5aa5a2525691621ee2e963"
+        }
+      },
+      "WB-08": {
+        "role": "tag",
+        "source": [
+          {
+            "row": 2,
+            "digest": "7afec289caf78db910e81e9e87c5f647223681edbcc174b9b76ab0793515e1f5"
+          }
+        ],
+        "id": "tag:wb1eccd3b7a5-dispatch",
+        "action": "Rename a linked term, reject a stale edit and restore its title",
+        "owner": {
+          "version": 5,
+          "digest": "08d126426db00b4211737da92b5ad305e631489fe3c84ee2071c7cb1ac74be93"
+        },
+        "reader": {
+          "version": 5,
+          "digest": "08d126426db00b4211737da92b5ad305e631489fe3c84ee2071c7cb1ac74be93",
+          "rendered": "9e7c6b07946909dfbeab9f9588ee89279cc7ee0939ff26d7c8c8acf74146c861"
+        }
+      },
+      "WB-09": {
+        "role": "note",
+        "source": [
+          {
+            "row": 2,
+            "digest": "4510fa99644181d786fc727a1dbb4cf6fe35daf404f2e5259327110dee628e55"
+          }
+        ],
+        "id": "note:wb1eccd3b7a5-contact-policy",
+        "action": "Recover stale evidence and reject an eighth direct note",
+        "owner": {
+          "version": 3,
+          "digest": "e7c1064a3ab0e2109dd811df25c4262fc473d47b871f65a51d275d3d2bd36e71"
+        },
+        "reader": {
+          "version": 3,
+          "digest": "e7c1064a3ab0e2109dd811df25c4262fc473d47b871f65a51d275d3d2bd36e71",
+          "rendered": "15bae40dae6462bd3681cf2b159e15f2c16ec66f4fd1bdd0a4c9364c6f068c17"
+        },
+        "direct": 7,
+        "inherited": 1
+      },
+      "WB-10": {
+        "role": "work",
+        "source": [
+          {
+            "row": 2,
+            "digest": "dca6864633e409ad08d1a9e7b40b8344eb53308c6bc1cad21c660d9fab06f690"
+          },
+          {
+            "row": 4,
+            "digest": "bb044f41b9451ded5384562da1767a12888f92f08cdb8046b661f620f5f05d62"
+          }
+        ],
+        "id": "work:wb1eccd3b7a5-review",
+        "action": "Return to the second ordered checkpoint under one parent ID",
+        "owner": {
+          "version": 9,
+          "digest": "136a71780b3272ef69b9ddc7f6e8a0459cda55d5b795184a0c1286fd155d0e96"
+        },
+        "reader": {
+          "version": 9,
+          "digest": "136a71780b3272ef69b9ddc7f6e8a0459cda55d5b795184a0c1286fd155d0e96",
+          "rendered": "0824837c513a15134f0eb2b650e2dca67bd3041aa02e2a4a41dea27ca402f4f4"
+        },
+        "steps": 2
+      },
+      "WB-11": {
+        "role": "design",
+        "source": [
+          {
+            "row": 2,
+            "digest": "2c95beba929ecf0b83eff3da7641c28f6590f407156441f98cfd816c8ccf10ec"
+          }
+        ],
+        "id": "design:wb1eccd3b7a5-visit",
+        "action": "Read the edited internal draft, preserving feedback and blocking publication",
+        "owner": {
+          "version": 5,
+          "digest": "d6e03a19ef9097ce12fde3193d19603766d69cef5c0c98050458cd78907bc736"
+        },
+        "reader": {
+          "version": 5,
+          "digest": "d6e03a19ef9097ce12fde3193d19603766d69cef5c0c98050458cd78907bc736",
+          "rendered": "7297ef6963ce8dab9790dbb19361b6dd448b1abd545ecafb6103760639da4a8f"
+        }
+      },
+      "WB-12": {
+        "role": "agent-rule",
+        "source": [
+          {
+            "row": 2,
+            "digest": "c57b60591d2f74632976eb7c88f137dce8c52d210f4d54a3abb54fd124611bef"
+          }
+        ],
+        "id": "agent-rule:wb1eccd3b7a5-1",
+        "action": "Exclude draft instructions and check the exact trigger and product",
+        "owner": {
+          "version": 2,
+          "digest": "f60f69ee54360b9d2bebb57f154dc0a89afd579768a71eb118a2b4a83f32c5c1"
+        },
+        "reader": {
+          "version": 2,
+          "digest": "f60f69ee54360b9d2bebb57f154dc0a89afd579768a71eb118a2b4a83f32c5c1",
+          "rendered": "854e56fc3065b63c2bae5984d9afbd5c56f0c632f6a0c6f43b6a4b2944e7c07e"
+        },
+        "ordinal": 1
+      },
+      "WB-13": {
+        "role": "lists",
+        "source": [
+          {
+            "row": 2,
+            "digest": "02cb1fa01842ad8d3b005b284377a09c18f1474de22eafd2de29c3d67cacb6b1"
+          },
+          {
+            "row": 3,
+            "digest": "0eca2ba358d7411ffedc2ef609f7a0fbcc3c8276f85a09f0ea4ce54336c66fb8"
+          }
+        ],
+        "id": "work:wb1eccd3b7a5-followup",
+        "action": "Compare live picker sets, add a work ID and reject an unresolved reference",
+        "owner": {
+          "version": 2,
+          "digest": "28e905baebe78e4db03dd5b52f5d86c22b337ffb11a7bbd169b28868094c26da"
+        },
+        "reader": {
+          "version": 2,
+          "digest": "28e905baebe78e4db03dd5b52f5d86c22b337ffb11a7bbd169b28868094c26da",
+          "rendered": "6ecbdf0c56aa566b58f644f0ec44cceb199e89f2956b3a16d681115232066dfb"
+        },
+        "sizes": {
+          "business-rule": 2,
+          "architecture-rule": 1,
+          "todo": 4,
+          "work": 2
+        }
+      },
+      "WB-14": {
+        "role": "job",
+        "source": [
+          {
+            "row": 2,
+            "digest": "26c9d8aacf740d0676dad71c1f4d9df185c17386fa14b4f10eb255335619a38e"
+          }
+        ],
+        "id": "job:wb1eccd3b7a5-delivery-audit",
+        "action": "Check disabled schedule intent and absence of provider observations",
+        "owner": {
+          "version": 2,
+          "digest": "e46a2ca77b21dec1cf328692d0b57c20bf895954f66207775eb2c6a37a3683c5"
+        },
+        "reader": {
+          "version": 2,
+          "digest": "e46a2ca77b21dec1cf328692d0b57c20bf895954f66207775eb2c6a37a3683c5",
+          "rendered": "9c12bbb5df9edcde867c9e49040624b888f68a5cfa64413249bc948f822f9809"
+        }
+      }
+    },
+    "ids": [
+      "start:wb1eccd3b7a5-orientation",
+      "feature:wb1eccd3b7a5-visits",
+      "business-rule:wb1eccd3b7a5-contact",
+      "architecture-rule:wb1eccd3b7a5-delivery",
+      "todo:wb1eccd3b7a5-verify",
+      "idea:wb1eccd3b7a5-reminder",
+      "gap:wb1eccd3b7a5-missing-address",
+      "tag:wb1eccd3b7a5-dispatch",
+      "note:wb1eccd3b7a5-contact-policy",
+      "work:wb1eccd3b7a5-review",
+      "design:wb1eccd3b7a5-visit",
+      "agent-rule:wb1eccd3b7a5-1",
+      "work:wb1eccd3b7a5-followup",
+      "job:wb1eccd3b7a5-delivery-audit"
+    ],
+    "idVersions": {
+      "start:wb1eccd3b7a5-orientation": 2,
+      "feature:wb1eccd3b7a5-visits": 3,
+      "business-rule:wb1eccd3b7a5-contact": 3,
+      "architecture-rule:wb1eccd3b7a5-delivery": 1,
+      "todo:wb1eccd3b7a5-verify": 2,
+      "idea:wb1eccd3b7a5-reminder": 3,
+      "gap:wb1eccd3b7a5-missing-address": 5,
+      "tag:wb1eccd3b7a5-dispatch": 5,
+      "note:wb1eccd3b7a5-contact-policy": 3,
+      "work:wb1eccd3b7a5-review": 9,
+      "design:wb1eccd3b7a5-visit": 5,
+      "agent-rule:wb1eccd3b7a5-1": 2,
+      "work:wb1eccd3b7a5-followup": 2,
+      "job:wb1eccd3b7a5-delivery-audit": 2
+    },
+    "sourceOnly": {
+      "scope": "fieldwork/example/billing",
+      "role": "agent",
+      "capture": "46216f68b7d2c8bc23d564091c2247eebee990749bcd72d286efed273a012692",
+      "sharedPath": "packages/notifications/Features/Delivery/policy.mjs",
+      "branches": 3,
+      "criteria": 1,
+      "unchanged": true
+    },
+    "created": 24,
+    "changes": 34,
+    "reviews": 30,
+    "denied": 5,
+    "invalid": 3,
+    "conflicts": 4,
+    "readerLinks": 15,
+    "pageErrors": 0,
+    "externalRequests": 0,
+    "originalRecordsUnchanged": 20,
+    "elapsedMs": 9048,
+    "limits": [
+      "Role credentials are automated. No human sign-off or cutover.",
+      "The fixture exercises prefixed records. The workbook stays authoritative.",
+      "Work checkpoints are text under one work ID. Tags are linked records. No vocabulary enforcement is inferred.",
+      "The schedule remains disabled. No external provider or job was contacted."
+    ]
+  },
+  "workflowRestore": {
+    "scope": {
+      "repo": "fieldwork",
+      "worktree": "example",
+      "product": "dispatch"
+    },
+    "savedCapture": "45dd53ffd9712e425ee8cf8617cac07525faad13e8394d0efd56f77f6342eb3c",
+    "handbookDigest": "1b32ed74c180334b2dca3a1d9ed50a622a67b6273edfe0ce497a0d72a3888edb",
+    "restoredReaderLinks": 14,
+    "recordDigests": "8afa73351a048887afc2a368809a1e902114ecb7b65ca09bb97b3949228eacd3",
+    "emptyDestination": true
+  },
+  "faultyBuild": "88adf85a49c0533bff8fdbf7bfae283967d3223ea5a1b3c6721c7fc8b4cd8cea",
+  "before": {
+    "missing": "billing",
+    "valid": "site",
+    "duplicate": "duplicate",
+    "disabled": "disabled",
+    "mapRequests": 1,
+    "portalRequests": 0
+  },
+  "incident": {
+    "fingerprint": "2442522a7f4f673195190f76ec40e485e09aead50105de5bc2add9dc063c7e71",
+    "observations": [
+      {
+        "id": "test:delivery#recipient",
+        "status": "passed"
+      },
+      {
+        "id": "test:worker#result",
+        "status": "failed"
+      },
+      {
+        "id": "test:valid#result",
+        "status": "passed"
+      },
+      {
+        "id": "test:disabled#result",
+        "status": "passed"
+      },
+      {
+        "id": "test:duplicate#result",
+        "status": "passed"
+      },
+      {
+        "id": "test:billing#result",
+        "status": "passed"
+      },
+      {
+        "id": "test:warning#result",
+        "status": "passed"
+      }
+    ]
+  },
+  "inbox": {
+    "version": 1,
+    "events": 1,
+    "state": "reported",
+    "outcomes": 7,
+    "failed": 1,
+    "unverified": 1,
+    "inboxMs": 891,
+    "placementMs": 1115,
+    "sourceCount": 4,
+    "paths": [
+      {
+        "target": "operation:save-visit",
+        "roundTripMs": 134
+      },
+      {
+        "target": "feature:visits",
+        "roundTripMs": 121
+      },
+      {
+        "target": "business-rule:contact",
+        "roundTripMs": 127
+      },
+      {
+        "target": "todo:recipient",
+        "roundTripMs": 132
+      },
+      {
+        "target": "test:delivery",
+        "roundTripMs": 134
+      },
+      {
+        "target": "test:worker",
+        "roundTripMs": 133
+      }
+    ],
+    "roles": [
+      "owner",
+      "reporter"
+    ],
+    "supportDraftChecked": true,
+    "unchanged": true,
+    "elapsedMs": 3012
+  },
+  "restore": {
+    "exactJournal": true,
+    "emptyDestination": true,
+    "reporterReentry": true,
+    "readerReentry": true
+  },
+  "incidentBrief": {
+    "paths": [
+      "apps/dispatch/Features/Visits/api/worker.mjs",
+      "apps/dispatch/Features/Visits/tests/worker.test.mjs"
+    ],
+    "counterexample": "test:billing",
+    "checks": 6,
+    "bytes": 2357
+  },
+  "failedMerge": {
+    "revision": "b5e16f1a18d9e3e2f6b195cd15620f1fa4c20cf97e89209c18aead83de26ccf9",
+    "patch": "c596be139f5f323073b532bb3b5fa9288632377b5eb631cd0775974ef016e4f9",
+    "base": "Working tree 94e0fa31bd3da33da82858be1c1066b1c15133c8d547e9e44159320979e57bfc",
+    "brief": "bbd655cc606d83305e989cc265300e9a8e6d110ecbd595c220a7140b35a489f3",
+    "suite": "fed8c0b215ada092a0224d0ce8cbd512233b54792aafaf5940a993eed9c6e8f7",
+    "candidate": "2923dbf89a5c770c409a174e0dd549cc0a23eaa01c188acaeef401d662aae5df",
+    "replayProof": "ea57b818d878bf32fcf5f34eda8c41fbd8555adcfed90f9d2cc8e09d0750ec75",
+    "mergedProof": "285d2b46bd53313944d5cac0459461d30d0a559887558b4025680f31bf6b58b2",
+    "replay": [
+      {
+        "id": "test:delivery#recipient",
+        "actual": "missing-contact",
+        "assertion": "Equal to missing-contact",
+        "status": "passed",
+        "duration_ms": 1
+      },
+      {
+        "id": "test:worker#result",
+        "actual": "none",
+        "assertion": "Equal to none",
+        "status": "passed",
+        "duration_ms": 1
+      },
+      {
+        "id": "test:valid#result",
+        "actual": "site",
+        "assertion": "Equal to site",
+        "status": "passed",
+        "duration_ms": 1
+      },
+      {
+        "id": "test:disabled#result",
+        "actual": "disabled",
+        "assertion": "Equal to disabled",
+        "status": "passed",
+        "duration_ms": 1
+      },
+      {
+        "id": "test:duplicate#result",
+        "actual": "duplicate",
+        "assertion": "Equal to duplicate",
+        "status": "passed",
+        "duration_ms": 1
+      },
+      {
+        "id": "test:billing#result",
+        "actual": "queued",
+        "assertion": "Equal to queued",
+        "status": "passed",
+        "duration_ms": 1
+      }
+    ],
+    "postMerge": [
+      {
+        "id": "test:delivery#recipient",
+        "actual": "missing-contact",
+        "assertion": "Equal to missing-contact",
+        "status": "passed",
+        "duration_ms": 1
+      },
+      {
+        "id": "test:worker#result",
+        "actual": "billing",
+        "assertion": "Equal to none",
+        "status": "failed",
+        "duration_ms": 1
+      },
+      {
+        "id": "test:valid#result",
+        "actual": "site",
+        "assertion": "Equal to site",
+        "status": "passed",
+        "duration_ms": 1
+      },
+      {
+        "id": "test:disabled#result",
+        "actual": "disabled",
+        "assertion": "Equal to disabled",
+        "status": "passed",
+        "duration_ms": 1
+      },
+      {
+        "id": "test:duplicate#result",
+        "actual": "duplicate",
+        "assertion": "Equal to duplicate",
+        "status": "passed",
+        "duration_ms": 1
+      },
+      {
+        "id": "test:billing#result",
+        "actual": "queued",
+        "assertion": "Equal to queued",
+        "status": "passed",
+        "duration_ms": 1
+      }
+    ]
+  },
+  "deployed": {
+    "missing": "none",
+    "valid": "site",
+    "duplicate": "duplicate",
+    "disabled": "disabled",
+    "mapRequests": 1,
+    "portalRequests": 0
+  },
+  "reporterVerifiedInBrowser": true,
+  "acceptedViews": {
+    "state": "accepted",
+    "observedReleases": [
+      "post-merge",
+      "accept"
+    ],
+    "reconciled": 10,
+    "unaffected": 4,
+    "priorFailure": "8241",
+    "staleNote": true,
+    "timeoutGapPreserved": true,
+    "checked": [
+      "work",
+      "guide",
+      "test",
+      "usage",
+      "search",
+      "diagram",
+      "history",
+      "reply",
+      "inbox"
+    ],
+    "elapsedMs": 1176
+  },
+  "rollback": {
+    "missing": "billing",
+    "valid": "site",
+    "duplicate": "duplicate",
+    "disabled": "disabled",
+    "mapRequests": 1,
+    "portalRequests": 0
+  },
+  "reopenedViews": {
+    "state": "reopened",
+    "observedReleases": [
+      "post-merge",
+      "accept",
+      "rollback"
+    ],
+    "reconciled": 10,
+    "unaffected": 4,
+    "priorFailure": "8241",
+    "staleNote": true,
+    "timeoutGapPreserved": true,
+    "checked": [
+      "work",
+      "guide",
+      "test",
+      "usage",
+      "search",
+      "diagram",
+      "history",
+      "reply",
+      "inbox"
+    ],
+    "elapsedMs": 1223
+  },
+  "release": {
+    "revision": "bb8f2d067edc58d40ec210a4f5c9aada87662102aad2f5f06d690ac82c1639fc",
+    "patch": "c596be139f5f323073b532bb3b5fa9288632377b5eb631cd0775974ef016e4f9",
+    "base": "Working tree 94e0fa31bd3da33da82858be1c1066b1c15133c8d547e9e44159320979e57bfc",
+    "brief": "92f8b99a619f311a929b377af5ab2e0518047fa229c9482c8ec31d27fcc49c45",
+    "suite": "fed8c0b215ada092a0224d0ce8cbd512233b54792aafaf5940a993eed9c6e8f7",
+    "candidate": "e77b5dd7cde5e1ff06441539c925b78a3dca84b1271af2feca2904d49ba02256",
+    "replayProof": "c887f33fd6dcba43b09d6dd33a9dd78a331f25b84d5c47938c70668009ce6d8e",
+    "mergedProof": "31d37158ce7f6614088eae81b7b0f193a8b295c36b670504c061413c51dcb464",
+    "replay": [
+      {
+        "id": "test:delivery#recipient",
+        "actual": "missing-contact",
+        "assertion": "Equal to missing-contact",
+        "status": "passed",
+        "duration_ms": 1
+      },
+      {
+        "id": "test:worker#result",
+        "actual": "none",
+        "assertion": "Equal to none",
+        "status": "passed",
+        "duration_ms": 1
+      },
+      {
+        "id": "test:valid#result",
+        "actual": "site",
+        "assertion": "Equal to site",
+        "status": "passed",
+        "duration_ms": 1
+      },
+      {
+        "id": "test:disabled#result",
+        "actual": "disabled",
+        "assertion": "Equal to disabled",
+        "status": "passed",
+        "duration_ms": 1
+      },
+      {
+        "id": "test:duplicate#result",
+        "actual": "duplicate",
+        "assertion": "Equal to duplicate",
+        "status": "passed",
+        "duration_ms": 1
+      },
+      {
+        "id": "test:billing#result",
+        "actual": "queued",
+        "assertion": "Equal to queued",
+        "status": "passed",
+        "duration_ms": 1
+      }
+    ],
+    "postMerge": [
+      {
+        "id": "test:delivery#recipient",
+        "actual": "missing-contact",
+        "assertion": "Equal to missing-contact",
+        "status": "passed",
+        "duration_ms": 1
+      },
+      {
+        "id": "test:worker#result",
+        "actual": "none",
+        "assertion": "Equal to none",
+        "status": "passed",
+        "duration_ms": 1
+      },
+      {
+        "id": "test:valid#result",
+        "actual": "site",
+        "assertion": "Equal to site",
+        "status": "passed",
+        "duration_ms": 1
+      },
+      {
+        "id": "test:disabled#result",
+        "actual": "disabled",
+        "assertion": "Equal to disabled",
+        "status": "passed",
+        "duration_ms": 1
+      },
+      {
+        "id": "test:duplicate#result",
+        "actual": "duplicate",
+        "assertion": "Equal to duplicate",
+        "status": "passed",
+        "duration_ms": 1
+      },
+      {
+        "id": "test:billing#result",
+        "actual": "queued",
+        "assertion": "Equal to queued",
+        "status": "passed",
+        "duration_ms": 1
+      }
+    ],
+    "effects": [
+      "document:dispatch",
+      "feature:visits",
+      "note:clock",
+      "test:billing",
+      "test:delivery",
+      "test:disabled",
+      "test:duplicate",
+      "test:valid",
+      "test:worker",
+      "todo:recipient"
+    ],
+    "unchanged": [
+      "note:separate",
+      "test:warning",
+      "component:delivery",
+      "decision:recipient"
+    ],
+    "work": "Open",
+    "attempts": 2
+  },
+  "logSentinelsAbsent": true,
+  "finished": "2026-12-14T05:00:57.199Z"
+}

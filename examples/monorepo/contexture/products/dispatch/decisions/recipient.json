@@ -1,0 +1,55 @@
+{
+  "id": "decision:recipient",
+  "kind": "decision",
+  "key": "recipient",
+  "title": "Keep recipients separate",
+  "summary": "Use the site for visits. Use the verified billing contact for receipts.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:visits",
+    "business-rule:contact",
+    "operation:save-visit"
+  ],
+  "fields": {
+    "Title": "Keep recipients separate",
+    "Description": "Use the site for visits. Use the verified billing contact for receipts.",
+    "Related records": "feature:visits\nbusiness-rule:contact\noperation:save-visit",
+    "Status": "Accepted"
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": [],
+  "evidence": [
+    {
+      "path": "apps/dispatch/Features/Visits/ui/index.html",
+      "sha256": "56b91fb6a56f59063c6838db0f04a686a383bdd8ad577ad346e81bd2490055b2",
+      "role": "Save visit",
+      "line": 1
+    },
+    {
+      "path": "apps/dispatch/Features/Visits/api/save.mjs",
+      "sha256": "0327624171b365d10c5b60e639db293a6b72f8251a0d23f1ad5225c5f424de67",
+      "role": "Dispatch API",
+      "line": 1
+    },
+    {
+      "path": "packages/notifications/Features/Delivery/policy.mjs",
+      "sha256": "1b391137b769606cb61cc17082510efa3107456f43bbb793363b6ce4bc145ca0",
+      "role": "Shared delivery policy",
+      "line": 1
+    },
+    {
+      "path": "apps/dispatch/Features/Visits/api/worker.mjs",
+      "sha256": "2b7bddf1f7ace9ecd348b204aa920a3cb21532679e0f37c63ba9612c4791c517",
+      "role": "Visit confirmation worker",
+      "line": 5
+    }
+  ]
+}

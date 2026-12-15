@@ -1,0 +1,39 @@
+{
+  "id": "test:worker",
+  "kind": "test",
+  "key": "worker",
+  "title": "Missing site contact",
+  "summary": "none",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:visits",
+    "business-rule:contact",
+    "operation:save-visit"
+  ],
+  "fields": {
+    "Title": "Missing site contact",
+    "Description": "none",
+    "Related records": "feature:visits\nbusiness-rule:contact\noperation:save-visit",
+    "Given": "Missing site contact",
+    "When": "Save visit",
+    "Criteria": "[{\"key\":\"result\",\"level\":\"Integration\",\"then\":\"none\",\"setup\":\"Synthetic order 042\",\"path\":\"apps/dispatch/Features/Visits/tests/worker.test.mjs\",\"line\":9,\"end\":9,\"assertion\":\"assert.equal(consumeVisit(event, seen), 'none');\"}]"
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": [],
+  "evidence": [
+    {
+      "role": "Missing site contact",
+      "path": "apps/dispatch/Features/Visits/tests/worker.test.mjs",
+      "line": 9,
+      "sha256": "c797e33c74af20e3c6391884e7e1199c525f2828841b6bc04363a222fd0e43fe"
+    }
+  ]
+}

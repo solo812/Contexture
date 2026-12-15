@@ -1,0 +1,18 @@
+{
+  "format": "contexture/1",
+  "repo": "fieldwork",
+  "products": [
+    "dispatch",
+    "billing"
+  ],
+  "roots": {
+    "dispatch": [
+      "apps/dispatch",
+      "packages/notifications"
+    ],
+    "billing": [
+      "apps/billing",
+      "packages/notifications"
+    ]
+  }
+}

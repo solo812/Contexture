@@ -1,0 +1,4 @@
+interface:
+  display_name: "Deliver a Contexture redesign phase"
+  short_description: "Build or review a Contexture redesign phase"
+  default_prompt: "Use $contexture:deliver-redesign to implement the next ready phase from contexture_redesign.md in the Contexture software checkout."

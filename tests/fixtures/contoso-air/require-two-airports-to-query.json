@@ -1,0 +1,10 @@
+{
+  "kind": "business-rule",
+  "key": "require-two-airports-to-query",
+  "title": "Flight results require two airport codes before requesting itineraries",
+  "summary": "The results screen calls the flight search API when both departure and arrival codes are set. This is a client-side gate. The sample's Express handler passes its JSON body as received to the service.",
+  "evidence": [
+    {"path": "frontend/src/components/SearchResults.jsx", "anchor": "SearchResults", "line": 46},
+    {"path": "backend/src/routes/flightRoutes.js", "line": 11}
+  ]
+}

@@ -1,0 +1,45 @@
+services:
+  contexture:
+    build:
+      context: ..
+      dockerfile: docker/Dockerfile
+    image: contexture-local:0.2.0
+    labels:
+      com.contexture.worktree: ${CONTEXTURE_WORKTREE:?choose a host checkout}
+    environment:
+      CONTEXTURE_DATA_DIR: /handbook
+      CONTEXTURE_STATE_DIR: /state
+      CONTEXTURE_WORKTREE: ${CONTEXTURE_WORKTREE:?run contexture.rebuild.sh}
+      CONTEXTURE_CONTAINER: "1"
+      CONTEXTURE_LOCAL_HANDBOOK_SCOPE: ${CONTEXTURE_LOCAL_HANDBOOK_SCOPE:-}
+      CONTEXTURE_VICTORIALOGS_URL: ${CONTEXTURE_VICTORIALOGS_URL:-}
+      CONTEXTURE_TELEMETRY_SCOPE: ${CONTEXTURE_TELEMETRY_SCOPE:-}
+      CONTEXTURE_CUSTOMER_SCOPE: ${CONTEXTURE_CUSTOMER_SCOPE:-}
+      CONTEXTURE_CUSTOMER_TOKEN: ${CONTEXTURE_CUSTOMER_TOKEN:-}
+      CONTEXTURE_PREVIEW_SCOPE: ${CONTEXTURE_PREVIEW_SCOPE:-}
+      CONTEXTURE_CASE_SCOPE: ${CONTEXTURE_CASE_SCOPE:-}
+      CONTEXTURE_READER_TOKEN: ${CONTEXTURE_READER_TOKEN:-}
+      CONTEXTURE_REPORTER_TOKEN: ${CONTEXTURE_REPORTER_TOKEN:-}
+      CONTEXTURE_CASE_REPORTING: ${CONTEXTURE_CASE_REPORTING:-}
+      CONTEXTURE_RUNNER_TOKEN: ${CONTEXTURE_RUNNER_TOKEN:-}
+      CONTEXTURE_ENGINEERING_TOKEN: ${CONTEXTURE_ENGINEERING_TOKEN:-}
+      CONTEXTURE_QA_TOKEN: ${CONTEXTURE_QA_TOKEN:-}
+      CONTEXTURE_RELEASE_TOKEN: ${CONTEXTURE_RELEASE_TOKEN:-}
+      CONTEXTURE_TASK_SCOPE: ${CONTEXTURE_TASK_SCOPE:-}
+      CONTEXTURE_TASK_PROFILES: ${CONTEXTURE_TASK_PROFILES:-}
+      CONTEXTURE_OPENAI_API_KEY: ${CONTEXTURE_OPENAI_API_KEY:-}
+      CONTEXTURE_ANTHROPIC_API_KEY: ${CONTEXTURE_ANTHROPIC_API_KEY:-}
+    volumes:
+      - type: bind
+        source: ${CONTEXTURE_DATA_DIR:?set handbook directory}
+        target: /handbook
+        bind:
+          create_host_path: false
+      - type: bind
+        source: ${CONTEXTURE_STATE_DIR:?set private state directory}
+        target: /state
+        bind:
+          create_host_path: false
+    user: "${CONTEXTURE_UID:-65532}:${CONTEXTURE_GID:-65532}"
+    ports:
+      - "127.0.0.1:${CONTEXTURE_PORT:-4780}:4780"

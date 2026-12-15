@@ -1,0 +1,465 @@
+import {test} from 'node:test';
+import assert from 'node:assert/strict';
+import {execFileSync,spawn} from 'node:child_process';
+import {mkdtempSync,mkdirSync,realpathSync,writeFileSync,readFileSync,rmSync,symlinkSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join,resolve} from 'node:path';
+import {randomBytes} from 'node:crypto';
+import {createServer} from 'node:net';
+import {once} from 'node:events';
+import {setTimeout as delay} from 'node:timers/promises';
+import {apply,entry} from '../plugins/contexture/skills/contexture-maintain/scripts/apply.mjs';
+import {check,history} from '../plugins/contexture/skills/contexture-maintain/scripts/handbook.mjs';
+
+const binary=resolve(process.env.CONTEXTURE_TEST_BIN||'target/debug/contexture');
+const owner=randomBytes(32).toString('hex'),agent=randomBytes(32).toString('hex');
+function host(t){
+  const tmp=mkdtempSync(join(tmpdir(),'contexture-test-'));
+  const root=join(tmp,'app');
+  const git=(...args)=>execFileSync('git',['-C',root,'-c','user.name=Example','-c','user.email=example@example.invalid',
+    '-c','commit.gpgsign=false','-c','core.hooksPath=/dev/null',...args]);
+  t.after(()=>rmSync(tmp,{recursive:true,force:true}));
+  mkdirSync(join(root,'src/Features/Accounts'),{recursive:true});
+  for(const name of ['Profile.cshtml','Profile.cs','Profile.test.js','credentials.js']){
+    writeFileSync(join(root,'src/Features/Accounts',name),'// example');
+  }
+  symlinkSync('Profile.cs',join(root,'src/Features/Accounts/Link.cs'));
+  git('init','-q','-b','example');git('add','src');git('commit','-qm','initial');
+  const settings={root,repo:'example',product:'portal',include:['src']};
+  const report=apply(settings);
+  assert.deepEqual(report.counts,{frontend:1,backend:1,tests:1,documentation:0});
+  assert.equal(apply({root}).changed,0);
+  return {root,git,tmp,report};
+}
+async function start(t,{root,tmp,report},extraEnv={}){
+  const socket=createServer().listen(0,'127.0.0.1');
+  await once(socket,'listening');
+  const port=socket.address().port;
+  await new Promise(resolve=>socket.close(resolve));
+  const proc=spawn(binary,['serve','--bind','127.0.0.1:'+port],{cwd:tmp,env:{
+    CONTEXTURE_DATA_DIR:join(root,'contexture'),CONTEXTURE_STATE_DIR:join(tmp,'private'),
+    CONTEXTURE_AGENT_TOKEN:agent,CONTEXTURE_OWNER_TOKEN:owner,
+    CONTEXTURE_LOCAL_HANDBOOK_SCOPE:'example/'+report.worktree+'/portal',CONTEXTURE_UI_DIR:resolve('web/dist'),...extraEnv}});
+  const stop=async()=>{if(proc.exitCode===null&&!proc.signalCode){const exit=once(proc,'exit');proc.kill();await exit}};
+  t.after(stop);
+  const base='http://127.0.0.1:'+port;
+  for(let i=0;i<100;i++){
+    if(await fetch(base+'/health/ready').then(r=>r.ok).catch(()=>false))break;
+    await delay(30);
+  }
+  const request=async(path='',body,token=owner,status=200)=>{
+    const response=await fetch(base+'/api/v1/workspaces/example/'+report.worktree+'/portal/context'+path,
+      {method:body?'POST':'GET',headers:{'Content-Type':'application/json',Authorization:'Bearer '+token},body:JSON.stringify(body)});
+    assert.equal(response.status,status,path);
+    return response.json();
+  };
+  return {request,stop,base};
+}
+
+test('Git application refreshes only staged source and detects drift',t=>{
+  const {root,git}=host(t);
+  git('add','contexture');git('commit','-qm','first snapshot');
+  assert.equal(check(root).blocked,false);
+  writeFileSync(join(root,'src/Features/Accounts/Profile.cs'),'// changed');
+  git('add','src/Features/Accounts/Profile.cs');
+  assert(check(root).stale.length>0);
+  assert.equal(apply({root}).changed,0);
+  assert.deepEqual(apply({root,staged:true}).review,['feature:accounts']);
+  git('add','contexture');
+  assert.equal(check(root).blocked,false);
+  git('commit','-qm','second snapshot');
+  assert.equal(history(root,'portal','accounts').length,2);
+  assert.equal(apply({root}).changed,0);
+});
+
+test('the API persists owner edits and requires a distinct, current rule proposal',async t=>{
+  const fixture=host(t);
+  const {root,git}=fixture;
+  git('add','contexture');git('commit','-qm','first snapshot');
+  const {request,stop}=await start(t,fixture);
+  const first=await request();
+  const edit={id:'feature:accounts',version:1,field:'Description',value:'Change the profile.',reason:'Clarify the scope.'};
+  await request('/edit',edit,agent,403);
+  assert.equal((await request('/edit',edit)).version,2);
+  await request('/edit',edit,owner,409);
+  await request('/create',{key:'access',kind:'business-rule',title:'Profile access',summary:'Members only.',links:['feature:accounts'],reason:'Test fixture'});
+  git('add','contexture');
+  process.env.CONTEXTURE_STATE_DIR=join(fixture.tmp,'private');
+  t.after(()=>{delete process.env.CONTEXTURE_STATE_DIR;});
+  assert.equal(check(root).blocked,false);
+  // The owner can make more than one reviewed decision before one Git commit.
+  const draft={...edit,id:'business-rule:access',field:'Canonical text',value:'Invited members only.'};
+  await request('/edit',draft,owner,409);
+  const proposal=await request('/proposals',draft,agent);
+  const other=await request('/proposals',{...draft,value:'Another decision.'},agent);
+  const acceptance={id:proposal.id,accept:true,reason:'Checked the exact wording.'};
+  await request('/decide',acceptance,agent,403);
+  assert.equal((await request('/decide',acceptance)).state,'accepted');
+  await request('/decide',{...acceptance,id:other.id},owner,409);
+  await stop();
+  assert.equal(apply({root}).changed,0);
+  const restart=await start(t,fixture);
+  const book=await restart.request();
+  assert.equal(book.records.find(r=>r.id===draft.id).summary,draft.value);
+  assert.equal(book.records.find(r=>r.id===edit.id).summary,edit.value);
+  assert.equal((await restart.request('/captures/'+first.capture)).records[0].version,1);
+  const record=JSON.parse(readFileSync(join(root,'contexture/products/portal/business-rules/access.json')));
+  assert.equal(record.history[0].previous,'Members only.');
+  assert.equal(record.version,2);
+  git('add','contexture');
+  assert.equal(check(root).blocked,false);
+  writeFileSync(join(root,'contexture/products/portal/business-rules/access.json'),JSON.stringify({...record,summary:'Unconfirmed'}));
+  git('add','contexture');
+  assert.equal(check(root).confirmations.length,1);
+  await restart.stop();
+});
+
+test('an imported baseline requires the owner to confirm the exact record',async t=>{
+  const fixture=host(t);
+  const {git,root}=fixture;
+  const dir=join(root,'contexture/products/portal/business-rules');
+  mkdirSync(dir);
+  const rule=entry('business-rule','access','Access','Members only.',['feature:accounts']);
+  writeFileSync(join(dir,'access.json'),JSON.stringify(rule));
+  git('add','contexture');
+  process.env.CONTEXTURE_STATE_DIR=join(fixture.tmp,'private');
+  t.after(()=>{delete process.env.CONTEXTURE_STATE_DIR;});
+  const {request,stop}=await start(t,fixture);
+  const {baselines:[first]}=await request('/proposals');
+  const confirmation={baseline:first.id,digest:first.digest,accept:true,reason:'Verified against the source.'};
+  assert.equal(check(root).confirmations.length,1);
+  await request('/decide',confirmation,agent,403);
+  await request('/decide',{...confirmation,digest:'wrong'},owner,409);
+  await request('/decide',confirmation);
+  assert.equal(check(root).blocked,false);
+  await stop();
+});
+
+test('brief lookups keep the reader outcome separate from technical guidance and source status',async t=>{
+  const fixture=host(t);
+  const path=join(fixture.root,'contexture/products/portal/features/accounts.json');
+  const record=JSON.parse(readFileSync(path));
+  record.summary='Members can update their profiles.';
+  Object.assign(record.fields,{'Agent context':'Check the profile write guard.','Review status':'Pending review',
+    'Workbook status':'Proposed','Source reconciliation':'Check the changed rule.'});
+  writeFileSync(path,JSON.stringify(record));
+  const {request}=await start(t,fixture);
+  const brief=await request('/lookup',{id:record.id,brief:true},agent);
+  assert.equal(brief.outcome,record.summary);
+  assert.equal(brief.agent_context,record.fields['Agent context']);
+  assert.equal(brief.review_status,'Pending review');
+  assert.equal(brief.workbook_status,'Proposed');
+  assert.equal(brief.source_reconciliation,'Check the changed rule.');
+});
+
+test('agent memory is scoped, versioned and reversible, with review for rule changes',async t=>{
+  const fixture=host(t);
+  const {request,base}=await start(t,fixture);
+  const before=(await request()).records.find(r=>r.id==='feature:accounts');
+  const memory={id:before.id,field:'Agent context',version:before.version,value:'Check the invitation expiry guard.',reason:'Trace the rejected path.'};
+  const lookup=id=>request('/lookup',{id,brief:true},agent);
+  await request('/edit',memory,agent,403);
+  await request('/edit',{...memory,reason:''},owner,422);
+  await request('/edit',memory);
+  await request('/edit',memory,owner,409);
+  const brief=await lookup(memory.id);
+  assert.equal(brief.agent_context,memory.value);
+  assert.equal(brief.outcome,before.summary);
+  const preview=base+'/api/v1/preview/workspaces/example/'+fixture.report.worktree+'/portal/context';
+  for(const suffix of ['','/captures/'+brief.capture,'/search?q=expiry']){
+    const res=await fetch(preview+suffix);
+    assert.equal(res.status,200);
+    const payload=await res.json();
+    assert.ok(!JSON.stringify(payload).includes(memory.value));
+    if(suffix.startsWith('/search'))assert.deepEqual(payload,[]);
+  }
+  const stored=JSON.parse(readFileSync(join(fixture.root,'contexture/products/portal/features/accounts.json')));
+  assert.equal(stored.history[0].reason,memory.reason);
+  assert.deepEqual(stored.evidence,before.evidence);
+  assert.equal(stored.fields['Agent context'],memory.value);
+  await request('/edit',{...memory,version:stored.version,value:''});
+  assert.equal((await lookup(memory.id)).agent_context,null);
+  assert.equal((await request('/lookup',{id:memory.id,brief:true,capture:brief.capture},agent)).agent_context,memory.value);
+  const rule=await request('/create',{kind:'business-rule',key:'invite',title:'Invitation',summary:'Only invited members.',reason:'Fixture'});
+  const draft={...memory,id:rule.id,version:1};
+  await request('/edit',draft,owner,409);
+  const proposal=await request('/proposals',draft,agent);
+  assert.equal((await lookup(rule.id)).agent_context,null);
+  await request('/decide',{id:proposal.id,accept:true,reason:'Checked.'});
+  assert.equal((await lookup(rule.id)).agent_context,memory.value);
+  assert.equal((await lookup(rule.id)).outcome,'Only invited members.');
+});
+
+test('a deferred feature change opens from Work, its feature and the grouped to-do list', {skip:!process.env.CONTEXTURE_PLAYWRIGHT_MODULE},async t=>{
+  const fixture=host(t);
+  const {root,tmp,report}=fixture;
+  const manifest=join(root,'contexture/manifest.json');
+  writeFileSync(manifest,JSON.stringify({...JSON.parse(readFileSync(manifest)),agent:{enabled:true}}));
+  const {base}=await start(t,fixture);
+  const action=(...args)=>JSON.parse(execFileSync(process.execPath,
+    [resolve('plugins/contexture/skills/contexture-maintain/scripts/agent.mjs'),...args],
+    {cwd:root,env:{...process.env,XDG_CONFIG_HOME:tmp,CONTEXTURE_PORT:new URL(base).port}}));
+  action('enable');
+  const item=action('todo','--product','portal','--feature','feature:accounts','--title','Offer profile export',
+    '--summary','Let members download a copy of their profile.');
+  const {chromium}=await import(process.env.CONTEXTURE_PLAYWRIGHT_MODULE);
+  const browser=await chromium.launch({executablePath:process.env.CONTEXTURE_CHROMIUM,headless:true});
+  t.after(()=>browser.close());
+  const page=await browser.newPage();
+  page.setDefaultTimeout(6000);
+  const errors=[];
+  page.on('pageerror',error=>errors.push(error.message));
+  const scope={repo:'example',worktree:report.worktree,product:'portal'};
+  const open=(view,section,id)=>page.goto(base+'/#'+view+'?'+new URLSearchParams({...scope,section,...(id?{id}:{})}));
+  await page.goto(item.portal);
+  await page.getByRole('heading',{name:'Offer profile export'}).waitFor();
+  await open('guide','features','feature:accounts');
+  await page.getByRole('heading',{name:'To-dos (1)'}).waitFor();
+  await page.getByRole('button',{name:/Offer profile export/}).first().click();
+  await page.getByRole('heading',{name:'Offer profile export'}).waitFor();
+  await open('atlas','features','feature:accounts');
+  await page.getByRole('button',{name:'To-dos (1)'}).click();
+  await page.getByText('Offer profile export',{exact:true}).first().waitFor();
+  await open('atlas','work');
+  await page.getByRole('button',{name:'To-dos by feature'}).click();
+  await page.locator('.hb-area h2').filter({hasText:/Accounts.*\(1\)/i}).waitFor();
+  assert.deepEqual(errors,[]);
+});
+
+test('owner manages agent memory in the hosted portal', {skip:!process.env.CONTEXTURE_PLAYWRIGHT_MODULE},async t=>{
+  const {chromium}=await import(process.env.CONTEXTURE_PLAYWRIGHT_MODULE);
+  const fixture=host(t);
+  const {base,request}=await start(t,fixture);
+  const browser=await chromium.launch({executablePath:process.env.CONTEXTURE_CHROMIUM,headless:true});
+  t.after(()=>browser.close());
+  const page=await browser.newPage();
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  page.on('console',e=>{if(e.type()==='error')errors.push(e.text())});
+  page.setDefaultTimeout(5000);
+  const scope={repo:'example',worktree:fixture.report.worktree,product:'portal'};
+  await page.goto(base+'/#handbook?'+new URLSearchParams({...scope,section:'features'})).catch(()=>{throw Error('Failed to open the local fixture')});
+  const click=name=>page.getByRole('button',{name,exact:true}).click();
+  assert.equal(await page.getByLabel('Local access token').count(),0);
+  await page.getByRole('navigation',{name:'Product guide sections'}).waitFor();
+  await click('Agent memory');
+  assert.equal(new URL(page.url()).hash.split('?')[0],'#guide');
+  await page.getByRole('searchbox',{name:'Find a record or memory'}).fill('feature:accounts');
+  const note='Check invitations before saving.';
+  async function save(button,content){
+    await click(button);
+    if(content)await page.getByLabel('Agent context',{exact:true}).fill(content);
+    await page.getByLabel('Reason for the change').fill('Reviewed the release fixture.');
+    await click('Review diff');
+    await click('Save change');
+    await page.getByRole('dialog').waitFor({state:'hidden'});
+  }
+  await save('Add memory',note);
+  await page.locator('.memory-text').filter({hasText:note}).waitFor();
+  const json=JSON.parse(await page.locator('.memory-record pre').textContent());
+  assert.equal(json.agent_context,note);
+  assert.equal(json.id,'feature:accounts');
+  assert.deepEqual(json,await request('/lookup',{id:json.id,brief:true,capture:json.capture},owner));
+  await request('/lookup',{id:json.id,brief:true,capture:json.capture},agent,404);
+  await page.getByLabel('JSON view').selectOption('record');
+  const full=JSON.parse(await page.locator('.memory-record pre').textContent());
+  assert.equal(full.fields['Agent context'],note);
+  assert.equal(full.history.at(-1).field,'Agent context');
+  await save('Clear memory');
+  await page.getByText('Memory history (2)').click();
+  await page.getByText('Restore previous value').first().click();
+  await page.getByLabel('Reason for the change').fill('Restore reviewed guidance.');
+  await click('Review diff');
+  await click('Save change');
+  await page.getByRole('dialog').waitFor({state:'hidden'});
+  await page.locator('.memory-text').filter({hasText:note}).waitFor();
+  assert.equal((await request('/lookup',{id:json.id,brief:true},agent)).agent_context,note);
+  assert.deepEqual(errors,[]);
+});
+
+test('P08.1 current task brief agrees across the agent HTTP, CLI and MCP surfaces', {timeout:12000},async t=>{
+  const fixture=host(t);
+  const {base,request}=await start(t,fixture);
+  const workspace={repo:'example',product:'portal',worktree:fixture.report.worktree};
+  const lookup={id:'feature:accounts',objective:'plan'};
+  const expected=await request('/lookup',lookup,agent);
+  const env={CONTEXTURE_URL:base,CONTEXTURE_TOKEN:agent};
+  const cmd=(args,token=agent)=>JSON.parse(execFileSync(binary,[...args,'--root',fixture.root],{env:{...env,CONTEXTURE_TOKEN:token}}));
+  assert.deepEqual(cmd(['context','--id',lookup.id,'--objective',lookup.objective]),expected);
+  assert.deepEqual(cmd(['agent-tasks'],owner),await request('/tasks'));
+  const {createInterface}=await import('node:readline');
+  // A client may start the connection in another checkout. The requested worktree selects its registered port.
+  const elsewhere=realpathSync(mkdtempSync(join(tmpdir(),'contexture-elsewhere-')));
+  t.after(()=>rmSync(elsewhere,{recursive:true,force:true}));
+  const ports=join(elsewhere,'contexture/ports');
+  mkdirSync(ports,{recursive:true});
+  writeFileSync(join(ports,workspace.worktree.replace(/^local-/,'')),new URL(base).port+'\n');
+  for(const [cwd,settings] of [[fixture.root,env],[elsewhere,{CONTEXTURE_TOKEN:agent,XDG_CONFIG_HOME:elsewhere}]]){
+  const proc=spawn(binary,['mcp'],{cwd,env:settings});
+  t.after(()=>proc.kill());
+  const lines=createInterface({input:proc.stdout})[Symbol.asyncIterator]();
+  const send=async(method,params,id)=>{
+    proc.stdin.write(JSON.stringify({jsonrpc:'2.0',id,method,params})+'\n');
+    if(id===undefined)return;
+    const {value}=await lines.next();
+    assert.ok(value,'MCP closed before replying');
+    const data=JSON.parse(value);
+    assert.equal(data.id,id);
+    assert.ok(!data.error,JSON.stringify(data.error));
+    return data.result;
+  };
+  await send('initialize',{protocolVersion:'2025-03-26',capabilities:{},clientInfo:{name:'fixture',version:'1'}},1);
+  await send('notifications/initialized',{});
+  const result=await send('tools/call',{name:'get_product_context',arguments:{workspace,lookup}},2);
+  assert.deepEqual(result.structuredContent,expected);
+  const plan=await send('tools/call',{name:'get_documentation_plan',arguments:workspace},3);
+  assert.ok(!plan.isError,JSON.stringify(plan));
+  }
+});
+
+function fixtureRecord(root, row) {
+  const dir = join(root, 'contexture/products/portal', row.kind + 's');
+  mkdirSync(dir, { recursive: true });
+  writeFileSync(join(dir, row.key + '.json'), JSON.stringify(row));
+  return row;
+}
+
+test('P08 reader captures exclude private identifiers and inactive guidance across edits and saved history', async (t) => {
+  const fixture = host(t);
+  const put = (row) => fixtureRecord(fixture.root, row);
+  const hidden = put(entry('note', 'private-sentinel', 'Private note', 'Private text', [], { Access: 'Owner' }));
+  const source = put(entry('note', 'owner-source', 'Private source', 'Secret code', [], { 'Source access': 'OWNER' }));
+  const instruction = (key, Lifecycle) =>
+    put(entry('agent-rule', key, key, 'Instruction ' + key, [], { Lifecycle, 'Applies when': 'Every request' }));
+  const current = instruction('public-rule', 'Active');
+  const draft = instruction('draft-sentinel', 'Draft');
+  const retired = instruction('retired-sentinel', 'Retired');
+  put(entry('agent-rule', 'workbook-draft-sentinel', 'Imported guidance', 'Pending', [],
+    { Status: 'Draft · Approved', 'Applies when': 'Every request' }));
+  const record = entry('feature', 'privacy', 'See ' + hidden.id, 'Ask ' + source.id,
+    [hidden.id, current.id, draft.id, retired.id], {
+      'Agent context': 'Review ' + source.id,
+      'Source excerpts': JSON.stringify([{ title: hidden.id }]),
+      'Behavior scenarios': JSON.stringify([{ id: 'visible-case' }, { id: 'other', scope: [source.id] }]),
+      'Reference snapshot': JSON.stringify({ [hidden.id]: 'opaque' }),
+      'Escaped reference': JSON.stringify({ ref: hidden.id }).replace('note:', 'note\\u003a'),
+    });
+  record.evidence = [{ path: 'safe.cs' }, { nested: [{ [hidden.id]: 'anchor' }] }];
+  record.feature = { target: source.id };
+  record.history.push({ field: 'Title', previous: draft.id, value: 'updated' });
+  put(record);
+  const { request } = await start(t, fixture);
+  const read = () => request('', undefined, agent);
+  const lookup = (input) => request('/lookup', input, agent);
+  const clean = (value) =>
+    assert.doesNotMatch(JSON.stringify(value), /private-sentinel|owner-source|draft-sentinel|retired-sentinel|private text|secret code/i);
+  const book = await read();
+  clean(book);
+  const raw = await request();
+  assert.notEqual(raw.capture, book.capture);
+  assert.ok(raw.records.some((r) => r.id === hidden.id));
+  const visible = book.records.find((r) => r.id === record.id);
+  assert.deepEqual(visible.links, [current.id]);
+  assert.deepEqual(visible.evidence, [{ path: 'safe.cs' }]);
+  assert.equal(visible.fields['Related records'], current.id);
+  assert.deepEqual(visible.history, []);
+  const brief = await lookup({ id: record.id, brief: true });
+  clean(brief);
+  assert.equal(brief.capture, book.capture);
+  assert.deepEqual(brief.applicable_instructions.map((r) => r.id), [current.id]);
+  for (const credential of [owner, agent]) {
+    const trigger = await request('/lookup', { trigger: 'Plan' }, credential);
+    assert.deepEqual(trigger.guidance.map((r) => r.id), [current.id]);
+  }
+  assert.deepEqual((await lookup({ tests: true, id: record.id })).cases, [{ id: 'visible-case' }]);
+  clean(await lookup({ id: record.id }));
+  clean(await request('/search?q=sentinel&source=true', undefined, agent));
+  await request('/captures/' + raw.capture, undefined, agent, 404);
+  await request('/captures/' + book.capture, undefined, owner, 404);
+  await request('/lookup', { id: hidden.id }, agent, 404);
+  await request('/lookup', { id: draft.id, brief: true }, agent, 404);
+  await request('/lookup', { id: draft.id, objective: 'plan' }, agent, 404);
+  await request('/lookup', { id: draft.id, brief: true }, owner, 404);
+  await request('/lookup', { id: record.id, excerpt: 0 }, agent, 404);
+  const change = { version: 1, field: 'Description', reason: 'Fixture edit' };
+  await request('/proposals', { ...change, id: record.id, value: hidden.id });
+  clean(await request('/proposals', undefined, agent));
+  await request('/edit', { ...change, id: hidden.id, value: 'Changed private note' });
+  assert.notEqual((await request()).capture, raw.capture);
+  assert.deepEqual(await read(), book);
+  await request('/edit', { ...change, id: record.id, value: 'A visible revision.' });
+  assert.notEqual((await read()).capture, book.capture);
+  assert.deepEqual(await request('/captures/' + book.capture, undefined, agent), book);
+  current.fields.Access = 'owner';
+  put(current);
+  const archived = await request('/captures/' + book.capture, undefined, agent);
+  clean(archived);
+  assert.doesNotMatch(JSON.stringify(archived), /public-rule/);
+  await request('/captures/' + raw.capture, undefined, agent, 404);
+  await request('/captures/' + book.capture, undefined, owner, 404);
+  assert.deepEqual(await request('/captures/' + raw.capture), raw);
+});
+
+test('P04 current tests and briefs combine scoped Studio criteria and authored obligations without replaying live proof into history', async (t) => {
+  const fixture = host(t);
+  const put = (row) => fixtureRecord(fixture.root, row);
+  const feature = 'feature:checkout', rule = 'business-rule:contact';
+  const scenarioSpec = { id: 'checkout-form', scope: [rule], target: 'form', level: 'UI', state: 'ready' };
+  put(entry('feature', 'checkout', 'Checkout', 'Save a checkout.', [], { 'Behavior scenarios': JSON.stringify([scenarioSpec]) }));
+  put(entry('business-rule', 'contact', 'Missing contact', 'Do not send.', [feature]));
+  const path = JSON.parse(readFileSync(join(fixture.root, 'contexture/products/portal/tests.json')))[0].path;
+  const mapped = { setup: 'Fixture', path, line: 1, end: 1, assertion: 'assert(checked)' };
+  const criteria = [
+    { ...mapped, key: 'save', then: 'Saved', level: 'Integration' },
+    { ...mapped, key: 'queue', then: 'No email queued', level: 'Unit' },
+    { key: 'warning', then: 'Warning visible', level: 'Browser', path },
+  ];
+  const scenario = (key, fields) => put(entry('test', key, key, 'Check the outcome.', [rule],
+    { Criteria: JSON.stringify(criteria), ...fields }));
+  const current = scenario('contact', {});
+  scenario('owner-only', { Access: 'owner' });
+  scenario('draft-only', { Lifecycle: 'Draft' });
+  scenario('retired-only', { Lifecycle: 'Retired' });
+  const runner = randomBytes(32).toString('hex');
+  const { request } = await start(t, fixture, {
+    CONTEXTURE_CASE_SCOPE: 'example/' + fixture.report.worktree + '/portal',
+    CONTEXTURE_RUNNER_TOKEN: runner,
+  });
+  const tests = (q = {}, token = agent) => request('/lookup', { tests: true, ...q }, token);
+  const { capture } = await request('', undefined, agent);
+  assert.equal((await tests({ id: feature, state: 'not run' })).applicable_recorded, 2);
+  const { revision, fingerprint } = await request('/studio');
+  await request('/studio/runs', {
+    id: 'lookup-run', test: current.id, version: 1, revision, fingerprint, suite: 'Checkout',
+    input: 'fixture', environment: 'local', observed_at: new Date(Date.now() - 60000).toISOString(), evidence: 'receipt',
+    results: [
+      { criterion: 'save', status: 'passed', actual: 'Saved' },
+      { criterion: 'queue', status: 'failed', actual: 'Unexpected email' },
+    ],
+  }, runner);
+  for (const id of [feature, rule, current.id]) {
+    const response = await tests({ id });
+    const studio = response.cases.filter((r) => r.source === 'studio');
+    assert.equal(response.applicable_recorded, id === current.id ? 3 : 4);
+    assert.deepEqual(studio.map((r) => [r.criterion, r.status, r.mapped]), [
+      ['queue', 'failed', true], ['save', 'passed', true], ['warning', 'missing', false],
+    ]);
+    assert.equal(studio[0].last_failure, 'lookup-run');
+    const brief = await request('/lookup', { id, brief: true }, agent);
+    assert.equal(brief.criterion_count, 3);
+    assert.deepEqual(brief.evidence.map((r) => r.status), ['passed', 'failed', 'missing']);
+    assert.doesNotMatch(JSON.stringify(response), /owner-only|draft-only|retired-only/);
+    assert.deepEqual((await tests({ id, capture })).cases, id === current.id ? [] : [scenarioSpec]);
+  }
+  assert.equal((await tests()).applicable_recorded, 4);
+  assert.equal((await tests({ id: feature }, owner)).applicable_recorded, 7);
+  assert.deepEqual((await tests({ id: rule, state: 'ready', level: 'UI', target: 'form' })).cases, [scenarioSpec]);
+  assert.equal((await tests({ target: feature, state: 'failed', level: 'unit' })).cases[0].criterion, 'queue');
+  assert.equal((await tests({ id: feature, target: rule, state: 'failed' })).applicable_recorded, 1);
+  assert.equal((await tests({ id: feature, target: 'feature:accounts' })).applicable_recorded, 0);
+  assert.equal((await tests({ id: 'test:owner-only' })).applicable_recorded, 0);
+  assert.equal((await tests({ id: rule, offset: 3 })).cases.length, 1);
+  await request('/edit', { id: current.id, version: 1, field: 'Description', value: 'Changed case', reason: 'Fixture' });
+  assert.equal((await tests({ id: feature, state: 'stale' })).applicable_recorded, 2);
+  assert.deepEqual((await tests({ id: feature, capture })).cases, [scenarioSpec]);
+});

@@ -1,0 +1,224 @@
+.wt {
+  display: grid;
+  gap: 22px;
+  max-width: 1160px;
+  margin: auto;
+  color: var(--ink);
+  overflow-wrap: anywhere;
+  line-height: 1.55;
+  font-size: 14px;
+}
+.wt > header,
+.wt-target,
+.wt-job summary,
+.wt .wt-good {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+}
+.wt h1,
+.wt h2,
+.wt p {
+  margin: 0;
+}
+.wt p,
+.wt small {
+  color: var(--ink-2);
+}
+.wt h2 {
+  display: flex;
+  align-items: center;
+  gap: 9px;
+  font-size: 17px;
+  border-bottom: 1px solid var(--border);
+  padding: 16px 21px;
+}
+.wt .ax-card {
+  background: white;
+  min-width: 0;
+}
+.wt .ax-btn:disabled {
+  opacity: 0.56;
+  cursor: default;
+}
+.wt-columns {
+  display: grid;
+  grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);
+  align-items: start;
+  gap: 20px;
+}
+.wt-stack,
+.wt form,
+.wt-body {
+  display: grid;
+  gap: 16px;
+  min-width: 0;
+  grid-template-columns: minmax(0, 1fr);
+}
+.wt form,
+.wt .wt-body,
+.wt-job {
+  padding: 19px 21px;
+}
+.wt form > button {
+  justify-self: start;
+}
+.wt label,
+.wt fieldset {
+  display: grid;
+  gap: 6px;
+  font-weight: 600;
+  min-width: 0;
+}
+.wt label input:not([type='checkbox']),
+.wt textarea,
+.wt select,
+.wt fieldset {
+  background: white;
+  border: 1px solid #cdd1d6;
+  padding: 9px;
+  border-radius: 8px;
+  font: inherit;
+  font-weight: 400;
+  width: 100%;
+  color: inherit;
+  box-sizing: border-box;
+  min-width: 0;
+}
+.wt fieldset {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 0;
+  padding: 13px;
+}
+.wt legend {
+  font-weight: 600;
+}
+.wt textarea {
+  resize: vertical;
+}
+.wt label.wt-option {
+  display: flex;
+  align-items: flex-start;
+  gap: 7px;
+  font-weight: 400;
+}
+.wt input[type='checkbox'],
+.wt progress {
+  accent-color: var(--primary);
+}
+.wt input[type='checkbox'] {
+  width: 16px;
+  height: 16px;
+  flex: none;
+  margin: 3px 0 0;
+}
+.wt progress {
+  accent-color: #188663;
+  flex-basis: 32%;
+  min-width: 80px;
+}
+.wt-fields {
+  display: grid;
+  grid-template-columns: 1fr 1fr 0.72fr;
+  gap: 9px;
+}
+.wt-target,
+.wt-tip,
+.wt-config,
+.wt-good,
+.wt-error,
+.wt pre {
+  padding: 12px;
+  border-radius: 8px;
+  background: #f4f5f7;
+}
+.wt .wt-error {
+  color: #942d13;
+  background: #fff0e9;
+}
+.wt .wt-good {
+  color: #10694b;
+  background: #e7faf3;
+  justify-content: start;
+}
+.wt summary,
+.wt-switch button,
+.wt-hit {
+  cursor: pointer;
+  font-weight: 600;
+}
+.wt-switch {
+  display: flex;
+  background: #f1f2f4;
+  padding: 4px;
+  border-radius: 9px;
+}
+.wt-switch button,
+.wt-hit {
+  font-size: inherit;
+  flex: 1;
+  border: 0;
+  background: transparent;
+  color: inherit;
+  padding: 8px;
+  border-radius: 6px;
+}
+.wt-hit {
+  display: block;
+  width: 100%;
+  text-align: left;
+}
+.wt-switch [aria-pressed='true'],
+.wt-hit:hover {
+  background: white;
+  box-shadow: 0 1px 4px #20232824;
+  color: var(--primary);
+}
+.wt details > p,
+.wt details > .ax-actions {
+  margin-top: 10px;
+}
+.wt-job + .wt-job {
+  border-top: 1px solid var(--border);
+}
+.wt-job summary::after {
+  content: '⌄';
+}
+.wt-job[open] summary::after {
+  content: '⌃';
+}
+.wt-job small {
+  margin-left: auto;
+  font-weight: 400;
+}
+.wt pre {
+  font:
+    12px/1.6 ui-monospace,
+    monospace;
+  white-space: pre-wrap;
+  overflow-wrap: anywhere;
+  max-height: 320px;
+  overflow: auto;
+}
+@media (max-width: 1000px) {
+  .wt-columns {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}
+@media (max-width: 650px) {
+  .wt-fields {
+    grid-template-columns: 1fr;
+  }
+  .wt form,
+  .wt .wt-body,
+  .wt-job {
+    padding: 14px;
+  }
+  .wt {
+    grid-template-columns: minmax(0, 1fr);
+  }
+}

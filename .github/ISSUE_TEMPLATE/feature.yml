@@ -1,0 +1,16 @@
+name: Feature request
+description: Describe a workflow or decision Contexture could help with.
+body:
+  - type: textarea
+    id: problem
+    attributes:
+      label: Who is trying to do what?
+      description: Give a fictional example and explain what happens today.
+    validations:
+      required: true
+  - type: textarea
+    id: outcome
+    attributes:
+      label: What should happen and how could we verify it?
+    validations:
+      required: true

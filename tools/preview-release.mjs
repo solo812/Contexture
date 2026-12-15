@@ -10,7 +10,7 @@ const read = path => files.get(path) ?? readFileSync(path, 'utf8');
 const json = path => JSON.parse(read(path));
 const releases = [];
 const github = {
-  repository: { owner: 'solo812', repo: 'Contexture', defaultBranch: 'feature/design' },
+  repository: { owner: 'solo812', repo: 'Contexture', defaultBranch: 'main' },
   getFileJson: json,
   async *releaseIterator() { yield* releases; },
   async *tagIterator() {},

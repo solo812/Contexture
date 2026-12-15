@@ -1,7 +1,7 @@
 name: Release
 on:
   push:
-    branches: ['**']
+    branches: [main]
   workflow_dispatch:
 
 permissions:
@@ -13,7 +13,7 @@ concurrency:
 
 jobs:
   release:
-    if: github.ref == format('refs/heads/{0}', github.event.repository.default_branch)
+    if: github.ref == 'refs/heads/main'
     runs-on: ubuntu-latest
     timeout-minutes: 15
     steps:
@@ -34,6 +34,6 @@ jobs:
         if: steps.credentials.outputs.ready == 'true'
         with:
           token: ${{ secrets.RELEASE_PLEASE_TOKEN }}
-          target-branch: ${{ github.event.repository.default_branch }}
+          target-branch: main
           config-file: release-please-config.json
           manifest-file: .release-please-manifest.json

@@ -113,7 +113,13 @@ test('shipped skills need descriptions, examples and matching manifest versions'
   const hooks=read(hook);
   writeFileSync(hook,'{}');
   assert.throws(()=>pluginInfo(root,manual),/hooks and MCP/);
+  writeFileSync(hook,hooks.replace('/hooks/update.mjs','/hooks/disabled.mjs'));
+  assert.throws(()=>pluginInfo(root,manual),/hooks and MCP/);
   writeFileSync(hook,hooks);
+  const update=join(root,'hooks/update.mjs');
+  rmSync(update);
+  assert.throws(()=>pluginInfo(root,manual),/Incomplete plugin/);
+  copyFileSync(join(source,'hooks/update.mjs'),update);
   const css=join(root,'skills/setup/inspector/contexture.css');
   rmSync(css);
   assert.throws(()=>pluginInfo(root,manual),/Incomplete plugin/);
@@ -161,7 +167,7 @@ test('Claude and Codex share the README tagline and a packaged Contexture logo',
   assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[512,512]);
 });
 
-test('plugin hooks describe each action, including both session start checks',()=>{
+test('plugin hooks describe each action, including all session start checks',()=>{
   const {description,hooks}=JSON.parse(read('plugins/contexture/hooks/hooks.json'));
   assert.ok(description?.trim());
   const messages=Object.values(hooks).flatMap(groups=>groups.flatMap(group=>group.hooks.map(h=>h.statusMessage)));
@@ -323,6 +329,7 @@ test('setup validates the selected placement and keeps application resources iso
   assert.match(saved,/127.0.0.1:5091/);
   assert.ok(saved.includes(join(config,'private')));
   assert.match(run('--plugins-only','--dry-run'),/Codex and Claude plugins/);
+  assert.match(run('--claude-only','--dry-run'),/only the user Claude plugin and CLI/);
   assert.doesNotMatch(run('--codex-only','--dry-run'),/one contexture service/);
   assert.equal(existsSync(join(root,'.contexture-runtime')),false);
   assert.equal(existsSync(join(config,'private')),false);

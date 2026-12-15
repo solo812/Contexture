@@ -20,7 +20,7 @@ A report may join an existing work item. A case may have several immutable attem
 
 | Concept | Identity and scope |
 |---|---|
-| Workspace / repository | The local instance holds a registry. A configured portable repo key such as `scbas` identifies a repository without disclosing mount paths or credentials. A repository can have many worktrees. |
+| Workspace / repository | The local instance holds a registry. A configured portable repo key such as `fd-suite` identifies a repository without disclosing mount paths or credentials. A repository can have many worktrees. |
 | Worktree / runtime instance | Each worktree has a portable alias within its repo. A local app instance binds a registered product, origin, environment, worktree, and optional verified running revision. Multiple instances can use the same worktree. |
 | Snapshot | A committed view is keyed by repository, full commit SHA, and index schema plus deterministic input fingerprint. A working view includes the worktree, HEAD, accepted-input fingerprint, and dirty state. Every read pins one resolved snapshot. |
 | Product / source owner | `fd-maintain` and `fd-command` are distinct products. A separate owner namespace represents shared core. Product applicability is many-to-many with optional scenario, review state, and evidence. Scope may narrow further by edge, placement, entry path, or condition. |

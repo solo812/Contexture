@@ -69,13 +69,15 @@ export function pluginInfo(source,manual){
     'skills/setup/scripts/hosting.mjs','skills/setup/agents/openai.yaml','skills/document-product/scripts/document-product.mjs','skills/document-product/agents/openai.yaml',
     'skills/deliver-redesign/agents/openai.yaml','skills/contexture/references/assessment.md',
     'skills/contexture/references/drafts.md','skills/contexture/references/workbook-evidence.md','skills/contexture/references/handbook-authoring.md',
-    ...['discover_product','markdown_handbook','workbook_evidence','workbook_tables','build_handbook','capture_coverage','operation_review','scheduled_jobs','product_diagrams'].map(s=>'skills/contexture/scripts/'+s+'.py'),'skills/contexture-maintain/tracing.md','hooks/session-start.sh','hooks/post-commit.sh','hooks/hooks.json','.mcp.json']){
+    ...['discover_product','markdown_handbook','workbook_evidence','workbook_tables','build_handbook','capture_coverage','operation_review','scheduled_jobs','product_diagrams'].map(s=>'skills/contexture/scripts/'+s+'.py'),'skills/contexture-maintain/tracing.md','hooks/session-start.sh','hooks/post-commit.sh','hooks/hooks.json','hooks/update.mjs','.mcp.json']){
     requireThat(list.includes(required),'Incomplete plugin, missing '+required);
   }
+  const hooks=json(join(source,'hooks/hooks.json')).hooks;
   requireThat(codex.skills==='./skills/'&&codex.hooks==='./hooks/hooks.json'&&codex.mcpServers==='./.mcp.json'&&
     json(join(source,'.mcp.json')).mcpServers?.contexture?.command&&
-    json(join(source,'hooks/hooks.json')).hooks?.SessionStart?.some(rule=>rule.hooks?.some(h=>h.command?.includes('/hooks/session-start.sh')))&&
-    ['SessionStart','UserPromptSubmit','Stop'].every(event=>json(join(source,'hooks/hooks.json')).hooks?.[event]?.some(
+    hooks?.SessionStart?.some(rule=>rule.hooks?.some(h=>h.command?.includes('/hooks/session-start.sh')))&&
+    hooks?.SessionStart?.some(rule=>rule.matcher==='startup|fork'&&rule.hooks?.some(h=>h.command?.includes('/hooks/update.mjs')))&&
+    ['SessionStart','UserPromptSubmit','Stop'].every(event=>hooks?.[event]?.some(
       rule=>rule.hooks?.some(h=>h.command?.includes('/contexture-maintain/scripts/agent.mjs')))),
     'Incomplete plugin, check skills, hooks and MCP registration');
   for(const skill of ['setup','document-product','deliver-redesign']){
@@ -129,8 +131,7 @@ function siblingMarketplace(host,path){
   });
 }
 
-function installPlugins(host,bundle,version,clients){
-  const {codex,claude}=clients;
+function installCodex(host,bundle,version,codex){
   const market='contexture-local';
   const existing=JSON.parse(output(codex,['plugin','marketplace','list','--json'],host)).marketplaces.find(m=>m.name===market);
   if(existing?.root!==bundle){
@@ -148,24 +149,21 @@ function installPlugins(host,bundle,version,clients){
   const list=JSON.parse(output(codex,['plugin','list','-m','contexture-local','--json'],host));
   requireThat(result.version===version&&list.installed.some(p=>p.pluginId===id&&p.version===version&&p.enabled),
     'Codex did not enable the requested build');
-  if(!claude){
-    const source=join(bundle,'plugins/contexture');
-    for(const relative of files(source)){
-      requireThat(readFileSync(join(source,relative)).equals(readFileSync(join(result.installedPath,relative))),
-        'Installed Codex plugin differs at '+relative);
-    }
-    console.log('Verified Codex plugin files for '+version);
-    return;
-  }
-  const installPath=installClaude(host,bundle,version,claude);
+  return result.installedPath;
+}
+
+function installPlugins(host,bundle,version,{codex,claude}){
+  const paths=[];
+  if(codex)paths.push(installCodex(host,bundle,version,codex));
+  if(claude)paths.push(installClaude(host,bundle,version,claude));
   const source=join(bundle,'plugins/contexture');
-  for(const cache of [result.installedPath,installPath]){
+  for(const cache of paths){
     for(const relative of files(source)){
       requireThat(readFileSync(join(source,relative)).equals(readFileSync(join(cache,relative))),
         'Installed plugin differs at '+relative+' in '+cache);
     }
   }
-  console.log('Verified Codex and Claude plugin files for '+version);
+  console.log('Verified '+[codex&&'Codex',claude&&'Claude'].filter(Boolean).join(' and ')+' plugin files for '+version);
 }
 
 // Claude Code loads a directory marketplace in place. Its update command resolves
@@ -360,7 +358,7 @@ export function refreshInspector({host,manifest},product,expected,dry,buildExpec
 
 export async function rebuild(args){
   // Keep installation, preview and service controls separate.
-  const choices=['--setup','--docker','--check-compose','--native','--dry-run','--stop-native','--guide-only','--inspector-only','--codex-only','--plugins-only','--help'];
+  const choices=['--setup','--docker','--check-compose','--native','--dry-run','--stop-native','--guide-only','--inspector-only','--codex-only','--claude-only','--plugins-only','--help'];
   requireThat(args.every(a=>choices.includes(a)),'Options: '+choices.join(' '));
   if(args.includes('--help')){
     console.log('Use --setup to choose hosting or --check-compose to validate without launching. Options: '+choices.join(' '));
@@ -371,8 +369,12 @@ export async function rebuild(args){
   const modes=['--native','--docker','--setup','--check-compose','--stop-native','--guide-only','--inspector-only'].filter(a=>args.includes(a));
   requireThat(modes.length<2 && !(args.includes('--setup')&&args.includes('--dry-run')),'Choose a single hosting mode or action.');
   const bothPlugins=args.includes('--plugins-only');
-  requireThat(!bothPlugins||(!modes.length&&!args.includes('--codex-only')),'Use --plugins-only on its own or with --dry-run.');
-  const pluginOnly=bothPlugins||(args.includes('--codex-only')&&!modes.length);
+  const claudeOnly=args.includes('--claude-only');
+  if(bothPlugins||claudeOnly){
+    const selected=bothPlugins?'--plugins-only':'--claude-only';
+    requireThat(args.every(a=>a===selected||a==='--dry-run'),'Use '+selected+' on its own or with --dry-run.');
+  }
+  const pluginOnly=bothPlugins||claudeOnly||(args.includes('--codex-only')&&!modes.length);
   const dry=args.includes('--dry-run');
   if(args.includes('--stop-native')){
     if(!dry&&existsSync(runtime)){managedDirectory(runtime);await stopNative(runtime,bundle)}
@@ -397,10 +399,10 @@ export async function rebuild(args){
   const clientRoot=join(home,'marketplaces',key),market=join(clientRoot,'marketplace');
   if(pluginOnly){
     console.log(bothPlugins?'Install and verify the Codex and Claude plugins and CLI. Leave services unchanged.':
-      'Install only the user Codex plugin and CLI. Host files and services stay unchanged.');
+      'Install only the user '+(claudeOnly?'Claude':'Codex')+' plugin and CLI. Host files and services stay unchanged.');
     if(dry)return;
-    const codex=client('codex',process.env.CONTEXTURE_CODEX_BIN,appleCodex);
-    const claude=bothPlugins?client('claude',process.env.CONTEXTURE_CLAUDE_BIN,'/opt/homebrew/bin/claude'):null;
+    const codex=claudeOnly?null:client('codex',process.env.CONTEXTURE_CODEX_BIN,appleCodex);
+    const claude=bothPlugins||claudeOnly?client('claude',process.env.CONTEXTURE_CLAUDE_BIN,'/opt/homebrew/bin/claude'):null;
     managedDirectory(clientRoot);
     run('cargo',['build','--locked','--release']);
     const plugins=mkdtempSync(join(clientRoot,'build-'));

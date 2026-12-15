@@ -4,6 +4,8 @@ Start with [Fieldwork](examples/monorepo/README.md) or [ask a question](https://
 
 ## Make a change
 
+Start from current `main` on a topic branch. External contributors should work in a fork. Submit a PR to `main` and keep it current. The [merge requirements](docs/releases.md#protect-main) include a fresh review by `@solo812`, resolved discussions and green `verify` and `rust` checks. Never include host records, local configuration or credentials. Review your commit email before publishing.
+
 1. Read the [contributor instructions](AGENTS.md) and [developer guide](contexture-developer-guide.md). Keep the software repository separate from any application that uses it. Use fixtures for tests.
 2. Update the relevant guide, example and focused tests with the change. Keep the skills index and both client manifests consistent. Preserve application records and owner decisions.
 3. Run the focused checks below from the Contexture root with Node.js 22.14+ and Git. Building the documentation uses the portal’s locked dependencies. See [development checks](contexture-developer-guide.md#developing-contexture) for the Rust and browser prerequisites.

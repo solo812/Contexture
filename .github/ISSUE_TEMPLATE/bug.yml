@@ -1,0 +1,25 @@
+name: Bug report
+description: Show a reproducible difference between expected and actual behavior.
+body:
+  - type: markdown
+    attributes:
+      value: Use synthetic data. For vulnerabilities, follow [SECURITY.md](https://github.com/solo812/Contexture/blob/HEAD/SECURITY.md) privately.
+  - type: input
+    id: environment
+    attributes:
+      label: Contexture version or commit, OS and installation mode
+    validations:
+      required: true
+  - type: textarea
+    id: steps
+    attributes:
+      label: Steps to reproduce
+      description: Include the product and account role. Use Fieldwork if possible. Remove secrets and private data.
+    validations:
+      required: true
+  - type: textarea
+    id: result
+    attributes:
+      label: Expected and observed results
+    validations:
+      required: true

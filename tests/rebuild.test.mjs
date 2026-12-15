@@ -1,0 +1,352 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {copyFileSync,existsSync,mkdirSync,mkdtempSync,readFileSync,realpathSync,rmSync,symlinkSync,writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {join,resolve} from 'node:path';
+import {pluginInfo,refreshInspector,stagePackage,validateHost,verifyMarketplaces} from '../tools/rebuild.mjs';
+
+const guide='contexture-developer-guide.md';
+const read=path=>readFileSync(path,'utf8');
+function fixture(t){
+  const root=realpathSync(mkdtempSync(join(tmpdir(),'contexture installation ')));
+  t.after(()=>rmSync(root,{recursive:true,force:true}));
+  const git=(...args)=>execFileSync('git',['-C',root,'-c','core.hooksPath=/dev/null',
+    '-c','user.name=Fixture','-c','user.email=fixture@example.invalid','-c','commit.gpgsign=false',...args]);
+  git('init','-q','-b','example');
+  mkdirSync(join(root,'contexture'));
+  writeFileSync(join(root,'contexture/manifest.json'),JSON.stringify({format:'contexture/1',repo:'demo',products:['portal']}));
+  return {root,git};
+}
+
+test('preview writes nothing and repeated guide delivery preserves host records',t=>{
+  const {root,git}=fixture(t);
+  const run=(...args)=>execFileSync(process.execPath,['tools/rebuild.mjs',...args],
+    {env:{...process.env,CONTEXTURE_HOST_ROOT:root},encoding:'utf8'});
+  const before=git('status','--short');
+  assert.match(run('--dry-run'),/docker\/contexture.tar/);
+  assert.deepEqual(git('status','--short'),before);
+  assert.equal(existsSync(join(root,'.contexture-runtime')),false);
+  const manifest=read(join(root,'contexture/manifest.json'));
+  run('--guide-only');
+  run('--guide-only');
+  assert.equal(read(join(root,guide)),read(guide));
+  assert.equal(read(join(root,'contexture/manifest.json')),manifest);
+  writeFileSync(join(root,guide),'unrelated manual');
+  assert.throws(()=>validateHost(root),/unrelated/);
+  assert.equal(read(join(root,guide)),'unrelated manual');
+});
+
+test('rejects a nested target, tracked runtime or redirected handbook',t=>{
+  const {root,git}=fixture(t);
+  assert.throws(()=>validateHost(join(root,'contexture')),/Git root/);
+  writeFileSync(join(root,'.contexture-runtime'),'occupied');
+  git('add','.contexture-runtime');
+  assert.throws(()=>validateHost(root),/tracked/);
+  rmSync(join(root,'contexture'),{recursive:true});
+  symlinkSync(root,join(root,'contexture'));
+  assert.throws(()=>validateHost(root),/No applied/);
+});
+
+test('a same-release inspector upgrade requires the exact reviewed host script and preserves the map',t=>{
+  const {root}=fixture(t),host=validateHost(root);
+  const dir=join(root,'contexture/inspector/portal');
+  mkdirSync(dir,{recursive:true});
+  const script=join(dir,'contexture-blade.js'),map=join(dir,'inspector.json');
+  const config=JSON.stringify({repo:'demo',product:'portal',enabled:true,routes:{'/':[]}});
+  writeFileSync(map,config);
+  writeFileSync(script,'customized');
+  writeFileSync(join(dir,'package.json'),read('plugins/contexture/.codex-plugin/plugin.json'));
+  const preview=refreshInspector(host,'portal',null,true);
+  assert.equal(read(script),'customized');
+  assert.throws(()=>refreshInspector(host,'portal','wrong',false),/digest/);
+  const adapter=join(dir,'build.mjs');
+  writeFileSync(adapter,'host adapter');
+  const both=refreshInspector(host,'portal',null,true,'preview');
+  assert.throws(()=>refreshInspector(host,'portal',preview.before,false,'wrong'),/BUILD_BASE/);
+  assert.equal(read(script),'customized');
+  refreshInspector(host,'portal',preview.before,false);
+  assert.equal(read(adapter),'host adapter');
+  refreshInspector(host,'portal',preview.after,false,both.build.before);
+  assert.equal(read(adapter),read('plugins/contexture/skills/setup/inspector/build.mjs'));
+  assert.equal(read(script),read('plugins/contexture/skills/setup/inspector/contexture-blade.js'));
+  assert.equal(read(map),config);
+  writeFileSync(map,config.replace('true','false'));
+  assert.throws(()=>refreshInspector(host,'portal',preview.after,false),/enabled/);
+});
+
+test('shipped skills need descriptions, examples and matching manifest versions',t=>{
+  const manual=read(guide);
+  const source='plugins/contexture';
+  const info=pluginInfo(source,manual);
+  assert.ok(info.skills.includes('contexture-maintain'));
+  assert.ok(info.skills.includes('setup'));
+  assert.ok(info.skills.includes('deliver-redesign'));
+  const manifest=JSON.parse(read(join(source,'.codex-plugin/plugin.json')));
+  assert.equal(manifest.onboardingSkill,'./skills/setup/SKILL.md');
+  assert.equal(manifest.interface.defaultPrompt[0],'$contexture:document-product');
+  assert.throws(()=>pluginInfo(source,manual.replace(/^\| `contexture` .*$/m,'| `contexture` | | |')),/skill index/);
+  const {root}=fixture(t);
+  for(const path of info.list){
+    const out=join(root,path);
+    mkdirSync(join(out,'..'),{recursive:true});
+    copyFileSync(join(source,path),out);
+  }
+  const first=pluginInfo(root,manual).version;
+  const delivery=join(root,'skills/deliver-redesign/SKILL.md');
+  const originalDelivery=read(delivery);
+  writeFileSync(delivery,originalDelivery.replace(/^description:.*$/m,'description: '));
+  assert.throws(()=>pluginInfo(root,manual),/skill description/);
+  writeFileSync(delivery,originalDelivery);
+  const client=join(root,info.manifests[0]);
+  const originalClient=read(client);
+  writeFileSync(client,JSON.stringify({...JSON.parse(originalClient),description:'different'}));
+  assert.throws(()=>pluginInfo(root,manual),/descriptions must match/);
+  writeFileSync(client,JSON.stringify({...JSON.parse(originalClient),icon:'./other.png'}));
+  assert.throws(()=>pluginInfo(root,manual),/logo/);
+  writeFileSync(client,originalClient);
+  const logo=manifest.interface.logo;
+  rmSync(join(root,logo));
+  assert.throws(()=>pluginInfo(root,manual),/Incomplete plugin/);
+  copyFileSync(join(source,logo),join(root,logo));
+  const hook=join(root,'hooks/hooks.json');
+  const hooks=read(hook);
+  writeFileSync(hook,'{}');
+  assert.throws(()=>pluginInfo(root,manual),/hooks and MCP/);
+  writeFileSync(hook,hooks);
+  const css=join(root,'skills/setup/inspector/contexture.css');
+  rmSync(css);
+  assert.throws(()=>pluginInfo(root,manual),/Incomplete plugin/);
+  writeFileSync(css,read('tools/contexture.css'));
+  const runner=join(root,'skills/document-product/scripts/document-product.mjs');
+  rmSync(runner);
+  assert.throws(()=>pluginInfo(root,manual),/Incomplete plugin/);
+  writeFileSync(runner,read(join(source,'skills/document-product/scripts/document-product.mjs')));
+  const skill=join(root,'skills/contexture/SKILL.md');
+  const original=read(skill);
+  writeFileSync(skill,'new instructions');
+  assert.throws(()=>pluginInfo(root,manual),/skill description/);
+  writeFileSync(skill,original+'\nnew instructions');
+  const script=join(root,'skills/contexture-maintain/scripts/trace.mjs');
+  rmSync(script);
+  assert.throws(()=>pluginInfo(root,manual),/Incomplete plugin/);
+  writeFileSync(script,'// fixture');
+  assert.notEqual(pluginInfo(root,manual).version,first);
+  writeFileSync(join(root,info.manifests[0]),'{"version":"2.0.0"}');
+  assert.throws(()=>pluginInfo(root,manual),/versions/);
+});
+
+test('Claude and Codex share the README tagline and a packaged Contexture logo',()=>{
+  const source='plugins/contexture',manual=read(guide);
+  const {list}=pluginInfo(source,manual);
+  const claude=JSON.parse(read(join(source,'.claude-plugin/plugin.json')));
+  const codex=JSON.parse(read(join(source,'.codex-plugin/plugin.json')));
+  const market=JSON.parse(read('.claude-plugin/marketplace.json'));
+  const tagline='Better Context Management for Humans and Agents';
+  assert.ok(read('README.md').includes(tagline));
+  assert.equal(market.description,tagline);
+  assert.equal(market.plugins[0].description,tagline);
+  assert.equal(market.plugins[0].author.name,claude.author.name);
+  assert.equal(claude.author.name,codex.interface.developerName);
+  assert.equal(claude.description,tagline);
+  assert.equal(codex.interface.longDescription,tagline);
+  assert.ok(codex.interface.shortDescription.length<=30);
+  assert.equal(claude.icon,'./assets/contexture.png');
+  assert.equal(codex.interface.logo,claude.icon);
+  assert.equal(codex.interface.composerIcon,claude.icon);
+  const logo=claude.icon.slice(2);
+  assert.ok(list.includes(logo));
+  const png=readFileSync(join(source,logo));
+  assert.equal(png.subarray(0,8).toString('hex'),'89504e470d0a1a0a');
+  assert.deepEqual([png.readUInt32BE(16),png.readUInt32BE(20)],[512,512]);
+});
+
+test('plugin hooks describe each action, including both session start checks',()=>{
+  const {description,hooks}=JSON.parse(read('plugins/contexture/hooks/hooks.json'));
+  assert.ok(description?.trim());
+  const messages=Object.values(hooks).flatMap(groups=>groups.flatMap(group=>group.hooks.map(h=>h.statusMessage)));
+  assert.ok(messages.every(message=>message?.trim()));
+  assert.equal(new Set(messages).size,messages.length);
+});
+
+test('both client marketplaces point at the same local plugin',t=>{
+  const {root}=fixture(t);
+  for(const path of ['.agents/plugins/marketplace.json','.claude-plugin/marketplace.json','plugins/contexture/.claude-plugin/plugin.json']){
+    const out=join(root,path);
+    mkdirSync(join(out,'..'),{recursive:true});
+    writeFileSync(out,read(path));
+  }
+  verifyMarketplaces(root);
+  const path=join(root,'.agents/plugins/marketplace.json');
+  writeFileSync(path,read(path).replace('./plugins/contexture','./old-plugin'));
+  assert.throws(()=>verifyMarketplaces(root),/Marketplace definitions/);
+});
+
+test('both maintenance commands execute through the installed plugin link',t=>{
+  const {root,git}=fixture(t);
+  rmSync(join(root,'contexture'),{recursive:true});
+  writeFileSync(join(root,'page.js'),'// test');
+  git('add','page.js');
+  git('commit','-qm','sample');
+  symlinkSync(resolve('plugins'),join(root,'plugins'));
+  const run=(file,...args)=>JSON.parse(execFileSync(process.execPath,
+    [join(root,'plugins/contexture/skills/contexture-maintain/scripts',file),...args,'--root',root]));
+  assert.equal(run('apply.mjs','--repo','demo','--product','portal').counts.frontend,1);
+  assert.deepEqual(run('handbook.mjs','history','--product','portal','--feature','sample'),[]);
+});
+
+test('a plugin refresh in a linked worktree leaves the main checkout alone',async t=>{
+  const {installClaude}=await import('../tools/rebuild.mjs');
+  const {root}=fixture(t);
+  const base=realpathSync(mkdtempSync(join(tmpdir(),'contexture-worktree-')));
+  t.after(()=>rmSync(base,{force:true,recursive:true}));
+  const git=(...args)=>execFileSync('git',['-C',root,'-c','user.name=Fixture','-c','user.email=test@example.org','-c','commit.gpgsign=false','-c','core.hooksPath=/dev/null',...args],{stdio:'pipe'});
+  git('commit','-q','--allow-empty','-m','fixture');
+  const tree=join(base,'tree'),bundle=join(base,'bundle'),state=join(base,'state.json'),claude=join(base,'claude');
+  git('worktree','add','-q','--detach',tree);
+  const id='contexture@contexture-local';
+  const save=source=>writeFileSync(state,JSON.stringify({main:root,calls:[],market:{name:'contexture-local',source,path:bundle},
+    plugins:[root,tree].map(projectPath=>({id,scope:'local',enabled:true,version:'1.0.0',projectPath,installPath:join(base,'cache')}))}));
+  // Stand-in with the behavior of Claude Code 2.1.285: update resolves a worktree to the main checkout.
+  writeFileSync(claude,'#!'+process.execPath+'\n'+`const fs=require('fs'),file=${JSON.stringify(state)},s=JSON.parse(fs.readFileSync(file)),args=process.argv.slice(2).join(' ');
+if(args==='plugin marketplace list --json')console.log(JSON.stringify([s.market]));
+else if(args==='plugin list --json')console.log(JSON.stringify(s.plugins));
+else{s.calls.push(args);if(args.startsWith('plugin update'))s.plugins.find(p=>p.projectPath===s.main).version='2.0.0';fs.writeFileSync(file,JSON.stringify(s))}`,{mode:0o755});
+  const read=()=>JSON.parse(readFileSync(state));
+  save('directory');
+  assert.equal(installClaude(tree,bundle,'2.0.0',claude),join(bundle,'plugins/contexture'));
+  assert.deepEqual(read().calls,[]);
+  assert.equal(read().plugins[0].version,'1.0.0');
+  assert.equal(installClaude(root,bundle,'2.0.0',claude),join(base,'cache'));
+  assert.equal(read().calls.length,1);
+  // A copied marketplace would still serve the old files.
+  save('github');
+  assert.throws(()=>installClaude(tree,bundle,'2.0.0',claude),/did not enable/);
+});
+
+test('Docker package saves the named image, both marketplace definitions and runtime files',t=>{
+  const {root}=fixture(t);
+  const market=join(root,'market');
+  const stage=join(root,'stage');
+  for(const folder of ['.agents','.claude-plugin','plugins','tools'])mkdirSync(join(market,folder),{recursive:true});
+  for(const file of ['Open Contexture.command','.agents/manifest','.claude-plugin/manifest'])writeFileSync(join(market,file),'fixture');
+  const image='demo:1.0';
+  const save=(command,args)=>{
+    assert.equal(command,'docker');
+    assert.deepEqual(args,['image','save','--output',join(stage,'docker/contexture.tar'),image]);
+    writeFileSync(args[3],'fixture image');
+  };
+  stagePackage(stage,market,pluginInfo('plugins/contexture',read(guide)),false,image,save,resolve('Cargo.toml'));
+  const entries=execFileSync('tar',['-tf',join(stage,'marketplace.tar')],{encoding:'utf8'});
+  assert.match(entries,/\.agents\/manifest/);
+  assert.match(entries,/\.claude-plugin\/manifest/);
+  assert.equal(read(join(stage,'docker/contexture.tar')),'fixture image');
+  assert.equal(JSON.parse(read(join(stage,'receipt.json'))).image,image);
+  assert.equal(read(join(stage,'tools/contexture.css')),read('tools/contexture.css'));
+  assert.equal(read(join(stage,'tools/run.mjs')),read('tools/run.mjs'));
+  assert.equal(read(join(stage,'tools/hosting.mjs')),read('plugins/contexture/skills/setup/scripts/hosting.mjs'));
+});
+
+test('session hook is opt-in and resolves both clients without changing the host',t=>{
+  const {root}=fixture(t);
+  const plugin=resolve('plugins/contexture');
+  const {command}=JSON.parse(read(join(plugin,'hooks/hooks.json'))).hooks.SessionStart[0].hooks[0];
+  for(const client of ['CLAUDE_PLUGIN_ROOT','CODEX_PLUGIN_ROOT']){
+    const env={HOME:root,PATH:'/bin:/usr/bin',CONTEXTURE_BIN:'/bin/echo',[client]:plugin};
+    const run=()=>execFileSync('sh',['-c',command],{cwd:root,env,encoding:'utf8'});
+    assert.equal(run(),'');
+    env.CONTEXTURE_SESSION_HOOK='1';
+    assert.equal(run().trim(),'session-start');
+  }
+});
+
+test('Compose starts the packaged app without building or pulling another image',t=>{
+  const {root}=fixture(t);
+  writeFileSync(join(root,'docker'),'#!/bin/sh\ncase "$1" in context) echo unix:///test.sock;; ps) exit 0;; *) echo "$@";; esac\n',{mode:0o755});
+  t.after(()=>rmSync(root+'-private',{force:true,recursive:true}));
+  const result=execFileSync(process.execPath,['tools/run.mjs','--docker','--built'],{
+    env:{HOME:root,PATH:root,CONTEXTURE_HOST_ROOT:root,CONTEXTURE_STATE_DIR:root+'-private',CONTEXTURE_COMPOSE_PROJECT:'example-local'},encoding:'utf8'
+  });
+  assert.match(result,/compose .*--project-name example-local .*up --no-build --pull never --detach contexture\s*$/);
+  assert.doesNotMatch(result,/remove-orphans|--volumes/);
+});
+
+test('Codex reload coalesces saves, ignores unchanged builds and retries after failures',async()=>{
+  const {onSave}=await import('../tools/watch-codex.mjs');
+  const {setTimeout:wait}=await import('node:timers/promises');
+  const installs=[],errors=[];
+  let version='first',broken=true;
+  const save=onSave('first',()=>version,next=>{
+    if(broken)throw Error('incomplete package');
+    installs.push(next);
+  },error=>errors.push(error),5);
+  save();
+  await wait(20);
+  version='second';
+  save();save();
+  await wait(20);
+  assert.deepEqual(errors,['incomplete package']);
+  broken=false;
+  save();
+  await wait(20);
+  save();
+  await wait(20);
+  version='third';
+  save();
+  await wait(20);
+  assert.deepEqual(installs,['second','third']);
+});
+
+test('setup validates the selected placement and keeps application resources isolated',async t=>{
+  const {placement,remember,verifyProject}=await import('../tools/hosting.mjs');
+  const {root}=fixture(t);
+  const config=realpathSync(mkdtempSync(join(tmpdir(),'contexture-settings-')));
+  t.after(()=>rmSync(config,{force:true,recursive:true}));
+  const env={XDG_CONFIG_HOME:config,CONTEXTURE_HOST_ROOT:root};
+  const plan=placement(root,{...env,CONTEXTURE_COMPOSE_PROJECT:'portal-local',CONTEXTURE_PORT:'5091',CONTEXTURE_STATE_DIR:join(config,'private')});
+  assert.throws(()=>placement(root,{...env,CONTEXTURE_COMPOSE_PROJECT:'-oops'}),/Compose project/);
+  assert.throws(()=>placement(root,{...env,CONTEXTURE_PORT:'0'}),/port/);
+  assert.throws(()=>placement(root,{...env,CONTEXTURE_STATE_DIR:join(root,'contexture')}),/private state/);
+  assert.throws(()=>verifyProject(plan,([cmd])=>cmd==='context'?'unix:///tmp/test.sock':'abc local-wrong'),/another application/);
+  const run=(...args)=>execFileSync(process.execPath,['tools/rebuild.mjs',...args],{env:{...process.env,...env},encoding:'utf8'});
+  mkdirSync(plan.state);
+  writeFileSync(join(plan.state,'unrelated.txt'),'private');
+  assert.throws(()=>placement(root,{...env,CONTEXTURE_STATE_DIR:plan.state}),/empty directory/);
+  rmSync(plan.state,{recursive:true});
+  const fresh=run('--docker','--codex-only','--dry-run');
+  assert.match(fresh,/Compose project contexture-[a-f0-9]{12}/);
+  assert.match(fresh,/one contexture service/);
+  assert.equal(existsSync(plan.file),false);
+  remember(plan,'docker');
+  const saved=run('--dry-run');
+  assert.match(saved,/portal-local/);
+  assert.match(saved,/127.0.0.1:5091/);
+  assert.ok(saved.includes(join(config,'private')));
+  assert.match(run('--plugins-only','--dry-run'),/Codex and Claude plugins/);
+  assert.doesNotMatch(run('--codex-only','--dry-run'),/one contexture service/);
+  assert.equal(existsSync(join(root,'.contexture-runtime')),false);
+  assert.equal(existsSync(join(config,'private')),false);
+});
+
+test('setup inspects Docker without starting it and recommends an accessible port',async t=>{
+  const {inspectHosting,placement}=await import('../tools/hosting.mjs');
+  const {root}=fixture(t);
+  const plan=placement(root,{XDG_CONFIG_HOME:join(root,'..','config-'+root.split('/').pop())});
+  const calls=[];
+  const docker=([cmd])=>{
+    calls.push(cmd);
+    return {context:'unix:///test.sock',ps:'',compose:'2.38',version:'28.1'}[cmd];
+  };
+  const result=await inspectHosting(root,plan,docker,async port=>port===4783);
+  assert.equal(result.suggested.mode,'docker');
+  assert.equal(result.suggested.portal,'http://127.0.0.1:4783/');
+  assert.equal(result.suggested.api,'http://127.0.0.1:4783/api/v1');
+  assert.equal(result.suggested.project,plan.project);
+  assert.deepEqual(calls.slice(-3),['ps','compose','version']);
+  const offline=await inspectHosting(root,plan,()=>{throw Error('offline')},async()=>true);
+  assert.equal(offline.suggested.mode,'native');
+  assert.equal(offline.suggested.port,4780);
+  assert.equal(offline.docker.available,false);
+  assert.equal(existsSync(plan.file),false);
+  assert.equal(existsSync(join(root,'.contexture-runtime')),false);
+});

@@ -1,0 +1,35 @@
+{
+  "id": "component:delivery",
+  "kind": "component",
+  "key": "delivery",
+  "title": "Shared delivery policy",
+  "summary": "Only queue a notification when its selected contact is available.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:visits"
+  ],
+  "fields": {
+    "Title": "Shared delivery policy",
+    "Description": "Only queue a notification when its selected contact is available.",
+    "Related records": "feature:visits",
+    "Source excerpts": "[{\"path\":\"packages/notifications/Features/Delivery/policy.mjs\",\"title\":\"Shared delivery policy\",\"code\":\"// One shared implementation. The caller chooses which contact is eligible.\\nexport function planDelivery({ enabled, addressAvailable }) {\\n  if (!enabled) return 'disabled';\\n  return addressAvailable ? 'queued' : 'missing-contact';\\n}\\n\",\"line\":1,\"start\":1,\"end\":5,\"digest\":\"1b391137b769606cb61cc17082510efa3107456f43bbb793363b6ce4bc145ca0\"}]"
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": [],
+  "evidence": [
+    {
+      "path": "packages/notifications/Features/Delivery/policy.mjs",
+      "sha256": "1b391137b769606cb61cc17082510efa3107456f43bbb793363b6ce4bc145ca0",
+      "role": "Shared delivery policy",
+      "line": 1
+    }
+  ]
+}

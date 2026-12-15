@@ -1,0 +1,39 @@
+{
+  "id": "test:valid",
+  "kind": "test",
+  "key": "valid",
+  "title": "Available site contact",
+  "summary": "site",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:visits",
+    "business-rule:contact",
+    "operation:save-visit"
+  ],
+  "fields": {
+    "Title": "Available site contact",
+    "Description": "site",
+    "Related records": "feature:visits\nbusiness-rule:contact\noperation:save-visit",
+    "Given": "Available site contact",
+    "When": "Save visit",
+    "Criteria": "[{\"key\":\"result\",\"level\":\"Integration\",\"then\":\"site\",\"setup\":\"Synthetic order 042\",\"path\":\"apps/dispatch/Features/Visits/tests/worker.test.mjs\",\"line\":13,\"end\":13,\"assertion\":\"assert.equal(consumeVisit({ ...event, siteContact: true }, new Set()), 'site');\"}]"
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": [],
+  "evidence": [
+    {
+      "role": "Available site contact",
+      "path": "apps/dispatch/Features/Visits/tests/worker.test.mjs",
+      "line": 13,
+      "sha256": "c797e33c74af20e3c6391884e7e1199c525f2828841b6bc04363a222fd0e43fe"
+    }
+  ]
+}

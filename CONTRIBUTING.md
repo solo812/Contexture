@@ -1,0 +1,45 @@
+# Contributing to Contexture
+
+Start with [Fieldwork](examples/monorepo/README.md) or [ask a question](https://github.com/solo812/Contexture/discussions). For bugs, include a minimal reproduction with fictional data. For an idea, describe the user, action, current outcome and desired change. Follow [SECURITY.md](SECURITY.md) for private reports.
+
+## Make a change
+
+1. Read the [contributor instructions](AGENTS.md) and [developer guide](contexture-developer-guide.md). Keep the software repository separate from any application that uses it. Use fixtures for tests.
+2. Update the relevant guide, example and focused tests with the change. Keep the skills index and both client manifests consistent. Preserve application records and owner decisions.
+3. Run the focused checks below from the Contexture root with Node.js 22.14+ and Git. Building the documentation uses the portal’s locked dependencies. See [development checks](contexture-developer-guide.md#developing-contexture) for the Rust and browser prerequisites.
+4. Describe the behavior, its verification and remaining limitations in the pull request. Choose a [Conventional Commit subject](docs/releases.md#write-the-notes-as-you-work) for the final commit so the release notes explain the change. Leave version bumps to the release PR.
+
+```sh
+npm ci --prefix web
+node --test tests/rebuild.test.mjs tests/documentation.test.mjs tests/project.test.mjs
+npm run docs --prefix web
+```
+
+## Write or translate documentation
+
+Keep [the English setup guide](docs/get-started/README.md) and the translated setup guides in `docs/get-started/` usable on GitHub. Each language also has a README under `docs/readme/` or at the root for English. Update all language links, the [guide index](docs/README.md) and the language names in [the renderer](web/docs/build.mjs). Keep commands, environment variables and actual UI labels intact. Test the sample and review the translation in context.
+
+Open the generated `target/docs/get-started/index.html` locally. Check navigation, copy buttons, small screens and long lines. The output is disposable. Never publish an application’s handbook, working tree, credentials or private screenshots with these files.
+
+## Refresh the screenshots
+
+Use a built portal, a matching Contexture binary, Chrome and the absolute path to an installed Playwright module. Run only against the bundled synthetic fixtures.
+
+```sh
+export CONTEXTURE_TEST_BIN="$PWD/target/release/contexture"
+export CONTEXTURE_CAPTURE_DIR="$PWD/target/readme-screens"
+mkdir -p "$CONTEXTURE_CAPTURE_DIR"
+node --test --test-name-pattern='authenticated desktop' tests/explorer.test.mjs
+node --test tests/monorepo.test.mjs
+```
+
+Set `CONTEXTURE_PLAYWRIGHT_MODULE` before running these commands. Check for skipped tests. Review the seven README captures in `$CONTEXTURE_CAPTURE_DIR` at their displayed width. Check that all text fits and no private data is visible. Copy only the reviewed files to `assets/screenshots/`.
+
+| Example | README captures |
+| --- | --- |
+| Refund and shared notification policy | `explorer-desktop.png`, `explorer-impact.png`, `explorer-callers.png` |
+| Fieldwork inspectors, test and report | `fieldwork-dispatch.png`, `fieldwork-billing.png`, `fieldwork-test.png`, `fieldwork-review.png` |
+
+The orange mark in `assets/contexture.svg` follows the portal’s [Mark component](web/src/atlas-art.tsx).
+
+Contributions to this software are covered by the [MIT license](LICENSE).

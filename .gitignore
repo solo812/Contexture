@@ -1,0 +1,7 @@
+
+.DS_Store
+/target/
+/.env
+/sample-app/
+
+__pycache__/

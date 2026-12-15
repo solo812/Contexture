@@ -1,0 +1,224 @@
+{
+  "id": "FD-218",
+  "subject": "Visit confirmation sent to billing",
+  "title": "Send confirmations only to the site contact",
+  "feature": "F001",
+  "visit": "SV-10482",
+  "site": "Lakeside Operations Center",
+  "company": "Northline Facilities",
+  "address": "240 Harbor Drive · Madison, WI",
+  "when": "Wed, Dec 16",
+  "time": "9:00 – 10:30 AM",
+  "service": "Annual equipment inspection",
+  "tech": "Jordan Lee",
+  "people": {
+    "reporter": "Maya Chen",
+    "owner": "Ava Morgan",
+    "engineer": "Lena Ortiz",
+    "qa": "Noah Patel",
+    "ai": "Contexture AI"
+  },
+  "steps": [
+    "Report",
+    "Intent",
+    "AI proposal",
+    "Test replay",
+    "Approvals",
+    "Release",
+    "Context"
+  ],
+  "baseline": "fa316de",
+  "moved": "b3e79ad",
+  "revision": "c729af4",
+  "run": "#8241",
+  "finalRun": "#8250",
+  "rule": "SV-011",
+  "test": "CASE-003",
+  "work": "TODO-003",
+  "decision": "DEC-002",
+  "document": "DOC-004",
+  "support": "Your visit is scheduled. We sent the confirmation to the billing contact in error. Please confirm who should receive future visit updates.",
+  "supportAfter": "Your visit is scheduled. We corrected the routing issue. Future visit confirmations will wait for a site contact if one is missing.",
+  "stepsTrace": [
+    [
+      "09:14:02",
+      "Dispatcher saved visit",
+      "VisitEditor.tsx · Save visit"
+    ],
+    [
+      "09:14:03",
+      "Appointment committed",
+      "POST /api/schedule-a-service-visit"
+    ],
+    [
+      "09:14:03",
+      "Confirmation job queued",
+      "Outbox · VisitScheduled"
+    ],
+    [
+      "09:14:04",
+      "Billing contact selected",
+      "Jobs/VisitConfirmation.cs:54"
+    ],
+    [
+      "09:14:05",
+      "One email accepted",
+      "Mail provider · receipt simulated"
+    ]
+  ],
+  "changes": [
+    {
+      "file": "Jobs/VisitConfirmation.cs",
+      "line": 54,
+      "remove": [
+        "var to = site.PrimaryContact ?? customer.BillingContact;"
+      ],
+      "add": [
+        "var to = site.PrimaryContact;",
+        "if (to is null) {",
+        "    await FlagForDispatch(visit, \"Missing site contact\");",
+        "    return;",
+        "}"
+      ],
+      "keep": [
+        "if (NotificationPolicy.Allows(to))",
+        "    await SendConfirmation(visit, to);"
+      ]
+    },
+    {
+      "file": "e2e/visit.spec.ts",
+      "line": 87,
+      "add": [
+        "test('missing site contact', async () => {",
+        "  await saveVisit({ siteContact: null, notify: true });",
+        "  await expect(status).toHaveText('Scheduled');",
+        "  await expect(alert).toContainText('Missing site contact');",
+        "  expect(queuedEmails).toHaveLength(0);",
+        "});"
+      ]
+    },
+    {
+      "file": "Core/Notifications/NotificationPolicy.cs",
+      "line": 38,
+      "add": [
+        "if (recipient.IsBillingContact) return false;"
+      ],
+      "keep": [
+        "return optedIn && !muted && !alreadySent;"
+      ]
+    },
+    {
+      "file": "tests/VisitConfirmationTests.cs",
+      "line": 96,
+      "add": [
+        "await ReplayVisitScheduled(visit);",
+        "await ReplayVisitScheduled(visit);",
+        "Assert.Single(dispatch.FlagsFor(visit));",
+        "Assert.Empty(outbox.Messages);"
+      ]
+    }
+  ],
+  "suite": [
+    {
+      "id": "CASE-003",
+      "title": "Save the visit without sending email",
+      "type": "Integration",
+      "baseline": "Failed",
+      "expected": "The appointment is saved and the email queue stays empty.",
+      "code": "Assert.True(result.Saved);\nAssert.Empty(outbox.Messages);",
+      "time": "84 ms"
+    },
+    {
+      "id": "CASE-005",
+      "title": "Show the dispatcher a follow-up warning",
+      "type": "Browser",
+      "baseline": "Untested",
+      "expected": "The visit stays scheduled and the dispatcher sees “Missing site contact”.",
+      "code": "await expect(status).toHaveText('Scheduled');\nawait expect(alert).toContainText('Missing site contact');",
+      "time": "1.2 s",
+      "globalFail": "The email was suppressed, but the worker never set a follow-up flag."
+    },
+    {
+      "id": "CASE-001",
+      "title": "Notify the primary site contact once",
+      "type": "Integration",
+      "baseline": "Passed",
+      "expected": "One outgoing event targets the assigned site contact.",
+      "code": "Assert.Single(outbox.For(site.PrimaryContact));",
+      "time": "76 ms"
+    },
+    {
+      "id": "CASE-002",
+      "title": "Respect the dispatcher’s opt-out",
+      "type": "Browser",
+      "baseline": "Passed",
+      "expected": "When notification is off, the email queue stays empty.",
+      "code": "expect(queuedEmails).toHaveLength(0);",
+      "time": "0.9 s"
+    },
+    {
+      "id": "CASE-F144",
+      "title": "Deliver payment receipts to billing",
+      "type": "Regression",
+      "baseline": "Stale",
+      "expected": "A receipt goes to the verified billing contact.",
+      "code": "expect(delivery.to).toEqual(invoice.verifiedBillingContact);",
+      "time": "95 ms",
+      "globalFail": "The shared policy blocked a legitimate billing receipt."
+    },
+    {
+      "id": "CASE-006",
+      "title": "Flag a missing contact once on retry",
+      "type": "Integration",
+      "baseline": "Untested",
+      "expected": "Replaying the visit event keeps one follow-up flag and sends nothing.",
+      "code": "Assert.Single(dispatch.FlagsFor(visit));\nAssert.Empty(outbox.Messages);",
+      "time": "67 ms",
+      "extra": true
+    }
+  ],
+  "contextRows": [
+    [
+      "SV-011",
+      "Business rule",
+      "Approved · Failing",
+      "Approved · Tests passed"
+    ],
+    [
+      "CASE-003",
+      "Integration test",
+      "One unintended email",
+      "Saved · No email"
+    ],
+    [
+      "CASE-005",
+      "Browser test",
+      "Warning unchecked",
+      "Warning visible"
+    ],
+    [
+      "CASE-F144",
+      "Billing regression",
+      "Stale evidence",
+      "Receipt delivered"
+    ],
+    [
+      "DOC-004",
+      "Stakeholder guide",
+      "Failure warning",
+      "Failure warning cleared"
+    ],
+    [
+      "TODO-003",
+      "Bug report",
+      "In progress",
+      "Done"
+    ],
+    [
+      "NOTE-002",
+      "Agent guidance",
+      "Previous build",
+      "New routing guidance"
+    ]
+  ]
+}

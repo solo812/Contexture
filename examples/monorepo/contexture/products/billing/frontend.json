@@ -1,0 +1,10 @@
+[
+  {
+    "path": "apps/billing/Features/Receipts/ui/index.html",
+    "digest": "f4c8876a1f34e71f0ddd13c46a02b1354bac4cc776d6557680aaf2f03629370e"
+  },
+  {
+    "path": "packages/notifications/Features/Delivery/policy.mjs",
+    "digest": "1b391137b769606cb61cc17082510efa3107456f43bbb793363b6ce4bc145ca0"
+  }
+]

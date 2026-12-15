@@ -1,0 +1,33 @@
+export const products = {
+  dispatch: {
+    name: 'Dispatch',
+    feature: 'Visits',
+    handler: 'save',
+    operation: 'save-visit',
+    title: 'Schedule a visit',
+    action: 'Save visit',
+    role: 'Dispatcher',
+    result: 'Visit saved',
+    contact: 'site contact',
+    expectation: 'missing-contact',
+    rule: 'Save the visit even if the site contact is missing. Show a warning and skip the confirmation.',
+    test: 'A billing contact alone cannot receive a visit confirmation',
+    assertion: "assert.deepEqual(result, { saved: true, status: 'missing-contact', warning: true });",
+  },
+  billing: {
+    name: 'Billing',
+    feature: 'Receipts',
+    handler: 'send',
+    operation: 'send-receipt',
+    title: 'Record a payment',
+    action: 'Record payment',
+    role: 'Accountant',
+    result: 'Payment recorded',
+    contact: 'verified billing contact',
+    expectation: 'queued',
+    rule: 'Queue the receipt for the verified billing contact even when the site contact is missing.',
+    test: 'Only the verified billing contact receives a receipt',
+    assertion: "assert.deepEqual(result, { paid: true, status: 'queued', warning: false });",
+  },
+};
+export const shared = 'packages/notifications/Features/Delivery/policy.mjs';

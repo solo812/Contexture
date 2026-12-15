@@ -1,0 +1,56 @@
+{
+  "id": "business-rule:contact",
+  "kind": "business-rule",
+  "key": "contact",
+  "title": "Choose the site contact",
+  "summary": "Save the visit even if the site contact is missing. Show a warning and skip the confirmation.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:visits"
+  ],
+  "fields": {
+    "Title": "Choose the site contact",
+    "Canonical text": "Save the visit even if the site contact is missing. Show a warning and skip the confirmation.",
+    "Related records": "feature:visits",
+    "Owner": "Dispatch",
+    "Rationale": "The two products have different recipients.",
+    "Authority": "Sample policy",
+    "Status": "Example"
+  },
+  "editable": [
+    "Title",
+    "Canonical text",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Canonical text",
+  "version": 1,
+  "history": [],
+  "evidence": [
+    {
+      "path": "apps/dispatch/Features/Visits/ui/index.html",
+      "sha256": "56b91fb6a56f59063c6838db0f04a686a383bdd8ad577ad346e81bd2490055b2",
+      "role": "Save visit",
+      "line": 1
+    },
+    {
+      "path": "apps/dispatch/Features/Visits/api/save.mjs",
+      "sha256": "0327624171b365d10c5b60e639db293a6b72f8251a0d23f1ad5225c5f424de67",
+      "role": "Dispatch API",
+      "line": 1
+    },
+    {
+      "path": "packages/notifications/Features/Delivery/policy.mjs",
+      "sha256": "1b391137b769606cb61cc17082510efa3107456f43bbb793363b6ce4bc145ca0",
+      "role": "Shared delivery policy",
+      "line": 1
+    },
+    {
+      "path": "apps/dispatch/Features/Visits/api/worker.mjs",
+      "sha256": "2b7bddf1f7ace9ecd348b204aa920a3cb21532679e0f37c63ba9612c4791c517",
+      "role": "Visit confirmation worker",
+      "line": 5
+    }
+  ]
+}

@@ -1,0 +1,11 @@
+{
+  "kind": "endpoint",
+  "key": "flight-search-api",
+  "title": "Flight search API",
+  "summary": "POST /api/flights/search is a public demo endpoint. The Express handler passes its JSON request body to searchFlights and returns its result. Unexpected handler errors return HTTP 500. Search rows come from a JSON fixture loaded at startup.",
+  "evidence": [
+    {"path": "frontend/src/services/flightService.js", "anchor": "searchFlights", "line": 16},
+    {"path": "backend/src/routes/flightRoutes.js", "line": 11},
+    {"path": "backend/src/services/flightService.js", "line": 9}
+  ]
+}

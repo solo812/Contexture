@@ -334,6 +334,12 @@ Write each feature as an actor, action and result. State the condition and outco
 
 ## Portal and embedded help
 
+**Product guide** (`#guide`) and **Product explorer** (`#atlas`) are two views of the same Contexture workspace. The guide groups documentation by section. The explorer lets you follow links between features, operations, code and tests. Switch views under the Contexture logo. Both keep the current repository, worktree and product. Use the workspace picker beside the reload button to change products. On a captured baseline, choose **Open current version** before switching to the explorer.
+
+At widths up to 900 CSS pixels, **Menu** opens the navigation drawer. Choose a section to close it and show the page. The close button, Escape or a tap outside the drawer returns to the current page. On wider screens the button beside the logo collapses or restores the sidebar.
+
+Both views use `web/src/workspace-shell.tsx`. Keep shared navigation styles in the initial portal stylesheets so a direct guide link works before the explorer loads. To verify, open a fresh guide link, check the white **Product explorer** label on its dark button, switch views and return. At 390 pixels, check that the labels and counts fit in one column and the drawer scrolls independently. With the portal built, the test binary available and `CONTEXTURE_PLAYWRIGHT_MODULE` set, run `node --test --test-name-pattern='share navigation' tests/explorer.test.mjs` against the disposable fixture.
+
 ### Product explorer
 
 Use a matching JSON service and portal build. One registered workspace opens directly at **Product explorer → Operations**. With several products, choose the repository, worktree and product from **Choose a product**. The desktop launcher also accepts `CONTEXTURE_PRODUCT` to select one registered product by key. From Product guide, **Product explorer** returns to current records. It requires all three scope keys. For example, the disposable fixture uses `#atlas?repo=sample&worktree=local&product=commerce&section=operations&id=operation%3Arefund&path=held&step=3`. Replace the keys with those from `GET /api/v1/workspaces`. Preview and customer sessions cannot access this workspace. Choose **Product guide** for historical snapshots. Installing the Codex plugin alone does not upgrade a running portal.

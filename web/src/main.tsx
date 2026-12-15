@@ -2,7 +2,7 @@ import {catalogFields,catalogResults,handbookFields} from './search-fields';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
-  ArrowRight, BookCopy, ChevronDown, ClipboardList, FolderOpen, GitFork, Inbox, Layers3,
+  ArrowRight, BookCopy, ClipboardList, GitFork, Inbox, Layers3,
   Network, Plus, RefreshCw, Scale, Search,
 } from 'lucide-react';
 import {
@@ -11,12 +11,13 @@ import {
 } from './api';
 import { CatalogView, catalogView } from './catalog';
 import { recordId, singularKind, workspaceName } from './catalog-model';
-import { Brand, Empty, Failure, QuickSearch, StatePill, TypeIcon } from './components';
+import { Brand, Empty, Failure, QuickSearch, TypeIcon } from './components';
 import { NewDraft, ReviewDraft, type DraftSeed } from './forms';
 import { Handbook, HandbookNav, handbookRecord, handbookSearch, handbookSuggestions, useContextData } from './handbook';
 import { QueueView, RecordsView } from './knowledge';
 import { PlanView, SetupInstructions } from './plan';
 import { clearedSelection, openRecord, useRoute, type Navigate, type View } from './routes';
+import { WorkspaceShell } from './workspace-shell';
 import './style.css';
 import './catalog.css';
 const Atlas = lazy(() => import('./atlas').then(({ Atlas }) => ({ default: Atlas })));
@@ -164,10 +165,15 @@ function Portal({ session }: { session: WorkspaceIndex }) {
     if (landing && workspaces.length === 1) openProduct(workspaces[0], true);
   }, [landing, workspaces]);
 
+  function focusPage() {
+    window.scrollTo(0, 0);
+    main.current?.focus({ preventScroll: true });
+  }
+
   function browse(next: View) {
     setNotice('');
     navigate({ ...clearedSelection, view: next });
-    main.current?.focus();
+    focusPage();
   }
 
   async function reloadIndex() {
@@ -185,7 +191,9 @@ function Portal({ session }: { session: WorkspaceIndex }) {
 
   function choose(value: string) {
     const next = workspaces.find(item => workspacePath(item.scope) === value);
-    if (next) setRoute({ ...clearedSelection, scope: next.scope, capture:undefined,view: next.has_context?'guide':'operations' });
+    if (!next) return;
+    if (route.view === 'atlas') navigate({ ...clearedSelection, scope: next.scope, section: 'features' });
+    else setRoute({ ...clearedSelection, scope: next.scope, capture: undefined, view: next.has_context ? 'guide' : 'operations' });
   }
 
   if (landing) return <div className="product-picker">
@@ -203,6 +211,7 @@ function Portal({ session }: { session: WorkspaceIndex }) {
     </div></main>
   </div>;
 
+  const workspace = { current, workspaces, choose, reload: reloadIndex, reloading, error };
   if (route.view === 'atlas') {
     // Atlas links always require a complete scope. Never select the first available product.
     if (!route.scope || !current || route.capture) return <div className="content">
@@ -212,20 +221,15 @@ function Portal({ session }: { session: WorkspaceIndex }) {
       </Empty>
     </div>;
     return <Suspense fallback={<p role="status">Opening product explorer…</p>}><Atlas key={workspacePath(current.scope)} path={workspacePath(current.scope)}
-      role={session.role} workspaces={workspaces} route={route} navigate={navigate}/></Suspense>;
+      role={session.role} workspace={workspace} route={route} navigate={navigate}/></Suspense>;
   }
 
   const productCurrent = view === 'record' ? route.node?.kind === 'feature' ? 'features'
     : route.node?.kind === 'business-rule' ? 'rules' : 'operations' : view;
   return (
-    <div className="portal">
-      <a className="skip-link" href="#main" onClick={event => { event.preventDefault(); main.current?.focus(); main.current?.scrollIntoView(); }}>Skip to content</a>
-      <aside className="sidebar" aria-label="Application">
-        <Brand />
-        {current && !route.capture && <button type="button" className="atlas-entry"
-          onClick={() => navigate({ ...clearedSelection, view: 'atlas', section: route.section === 'operations' ? 'operations' : 'features', id: route.id })}>
-          <Layers3 size={17}/> Product explorer <ArrowRight size={15}/></button>}
-        {handbook ? <HandbookNav authenticated={!scoped} data={context} route={route} navigate={navigate} afterNavigate={() => main.current?.focus()} />
+    <>
+      <WorkspaceShell workspace={workspace} route={route} navigate={navigate} main={main} contextLoaded={!!context.index}
+        navigation={handbook ? <HandbookNav authenticated={!scoped} data={context} route={route} navigate={navigate} afterNavigate={focusPage} />
           : <nav className="navigation" aria-label="Workspace sections">
           <span className="nav-group">Find</span>
           <button type="button" aria-current={view === 'search' ? 'page' : undefined} onClick={() => browse('search')}><Search size={18} aria-hidden="true" /><span>Search</span></button>
@@ -243,61 +247,35 @@ function Portal({ session }: { session: WorkspaceIndex }) {
             })}
           </>}
         </nav>}
-        <div className="sidebar-status">
-          <span><i />{handbook ? 'Local product guide' : 'Local workspace'}</span>
-          {current && <small>{current.scope.repo} · {handbook
-            ? context.index ? current.scope.worktree : 'context not loaded'
-            : 'inventory #' + current.inventory_id}</small>}
-        </div>
-      </aside>
-      <div className="workspace-main">
-        <header className="workspace-bar">
-          {handbook && route.section==='search' ? null : handbook ? <QuickSearch key={current && workspacePath(current.scope)} index={searchIndex} disabled={!context.index} connection={current ? {path:workspacePath(current.scope),capture:route.capture} : undefined} suggest={(query,ranked) => handbookSuggestions(context.index, query,ranked,searchIndex)}
+        search={handbook && route.section==='search' ? null : handbook ? <QuickSearch key={current && workspacePath(current.scope)} index={searchIndex} disabled={!context.index} connection={current ? {path:workspacePath(current.scope),capture:route.capture} : undefined} suggest={(query,ranked) => handbookSuggestions(context.index, query,ranked,searchIndex)}
             pick={id => navigate(handbookRecord(context.index, id))} submit={(query,selection) => navigate({...handbookSearch(query),...selection})} />
             : <MastheadSearch key={current ? workspacePath(current.scope) : 'empty'} navigate={navigate}
               path={!scoped && current ? workspacePath(current.scope) : undefined} inventoryId={current?.inventory_id} />}
-          <div className="workspace-control">
-            <FolderOpen size={19} aria-hidden="true" />
-            <div className="workspace-select">
-              <select aria-label="Workspace" value={current ? workspacePath(current.scope) : ''} onChange={event => choose(event.target.value)} disabled={workspaces.length === 0}>
-                {!current && <option value="">{workspaces.length ? 'Choose workspace' : 'No attached workspaces'}</option>}
-                {workspaces.map(({ scope }) => <option key={workspacePath(scope)} value={workspacePath(scope)}>
-                  {workspaceName(scope.product)}{scope.product !== scope.repo ? ' · ' + scope.repo : ''}{workspaces.some(workspace => workspace.scope.product === scope.product && workspace.scope.repo === scope.repo && workspace.scope.worktree !== scope.worktree) ? ' · ' + scope.worktree : ''}
-                </option>)}
-              </select>
-              <ChevronDown size={15} aria-hidden="true" />
-            </div>
-            <button className="icon-button workspace-reload" type="button" title="Reload workspace list" aria-label="Reload workspace list" disabled={reloading} onClick={() => void reloadIndex()}><RefreshCw size={16} /></button>
-          </div>
-          <StatePill tone="neutral">Local</StatePill>
-        </header>
-        <main id="main" ref={main} tabIndex={-1}>
-          {error && <div className="content inline-error"><Failure message={error} /></div>}
-          {notice && <div className="content inline-error"><p className="feedback success" role="status">{notice}</p></div>}
-          {handbook && current ? <Handbook key={workspacePath(current.scope)} data={context} route={route} navigate={navigate}
-            scope={current.scope} path={workspacePath(current.scope)} owner={session.role === 'owner'} scoped={scoped}/>
-            : scoped ? <Empty title="No product guide available"><p>Open your assigned product with a current workspace link.</p></Empty>
-            : current && catalogView(view) ? <CatalogView key={workspacePath(current.scope)} path={workspacePath(current.scope)}
-            inventory={current} route={effectiveRoute} navigate={navigate} onEdit={(node, inventory) => {
-              setEdit({ seed: { kind: node.kind, record: { kind: node.kind, key: node.key, title: node.title, summary: node.summary, evidence: node.evidence } }, inventory });
-            }} />
-            : current ? <WorkspaceView key={workspacePath(current.scope)} path={workspacePath(current.scope)}
- owner={session.role === 'owner'} view={view as SetupView} setView={next => navigate({ view: next })} reloadIndex={reloadIndex} />
-              : <div className="content no-workspaces">
-                <Empty title={route.scope ? 'Workspace unavailable' : 'No attached workspaces'}><p>
-                  {route.scope ? 'Choose an available workspace or check the link.' : 'Attach an app from the host CLI, then reload the workspace list.'}
-                </p></Empty>
-                {<SetupInstructions />}
-              </div>}
-        </main>
-      </div>
+      >
+        {notice && <div className="content inline-error"><p className="feedback success" role="status">{notice}</p></div>}
+        {handbook && current ? <Handbook key={workspacePath(current.scope)} data={context} route={route} navigate={navigate}
+          scope={current.scope} path={workspacePath(current.scope)} owner={session.role === 'owner'} scoped={scoped}/>
+          : scoped ? <Empty title="No product guide available"><p>Open your assigned product with a current workspace link.</p></Empty>
+          : current && catalogView(view) ? <CatalogView key={workspacePath(current.scope)} path={workspacePath(current.scope)}
+          inventory={current} route={effectiveRoute} navigate={navigate} onEdit={(node, inventory) => {
+            setEdit({ seed: { kind: node.kind, record: { kind: node.kind, key: node.key, title: node.title, summary: node.summary, evidence: node.evidence } }, inventory });
+          }} />
+          : current ? <WorkspaceView key={workspacePath(current.scope)} path={workspacePath(current.scope)}
+            owner={session.role === 'owner'} view={view as SetupView} setView={next => navigate({ view: next })} reloadIndex={reloadIndex} />
+            : <div className="content no-workspaces">
+              <Empty title={route.scope ? 'Workspace unavailable' : 'No attached workspaces'}><p>
+                {route.scope ? 'Choose an available workspace or check the link.' : 'Attach an app from the host CLI, then reload the workspace list.'}
+              </p></Empty>
+              {<SetupInstructions />}
+            </div>}
+      </WorkspaceShell>
       {edit && current && <NewDraft endpoint={workspacePath(current.scope)} seed={edit.seed}
         inventory={edit.inventory} close={() => setEdit(undefined)} onSaved={proposal => {
           setEdit(undefined);
           navigate({ view: 'queue', node: undefined });
           setNotice('Draft #' + proposal.id + ' is ' + proposal.state + '.');
         }} />}
-    </div>
+    </>
   );
 }
 

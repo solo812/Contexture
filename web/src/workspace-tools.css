@@ -39,10 +39,6 @@
   background: white;
   min-width: 0;
 }
-.wt .ax-btn:disabled {
-  opacity: 0.56;
-  cursor: default;
-}
 .wt-columns {
   display: grid;
   grid-template-columns: minmax(0, 1.25fr) minmax(0, 1fr);

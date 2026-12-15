@@ -280,7 +280,7 @@ function Tasks({ path, owner, route, navigate }: Props) {
           <h1>Agent tasks</h1>
           <p>Ask for an analysis or proposed change. Review the result before taking action.</p>
         </div>
-        <button className="ax-btn" onClick={reload}>
+        <button className="button" onClick={reload}>
           <RefreshCw size={15} />
           Refresh
         </button>
@@ -359,7 +359,7 @@ function Tasks({ path, owner, route, navigate }: Props) {
                       {!caseId && (
                         <button
                           type="button"
-                          className="ax-btn"
+                          className="button"
                           onClick={() => {
                             setTarget(undefined);
                             setConfirmed(false);
@@ -500,7 +500,7 @@ function Tasks({ path, owner, route, navigate }: Props) {
                 )}
                 <button
                   type="submit"
-                  className="ax-btn ax-primary"
+                  className="button primary"
                   disabled={
                     !profile ||
                     busy ||
@@ -588,12 +588,12 @@ function Tasks({ path, owner, route, navigate }: Props) {
                       {binding.request.profile.effort}
                     </p>
                     <div className="ax-actions">
-                      <button className="ax-btn" onClick={() => edit(binding.request, binding)}>
+                      <button className="button" onClick={() => edit(binding.request, binding)}>
                         Edit automation
                       </button>
                       <button
                         disabled={busy}
-                        className="ax-btn"
+                        className="button"
                         onClick={() =>
                           write(
                             { action: 'disable', version: board.version },
@@ -648,21 +648,21 @@ function Tasks({ path, owner, route, navigate }: Props) {
               <div className="ax-actions">
                 {pending(j) ? (
                   <button
-                    className="ax-btn"
+                    className="button"
                     disabled={busy}
                     onClick={() => write({ action: 'cancel', id: j.id }, 'Cancellation recorded.')}
                   >
                     <Square size={14} /> Cancel task
                   </button>
                 ) : (
-                  <button className="ax-btn" onClick={() => edit(j.request)}>
+                  <button className="button" onClick={() => edit(j.request)}>
                     <Plus size={15} />
                     Review and run again
                   </button>
                 )}
                 {j.request.case_id && (
                   <button
-                    className="ax-btn"
+                    className="button"
                     onClick={() =>
                       navigate({
                         ...clearedSelection,
@@ -734,7 +734,7 @@ function Indexing({ path, navigate }: Props) {
           <h1>Indexing</h1>
           <p>Review existing sources first. Resume unfinished backend work before the UI.</p>
         </div>
-        <button className="ax-btn" onClick={() => setRefresh((n) => n + 1)}>
+        <button className="button" onClick={() => setRefresh((n) => n + 1)}>
           <RefreshCw size={16} /> Refresh
         </button>
       </header>

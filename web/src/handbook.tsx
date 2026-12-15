@@ -123,7 +123,7 @@ export function HandbookNav({ data, route, navigate, afterNavigate, authenticate
             const count = section.id==='work' && data.index ? ['todo','work','idea'].reduce((n,k)=>n+(data.index!.byKind.get(k)?.length ?? 0),0) : data.index?.byKind.get(section.kind)?.length;
             return <button type="button" key={section.id} aria-current={(current === section.id || section.id==='work' && ['in-flight','ideas'].includes(current)) ? 'page' : undefined} onClick={() => go(section.id)}>
               <KindIcon kind={section.kind} /><span>{section.label}</span>
-              {count !== undefined && <span className="hb-nav-count" aria-label={count + (count === 1 ? ' record' : ' records')}>{count}</span>}
+              {count !== undefined && <span className="nav-count" aria-label={count + (count === 1 ? ' record' : ' records')}>{count}</span>}
             </button>;
           })}
         </div>

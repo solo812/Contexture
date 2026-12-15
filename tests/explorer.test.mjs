@@ -275,6 +275,74 @@ test('P02.1–4 bounded search, scope, caller expectations, cursor invalidation 
 });
 
 test(
+  'Product guide and Product explorer share navigation on first load, return and phone',
+  { skip: !process.env.CONTEXTURE_PLAYWRIGHT_MODULE },
+  async (t) => {
+    const { base, scope } = await explorerFixture(t);
+    const { chromium } = await import(process.env.CONTEXTURE_PLAYWRIGHT_MODULE);
+    const executablePath = process.env.CONTEXTURE_CHROMIUM;
+    const browser = await chromium.launch(executablePath ? { executablePath } : { channel: 'chrome' });
+    t.after(() => browser.close());
+    const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
+    page.setDefaultTimeout(6000);
+    const button = (name) => page.getByRole('button', { name, exact: true });
+    const shell = async (destination) => {
+      await page.mouse.move(0, 0);
+      await page.locator('main h1').first().waitFor();
+      return button(destination).evaluate((el) => {
+        const style = getComputedStyle(el);
+        const sidebar = el.closest('aside');
+        const heading = getComputedStyle(document.querySelector('main h1'));
+        return {
+          foreground: style.color, background: style.backgroundColor,
+          rail: getComputedStyle(sidebar).backgroundColor, logo: sidebar.querySelector('img')?.src,
+          font: heading.fontFamily, size: heading.fontSize,
+          primary: heading.getPropertyValue('--primary'),
+        };
+      });
+    };
+    // A fresh guide document has never requested the lazy explorer stylesheet.
+    await page.goto(base + '/#guide?' + new URLSearchParams(scope));
+    const guide = await shell('Product explorer');
+    assert.match(guide.logo, /contexture-mark/);
+    assert.equal(guide.background, 'rgb(35, 52, 60)');
+    assert.equal(guide.foreground, 'rgb(255, 255, 255)');
+    await button('Product explorer').click();
+    await page.getByRole('heading', { name: 'Feature explorer' }).waitFor();
+    assert.deepEqual(await shell('Product guide'), guide);
+    await page.reload();
+    assert.deepEqual(await shell('Product guide'), guide);
+    await button('Product guide').click();
+    assert.deepEqual(await shell('Product explorer'), guide);
+
+    await page.setViewportSize({ width: 390, height: 844 });
+    const menu = button('Menu');
+    const drawer = page.getByRole('dialog', { name: 'Product navigation' });
+    await menu.waitFor();
+    await menu.click();
+    await drawer.getByRole('button', { name: /^Features\b/ }).click();
+    await drawer.waitFor({ state: 'hidden' });
+    await page.getByRole('heading', { name: 'Features', exact: true }).waitFor();
+    assert.ok(await page.locator('main').evaluate((el) => el === document.activeElement));
+    for (const destination of ['Product explorer', 'Product guide']) {
+      assert.equal(await button(destination).isVisible(), false);
+      await menu.click();
+      await drawer.waitFor();
+      assert.ok(await drawer.locator('nav button').evaluateAll((items) =>
+        items.length > 1 && items.every((el, i) => el.scrollWidth <= el.clientWidth && el.offsetHeight >= 44 &&
+          (!i || el.getBoundingClientRect().top >= items[i - 1].getBoundingClientRect().bottom))));
+      await page.keyboard.press('Escape');
+      assert.ok(await menu.evaluate((el) => el === document.activeElement));
+      await menu.click();
+      await button(destination).click();
+      await drawer.waitFor({ state: 'hidden' });
+      await page.locator('main h1').first().waitFor();
+      assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
+    }
+  }
+);
+
+test(
   'P01.1–4 P02.1–4 authenticated desktop, phone, back, recovery, pins and shared caller',
   { skip: !process.env.CONTEXTURE_PLAYWRIGHT_MODULE },
   async (t) => {

@@ -395,13 +395,13 @@ function Trace({ route, navigate, detail, open, revision }: Controls & { detail:
               <p className="ax-notice">Untraced. This step has no matching source span.</p>
             )}
             <div className="ax-actions">
-              <button className="ax-btn" disabled={route.step === 1} onClick={() => show(route.step! - 2)}>
+              <button className="button" disabled={route.step === 1} onClick={() => show(route.step! - 2)}>
                 Previous
               </button>
-              <button className="ax-btn" disabled={route.step === path.steps.length} onClick={() => show(route.step!)}>
+              <button className="button" disabled={route.step === path.steps.length} onClick={() => show(route.step!)}>
                 Next step
               </button>
-              <button className="ax-btn" onClick={close}>
+              <button className="button" onClick={close}>
                 Return to path
               </button>
             </div>
@@ -571,7 +571,7 @@ export function Detail({
           ))}
         </select>
       </div>
-      <div className="ax-heading">
+      <div className="page-heading ax-heading ax-detail-heading">
         <div>
           <h1>
             {card.title} <Pin pinned={pinned} title={card.title} toggle={() => pin(card.id)} />
@@ -580,17 +580,17 @@ export function Detail({
         </div>
         <div className="ax-actions">
           {card.kind === 'feature' && detail.counts.todo > 0 && (
-            <button className="ax-btn" onClick={() => showAll('todo')}>
+            <button className="button" onClick={() => showAll('todo')}>
               To-dos ({detail.counts.todo})
             </button>
           )}
           {owner && canEdit && (
-            <button className="ax-btn" onClick={() => tool(target(card))}>
+            <button className="button" onClick={() => tool(target(card))}>
               <Pencil size={15} />
               Edit
             </button>
           )}
-          <button className="ax-btn ax-primary" onClick={() => tool('cases')}>
+          <button className="button primary" onClick={() => tool('cases')}>
             <Plus size={16} />
             {data.access==='reader'?'View cases':'Report discrepancy'}
           </button>
@@ -657,7 +657,7 @@ export function Detail({
       )}
       {component && (
         <div className="ax-actions">
-          <button className="ax-btn" onClick={calls}>
+          <button className="button" onClick={calls}>
             Compare {detail.counts.feature || 0} callers <ArrowRight size={15} />
           </button>
           <small>{detail.fields.Analysis || 'Incomplete analysis · Dynamic callers are unknown.'}</small>

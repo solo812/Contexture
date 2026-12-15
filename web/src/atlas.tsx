@@ -2,12 +2,10 @@ import { useEffect, useLayoutEffect, useRef, useState } from 'react';
 import {
   ArrowLeft,
   ArrowRight,
-  BookOpen,
   Bookmark,
   BookmarkCheck,
   Bot,
   Boxes,
-  ChevronDown,
   ChevronRight,
   Code2,
   FileText,
@@ -15,7 +13,6 @@ import {
   Inbox,
   Layers,
   ListTodo,
-  PanelLeft,
   Pencil,
   Plus,
   RefreshCw,
@@ -25,11 +22,11 @@ import {
   TestTube2,
   X,
 } from 'lucide-react';
-import { ApiError, errorText, getJson, workspacePath, type Inventory, type Role, type Scope } from './api';
+import { ApiError, errorText, getJson, type Role, type Scope } from './api';
 import { workspaceName } from './catalog-model';
-import { Dialog, Failure } from './components';
+import { Failure } from './components';
 import { clearedSelection, routeHash, type Route, type Navigate } from './routes';
-import { Mark } from './atlas-art';
+import { WorkspaceShell, type WorkspaceControls } from './workspace-shell';
 import { Detail, type RecordDetail } from './atlas-detail';
 import { WorkspaceTools } from './workspace-tools';
 import './atlas.css';
@@ -196,7 +193,7 @@ function GlobalSearch({ path, navigate }: Connection & { navigate: Navigate }) {
   return (
     <form
       role="search"
-      className="ax-global"
+      className="masthead-search ax-global"
       onSubmit={(e) => {
         e.preventDefault();
         open(options[active]?.id);
@@ -215,7 +212,7 @@ function GlobalSearch({ path, navigate }: Connection & { navigate: Navigate }) {
         aria-label="Search everything"
         maxLength={160}
         value={q}
-        placeholder="Search everything"
+        placeholder="Search everything…"
         role="combobox"
         autoComplete="off"
         aria-controls="ax-results"
@@ -233,7 +230,7 @@ function GlobalSearch({ path, navigate }: Connection & { navigate: Navigate }) {
           }
         }}
       />
-      <kbd>⌘ K</kbd>
+      <kbd>/</kbd>
       {searching && !options.length && (
         <div role="status" className="ax-search-status">
           {error || (data ? 'No matching records' : 'Searching…')}
@@ -266,17 +263,14 @@ function GlobalSearch({ path, navigate }: Connection & { navigate: Navigate }) {
 
 export function Atlas({
   path,
-
   role,
   route,
   navigate,
-  workspaces,
-}: Connection & Controls & { role: Role; workspaces: Inventory[] }) {
+  workspace,
+}: Connection & Controls & { role: Role; workspace: WorkspaceControls }) {
   const owner=role==='owner';
   const canUseAgent=owner||role==='agent';
   const section = route.section || 'features';
-  const [mobile, setMobile] = useState(false);
-  const [collapsed, setCollapsed] = useState(false);
   const [preferences, setPreferences] = useState<Preferences>();
   const [notice, setNotice] = useState('');
   const saveQueue = useRef(Promise.resolve());
@@ -325,7 +319,6 @@ export function Atlas({
     };
   }, [path]);
   useEffect(() => {
-    setMobile(false);
     setNotice('');
     if (!route.step) main.current?.focus({ preventScroll: true });
   }, [route.id, section, route.cursor]);
@@ -364,48 +357,18 @@ export function Atlas({
     store({ ...preferences, pins: pins.includes(id) ? pins.filter((p) => p !== id) : [...pins, id] });
   };
   const go = (section: string) => {
-    setMobile(false);
     navigate({ ...clearedSelection, section });
   };
   const sidebar = (
-    <>
-      <div className="ax-logo">
-        <Mark />
-        Contexture
-      </div>
-      <label className="ax-select">
-        <Layers size={21} />
-        <span>
-          {workspaceName(route.scope!.product)}
-          <small>
-            {route.scope!.repo} · {route.scope!.worktree}
-          </small>
-        </span>
-        <ChevronDown size={15} />
-        <select
-          aria-label="Workspace"
-          value={path}
-          onChange={(e) => {
-            const target = workspaces.find((w) => workspacePath(w.scope) === e.target.value);
-            if (target) navigate({ ...clearedSelection, scope: target.scope, section: 'features' });
-          }}
-        >
-          {workspaces.map((w) => (
-            <option key={workspacePath(w.scope)} value={workspacePath(w.scope)}>
-              {workspaceName(w.scope.product)} · {w.scope.repo} · {w.scope.worktree}
-            </option>
-          ))}
-        </select>
-      </label>
-      <nav aria-label="Product sections">
-        {navigation.filter(([id])=>id!=='tasks'||canUseAgent).map(([id, label, Icon]) => (
-          <button key={id} onClick={() => go(id)} aria-current={section === id ? 'page' : undefined}>
-            <Icon size={17} />
-            {label}
-            {id === 'pins' && !!preferences?.pins.length && <small>{preferences.pins.length}</small>}
-          </button>
-        ))}
-      </nav>
+    <nav className="navigation" aria-label="Product sections">
+      <span className="nav-group">Product explorer</span>
+      {navigation.filter(([id]) => id !== 'tasks' || canUseAgent).map(([id, label, Icon]) => (
+        <button key={id} onClick={() => go(id)} aria-current={section === id ? 'page' : undefined}>
+          <Icon size={18} aria-hidden="true" />
+          <span>{label}</span>
+          {id === 'pins' && !!preferences?.pins.length && <span className="nav-count">{preferences.pins.length}</span>}
+        </button>
+      ))}
       {preferences?.saved && (
         <button
           onClick={() => {
@@ -414,115 +377,78 @@ export function Atlas({
             positions.current.set(routeHash(next), scroll);
             navigate({ ...clearedSelection, ...saved });
             if (routeHash(next) === key) window.scrollTo(0, scroll);
-            setMobile(false);
           }}
         >
           <BookmarkCheck size={17} />
-          Restore saved view
+          <span>Restore saved view</span>
         </button>
       )}
-      <div className="ax-account">
-        <button onClick={() => navigate({ ...clearedSelection, view: 'guide', section: 'operations' })}>
-          <BookOpen size={17} />
-          Product guide
-        </button>
-      </div>
-    </>
+    </nav>
   );
   return (
-    <div className={'atlas-shell' + (collapsed ? ' ax-closed' : '')}>
-      <a
-        className="skip-link"
-        href="#atlas-main"
-        onClick={(e) => {
-          e.preventDefault();
-          main.current?.focus();
-        }}
-      >
-        Skip to content
-      </a>
-      <aside className="ax-rail">{sidebar}</aside>
-      {mobile && (
-        <Dialog title="Product navigation" busy={false} close={() => setMobile(false)}>
-          <div className="ax-rail ax-mobile">{sidebar}</div>
-        </Dialog>
+    <WorkspaceShell workspace={workspace} route={route} navigate={navigate} main={main} navigation={sidebar}
+      search={<GlobalSearch path={path} navigate={navigate} />}
+      action={canUseAgent && (
+        <button className="button agent-task"
+          onClick={() => navigate({ ...clearedSelection, section: 'tasks', id: route.id })}
+          aria-label="Add agent task" title="Add agent task">
+          <Bot size={17} />
+          <span>Agent task</span>
+        </button>
       )}
-      <div className="ax-body">
-        <header className="ax-top">
-          <button
-            className="ax-plain"
-            aria-label="Toggle navigation"
-            onClick={() => {
-              if (window.matchMedia('(max-width: 900px)').matches) setMobile(true);
-              else setCollapsed(!collapsed);
-            }}
-          >
-            <PanelLeft size={18} />
-          </button>
-          <div className="ax-crumb">
-            <button onClick={() => go(section)}>{title}</button>
-            <ChevronRight size={14} />
-            <strong>{data?.detail?.card.area || workspaceName(route.scope!.product)}</strong>
+    >
+      <div className="content atlas-content">
+        <p className="catalog-crumb">
+          {workspaceName(route.scope!.product)} / Product explorer / <button className="ax-link" onClick={() => go(section)}>{title}</button>
+          {data?.detail?.card.area && ' / ' + data.detail.card.area}
+        </p>
+        {notice && (
+          <div className="ax-notice ax-saved" role="status">
+            {notice}
           </div>
-          <GlobalSearch path={path} navigate={navigate} />
-          {canUseAgent&&<button
-            className="ax-btn"
-            onClick={() => navigate({ ...clearedSelection, section: 'tasks', id: route.id })}
-            aria-label="Add agent task"
-          >
-            <Bot size={17} />
-            <span>Agent task</span>
-          </button>}
-        </header>
-        <main ref={main} id="atlas-main" tabIndex={-1} className="atlas-content">
-          {notice && (
-            <div className="ax-notice ax-saved" role="status">
-              {notice}
+        )}
+        {section==='tasks'&&!canUseAgent?<p>Agent briefs require agent or owner access.</p>:tool ? (
+          <WorkspaceTools key={section} path={path} owner={owner} route={route} navigate={navigate} />
+        ) : error ? (
+          <div>
+            <Failure message={error} />
+            <div className="ax-actions">
+              <button className="button" onClick={retry}>
+                <RefreshCw size={16} />
+                Retry
+              </button>
+              <button className="button" onClick={() => go(section)}>
+                Return to first page
+              </button>
             </div>
-          )}
-          {section==='tasks'&&!canUseAgent?<p>Agent briefs require agent or owner access.</p>:tool ? (
-            <WorkspaceTools key={section} path={path} owner={owner} route={route} navigate={navigate} />
-          ) : error ? (
-            <div>
-              <Failure message={error} />
-              <div className="ax-actions">
-                <button className="ax-btn" onClick={retry}>
-                  <RefreshCw size={16} />
-                  Retry
-                </button>
-                <button className="ax-btn" onClick={() => go(section)}>
-                  Return to first page
-                </button>
-              </div>
-            </div>
-          ) : !data || !preferences ? (
-            <p role="status">Loading product records…</p>
-          ) : data.detail ? (
-            <Detail {...{ data, route, navigate, pin, owner, retry }} pinned={preferences.pins.includes(route.id!)} />
-          ) : data.list ? (
-            <Directory
-              {...{ data, route, title, preferences, pin, owner, retry }}
-              navigate={(changes, replace) => {
-                if (changes.id) lastResult.current.set(key, changes.id);
-                navigate(changes, replace);
-              }}
-              save={() => {
-                store(
-                  {
-                    ...preferences,
-                    saved: { section, query: route.query, facets: route.facets, cursor: route.cursor, scroll: window.scrollY },
-                  },
-                  'Saved in this browser. Choose Restore saved view in the navigation to return.'
-                );
-              }}
-              reset={() => {
-                store(empty, 'Removed pins and saved view for this product.');
-              }}
-            />
-          ) : null}
-        </main>
+          </div>
+        ) : !data || !preferences ? (
+          <p role="status">Loading product records…</p>
+        ) : data.detail ? (
+          <Detail {...{ data, route, navigate, pin, owner, retry }} pinned={preferences.pins.includes(route.id!)} />
+        ) : data.list ? (
+          <Directory
+            {...{ data, route, title, preferences, pin, owner, retry }}
+            navigate={(changes, replace) => {
+              if (changes.id) lastResult.current.set(key, changes.id);
+              navigate(changes, replace);
+            }}
+            save={() => {
+              store(
+                {
+                  ...preferences,
+                  saved: { section, query: route.query, facets: route.facets, cursor: route.cursor, scroll: window.scrollY },
+                },
+                'Saved in this browser. Choose Restore saved view in the navigation to return.'
+              );
+            }}
+            reset={() => {
+              store(empty, 'Removed pins and saved view for this product.');
+            }}
+          />
+        ) : null}
       </div>
-    </div>
+    </WorkspaceShell>
   );
 }
 
@@ -590,7 +516,7 @@ function Directory({
   const heading = component ? facets.component?.find((f) => f.value === component)?.label || component : title;
   return (
     <>
-      <div className="ax-heading">
+      <div className="page-heading catalog-heading ax-heading">
         <div>
           <h1>{heading}</h1>
           <p>
@@ -608,16 +534,16 @@ function Directory({
         </div>
         <div className="ax-actions">
           {route.section === 'work' && (
-            <button className="ax-btn" onClick={() => navigate({ ...clearedSelection, view: 'guide', section: 'work' })}>
+            <button className="button" onClick={() => navigate({ ...clearedSelection, view: 'guide', section: 'work' })}>
               <ListTodo size={16} /> To-dos by feature
             </button>
           )}
-          <button className="ax-btn" onClick={save}>
+          <button className="button" onClick={save}>
             <Bookmark size={16} />
             {preferences.saved ? 'Replace saved view' : 'Save view'}
           </button>
           {owner && (
-            <button className="ax-btn ax-primary" onClick={() => navigate({ ...clearedSelection, section: 'studio' })}>
+            <button className="button primary" onClick={() => navigate({ ...clearedSelection, section: 'studio' })}>
               <Plus size={17} />
               New record
             </button>
@@ -648,7 +574,7 @@ function Directory({
           navigate({ query: query.trim(), cursor: undefined });
         }}
       >
-        <label>
+        <label className="catalog-search">
           <Search size={18} />
           <input
             type="search"
@@ -656,7 +582,8 @@ function Directory({
             maxLength={160}
             onChange={(e) => setQuery(e.target.value)}
             aria-label="Search results"
-            placeholder="Find a record, rule, route, file or shared method"
+            placeholder="Find a record"
+            title="Search by record, rule, route, file or shared method"
           />
           {query && (
             <button className="ax-plain" aria-label="Run search">
@@ -664,7 +591,7 @@ function Directory({
             </button>
           )}
         </label>
-        <button type="button" className="ax-btn" aria-expanded={showFilter} onClick={() => setFilters(!showFilter)}>
+        <button type="button" className="button" aria-expanded={showFilter} onClick={() => setFilters(!showFilter)}>
           <SlidersHorizontal size={16} />
           Filters
         </button>
@@ -693,7 +620,7 @@ function Directory({
       )}
       <div className="ax-actions ax-chips">
         {(route.query || Object.keys(selected).length > 0) && (
-          <button className="ax-btn" onClick={clear}>
+          <button className="button" onClick={clear}>
             <X size={14} />
             Clear all
           </button>
@@ -774,14 +701,14 @@ function Directory({
                     <Bookmark size={15} /> Save current position
                   </button>
                   <button
-                    className="ax-btn"
+                    className="button"
                     aria-label="Previous page"
                     disabled={!prev}
                     onClick={() => navigate({ cursor: prev! })}
                   >
                     <ArrowLeft size={16} />
                   </button>
-                  <button className="ax-btn" aria-label="Next page" disabled={!next} onClick={() => navigate({ cursor: next! })}>
+                  <button className="button" aria-label="Next page" disabled={!next} onClick={() => navigate({ cursor: next! })}>
                     <ArrowRight size={16} />
                   </button>
                 </div>

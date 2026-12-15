@@ -1,26 +1,10 @@
 .st-root {
-  --st-muted: #5b6470;
-  --st-line: #e3e5e8;
-  --st-warm: #bb3a12;
-  color: #202328;
+  --st-muted: var(--ink-2);
+  --st-line: var(--border);
+  color: var(--ink);
   font-size: 14px;
   line-height: 1.55;
   overflow-wrap: anywhere;
-}
-.st-root h1,
-.st-root h2,
-.st-root h3 {
-  font-family: inherit;
-  font-weight: 650;
-  color: #202328;
-}
-.st-root h1 {
-  font-size: clamp(25px, 3vw, 33px);
-  letter-spacing: -0.04em;
-}
-.st-root h2 {
-  font-size: 22px;
-  letter-spacing: -0.025em;
 }
 .st-root h3 {
   font-size: 16px;
@@ -89,20 +73,20 @@
   border-color: #a6b0b9;
 }
 .st-root button.st-primary {
-  background: #cc3c11;
-  border-color: #bf390e;
+  background: var(--primary);
+  border-color: var(--primary);
   color: white;
   box-shadow: 0 1px 2px #24303b20;
 }
 .st-root button.st-primary:hover:not(:disabled) {
-  background: #aa300a;
-  border-color: #aa300a;
+  background: var(--primary-hover);
+  border-color: var(--primary-hover);
 }
 .st-root .st-link {
   border: 0;
   padding: 0;
   background: none;
-  color: #924122;
+  color: var(--primary);
   text-align: left;
   justify-content: flex-start;
   min-height: 26px;
@@ -249,7 +233,7 @@
   margin: 0;
   padding: 0;
   background: white;
-  color: #202328;
+  color: var(--ink);
   overflow: hidden;
   box-shadow: -10px 0 40px #11233422;
 }

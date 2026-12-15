@@ -1,20 +1,6 @@
 // Adapted from the original artwork in design/atlas/art.jsx.
 import { useId } from 'react';
 
-export function Mark({ size = 29 }) {
-  return (
-    <svg width={size} height={size} viewBox="0 0 32 32" fill="none" aria-hidden>
-      <path
-        d="M28 9.6 17.5 3.4a3.1 3.1 0 0 0-3 0L4 9.5a3 3 0 0 0 0 5.2l10.5 6.1a3 3 0 0 0 3 0L28 14.6"
-        stroke="#fa6439"
-        strokeWidth="4.2"
-        strokeLinejoin="round"
-      />
-      <path d="m4 18.6 10.5 6a3 3 0 0 0 3 0l10.5-6v5L17.5 29.7a3 3 0 0 1-3 0L4 23.6Z" fill="#eb5023" />
-      <path d="M12 12.1 23.5 5.5 28 8.1l-11.5 6.6Z" fill="#fa6439" />
-    </svg>
-  );
-}
 // Five small, independent drawings for the layers of an operation.
 export function Art({ layer }: {layer: number}) {
   const uid = useId().replaceAll(':', '');

@@ -128,6 +128,6 @@ On new or forked threads, the plugin checks [release tags on GitHub](contexture-
 
 Say hello in [#general](https://discord.com/channels/1581887158548037705/1581887160058122242), bring a setup question to [#help](https://discord.com/channels/1581887158548037705/1581905622528430121), or share a feature you traced in [#showcase](https://discord.com/channels/1581887158548037705/1581905722806116412). [Need a fresh invite?](docs/community.md#discord)
 
-- [Setup guide](docs/get-started/README.md) · [All guides](docs/README.md) · [Developer and operator guide](contexture-developer-guide.md) · [CLI and MCP](contexture-developer-guide.md#cli-mcp-and-http-reference)
+- [Setup guide](docs/get-started/README.md) · [Vision](vision.md) · [Known issues](issues.md) · [All guides](docs/README.md) · [Developer and operator guide](contexture-developer-guide.md) · [CLI and MCP](contexture-developer-guide.md#cli-mcp-and-http-reference)
 - [Report a bug or request a feature](https://github.com/solo812/Contexture/issues/new/choose) · [Report a security concern privately](SECURITY.md)
 - [Contribute](CONTRIBUTING.md) · [Releases](https://github.com/solo812/Contexture/releases) · [Changelog](CHANGELOG.md) · [Release process](docs/releases.md) · [MIT license](LICENSE)

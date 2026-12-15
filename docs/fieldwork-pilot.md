@@ -49,4 +49,4 @@ A build revision here is a SHA-256 digest of the application and shared package 
 
 ## Remaining adoption work
 
-The [participant study](fieldwork-study.md) and provider cost accounting are [deferred](../todo.md). CLI costs that the provider did not report and outcomes of absent candidates remain unknown. For a business cutover, repeat the checks with the authorized source, named owner and independent reader. Record decisions on retained exceptions and collect scoped evidence under the [adoption procedure](pilot.md). The existing source remains authoritative.
+The [participant study](fieldwork-study.md) and provider cost accounting are [deferred](../issues.md#to-dos-carried-over). CLI costs that the provider did not report and outcomes of absent candidates remain unknown. For a business cutover, repeat the checks with the authorized source, named owner and independent reader. Record decisions on retained exceptions and collect scoped evidence under the [adoption procedure](pilot.md). The existing source remains authoritative.

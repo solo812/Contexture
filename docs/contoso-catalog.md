@@ -11,11 +11,11 @@ The [Contoso Air seed](../tests/fixtures/contoso-air.json) contains four busines
 | Destination discovery | Browse featured destinations | See promoted cities and starting fares on the home page, or a clear empty or error state. |
 | Flight information API | Look up a flight by reference | Retrieve the underlying demo itinerary by ID or receive a 404 for an unknown identifier. |
 
-The seed describes commit `b9add8e2b942807f6c71856b7db9a344d4bead8f` of Contoso Air. The [Contoso Real Estate fixture](../tests/fixtures/contoso-real-estate.json) describes a different sample. The Air seed labels all entries **Local**, and every catalog record and relationship cites an indexed source path and line. [Sample checkout and runtime](contoso-air-sample.md)
+The seed describes commit `b9add8e2b942807f6c71856b7db9a344d4bead8f` of Contoso Air. The [Contoso Real Estate fixture](../tests/fixtures/contoso-real-estate.json) describes a different sample. The Air seed labels all entries **Local**, and every catalog record and relationship cites an indexed source path and line. Three proposal examples are in `tests/fixtures/contoso-air/`.
 
 ## Inspect the seed
 
-Open [the JSON file](../tests/fixtures/contoso-air.json) to inspect **Search for a flight**, its two entry paths, **Airport picker** and **Flight search API**. Review publication only with the matching source inventory and an explicit owner decision. Keep that evidence separate from the Fieldwork scope. For an authorized catalog publication against a matching workspace, see [the current workflow](onboarding.md#publish-and-preview-an-operation-catalog).
+Open [the JSON file](../tests/fixtures/contoso-air.json) to inspect **Search for a flight**, its two entry paths, **Airport picker** and **Flight search API**. Review publication only with the matching source inventory and an explicit owner decision. Keep that evidence separate from the Fieldwork scope. For an authorized catalog publication against a matching workspace, see [the current workflow](../contexture-developer-guide.md#install-in-a-new-host).
 
 ## Verification against the sample
 

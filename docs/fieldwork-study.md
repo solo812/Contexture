@@ -1,6 +1,6 @@
 # Fieldwork study worksheet
 
-The [study is deferred](../todo.md) until participants are available. No human observations have been collected. When the study resumes, agree on scope, tasks, thresholds, consent and retention with the pilot owner first. Recruit five people unfamiliar with Contexture for each of seven roles. Use different participants across roles and pseudonyms in the evidence. Keep the participant register and observations outside Git.
+The [study is deferred](../issues.md#to-dos-carried-over) until participants are available. No human observations have been collected. When the study resumes, agree on scope, tasks, thresholds, consent and retention with the pilot owner first. Recruit five people unfamiliar with Contexture for each of seven roles. Use different participants across roles and pseudonyms in the evidence. Keep the participant register and observations outside Git.
 
 From the software checkout with Node 22.14+ and Python 3.9+, supply an existing private directory. Save the printed path for the study.
 

@@ -2,13 +2,13 @@
 
 **Scope.** This applies to a host that elects to migrate the FD Maintain workbook. Other applications can start directly with [source assessment](../plugins/contexture/skills/contexture/references/assessment.md). Preserve existing owners, evidence and stable references until the migration has been reconciled.
 
-[Replacement specification](workbook-replacement-spec.md) · [Workbook parity matrix](workbook-parity-matrix.md) · [Verification](verification-plan.md)
+[Replacing the workbook](../vision.md#replacing-the-workbook) · [Workbook parity matrix](workbook-parity-matrix.md) · [Verification](verification-plan.md)
 
 ## What can be verified locally
 
-The [whole-workbook comparison](../contexture-developer-guide.md#compare-all-workbook-tabs-and-write-english-specifications) reads a normalized snapshot. The [pilot checker](pilot.md) inventories that snapshot and verifies local evidence references. Neither tool directly reads a live workbook, authorizes migration or changes a source of truth. Use a newly reconciled private input for a real pilot. The [two-product example](owner-workflow.md#local-example) and the [Atlas scale model](../design/atlas/model.mjs) are synthetic and cannot satisfy workbook gates.
+The [whole-workbook comparison](../contexture-developer-guide.md#compare-all-workbook-tabs-and-write-english-specifications) reads a normalized snapshot. The [pilot checker](pilot.md) inventories that snapshot and verifies local evidence references. Neither tool directly reads a live workbook, authorizes migration or changes a source of truth. Use a newly reconciled private input for a real pilot. The [two-product example](../examples/monorepo/README.md) and the [Atlas scale model](../design/atlas/model.mjs) are synthetic and cannot satisfy workbook gates.
 
-[Studio](studio-delivery.md) supplies reviewed editing, assertion mappings and guide editions. [Cases](cases-delivery.md) track authorized scope, external receipts and acceptance. The [job registry](agent-scheduling-plan.md) separates desired definitions from observed runs. The XLSX adapter, registration wizard, full mapping review, source reconciliation and controlled cutover described below are migration requirements.
+[Studio](studio-delivery.md) supplies reviewed editing, assertion mappings and guide editions. [Cases](cases-delivery.md) track authorized scope, external receipts and acceptance. The [job registry](../contexture-developer-guide.md#indexing-and-external-evidence) separates desired definitions from observed runs. The XLSX adapter, registration wizard, full mapping review, source reconciliation and controlled cutover described below are migration requirements.
 
 ## 1. Inventory and dry run
 

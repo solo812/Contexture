@@ -1,10 +1,10 @@
 # Contexture verification and handoff plan
 
-Include [JSON persistence and recovery](data-stores-plan.md#recovery-and-tests) and [owner acceptance checks](owner-workflow.md#acceptance-checks) in the target release gates.
+Include [JSON persistence and recovery](../vision.md#storage) and [owner acceptance checks](../vision.md#use-cases) in the target release gates.
 
-**Current focused checks.** From the Contexture root run `cargo build --locked` followed by `node --test tests/maintenance.test.mjs tests/json-workspace.test.mjs` for the snapshot, rule review, queue and coverage examples. For the inspector run `node --test tests/placement.test.cjs` and `python3 tests/context_site_test.py BladeTest`. In [the inspector example](host-embedding-plan.md), verify that one control cannot inherit a sibling's rules, an unapproved origin makes no map request, Escape restores focus, and requests carry the selected ID without page data. The matrix below describes release requirements.
+**Current focused checks.** From the Contexture root run `cargo build --locked` followed by `node --test tests/maintenance.test.mjs tests/json-workspace.test.mjs` for the snapshot, rule review, queue and coverage examples. For the inspector run `node --test tests/placement.test.cjs` and `python3 tests/context_site_test.py BladeTest`. In [the inspector example](../contexture-developer-guide.md#optional-host-integration), verify that one control cannot inherit a sibling's rules, an unapproved origin makes no map request, Escape restores focus, and requests carry the selected ID without page data. The matrix below describes release requirements.
 
-[Build roadmap](../initial-build-md.md) · All phases · [Generation workflow](../plan-2.md)
+[Vision](../vision.md) · [Known issues](../issues.md)
 
 ## Redesign proof
 
@@ -12,7 +12,7 @@ The [delivery log](../contexture_redesign.md#handoff-log) records results by ID.
 
 Use the [delivery ledger](../contexture_redesign.md#delivery-ledger) and [shared exit gates](../contexture_redesign.md#shared-exit-gates) for new work. For each acceptance ID link the real entry point, actor, fixture, result and reproducible check. Exercise a denied action, changed revision and recovery at the boundary where each can fail. Capture the phone and desktop flow independently of the design archive.
 
-After building the Rust service and web portal, set `CONTEXTURE_TEST_BIN` to the matching binary. Set `CONTEXTURE_PLAYWRIGHT_MODULE` to the installed Playwright entry point and use Chrome for browser checks. Some tests skip without these settings. The [visual asset plan](visual-assets-plan.md) identifies the design references and the separate implementation captures.
+After building the Rust service and web portal, set `CONTEXTURE_TEST_BIN` to the matching binary. Set `CONTEXTURE_PLAYWRIGHT_MODULE` to the installed Playwright entry point and use Chrome for browser checks. Some tests skip without these settings. The [visual contract](../contexture_redesign.md#interaction-and-visual-contract) identifies the design references and the separate implementation captures.
 
 ```sh
 export CONTEXTURE_TEST_BIN="$PWD/target/debug/contexture"
@@ -25,7 +25,7 @@ node --test tests/fieldwork-workflows.mjs tests/fieldwork-models.test.mjs
 ```
 
 - Run the [live Fieldwork pilot](fieldwork-pilot.md) with `node examples/monorepo/scripts/pilot.mjs`. Check the nine accounts, [14 restored reader journeys](fieldwork-workflows.md), incident receipts and replay matrix. [Local CLI replay](fieldwork-models.md) verifies six saved prompts and scores without invoking either provider. Start a [private worksheet](fieldwork-study.md) for the human sessions. Keep separate evidence for independent participants and external source approval.
-- The [Fieldwork example](owner-workflow.md#local-example) checks distinct policies in two scopes. The [explorer suite](explorer-delivery.md#verification) checks a mapped equality comparison, failures beyond the preview, stale source, filter recovery, focus return and access denial.
+- The [Fieldwork example](../examples/monorepo/README.md) checks distinct policies in two scopes. The [explorer suite](explorer-delivery.md#verification) checks a mapped equality comparison, failures beyond the preview, stale source, filter recovery, focus return and access denial.
 - [Studio checks](studio-delivery.md#verification-and-open-gates) cover recovered versions, assertion scoping, stale observations and suspended customer editions. [Case checks](cases-delivery.md#recovery-and-evidence) cover recurrence, required regressions, stale handoff and rollback.
 - The [task fixtures](../tests/tasks.test.mjs) use controlled local adapters. These checks cannot establish live model quality, external scheduler behavior, CI isolation, a deployed build or a real user's identity.
 
@@ -53,19 +53,19 @@ The [source acceptance catalog](acceptance-catalog.md) defines exact expected ou
 
 | Primary plan | Cases |
 |---|---|
-| [System and hosts](system-design-plan.md) | CTX-001, CTX-099–100 |
-| [Repository ingestion](repository-ingestion-plan.md) | CTX-002–013, CTX-104–107 |
-| [Frontend and Explorer](knowledge-portal-plan.md) | CTX-014–036 |
-| [References and history](source-history-plan.md) | CTX-037–041, CTX-049–052, CTX-075, CTX-082 |
-| [Embeds](host-embedding-plan.md) | CTX-042–045, CTX-108–110 |
-| [Plugin generation](../plan-2.md) | CTX-046–048 |
-| [Diagnostics](diagnostics-plan.md) | CTX-053–058, CTX-081 |
-| [Catalog editing](catalog-editing-plan.md) | CTX-059–065, CTX-086–087 |
-| [Customer publication](customer-publication-plan.md) | CTX-066–070, CTX-088, CTX-091–098, CTX-130 |
-| [Agent integration](agent-integration-plan.md) | CTX-071–074, CTX-076–079, CTX-083–085, CTX-089–090, CTX-101–103 |
-| [Product test evidence](test-coverage-plan.md) | CTX-080, CTX-116–129 |
-| [Exports](exports-plan.md) | CTX-111–114 |
-| [API contract](api-plan.md) | CTX-115 |
+| [System and hosts](../vision.md#product-and-platform) | CTX-001, CTX-099–100 |
+| [Repository ingestion](../contexture-developer-guide.md#how-product-data-changes) | CTX-002–013, CTX-104–107 |
+| [Frontend and Explorer](../vision.md#surface-2-the-portal) | CTX-014–036 |
+| [References and history](../vision.md#later-and-only-when-the-basics-are-useful) | CTX-037–041, CTX-049–052, CTX-075, CTX-082 |
+| [Embeds](../contexture-developer-guide.md#optional-host-integration) | CTX-042–045, CTX-108–110 |
+| [Plugin generation](../vision.md) | CTX-046–048 |
+| [Diagnostics](../contexture-developer-guide.md#optional-log-preview-and-watch-settings) | CTX-053–058, CTX-081 |
+| [Catalog editing](studio-delivery.md) | CTX-059–065, CTX-086–087 |
+| [Customer publication](studio-delivery.md#review-audience-specific-guides) | CTX-066–070, CTX-088, CTX-091–098, CTX-130 |
+| [Agent integration](../vision.md#surface-3-agents) | CTX-071–074, CTX-076–079, CTX-083–085, CTX-089–090, CTX-101–103 |
+| [Product test evidence](studio-delivery.md) | CTX-080, CTX-116–129 |
+| [Exports](../vision.md#later-and-only-when-the-basics-are-useful) | CTX-111–114 |
+| [API contract](../contexture-developer-guide.md#cli-mcp-and-http-reference) | CTX-115 |
 
 Track each case with ID, actor, scope, source revision/build, verification method, fixture or live data, expected result, observed result, evidence link, status and owner. Use pending, fixture pass, live pass, fail or approved deferral. A fixture pass validates the implemented contract in the fixture environment. Cases requiring real behavior remain pending for live verification or get a scoped approved deferral with evidence needed and owner.
 

@@ -1,8 +1,8 @@
 # FD Maintain workbook parity matrix
 
-**Interpretation.** These are acceptance requirements for one migration. The [current workflow](../plan-2.md) can be used without a workbook. A mapped field alone cannot prove that an owner can change, review and recover it.
+**Interpretation.** These are acceptance requirements for one migration. Contexture can be used without a workbook. A mapped field alone cannot prove that an owner can change, review and recover it.
 
-[Replacement specification](workbook-replacement-spec.md) · [Migration and cutover](workbook-migration-plan.md) · [Build roadmap](../initial-build-md.md)
+[Replacing the workbook](../vision.md#replacing-the-workbook) · [Migration and cutover](workbook-migration-plan.md)
 
 This baseline comes from the supplied **FD Maintain - Product Specs.xlsx**. It covers 14 worksheets, 12 Excel tables, the actual data after those tables, and the workbook's navigation, editing, and operational workflows. Worksheet titles and header labels below identify the source contract. Counts describe this copy of the workbook and must be recalculated for a later cutover input.
 
@@ -82,7 +82,7 @@ The 12 structured worksheets contain **2,317 source rows** with identity, includ
 ## Workbook behaviors that need explicit replacement
 
 - **Computation.** The feature index mixes formulas and hyperlinks. Some exported expressions use Google Sheets compatibility wrappers, caches are incomplete, and some list validations contain broken references. Rule/gap/note/to-do formula ranges can stop before real data ends. Recompute complete, record-keyed joins. Explain deliberate differences between cached workbook numbers and reconciled results.
-- **Source counts.** Count an explicit zero as zero. Keep all-blank sources unknown. Workbook-compatible sums may count a test more than once when evidence is shared. Verify distinct test identities and levels separately from the [per-rule assertion measure](test-coverage-plan.md#prove-each-effect-separately). Compare full-scope rows independently of cached formulas.
+- **Source counts.** Count an explicit zero as zero. Keep all-blank sources unknown. Workbook-compatible sums may count a test more than once when evidence is shared. Verify distinct test identities and levels separately from the [per-rule assertion measure](studio-delivery.md). Compare full-scope rows independently of cached formulas.
 - **Links and notes.** Preserve typed cells and original display text, meaningful comments/column notes, native hyperlinks, formula-backed links and path-like text without executing formulas or following links during import. Surface invalid anchors, broken paths and missing canonicals.
 - **Controls.** Replace freeze panes, table filters, dropdowns, status highlighting, sorting and cross-sheet jumps with sticky headings, scoped search, typed pickers, readable statuses and deep links. Workbook colors and empty formatted regions are presentation metadata. Archive the original file for reference.
 - **Work history.** Archived and completed records remain auditable while active views preserve the workbook's practical queue. Preserve distinctions among configured, active, completed, verified, merged, blocked, parked and dropped.

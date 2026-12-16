@@ -1,0 +1,38 @@
+services:
+  api:
+    image: ghcr.io/solo812/contexture-api:VERSION
+    restart: unless-stopped
+    labels: &labels
+      com.contexture.worktree: ${CONTEXTURE_WORKTREE:?set a stable checkout identity}
+    user: "${CONTEXTURE_UID:-65532}:${CONTEXTURE_GID:-65532}"
+    environment:
+      CONTEXTURE_PORT: ${CONTEXTURE_PORT:-4780}
+      CONTEXTURE_CONTAINER: "1"
+      CONTEXTURE_DATA_DIR: /handbook
+      CONTEXTURE_STATE_DIR: /state
+      CONTEXTURE_WORKTREE: ${CONTEXTURE_WORKTREE}
+      CONTEXTURE_OWNER_TOKEN: ${CONTEXTURE_OWNER_TOKEN:-}
+      CONTEXTURE_AGENT_TOKEN: ${CONTEXTURE_AGENT_TOKEN:-}
+      CONTEXTURE_LOCAL_HANDBOOK_SCOPE: ${CONTEXTURE_LOCAL_HANDBOOK_SCOPE:-}
+    volumes:
+      - ..:/handbook
+      - ${CONTEXTURE_STATE_DIR:?use a private directory outside Git}:/state
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4780/health/ready').then(r=>process.exit(r.ok?0:1))"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+  atlas:
+    image: ghcr.io/solo812/contexture-atlas:VERSION
+    labels: *labels
+    depends_on:
+      api:
+        condition: service_healthy
+    restart: unless-stopped
+    healthcheck:
+      test: ["CMD", "wget", "-q", "-O", "/dev/null", "http://127.0.0.1:8080/health/ready"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+    ports:
+      - "127.0.0.1:${CONTEXTURE_PORT:-4780}:8080"

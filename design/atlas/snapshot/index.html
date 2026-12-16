@@ -1,0 +1,509 @@
+<!doctype html>
+<html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
+<title>Contexture · Design library</title>
+<style>
+*{box-sizing:border-box}body{margin:0;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f8f8f6;color:#202727}
+main{width:min(1440px,94%);margin:auto;padding:26px 0 80px}
+header,nav,footer,section,.toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:12px}header,footer{justify-content:space-between}
+header{padding-bottom:22px;border-bottom:1px solid #d9dddc}strong{font-size:20px;letter-spacing:-.7px}i,b{color:#e35628;font-style:normal}i{font-size:24px}a{color:#234c70;text-underline-offset:3px}nav a,footer a{font-size:14px;font-weight:550}
+nav{gap:18px}.intro{padding:44px 0 30px;max-width:810px}.intro p{font-size:18px;max-width:700px;color:#505e64;margin:14px 0 24px}
+h1{font-size:clamp(36px,4vw,59px);margin:0;letter-spacing:-.047em;line-height:1.06}
+section a{border-radius:9px;border:1px solid #cbd2d1;padding:10px 15px;text-decoration:none;font-size:15px;font-weight:600;background:white;color:#252d30}
+section a:first-child{background:#243334;color:white;border-color:#243334}
+input,select{border:1px solid #cbd2d1;background:white;border-radius:7px;padding:10px 12px;min-width:0;color:#303a3c;font:inherit;font-size:15px}
+.toolbar{border-top:1px solid #d9dddc;padding:18px 0;background:#f8f8f6;position:sticky;top:0;z-index:1}
+input{flex:1;min-width:180px}output{font-size:14px;color:#505e64}#results{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(370px,100%),1fr));gap:22px}
+article{border:1px solid #d6dcdb;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;background:white;scroll-margin-top:120px}
+.frame{background:#e9eeef;display:block;aspect-ratio:1.61;border-bottom:1px solid #d6dcdb;overflow:hidden;cursor:zoom-in}
+img{display:block;width:100%;height:100%;object-fit:cover;object-position:top center}.narrow img{object-fit:contain}
+article div{padding:18px 21px 0;flex:1}small{color:#53616b;font-size:13px;font-weight:550}h2{margin:5px 0;font-size:21px;line-height:1.23;letter-spacing:-.03em}
+article p{margin:9px 0 0;color:#4e5e65;font-size:15px}footer{padding:16px 21px 20px}a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #1263cb;outline-offset:-3px}
+article:hover{border-color:#8d9b9d}a:hover{color:#b13c14}article[hidden]{display:none}article:target{outline:3px solid #cb542f}
+@media(max-width:720px){.toolbar{position:static;gap:8px}main{width:91%}input{flex-basis:100%}.intro{padding-top:30px}nav{gap:10px}}
+</style></head><body><main>
+<header><strong><i>◈</i> Contexture <small> / Design library</small></strong>
+<nav><a href="Design-review.html">Fable review</a><a href="Contexture.html#research">Research</a><a href="records.json">All records</a><a href="FD-218.json">Case changes</a><a href="inventory.json">Inventory</a></nav></header>
+<div class="intro"><h1>From a wrong email to a verified fix.</h1>
+<p>Follow dispatch, product, engineering and QA through one incident. Then explore the same tools across 300 features. All data, approvals and releases are fictional.</p>
+<section><a href="FD-Maintain.html">Open the visit ↗</a><a href="FD-Maintain-tour.html">Play 13 steps</a><a href="Contexture.html#fd">Browse FD Maintain</a><a href="Contexture.html">Explore Northstar</a></section></div>
+<div class="toolbar"><input type="search" placeholder="Find a screen, action, route or ID" aria-label="Find a screen">
+<select aria-label="Collection"><option value="">All collections</option><option>Editors</option><option>FD Maintain</option><option>FD-218</option><option>Northstar</option><option>Operation</option><option>Scheduling</option></select>
+<select aria-label="Phase"><option value="">All phases</option><option>P01</option><option>P02</option><option>P03</option><option>P04</option><option>P05</option><option>P06</option><option>P07</option><option>P08</option><option>P09</option><option>P10</option><option>P11</option><option>P12</option></select><output aria-live="polite">77 screens</output></div>
+<div id="results"><article id="01-visit" data-phase="P06" data-group="FD-218" data-route="visit">
+    <a class="frame" href="screens/01-visit.png" aria-label="Full image · Spot a wrong recipient"><img loading="lazy" alt="" src="screens/01-visit.png"></a>
+    <div><small>P06 <b>·</b> Dispatch</small><h2>Spot a wrong recipient</h2>
+    <p>The visit is scheduled, but the site has no contact. The orange marker on the activity row opens the blade and explains why an email reached billing.</p></div>
+    <footer><a href="Contexture.html#visit">Start case ↗</a>
+    <a href="screens/01-visit.png">PNG</a></footer></article>
+<article id="02-trace" data-phase="P06" data-group="FD-218" data-route="visit">
+    <a class="frame" href="screens/02-trace.png" aria-label="Full image · Find the exact handoff"><img loading="lazy" alt="" src="screens/02-trace.png"></a>
+    <div><small>P06 <b>·</b> Investigation</small><h2>Find the exact handoff</h2>
+    <p>Follow the saved visit through the API and outbox. At line 54 the worker substituted a billing contact. The shared policy received the wrong recipient.</p></div>
+    <footer><a href="Contexture.html#visit">Start case ↗</a>
+    <a href="screens/02-trace.png">PNG</a></footer></article>
+<article id="03-owner" data-phase="P07" data-group="FD-218" data-route="visit">
+    <a class="frame" href="screens/03-owner.png" aria-label="Full image · Confirm what should happen"><img loading="lazy" alt="" src="screens/03-owner.png"></a>
+    <div><small>P07 <b>·</b> Owner review</small><h2>Confirm what should happen</h2>
+    <p>The report links to an existing bug. Ava can pause for clarification or keep the rule. The appointment must survive, no email should go out, and dispatch needs a warning.</p></div>
+    <footer><a href="Contexture.html#visit">Start case ↗</a>
+    <a href="screens/03-owner.png">PNG</a></footer></article>
+<article id="04-brief" data-phase="P08" data-group="FD-218" data-route="visit">
+    <a class="frame" href="screens/04-brief.png" aria-label="Full image · Scope the brief"><img loading="lazy" alt="" src="screens/04-brief.png"></a>
+    <div><small>P08 <b>·</b> AI context</small><h2>Scope the brief</h2>
+    <p>The agent receives the rule, the failed case, a synthetic reproduction and a billing constraint. Names and addresses stay out. The brief is tied to this revision.</p></div>
+    <footer><a href="Contexture.html#visit">Start case ↗</a>
+    <a href="screens/04-brief.png">PNG</a></footer></article>
+<article id="05-patch" data-phase="P08" data-group="FD-218" data-route="visit">
+    <a class="frame" href="screens/05-patch.png" aria-label="Full image · Inspect the patch"><img loading="lazy" alt="" src="screens/05-patch.png"></a>
+    <div><small>P08 <b>·</b> AI proposal</small><h2>Inspect the patch</h2>
+    <p>The agent proposes a guard in the visit worker and a browser test for the warning. Engineering can inspect the exact edits or compare a broader alternative.</p></div>
+    <footer><a href="Contexture.html#visit">Start case ↗</a>
+    <a href="screens/05-patch.png">PNG</a></footer></article>
+<article id="06-blocked" data-phase="P09" data-group="FD-218" data-route="visit">
+    <a class="frame" href="screens/06-blocked.png" aria-label="Full image · See the shared fix fail"><img loading="lazy" alt="" src="screens/06-blocked.png"></a>
+    <div><small>P09 <b>·</b> Counterexample</small><h2>See the shared fix fail</h2>
+    <p>The alternative blocks billing recipients across 52 callers. The original test now passes, yet the warning is missing and a legitimate payment receipt is blocked. Release stops.</p></div>
+    <footer><a href="Contexture.html#visit">Start case ↗</a>
+    <a href="screens/06-blocked.png">PNG</a></footer></article>
+<article id="07-replay" data-phase="P09" data-group="FD-218" data-route="visit">
+    <a class="frame" href="screens/07-replay.png" aria-label="Full image · Prove the local fix"><img loading="lazy" alt="" src="screens/07-replay.png"></a>
+    <div><small>P09 <b>·</b> Test replay</small><h2>Prove the local fix</h2>
+    <p>Restore the worker change. Five checks now pass, including the missing warning, an opt-out and a valid receipt. The build in use is still unchanged.</p></div>
+    <footer><a href="Contexture.html#visit">Start case ↗</a>
+    <a href="screens/07-replay.png">PNG</a></footer></article>
+<article id="08-expired" data-phase="P08" data-group="FD-218" data-route="visit">
+    <a class="frame" href="screens/08-expired.png" aria-label="Full image · Invalidate stale work"><img loading="lazy" alt="" src="screens/08-expired.png"></a>
+    <div><small>P08 <b>·</b> Freshness</small><h2>Invalidate stale work</h2>
+    <p>An engineer requests a duplicate-event check. Then the base branch advances. The old brief expires. Regenerate the patch and run all six checks against the new base.</p></div>
+    <footer><a href="Contexture.html#visit">Start case ↗</a>
+    <a href="screens/08-expired.png">PNG</a></footer></article>
+<article id="09-approvals" data-phase="P09" data-group="FD-218" data-route="visit">
+    <a class="frame" href="screens/09-approvals.png" aria-label="Full image · Separate the approvals"><img loading="lazy" alt="" src="screens/09-approvals.png"></a>
+    <div><small>P09 <b>·</b> Human review</small><h2>Separate the approvals</h2>
+    <p>Ava owns the business rule. Lena reviews the code. Noah checks the assertions and replay. Each approval has its own actor and place in the activity history.</p></div>
+    <footer><a href="Contexture.html#visit">Start case ↗</a>
+    <a href="screens/09-approvals.png">PNG</a></footer></article>
+<article id="10-release" data-phase="P10" data-group="FD-218" data-route="visit">
+    <a class="frame" href="screens/10-release.png" aria-label="Full image · Check the exact candidate"><img loading="lazy" alt="" src="screens/10-release.png"></a>
+    <div><small>P10 <b>·</b> Release</small><h2>Check the exact candidate</h2>
+    <p>Only the reviewed version can advance. The demo merges the worker change and verifies the merged build before publishing new evidence.</p></div>
+    <footer><a href="Contexture.html#visit">Start case ↗</a>
+    <a href="screens/10-release.png">PNG</a></footer></article>
+<article id="11-context" data-phase="P10" data-group="FD-218" data-route="visit">
+    <a class="frame" href="screens/11-context.png" aria-label="Full image · Refresh every linked view"><img loading="lazy" alt="" src="screens/11-context.png"></a>
+    <div><small>P10 <b>·</b> Context update</small><h2>Refresh every linked view</h2>
+    <p>The rule keeps its wording. The warning test now exists, the failing evidence is replaced, the bug closes and the next agent gets revised guidance. The original failure stays in history.</p></div>
+    <footer><a href="Contexture.html#visit">Start case ↗</a>
+    <a href="screens/11-context.png">PNG</a></footer></article>
+<article id="12-verified" data-phase="P10" data-group="FD-218" data-route="visit">
+    <a class="frame" href="screens/12-verified.png" aria-label="Full image · Verify it where it began"><img loading="lazy" alt="" src="screens/12-verified.png"></a>
+    <div><small>P10 <b>·</b> Dispatch</small><h2>Verify it where it began</h2>
+    <p>The dispatcher saves another visit with no site contact. The visit stays scheduled, no email is queued and a follow-up warning appears.</p></div>
+    <footer><a href="Contexture.html#visit">Start case ↗</a>
+    <a href="screens/12-verified.png">PNG</a></footer></article>
+<article id="13-support" data-phase="P10" data-group="FD-218" data-route="visit">
+    <a class="frame" href="screens/13-support.png" aria-label="Full image · Close the loop"><img loading="lazy" alt="" src="screens/13-support.png"></a>
+    <div><small>P10 <b>·</b> Support</small><h2>Close the loop</h2>
+    <p>The blade prepares a reply that acknowledges the original mistake and explains the new behavior. No code details, personal data or test IDs appear. A person reviews the draft.</p></div>
+    <footer><a href="Contexture.html#visit">Start case ↗</a>
+    <a href="screens/13-support.png">PNG</a></footer></article>
+<article id="overview" data-phase="P01" data-group="Operation" data-route="overview?op=refund">
+    <a class="frame" href="screens/overview.png" aria-label="Full image · Read the refund decision"><img loading="lazy" alt="" src="screens/overview.png"></a>
+    <div><small>P01 <b>·</b> Operation</small><h2>Read the refund decision</h2>
+    </div>
+    <footer><a href="Contexture.html#overview?op=refund">Open demo ↗</a>
+    <a href="screens/overview.png">PNG</a></footer></article>
+<article id="rules" data-phase="P01" data-group="Operation" data-route="rules?op=refund">
+    <a class="frame" href="screens/rules.png" aria-label="Full image · See applicable rules"><img loading="lazy" alt="" src="screens/rules.png"></a>
+    <div><small>P01 <b>·</b> Operation</small><h2>See applicable rules</h2>
+    </div>
+    <footer><a href="Contexture.html#rules?op=refund">Open demo ↗</a>
+    <a href="screens/rules.png">PNG</a></footer></article>
+<article id="code" data-phase="P01" data-group="Operation" data-route="code?op=refund">
+    <a class="frame" href="screens/code.png" aria-label="Full image · Trace implementation"><img loading="lazy" alt="" src="screens/code.png"></a>
+    <div><small>P01 <b>·</b> Operation</small><h2>Trace implementation</h2>
+    </div>
+    <footer><a href="Contexture.html#code?op=refund">Open demo ↗</a>
+    <a href="screens/code.png">PNG</a></footer></article>
+<article id="tests" data-phase="P04" data-group="Operation" data-route="tests?op=refund">
+    <a class="frame" href="screens/tests.png" aria-label="Full image · Inspect test evidence"><img loading="lazy" alt="" src="screens/tests.png"></a>
+    <div><small>P04 <b>·</b> Operation</small><h2>Inspect test evidence</h2>
+    </div>
+    <footer><a href="Contexture.html#tests?op=refund">Open demo ↗</a>
+    <a href="screens/tests.png">PNG</a></footer></article>
+<article id="notes" data-phase="P03" data-group="Operation" data-route="notes?op=refund">
+    <a class="frame" href="screens/notes.png" aria-label="Full image · Find scoped work"><img loading="lazy" alt="" src="screens/notes.png"></a>
+    <div><small>P03 <b>·</b> Operation</small><h2>Find scoped work</h2>
+    </div>
+    <footer><a href="Contexture.html#notes?op=refund">Open demo ↗</a>
+    <a href="screens/notes.png">PNG</a></footer></article>
+<article id="docs" data-phase="P05" data-group="Operation" data-route="docs?op=refund">
+    <a class="frame" href="screens/docs.png" aria-label="Full image · Read related guides"><img loading="lazy" alt="" src="screens/docs.png"></a>
+    <div><small>P05 <b>·</b> Operation</small><h2>Read related guides</h2>
+    </div>
+    <footer><a href="Contexture.html#docs?op=refund">Open demo ↗</a>
+    <a href="screens/docs.png">PNG</a></footer></article>
+<article id="history" data-phase="P03" data-group="Operation" data-route="history?op=refund">
+    <a class="frame" href="screens/history.png" aria-label="Full image · Follow one operation over time"><img loading="lazy" alt="" src="screens/history.png"></a>
+    <div><small>P03 <b>·</b> Operation</small><h2>Follow one operation over time</h2>
+    </div>
+    <footer><a href="Contexture.html#history?op=refund">Open demo ↗</a>
+    <a href="screens/history.png">PNG</a></footer></article>
+<article id="impact" data-phase="P07" data-group="Operation" data-route="overview?op=refund">
+    <a class="frame" href="screens/impact.png" aria-label="Full image · Compare a $750 threshold"><img loading="lazy" alt="" src="screens/impact.png"></a>
+    <div><small>P07 <b>·</b> Operation</small><h2>Compare a $750 threshold</h2>
+    <p>View impact → $750.00</p></div>
+    <footer><a href="Contexture.html#overview?op=refund">Open starting view ↗</a>
+    <a href="screens/impact.png">PNG</a></footer></article>
+<article id="proposal" data-phase="P07" data-group="Operation" data-route="overview?op=refund">
+    <a class="frame" href="screens/proposal.png" aria-label="Full image · Draft an owner request"><img loading="lazy" alt="" src="screens/proposal.png"></a>
+    <div><small>P07 <b>·</b> Operation</small><h2>Draft an owner request</h2>
+    <p>View impact → $750.00 → Draft a proposal</p></div>
+    <footer><a href="Contexture.html#overview?op=refund">Open starting view ↗</a>
+    <a href="screens/proposal.png">PNG</a></footer></article>
+<article id="blade" data-phase="P06" data-group="Operation" data-route="app?op=refund&amp;place=amount">
+    <a class="frame" href="screens/blade.png" aria-label="Full image · Inspect the amount field"><img loading="lazy" alt="" src="screens/blade.png"></a>
+    <div><small>P06 <b>·</b> Operation</small><h2>Inspect the amount field</h2>
+    </div>
+    <footer><a href="Contexture.html#app?op=refund&amp;place=amount">Open demo ↗</a>
+    <a href="screens/blade.png">PNG</a></footer></article>
+<article id="backend" data-phase="P06" data-group="Operation" data-route="app?op=refund&amp;side=backend&amp;place=endpoint">
+    <a class="frame" href="screens/backend.png" aria-label="Full image · Inspect the API request"><img loading="lazy" alt="" src="screens/backend.png"></a>
+    <div><small>P06 <b>·</b> Operation</small><h2>Inspect the API request</h2>
+    </div>
+    <footer><a href="Contexture.html#app?op=refund&amp;side=backend&amp;place=endpoint">Open demo ↗</a>
+    <a href="screens/backend.png">PNG</a></footer></article>
+<article id="call-path" data-phase="P06" data-group="Operation" data-route="app?op=refund&amp;place=submit">
+    <a class="frame" href="screens/call-path.png" aria-label="Full image · Read the call sequence"><img loading="lazy" alt="" src="screens/call-path.png"></a>
+    <div><small>P06 <b>·</b> Operation</small><h2>Read the call sequence</h2>
+    <p>Call path → Mermaid sequence</p></div>
+    <footer><a href="Contexture.html#app?op=refund&amp;place=submit">Open starting view ↗</a>
+    <a href="screens/call-path.png">PNG</a></footer></article>
+<article id="mobile-blade" data-phase="P06" data-group="Operation" data-route="app?op=refund&amp;place=submit">
+    <a class="frame narrow" href="screens/mobile-blade.png" aria-label="Full image · Use the blade on a phone"><img loading="lazy" alt="" src="screens/mobile-blade.png"></a>
+    <div><small>P06 <b>·</b> Operation</small><h2>Use the blade on a phone</h2>
+    <p>Call path</p></div>
+    <footer><a href="Contexture.html#app?op=refund&amp;place=submit">Open starting view ↗</a>
+    <a href="screens/mobile-blade.png">PNG</a></footer></article>
+<article id="catalog" data-phase="P02" data-group="Northstar" data-route="catalog">
+    <a class="frame" href="screens/catalog.png" aria-label="Full image · Explore operations"><img loading="lazy" alt="" src="screens/catalog.png"></a>
+    <div><small>P02 <b>·</b> Northstar</small><h2>Explore operations</h2>
+    </div>
+    <footer><a href="Contexture.html#catalog">Open demo ↗</a>
+    <a href="screens/catalog.png">PNG</a></footer></article>
+<article id="search" data-phase="P02" data-group="Northstar" data-route="search?q=refnud">
+    <a class="frame" href="screens/search.png" aria-label="Full image · Recover a misspelled query"><img loading="lazy" alt="" src="screens/search.png"></a>
+    <div><small>P02 <b>·</b> Northstar</small><h2>Recover a misspelled query</h2>
+    </div>
+    <footer><a href="Contexture.html#search?q=refnud">Open demo ↗</a>
+    <a href="screens/search.png">PNG</a></footer></article>
+<article id="decisions" data-phase="P03" data-group="Northstar" data-route="decisions">
+    <a class="frame" href="screens/decisions.png" aria-label="Full image · Find constraints and decisions"><img loading="lazy" alt="" src="screens/decisions.png"></a>
+    <div><small>P03 <b>·</b> Northstar</small><h2>Find constraints and decisions</h2>
+    </div>
+    <footer><a href="Contexture.html#decisions">Open demo ↗</a>
+    <a href="screens/decisions.png">PNG</a></footer></article>
+<article id="sources" data-phase="P01" data-group="Northstar" data-route="sources">
+    <a class="frame" href="screens/sources.png" aria-label="Full image · Browse source references"><img loading="lazy" alt="" src="screens/sources.png"></a>
+    <div><small>P01 <b>·</b> Northstar</small><h2>Browse source references</h2>
+    </div>
+    <footer><a href="Contexture.html#sources">Open demo ↗</a>
+    <a href="screens/sources.png">PNG</a></footer></article>
+<article id="coverage" data-phase="P04" data-group="Northstar" data-route="coverage">
+    <a class="frame" href="screens/coverage.png" aria-label="Full image · Find missing assertions"><img loading="lazy" alt="" src="screens/coverage.png"></a>
+    <div><small>P04 <b>·</b> Northstar</small><h2>Find missing assertions</h2>
+    </div>
+    <footer><a href="Contexture.html#coverage">Open demo ↗</a>
+    <a href="screens/coverage.png">PNG</a></footer></article>
+<article id="issues" data-phase="P04" data-group="Northstar" data-route="issues">
+    <a class="frame" href="screens/issues.png" aria-label="Full image · Triage gaps and bugs"><img loading="lazy" alt="" src="screens/issues.png"></a>
+    <div><small>P04 <b>·</b> Northstar</small><h2>Triage gaps and bugs</h2>
+    </div>
+    <footer><a href="Contexture.html#issues">Open demo ↗</a>
+    <a href="screens/issues.png">PNG</a></footer></article>
+<article id="work" data-phase="P03" data-group="Northstar" data-route="work">
+    <a class="frame" href="screens/work.png" aria-label="Full image · Manage tasks and notes"><img loading="lazy" alt="" src="screens/work.png"></a>
+    <div><small>P03 <b>·</b> Northstar</small><h2>Manage tasks and notes</h2>
+    </div>
+    <footer><a href="Contexture.html#work">Open demo ↗</a>
+    <a href="screens/work.png">PNG</a></footer></article>
+<article id="documents" data-phase="P05" data-group="Northstar" data-route="documents">
+    <a class="frame" href="screens/documents.png" aria-label="Full image · Browse documentation"><img loading="lazy" alt="" src="screens/documents.png"></a>
+    <div><small>P05 <b>·</b> Northstar</small><h2>Browse documentation</h2>
+    </div>
+    <footer><a href="Contexture.html#documents">Open demo ↗</a>
+    <a href="screens/documents.png">PNG</a></footer></article>
+<article id="journal" data-phase="P03" data-group="Northstar" data-route="journal">
+    <a class="frame" href="screens/journal.png" aria-label="Full image · Compare changes across records"><img loading="lazy" alt="" src="screens/journal.png"></a>
+    <div><small>P03 <b>·</b> Northstar</small><h2>Compare changes across records</h2>
+    </div>
+    <footer><a href="Contexture.html#journal">Open demo ↗</a>
+    <a href="screens/journal.png">PNG</a></footer></article>
+<article id="review" data-phase="P07" data-group="Northstar" data-route="review">
+    <a class="frame" href="screens/review.png" aria-label="Full image · Review exact wording"><img loading="lazy" alt="" src="screens/review.png"></a>
+    <div><small>P07 <b>·</b> Northstar</small><h2>Review exact wording</h2>
+    </div>
+    <footer><a href="Contexture.html#review">Open demo ↗</a>
+    <a href="screens/review.png">PNG</a></footer></article>
+<article id="memory" data-phase="P08" data-group="Northstar" data-route="memory">
+    <a class="frame" href="screens/memory.png" aria-label="Full image · Inspect agent context"><img loading="lazy" alt="" src="screens/memory.png"></a>
+    <div><small>P08 <b>·</b> Northstar</small><h2>Inspect agent context</h2>
+    </div>
+    <footer><a href="Contexture.html#memory">Open demo ↗</a>
+    <a href="screens/memory.png">PNG</a></footer></article>
+<article id="index" data-phase="P11" data-group="Northstar" data-route="index">
+    <a class="frame" href="screens/index.png" aria-label="Full image · Check indexing progress"><img loading="lazy" alt="" src="screens/index.png"></a>
+    <div><small>P11 <b>·</b> Northstar</small><h2>Check indexing progress</h2>
+    </div>
+    <footer><a href="Contexture.html#index">Open demo ↗</a>
+    <a href="screens/index.png">PNG</a></footer></article>
+<article id="settings" data-phase="P11" data-group="Northstar" data-route="settings">
+    <a class="frame" href="screens/settings.png" aria-label="Full image · Review setup choices"><img loading="lazy" alt="" src="screens/settings.png"></a>
+    <div><small>P11 <b>·</b> Northstar</small><h2>Review setup choices</h2>
+    </div>
+    <footer><a href="Contexture.html#settings">Open demo ↗</a>
+    <a href="screens/settings.png">PNG</a></footer></article>
+<article id="research" data-phase="P12" data-group="Northstar" data-route="research">
+    <a class="frame" href="screens/research.png" aria-label="Full image · Read design research"><img loading="lazy" alt="" src="screens/research.png"></a>
+    <div><small>P12 <b>·</b> Northstar</small><h2>Read design research</h2>
+    </div>
+    <footer><a href="Contexture.html#research">Open demo ↗</a>
+    <a href="screens/research.png">PNG</a></footer></article>
+<article id="fd" data-phase="P02" data-group="FD Maintain" data-route="fd">
+    <a class="frame" href="screens/fd.png" aria-label="Full image · Navigate 300 features"><img loading="lazy" alt="" src="screens/fd.png"></a>
+    <div><small>P02 <b>·</b> FD Maintain</small><h2>Navigate 300 features</h2>
+    </div>
+    <footer><a href="Contexture.html#fd">Open demo ↗</a>
+    <a href="screens/fd.png">PNG</a></footer></article>
+<article id="fdsearch" data-phase="P02" data-group="FD Maintain" data-route="fdsearch?q=SV-011">
+    <a class="frame" href="screens/fdsearch.png" aria-label="Full image · Resolve a rule ID"><img loading="lazy" alt="" src="screens/fdsearch.png"></a>
+    <div><small>P02 <b>·</b> FD Maintain</small><h2>Resolve a rule ID</h2>
+    </div>
+    <footer><a href="Contexture.html#fdsearch?q=SV-011">Open demo ↗</a>
+    <a href="screens/fdsearch.png">PNG</a></footer></article>
+<article id="shared" data-phase="P02" data-group="FD Maintain" data-route="shared?part=part0">
+    <a class="frame" href="screens/shared.png" aria-label="Full image · Compare shared callers"><img loading="lazy" alt="" src="screens/shared.png"></a>
+    <div><small>P02 <b>·</b> FD Maintain</small><h2>Compare shared callers</h2>
+    </div>
+    <footer><a href="Contexture.html#shared?part=part0">Open demo ↗</a>
+    <a href="screens/shared.png">PNG</a></footer></article>
+<article id="fdinbox" data-phase="P07" data-group="FD Maintain" data-route="fdinbox">
+    <a class="frame" href="screens/fdinbox.png" aria-label="Full image · Compare intent, code and proof"><img loading="lazy" alt="" src="screens/fdinbox.png"></a>
+    <div><small>P07 <b>·</b> FD Maintain</small><h2>Compare intent, code and proof</h2>
+    </div>
+    <footer><a href="Contexture.html#fdinbox">Open demo ↗</a>
+    <a href="screens/fdinbox.png">PNG</a></footer></article>
+<article id="fdindex" data-phase="P11" data-group="FD Maintain" data-route="fdindex">
+    <a class="frame" href="screens/fdindex.png" aria-label="Full image · Inspect coverage by area"><img loading="lazy" alt="" src="screens/fdindex.png"></a>
+    <div><small>P11 <b>·</b> FD Maintain</small><h2>Inspect coverage by area</h2>
+    </div>
+    <footer><a href="Contexture.html#fdindex">Open demo ↗</a>
+    <a href="screens/fdindex.png">PNG</a></footer></article>
+<article id="fdrules" data-phase="P03" data-group="FD Maintain" data-route="fdrules">
+    <a class="frame" href="screens/fdrules.png" aria-label="Full image · Browse 3,300 rules"><img loading="lazy" alt="" src="screens/fdrules.png"></a>
+    <div><small>P03 <b>·</b> FD Maintain</small><h2>Browse 3,300 rules</h2>
+    </div>
+    <footer><a href="Contexture.html#fdrules">Open demo ↗</a>
+    <a href="screens/fdrules.png">PNG</a></footer></article>
+<article id="fdwork" data-phase="P03" data-group="FD Maintain" data-route="fdwork">
+    <a class="frame" href="screens/fdwork.png" aria-label="Full image · Manage work across areas"><img loading="lazy" alt="" src="screens/fdwork.png"></a>
+    <div><small>P03 <b>·</b> FD Maintain</small><h2>Manage work across areas</h2>
+    </div>
+    <footer><a href="Contexture.html#fdwork">Open demo ↗</a>
+    <a href="screens/fdwork.png">PNG</a></footer></article>
+<article id="fdtests" data-phase="P04" data-group="FD Maintain" data-route="fdtests">
+    <a class="frame" href="screens/fdtests.png" aria-label="Full image · Find test cases by status"><img loading="lazy" alt="" src="screens/fdtests.png"></a>
+    <div><small>P04 <b>·</b> FD Maintain</small><h2>Find test cases by status</h2>
+    </div>
+    <footer><a href="Contexture.html#fdtests">Open demo ↗</a>
+    <a href="screens/fdtests.png">PNG</a></footer></article>
+<article id="fddocs" data-phase="P05" data-group="FD Maintain" data-route="fddocs">
+    <a class="frame" href="screens/fddocs.png" aria-label="Full image · Find guides by audience"><img loading="lazy" alt="" src="screens/fddocs.png"></a>
+    <div><small>P05 <b>·</b> FD Maintain</small><h2>Find guides by audience</h2>
+    </div>
+    <footer><a href="Contexture.html#fddocs">Open demo ↗</a>
+    <a href="screens/fddocs.png">PNG</a></footer></article>
+<article id="fdhistory" data-phase="P03" data-group="FD Maintain" data-route="fdhistory">
+    <a class="frame" href="screens/fdhistory.png" aria-label="Full image · Compare revisions"><img loading="lazy" alt="" src="screens/fdhistory.png"></a>
+    <div><small>P03 <b>·</b> FD Maintain</small><h2>Compare revisions</h2>
+    </div>
+    <footer><a href="Contexture.html#fdhistory">Open demo ↗</a>
+    <a href="screens/fdhistory.png">PNG</a></footer></article>
+<article id="mobile-fd" data-phase="P02" data-group="FD Maintain" data-route="fd">
+    <a class="frame narrow" href="screens/mobile-fd.png" aria-label="Full image · Browse features on a phone"><img loading="lazy" alt="" src="screens/mobile-fd.png"></a>
+    <div><small>P02 <b>·</b> FD Maintain</small><h2>Browse features on a phone</h2>
+    </div>
+    <footer><a href="Contexture.html#fd">Open demo ↗</a>
+    <a href="screens/mobile-fd.png">PNG</a></footer></article>
+<article id="owner" data-phase="P01" data-group="Scheduling" data-route="feature?fid=F001">
+    <a class="frame" href="screens/owner.png" aria-label="Full image · Review the owner summary"><img loading="lazy" alt="" src="screens/owner.png"></a>
+    <div><small>P01 <b>·</b> Scheduling</small><h2>Review the owner summary</h2>
+    </div>
+    <footer><a href="Contexture.html#feature?fid=F001">Open demo ↗</a>
+    <a href="screens/owner.png">PNG</a></footer></article>
+<article id="developer" data-phase="P01" data-group="Scheduling" data-route="feature?fid=F001&amp;persona=Developer">
+    <a class="frame" href="screens/developer.png" aria-label="Full image · Read the developer view"><img loading="lazy" alt="" src="screens/developer.png"></a>
+    <div><small>P01 <b>·</b> Scheduling</small><h2>Read the developer view</h2>
+    </div>
+    <footer><a href="Contexture.html#feature?fid=F001&amp;persona=Developer">Open demo ↗</a>
+    <a href="screens/developer.png">PNG</a></footer></article>
+<article id="qa" data-phase="P04" data-group="Scheduling" data-route="feature?fid=F001&amp;persona=QA+lead">
+    <a class="frame" href="screens/qa.png" aria-label="Full image · Plan QA checks"><img loading="lazy" alt="" src="screens/qa.png"></a>
+    <div><small>P04 <b>·</b> Scheduling</small><h2>Plan QA checks</h2>
+    </div>
+    <footer><a href="Contexture.html#feature?fid=F001&amp;persona=QA+lead">Open demo ↗</a>
+    <a href="screens/qa.png">PNG</a></footer></article>
+<article id="stakeholder" data-phase="P05" data-group="Scheduling" data-route="feature?fid=F001&amp;persona=Stakeholder">
+    <a class="frame" href="screens/stakeholder.png" aria-label="Full image · Read the stakeholder view"><img loading="lazy" alt="" src="screens/stakeholder.png"></a>
+    <div><small>P05 <b>·</b> Scheduling</small><h2>Read the stakeholder view</h2>
+    </div>
+    <footer><a href="Contexture.html#feature?fid=F001&amp;persona=Stakeholder">Open demo ↗</a>
+    <a href="screens/stakeholder.png">PNG</a></footer></article>
+<article id="agent" data-phase="P08" data-group="Scheduling" data-route="feature?fid=F001&amp;persona=AI+agent">
+    <a class="frame" href="screens/agent.png" aria-label="Full image · Check the focused agent brief"><img loading="lazy" alt="" src="screens/agent.png"></a>
+    <div><small>P08 <b>·</b> Scheduling</small><h2>Check the focused agent brief</h2>
+    </div>
+    <footer><a href="Contexture.html#feature?fid=F001&amp;persona=AI+agent">Open demo ↗</a>
+    <a href="screens/agent.png">PNG</a></footer></article>
+<article id="investigation" data-phase="P07" data-group="Scheduling" data-route="feature?fid=F001&amp;view=trace">
+    <a class="frame" href="screens/investigation.png" aria-label="Full image · Find the incorrect fallback"><img loading="lazy" alt="" src="screens/investigation.png"></a>
+    <div><small>P07 <b>·</b> Scheduling</small><h2>Find the incorrect fallback</h2>
+    </div>
+    <footer><a href="Contexture.html#feature?fid=F001&amp;view=trace">Open demo ↗</a>
+    <a href="screens/investigation.png">PNG</a></footer></article>
+<article id="counterexample" data-phase="P08" data-group="Scheduling" data-route="feature?fid=F001&amp;view=trace&amp;option=2">
+    <a class="frame" href="screens/counterexample.png" aria-label="Full image · Test a shared change against billing"><img loading="lazy" alt="" src="screens/counterexample.png"></a>
+    <div><small>P08 <b>·</b> Scheduling</small><h2>Test a shared change against billing</h2>
+    </div>
+    <footer><a href="Contexture.html#feature?fid=F001&amp;view=trace&amp;option=2">Open demo ↗</a>
+    <a href="screens/counterexample.png">PNG</a></footer></article>
+<article id="feature-rules" data-phase="P03" data-group="Scheduling" data-route="feature?fid=F001&amp;view=rules">
+    <a class="frame" href="screens/feature-rules.png" aria-label="Full image · Inspect governing decisions"><img loading="lazy" alt="" src="screens/feature-rules.png"></a>
+    <div><small>P03 <b>·</b> Scheduling</small><h2>Inspect governing decisions</h2>
+    </div>
+    <footer><a href="Contexture.html#feature?fid=F001&amp;view=rules">Open demo ↗</a>
+    <a href="screens/feature-rules.png">PNG</a></footer></article>
+<article id="mermaid" data-phase="P01" data-group="Scheduling" data-route="feature?fid=F001&amp;view=implementation">
+    <a class="frame" href="screens/mermaid.png" aria-label="Full image · Follow the Mermaid call stack"><img loading="lazy" alt="" src="screens/mermaid.png"></a>
+    <div><small>P01 <b>·</b> Scheduling</small><h2>Follow the Mermaid call stack</h2>
+    </div>
+    <footer><a href="Contexture.html#feature?fid=F001&amp;view=implementation">Open demo ↗</a>
+    <a href="screens/mermaid.png">PNG</a></footer></article>
+<article id="criteria" data-phase="P04" data-group="Scheduling" data-route="feature?fid=F001&amp;view=tests">
+    <a class="frame" href="screens/criteria.png" aria-label="Full image · Read the failing scenario"><img loading="lazy" alt="" src="screens/criteria.png"></a>
+    <div><small>P04 <b>·</b> Scheduling</small><h2>Read the failing scenario</h2>
+    <p>No site contact available</p></div>
+    <footer><a href="Contexture.html#feature?fid=F001&amp;view=tests">Open starting view ↗</a>
+    <a href="screens/criteria.png">PNG</a></footer></article>
+<article id="feature-work" data-phase="P03" data-group="Scheduling" data-route="feature?fid=F001&amp;view=work">
+    <a class="frame" href="screens/feature-work.png" aria-label="Full image · Plan immediate work"><img loading="lazy" alt="" src="screens/feature-work.png"></a>
+    <div><small>P03 <b>·</b> Scheduling</small><h2>Plan immediate work</h2>
+    </div>
+    <footer><a href="Contexture.html#feature?fid=F001&amp;view=work">Open demo ↗</a>
+    <a href="screens/feature-work.png">PNG</a></footer></article>
+<article id="enhancements" data-phase="P03" data-group="Scheduling" data-route="feature?fid=F001&amp;view=work&amp;kind=Enhancement">
+    <a class="frame" href="screens/enhancements.png" aria-label="Full image · Review future enhancements"><img loading="lazy" alt="" src="screens/enhancements.png"></a>
+    <div><small>P03 <b>·</b> Scheduling</small><h2>Review future enhancements</h2>
+    </div>
+    <footer><a href="Contexture.html#feature?fid=F001&amp;view=work&amp;kind=Enhancement">Open demo ↗</a>
+    <a href="screens/enhancements.png">PNG</a></footer></article>
+<article id="agent-notes" data-phase="P03" data-group="Scheduling" data-route="feature?fid=F001&amp;view=work&amp;kind=Agent+note">
+    <a class="frame" href="screens/agent-notes.png" aria-label="Full image · Check note freshness"><img loading="lazy" alt="" src="screens/agent-notes.png"></a>
+    <div><small>P03 <b>·</b> Scheduling</small><h2>Check note freshness</h2>
+    </div>
+    <footer><a href="Contexture.html#feature?fid=F001&amp;view=work&amp;kind=Agent+note">Open demo ↗</a>
+    <a href="screens/agent-notes.png">PNG</a></footer></article>
+<article id="feature-docs" data-phase="P05" data-group="Scheduling" data-route="feature?fid=F001&amp;view=docs">
+    <a class="frame" href="screens/feature-docs.png" aria-label="Full image · Find feature guides"><img loading="lazy" alt="" src="screens/feature-docs.png"></a>
+    <div><small>P05 <b>·</b> Scheduling</small><h2>Find feature guides</h2>
+    </div>
+    <footer><a href="Contexture.html#feature?fid=F001&amp;view=docs">Open demo ↗</a>
+    <a href="screens/feature-docs.png">PNG</a></footer></article>
+<article id="guide" data-phase="P05" data-group="Scheduling" data-route="feature?fid=F001&amp;view=docs">
+    <a class="frame" href="screens/guide.png" aria-label="Full image · Read the discrepancy banner"><img loading="lazy" alt="" src="screens/guide.png"></a>
+    <div><small>P05 <b>·</b> Scheduling</small><h2>Read the discrepancy banner</h2>
+    <p>Scheduling a service visit</p></div>
+    <footer><a href="Contexture.html#feature?fid=F001&amp;view=docs">Open starting view ↗</a>
+    <a href="screens/guide.png">PNG</a></footer></article>
+<article id="feature-history" data-phase="P03" data-group="Scheduling" data-route="feature?fid=F001&amp;view=history">
+    <a class="frame" href="screens/feature-history.png" aria-label="Full image · Audit the feature"><img loading="lazy" alt="" src="screens/feature-history.png"></a>
+    <div><small>P03 <b>·</b> Scheduling</small><h2>Audit the feature</h2>
+    </div>
+    <footer><a href="Contexture.html#feature?fid=F001&amp;view=history">Open demo ↗</a>
+    <a href="screens/feature-history.png">PNG</a></footer></article>
+<article id="edit-rule" data-phase="P03" data-group="Editors" data-route="feature?fid=F001&amp;view=rules">
+    <a class="frame" href="screens/edit-rule.png" aria-label="Full image · Edit a rule"><img loading="lazy" alt="" src="screens/edit-rule.png"></a>
+    <div><small>P03 <b>·</b> Editors</small><h2>Edit a rule</h2>
+    <p>Missing contact → Edit</p></div>
+    <footer><a href="Contexture.html#feature?fid=F001&amp;view=rules">Open starting view ↗</a>
+    <a href="screens/edit-rule.png">PNG</a></footer></article>
+<article id="edit-decision" data-phase="P03" data-group="Editors" data-route="feature?fid=F001&amp;view=rules&amp;kind=Decision">
+    <a class="frame" href="screens/edit-decision.png" aria-label="Full image · Edit a decision"><img loading="lazy" alt="" src="screens/edit-decision.png"></a>
+    <div><small>P03 <b>·</b> Editors</small><h2>Edit a decision</h2>
+    <p>First record → Edit</p></div>
+    <footer><a href="Contexture.html#feature?fid=F001&amp;view=rules&amp;kind=Decision">Open starting view ↗</a>
+    <a href="screens/edit-decision.png">PNG</a></footer></article>
+<article id="edit-todo" data-phase="P03" data-group="Editors" data-route="feature?fid=F001&amp;view=work">
+    <a class="frame" href="screens/edit-todo.png" aria-label="Full image · Write a to-do"><img loading="lazy" alt="" src="screens/edit-todo.png"></a>
+    <div><small>P03 <b>·</b> Editors</small><h2>Write a to-do</h2>
+    <p>New to-do</p></div>
+    <footer><a href="Contexture.html#feature?fid=F001&amp;view=work">Open starting view ↗</a>
+    <a href="screens/edit-todo.png">PNG</a></footer></article>
+<article id="edit-enhancement" data-phase="P03" data-group="Editors" data-route="feature?fid=F001&amp;view=work&amp;kind=Enhancement">
+    <a class="frame" href="screens/edit-enhancement.png" aria-label="Full image · Edit an enhancement"><img loading="lazy" alt="" src="screens/edit-enhancement.png"></a>
+    <div><small>P03 <b>·</b> Editors</small><h2>Edit an enhancement</h2>
+    <p>First record → Edit</p></div>
+    <footer><a href="Contexture.html#feature?fid=F001&amp;view=work&amp;kind=Enhancement">Open starting view ↗</a>
+    <a href="screens/edit-enhancement.png">PNG</a></footer></article>
+<article id="edit-note" data-phase="P03" data-group="Editors" data-route="feature?fid=F001&amp;view=work&amp;kind=Agent+note">
+    <a class="frame" href="screens/edit-note.png" aria-label="Full image · Write an agent note"><img loading="lazy" alt="" src="screens/edit-note.png"></a>
+    <div><small>P03 <b>·</b> Editors</small><h2>Write an agent note</h2>
+    <p>New agent note</p></div>
+    <footer><a href="Contexture.html#feature?fid=F001&amp;view=work&amp;kind=Agent+note">Open starting view ↗</a>
+    <a href="screens/edit-note.png">PNG</a></footer></article>
+<article id="edit-test" data-phase="P04" data-group="Editors" data-route="feature?fid=F001&amp;view=tests">
+    <a class="frame" href="screens/edit-test.png" aria-label="Full image · Edit Given, When and Then"><img loading="lazy" alt="" src="screens/edit-test.png"></a>
+    <div><small>P04 <b>·</b> Editors</small><h2>Edit Given, When and Then</h2>
+    <p>Save and notify the assigned site → Edit</p></div>
+    <footer><a href="Contexture.html#feature?fid=F001&amp;view=tests">Open starting view ↗</a>
+    <a href="screens/edit-test.png">PNG</a></footer></article>
+<article id="edit-doc" data-phase="P05" data-group="Editors" data-route="feature?fid=F001&amp;view=docs">
+    <a class="frame" href="screens/edit-doc.png" aria-label="Full image · Compose a guide with live references"><img loading="lazy" alt="" src="screens/edit-doc.png"></a>
+    <div><small>P05 <b>·</b> Editors</small><h2>Compose a guide with live references</h2>
+    <p>Scheduling a service visit → Edit</p></div>
+    <footer><a href="Contexture.html#feature?fid=F001&amp;view=docs">Open starting view ↗</a>
+    <a href="screens/edit-doc.png">PNG</a></footer></article>
+<article id="preview-doc" data-phase="P05" data-group="Editors" data-route="feature?fid=F001&amp;view=docs">
+    <a class="frame" href="screens/preview-doc.png" aria-label="Full image · Preview a diagram block"><img loading="lazy" alt="" src="screens/preview-doc.png"></a>
+    <div><small>P05 <b>·</b> Editors</small><h2>Preview a diagram block</h2>
+    <p>Scheduling a service visit → Edit → Diagram → Preview</p></div>
+    <footer><a href="Contexture.html#feature?fid=F001&amp;view=docs">Open starting view ↗</a>
+    <a href="screens/preview-doc.png">PNG</a></footer></article>
+<article id="new-visit" data-phase="P06" data-group="FD Maintain" data-route="visit?try=yes">
+    <a class="frame" href="screens/new-visit.png" aria-label="Full image · Reproduce a missing contact"><img loading="lazy" alt="" src="screens/new-visit.png"></a>
+    <div><small>P06 <b>·</b> FD Maintain</small><h2>Reproduce a missing contact</h2>
+    </div>
+    <footer><a href="Contexture.html#visit?try=yes">Open demo ↗</a>
+    <a href="screens/new-visit.png">PNG</a></footer></article>
+<article id="mobile-visit" data-phase="P06" data-group="FD Maintain" data-route="visit">
+    <a class="frame narrow" href="screens/mobile-visit.png" aria-label="Full image · Report from a phone"><img loading="lazy" alt="" src="screens/mobile-visit.png"></a>
+    <div><small>P06 <b>·</b> FD Maintain</small><h2>Report from a phone</h2>
+    </div>
+    <footer><a href="Contexture.html#visit">Open demo ↗</a>
+    <a href="screens/mobile-visit.png">PNG</a></footer></article></div>
+</main>
+<script>
+const [query,group,phase]=document.querySelectorAll('input,select');
+const items=Array.from(document.querySelectorAll('article'));
+const render=()=>{
+  const q=query.value.toLowerCase().trim();
+  let n=0;
+  for(const item of items){
+    item.hidden=!!((group.value&&item.dataset.group!==group.value)||(phase.value&&item.dataset.phase!==phase.value)||!(item.id+' '+item.dataset.group+' '+item.dataset.route+' '+item.textContent).toLowerCase().includes(q));
+    if(!item.hidden)n++;
+  }
+  document.querySelector('output').textContent=n?n+' of 77 screens':'No matches. Clear filters to see all screens.';
+};
+document.addEventListener('input',render);
+window.addEventListener('pageshow',render);
+</script></body></html>

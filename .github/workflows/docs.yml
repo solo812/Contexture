@@ -1,0 +1,50 @@
+name: Pull request checks
+on:
+  pull_request:
+  workflow_call:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: checks-${{ github.event.pull_request.number || github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  verify:
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+          fetch-depth: 0
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - name: Check release version and migration chain first
+        env:
+          # A rewritten branch may no longer contain the previous remote SHA.
+          BASE_SHA: ${{ github.event.pull_request.base.sha || (github.event.forced && 'HEAD^') || github.event.before }}
+        run: |
+          # A flattened root has no parent. Published tags still gate its version.
+          if [[ "$BASE_SHA" == 'HEAD^' ]] && ! git rev-parse --verify -q HEAD^ >/dev/null; then
+            unset BASE_SHA
+          fi
+          node distribution/version.mjs --write
+          node distribution/package.mjs --check
+      - run: npm ci --ignore-scripts --prefix web
+      - run: node --test tests/documentation.test.mjs tests/rebuild.test.mjs tests/project.test.mjs tests/release-tag.test.mjs tests/version.test.mjs tests/plugin-update.test.mjs tests/agent-hooks.test.mjs tests/trace.test.mjs tests/legacy-migration.test.mjs tests/legacy-cli.test.mjs
+      - run: npm run build --prefix web
+
+  rust:
+    runs-on: ubuntu-latest
+    timeout-minutes: 15
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
+        with:
+          persist-credentials: false
+      - run: node distribution/version.mjs --write
+      - run: rustup toolchain install 1.92.0 --profile minimal --no-self-update
+      - run: cargo +1.92.0 test --locked

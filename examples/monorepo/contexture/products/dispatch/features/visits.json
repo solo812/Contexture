@@ -1,0 +1,64 @@
+{
+  "id": "feature:visits",
+  "kind": "feature",
+  "key": "visits",
+  "title": "Visits",
+  "summary": "Save the visit even if the site contact is missing. Show a warning and skip the confirmation.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "business-rule:contact",
+    "component:delivery",
+    "test:delivery",
+    "decision:recipient",
+    "todo:recipient",
+    "test:worker"
+  ],
+  "fields": {
+    "Title": "Visits",
+    "Description": "Save the visit even if the site contact is missing. Show a warning and skip the confirmation.",
+    "Related records": "business-rule:contact\ncomponent:delivery\ntest:delivery\ndecision:recipient\ntodo:recipient\ntest:worker",
+    "Owner": "Dispatch",
+    "Roles": "Dispatcher",
+    "Business area": "Dispatch",
+    "Route": "/dispatch",
+    "Source excerpts": "[{\"path\":\"apps/dispatch/Features/Visits/ui/index.html\",\"title\":\"Save visit\",\"code\":\"<h1>Schedule a visit</h1>\\n<p>Order 042 · East workshop · 9:30 AM</p>\\n<p>Keep the appointment even when the site has no contact.</p>\\n<button data-ctx-placement=\\\"delivery\\\">Save visit</button>\\n\",\"line\":1,\"start\":1,\"end\":4,\"digest\":\"56b91fb6a56f59063c6838db0f04a686a383bdd8ad577ad346e81bd2490055b2\"},{\"path\":\"apps/dispatch/Features/Visits/api/save.mjs\",\"title\":\"Dispatch API\",\"code\":\"import { planDelivery } from '../../../../../packages/notifications/Features/Delivery/policy.mjs';\\n\\nexport function saveVisit({ enabled, siteContact }) {\\n  const status = planDelivery({ enabled, addressAvailable: siteContact });\\n  return { saved: true, status, warning: status === 'missing-contact' };\\n}\\n\",\"line\":1,\"start\":1,\"end\":6,\"digest\":\"0327624171b365d10c5b60e639db293a6b72f8251a0d23f1ad5225c5f424de67\"},{\"path\":\"packages/notifications/Features/Delivery/policy.mjs\",\"title\":\"Shared delivery policy\",\"code\":\"// One shared implementation. The caller chooses which contact is eligible.\\nexport function planDelivery({ enabled, addressAvailable }) {\\n  if (!enabled) return 'disabled';\\n  return addressAvailable ? 'queued' : 'missing-contact';\\n}\\n\",\"line\":1,\"start\":1,\"end\":5,\"digest\":\"1b391137b769606cb61cc17082510efa3107456f43bbb793363b6ce4bc145ca0\"},{\"path\":\"apps/dispatch/Features/Visits/api/worker.mjs\",\"title\":\"Visit confirmation worker\",\"code\":\"// The sample records a routing decision in memory. No mail transport is attached.\\nexport function consumeVisit(event, seen) {\\n  if (!event.enabled) return 'disabled';\\n  if (seen.has(event.id)) return 'duplicate';\\n  const recipient = event.siteContact ? 'site' : 'none';\\n  if (recipient !== 'none') seen.add(event.id);\\n  return recipient;\\n}\\n\",\"line\":1,\"start\":1,\"end\":8,\"digest\":\"2b7bddf1f7ace9ecd348b204aa920a3cb21532679e0f37c63ba9612c4791c517\"}]",
+    "Entry paths": "[{\"id\":\"missing-contact\",\"title\":\"Missing contact\",\"route\":\"/dispatch\",\"placement\":\"Save visit\",\"condition\":\"No site contact\",\"result\":\"Visit saved · Warning shown\",\"steps\":[{\"title\":\"Save visit\",\"role\":\"Frontend\",\"path\":\"apps/dispatch/Features/Visits/ui/index.html\",\"line\":4,\"rules\":[]},{\"title\":\"Dispatch API\",\"role\":\"API endpoint\",\"path\":\"apps/dispatch/Features/Visits/api/save.mjs\",\"line\":4,\"rules\":[\"business-rule:contact\"]},{\"title\":\"Shared delivery policy\",\"role\":\"Business logic\",\"path\":\"packages/notifications/Features/Delivery/policy.mjs\",\"line\":4,\"rules\":[\"business-rule:contact\"]},{\"title\":\"Visit confirmation worker\",\"role\":\"Background job\",\"path\":\"apps/dispatch/Features/Visits/api/worker.mjs\",\"line\":5,\"rules\":[\"business-rule:contact\"]}]},{\"id\":\"queued\",\"title\":\"Queue notification\",\"route\":\"/dispatch\",\"placement\":\"Save visit\",\"condition\":\"Available site contact\",\"result\":\"Visit saved · Notification queued\",\"steps\":[{\"title\":\"Save visit\",\"role\":\"Frontend\",\"path\":\"apps/dispatch/Features/Visits/ui/index.html\",\"line\":4,\"rules\":[]},{\"title\":\"Dispatch API\",\"role\":\"API endpoint\",\"path\":\"apps/dispatch/Features/Visits/api/save.mjs\",\"line\":4,\"rules\":[\"business-rule:contact\"]},{\"title\":\"Shared delivery policy\",\"role\":\"Business logic\",\"path\":\"packages/notifications/Features/Delivery/policy.mjs\",\"line\":4,\"rules\":[\"business-rule:contact\"]},{\"title\":\"Visit confirmation worker\",\"role\":\"Background job\",\"path\":\"apps/dispatch/Features/Visits/api/worker.mjs\",\"line\":5,\"rules\":[\"business-rule:contact\"]}]},{\"id\":\"disabled\",\"title\":\"Notifications disabled\",\"route\":\"/dispatch\",\"placement\":\"Save visit\",\"condition\":\"Opted out\",\"result\":\"Visit saved · No notification\",\"steps\":[{\"title\":\"Save visit\",\"role\":\"Frontend\",\"path\":\"apps/dispatch/Features/Visits/ui/index.html\",\"line\":4,\"rules\":[]},{\"title\":\"Dispatch API\",\"role\":\"API endpoint\",\"path\":\"apps/dispatch/Features/Visits/api/save.mjs\",\"line\":4,\"rules\":[\"business-rule:contact\"]},{\"title\":\"Shared delivery policy\",\"role\":\"Business logic\",\"path\":\"packages/notifications/Features/Delivery/policy.mjs\",\"line\":4,\"rules\":[\"business-rule:contact\"]},{\"title\":\"Visit confirmation worker\",\"role\":\"Background job\",\"path\":\"apps/dispatch/Features/Visits/api/worker.mjs\",\"line\":5,\"rules\":[\"business-rule:contact\"]}]}]",
+    "Shared expectations": "{\"component:delivery\":{\"rule\":\"business-rule:contact\",\"group\":\"site contact\"}}"
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": [],
+  "evidence": [
+    {
+      "path": "apps/dispatch/Features/Visits/ui/index.html",
+      "sha256": "56b91fb6a56f59063c6838db0f04a686a383bdd8ad577ad346e81bd2490055b2",
+      "role": "Save visit",
+      "line": 1
+    },
+    {
+      "path": "apps/dispatch/Features/Visits/api/save.mjs",
+      "sha256": "0327624171b365d10c5b60e639db293a6b72f8251a0d23f1ad5225c5f424de67",
+      "role": "Dispatch API",
+      "line": 1
+    },
+    {
+      "path": "packages/notifications/Features/Delivery/policy.mjs",
+      "sha256": "1b391137b769606cb61cc17082510efa3107456f43bbb793363b6ce4bc145ca0",
+      "role": "Shared delivery policy",
+      "line": 1
+    },
+    {
+      "path": "apps/dispatch/Features/Visits/api/worker.mjs",
+      "sha256": "2b7bddf1f7ace9ecd348b204aa920a3cb21532679e0f37c63ba9612c4791c517",
+      "role": "Visit confirmation worker",
+      "line": 5
+    }
+  ]
+}

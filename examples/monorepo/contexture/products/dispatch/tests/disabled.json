@@ -1,0 +1,39 @@
+{
+  "id": "test:disabled",
+  "kind": "test",
+  "key": "disabled",
+  "title": "Disabled confirmation",
+  "summary": "disabled",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:visits",
+    "business-rule:contact",
+    "operation:save-visit"
+  ],
+  "fields": {
+    "Title": "Disabled confirmation",
+    "Description": "disabled",
+    "Related records": "feature:visits\nbusiness-rule:contact\noperation:save-visit",
+    "Given": "Disabled confirmation",
+    "When": "Save visit",
+    "Criteria": "[{\"key\":\"result\",\"level\":\"Integration\",\"then\":\"disabled\",\"setup\":\"Synthetic order 042\",\"path\":\"apps/dispatch/Features/Visits/tests/worker.test.mjs\",\"line\":16,\"end\":16,\"assertion\":\"assert.equal(consumeVisit({ ...event, enabled: false }, new Set()), 'disabled');\"}]"
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": [],
+  "evidence": [
+    {
+      "role": "Disabled confirmation",
+      "path": "apps/dispatch/Features/Visits/tests/worker.test.mjs",
+      "line": 16,
+      "sha256": "c797e33c74af20e3c6391884e7e1199c525f2828841b6bc04363a222fd0e43fe"
+    }
+  ]
+}

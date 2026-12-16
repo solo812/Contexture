@@ -1,0 +1,94 @@
+{
+  "format": "contexture-traces/1",
+  "repo": "fieldwork",
+  "product": "billing",
+  "providers": [],
+  "items": [
+    {
+      "id": "backend:receipts",
+      "layer": "backend",
+      "feature": "receipts",
+      "paths": [
+        "apps/billing/Features/Receipts/api/send.mjs"
+      ],
+      "fingerprint": "6673b9c6a9ad39e40bf84357db2da3968805df9bd39aa21a8d79b76ae7cfc2be",
+      "state": "traced",
+      "results": [
+        {
+          "external": [],
+          "finding": "Queue the receipt for the verified billing contact even when the site contact is missing.",
+          "context": "Review the caller and the common delivery policy.",
+          "gaps": "Fixture only. No external delivery is attempted.",
+          "refs": [
+            {
+              "path": "apps/billing/Features/Receipts/api/send.mjs",
+              "digest": "fc75390f7b9a6face2d2b9967538ac814dce9c0f7f014580bcd8ea354d087df6"
+            },
+            {
+              "path": "packages/notifications/Features/Delivery/policy.mjs",
+              "digest": "1b391137b769606cb61cc17082510efa3107456f43bbb793363b6ce4bc145ca0"
+            },
+            {
+              "path": "apps/billing/Features/Receipts/tests/send.test.mjs",
+              "digest": "117959d969f3bc68e66c50af4544602e99e8e438b6eff40c8153ba802a203403"
+            }
+          ],
+          "evidence": [
+            {
+              "path": "apps/billing/Features/Receipts/api/send.mjs",
+              "role": "Caller",
+              "start": 3,
+              "end": 5
+            },
+            {
+              "path": "packages/notifications/Features/Delivery/policy.mjs",
+              "role": "Delivery policy",
+              "start": 2,
+              "end": 4
+            },
+            {
+              "path": "apps/billing/Features/Receipts/tests/send.test.mjs",
+              "role": "Unit test",
+              "start": 7,
+              "end": 7,
+              "assertion": "assert.deepEqual(result, { paid: true, status: 'queued', warning: false });"
+            }
+          ],
+          "key": "send-receipt",
+          "digest": "7b27f1a20468d6ea55df712b706a674762d3e5d91c0b7896744a5433c666adfe",
+          "worker": "fixture"
+        }
+      ]
+    },
+    {
+      "id": "frontend:receipts",
+      "layer": "frontend",
+      "feature": "receipts",
+      "paths": [
+        "apps/billing/Features/Receipts/ui/index.html"
+      ],
+      "fingerprint": "0f36f7abaeaf1770cf7d4d0d1560758458d47e8c2a90f9b8f22e7633c41e606b",
+      "state": "pending"
+    },
+    {
+      "id": "frontend:delivery",
+      "layer": "frontend",
+      "feature": "delivery",
+      "paths": [
+        "packages/notifications/Features/Delivery/policy.mjs"
+      ],
+      "fingerprint": "e3703aa883a7aaf9fbb7bf8185fbc9fff139fcd7315d94cdf6e8ae5a64380f1c",
+      "state": "pending"
+    },
+    {
+      "id": "tests:receipts",
+      "layer": "tests",
+      "feature": "receipts",
+      "paths": [
+        "apps/billing/Features/Receipts/tests/send.test.mjs"
+      ],
+      "fingerprint": "1f37166dea75c16bad0ccc18570f395946d855dbad2e609bfface2731f345920",
+      "state": "pending"
+    }
+  ]
+}

@@ -1,0 +1,50 @@
+{
+  "about": "SHA-256 of each inspector asset under the plugin version that ships it. inspector.mjs upgrade replaces a host copy only when it matches one of these or the current plugin copy. The release packaging check (tools/rebuild.mjs pluginInfo) fails until the current assets are listed here.",
+  "assets": {
+    "contexture-blade.js": {
+      "ed9e1dd90a080732e057053f5f81c312eedd0638421952011fdefb5ac94666d8": [
+        "0.14.1",
+        "0.14.2"
+      ],
+      "cf017361ebc47a2aff0ed182bd9259f454e4a32bc09b61255005e6d055d8f482": [
+        "0.14.2",
+        "1.0.0",
+        "1.1.0"
+      ]
+    },
+    "contexture.css": {
+      "48c3c898463b4b54d99f227678ec1906ad7975eb3a6a04af59e26e6dcc2da276": [
+        "0.14.1",
+        "0.14.2",
+        "1.0.0",
+        "1.1.0"
+      ]
+    },
+    "contexture-inspect.svg": {
+      "dc8a115fe5d10294cad15b967fb281a8612d6bb126ed4cd57368a739abfabb44": [
+        "0.14.1",
+        "0.14.2",
+        "1.0.0",
+        "1.1.0"
+      ]
+    },
+    "build.mjs": {
+      "e68833706c13e1842d0bb294b03a76110e1e1f83f87bd5d9a6a1b89c353e27b4": [
+        "0.14.1",
+        "0.14.2"
+      ],
+      "9d1dae9b6476cef2d0bee05f86f0d7b86b04e165c39302cc4d8f80f7bfcdf256": [
+        "0.14.2",
+        "1.0.0",
+        "1.1.0"
+      ]
+    },
+    "ContextureEmbedding.cs": {
+      "c123465c9cdd5531d8eae87ddd80046c22f95a41d5522eff6fafe50fa750866f": [
+        "0.14.2",
+        "1.0.0",
+        "1.1.0"
+      ]
+    }
+  }
+}

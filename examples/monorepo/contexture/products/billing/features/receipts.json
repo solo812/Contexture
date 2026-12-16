@@ -1,0 +1,55 @@
+{
+  "id": "feature:receipts",
+  "kind": "feature",
+  "key": "receipts",
+  "title": "Receipts",
+  "summary": "Queue the receipt for the verified billing contact even when the site contact is missing.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "business-rule:contact",
+    "component:delivery",
+    "test:delivery"
+  ],
+  "fields": {
+    "Title": "Receipts",
+    "Description": "Queue the receipt for the verified billing contact even when the site contact is missing.",
+    "Related records": "business-rule:contact\ncomponent:delivery\ntest:delivery",
+    "Owner": "Billing",
+    "Roles": "Accountant",
+    "Business area": "Billing",
+    "Route": "/billing",
+    "Source excerpts": "[{\"path\":\"apps/billing/Features/Receipts/ui/index.html\",\"title\":\"Record payment\",\"code\":\"<h1>Record a payment</h1>\\n<p>Order 042 · East workshop · $120.00</p>\\n<p>Only the verified billing contact can receive the receipt.</p>\\n<button data-ctx-placement=\\\"delivery\\\">Record payment</button>\\n\",\"line\":1,\"start\":1,\"end\":4,\"digest\":\"f4c8876a1f34e71f0ddd13c46a02b1354bac4cc776d6557680aaf2f03629370e\"},{\"path\":\"apps/billing/Features/Receipts/api/send.mjs\",\"title\":\"Billing API\",\"code\":\"import { planDelivery } from '../../../../../packages/notifications/Features/Delivery/policy.mjs';\\n\\nexport function sendReceipt({ enabled, verifiedBillingContact }) {\\n  const status = planDelivery({ enabled, addressAvailable: verifiedBillingContact });\\n  return { paid: true, status, warning: status === 'missing-contact' };\\n}\\n\",\"line\":1,\"start\":1,\"end\":6,\"digest\":\"fc75390f7b9a6face2d2b9967538ac814dce9c0f7f014580bcd8ea354d087df6\"},{\"path\":\"packages/notifications/Features/Delivery/policy.mjs\",\"title\":\"Shared delivery policy\",\"code\":\"// One shared implementation. The caller chooses which contact is eligible.\\nexport function planDelivery({ enabled, addressAvailable }) {\\n  if (!enabled) return 'disabled';\\n  return addressAvailable ? 'queued' : 'missing-contact';\\n}\\n\",\"line\":1,\"start\":1,\"end\":5,\"digest\":\"1b391137b769606cb61cc17082510efa3107456f43bbb793363b6ce4bc145ca0\"}]",
+    "Entry paths": "[{\"id\":\"missing-contact\",\"title\":\"Missing contact\",\"route\":\"/billing\",\"placement\":\"Record payment\",\"condition\":\"No verified billing contact\",\"result\":\"Payment recorded · Warning shown\",\"steps\":[{\"title\":\"Record payment\",\"role\":\"Frontend\",\"path\":\"apps/billing/Features/Receipts/ui/index.html\",\"line\":4,\"rules\":[]},{\"title\":\"Billing API\",\"role\":\"API endpoint\",\"path\":\"apps/billing/Features/Receipts/api/send.mjs\",\"line\":4,\"rules\":[\"business-rule:contact\"]},{\"title\":\"Shared delivery policy\",\"role\":\"Business logic\",\"path\":\"packages/notifications/Features/Delivery/policy.mjs\",\"line\":4,\"rules\":[\"business-rule:contact\"]}]},{\"id\":\"queued\",\"title\":\"Queue notification\",\"route\":\"/billing\",\"placement\":\"Record payment\",\"condition\":\"Available verified billing contact\",\"result\":\"Payment recorded · Notification queued\",\"steps\":[{\"title\":\"Record payment\",\"role\":\"Frontend\",\"path\":\"apps/billing/Features/Receipts/ui/index.html\",\"line\":4,\"rules\":[]},{\"title\":\"Billing API\",\"role\":\"API endpoint\",\"path\":\"apps/billing/Features/Receipts/api/send.mjs\",\"line\":4,\"rules\":[\"business-rule:contact\"]},{\"title\":\"Shared delivery policy\",\"role\":\"Business logic\",\"path\":\"packages/notifications/Features/Delivery/policy.mjs\",\"line\":4,\"rules\":[\"business-rule:contact\"]}]},{\"id\":\"disabled\",\"title\":\"Notifications disabled\",\"route\":\"/billing\",\"placement\":\"Record payment\",\"condition\":\"Opted out\",\"result\":\"Payment recorded · No notification\",\"steps\":[{\"title\":\"Record payment\",\"role\":\"Frontend\",\"path\":\"apps/billing/Features/Receipts/ui/index.html\",\"line\":4,\"rules\":[]},{\"title\":\"Billing API\",\"role\":\"API endpoint\",\"path\":\"apps/billing/Features/Receipts/api/send.mjs\",\"line\":4,\"rules\":[\"business-rule:contact\"]},{\"title\":\"Shared delivery policy\",\"role\":\"Business logic\",\"path\":\"packages/notifications/Features/Delivery/policy.mjs\",\"line\":4,\"rules\":[\"business-rule:contact\"]}]}]",
+    "Shared expectations": "{\"component:delivery\":{\"rule\":\"business-rule:contact\",\"group\":\"verified billing contact\"}}"
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": [],
+  "evidence": [
+    {
+      "path": "apps/billing/Features/Receipts/ui/index.html",
+      "sha256": "f4c8876a1f34e71f0ddd13c46a02b1354bac4cc776d6557680aaf2f03629370e",
+      "role": "Record payment",
+      "line": 1
+    },
+    {
+      "path": "apps/billing/Features/Receipts/api/send.mjs",
+      "sha256": "fc75390f7b9a6face2d2b9967538ac814dce9c0f7f014580bcd8ea354d087df6",
+      "role": "Billing API",
+      "line": 1
+    },
+    {
+      "path": "packages/notifications/Features/Delivery/policy.mjs",
+      "sha256": "1b391137b769606cb61cc17082510efa3107456f43bbb793363b6ce4bc145ca0",
+      "role": "Shared delivery policy",
+      "line": 1
+    }
+  ]
+}

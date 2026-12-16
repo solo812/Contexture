@@ -1,0 +1,39 @@
+{
+  "id": "test:delivery",
+  "kind": "test",
+  "key": "delivery",
+  "title": "A billing contact alone cannot receive a visit confirmation",
+  "summary": "assert.deepEqual(result, { saved: true, status: 'missing-contact', warning: true });",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:visits",
+    "business-rule:contact",
+    "operation:save-visit"
+  ],
+  "fields": {
+    "Title": "A billing contact alone cannot receive a visit confirmation",
+    "Description": "assert.deepEqual(result, { saved: true, status: 'missing-contact', warning: true });",
+    "Related records": "feature:visits\nbusiness-rule:contact\noperation:save-visit",
+    "Given": "No site contact and a verified billing contact",
+    "When": "Save visit",
+    "Criteria": "[{\"key\":\"recipient\",\"level\":\"Unit\",\"then\":\"missing-contact\",\"setup\":\"Synthetic order 042\",\"path\":\"apps/dispatch/Features/Visits/tests/save.test.mjs\",\"line\":7,\"end\":7,\"assertion\":\"assert.deepEqual(result, { saved: true, status: 'missing-contact', warning: true });\"}]"
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": [],
+  "evidence": [
+    {
+      "role": "Recipient assertion",
+      "path": "apps/dispatch/Features/Visits/tests/save.test.mjs",
+      "line": 7,
+      "sha256": "438228ebe7dc121c653ffdbd12205cc329d538b12b8886bddff9c1b488ea51fd"
+    }
+  ]
+}

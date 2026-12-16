@@ -1,0 +1,1468 @@
+{
+  "workspace": {
+    "name": "Northstar",
+    "repo": "northstar/commerce",
+    "product": "Commerce",
+    "ref": "main",
+    "revision": "8e41a0f",
+    "captured": "Dec 13, 2026 · 9:14 AM CT",
+    "owner": "Ava Morgan",
+    "version": "0.13.0",
+    "actor": "Product owner"
+  },
+  "order": {
+    "number": "10482",
+    "customer": "Riley Brooks",
+    "item": "Transit carry-on",
+    "variant": "Sage · Cabin size",
+    "price": 540,
+    "tax": 43.2,
+    "total": 583.2,
+    "payment": "Visa •••• 4242",
+    "placed": "Dec 8, 2026",
+    "reason": [
+      "Returned item",
+      "Damaged in transit",
+      "Price adjustment",
+      "Other"
+    ]
+  },
+  "operations": [
+    {
+      "id": "refund",
+      "title": "Issue a refund",
+      "area": "Orders & returns",
+      "feature": "Refunds",
+      "audience": "Internal",
+      "roles": [
+        "Support agent",
+        "Manager"
+      ],
+      "screen": "Order details",
+      "owner": "Payments",
+      "summary": "Return funds to the original payment method and email the customer a receipt.",
+      "path": [
+        "panel",
+        "api",
+        "policy",
+        "ledger",
+        "receipt"
+      ],
+      "alternate": {
+        "name": "Approval required",
+        "path": [
+          "panel",
+          "api",
+          "policy",
+          "hold",
+          "review"
+        ]
+      },
+      "rules": [
+        "R-41",
+        "R-42",
+        "R-43",
+        "R-44"
+      ],
+      "memory": "Compare the actor and the amount in cents before changing RefundPolicy. Recheck both the order page and the returns desk. The boundary case is disputed. Hold mail until the refund has settled.",
+      "release": "v2.18 · Dec 9, 2026",
+      "customer": "Once your refund is complete, funds return to the payment method you used at checkout. You can follow its status in your order history.",
+      "tests": [
+        "T-01",
+        "T-02",
+        "T-03",
+        "T-04",
+        "T-05",
+        "T-06",
+        "T-07",
+        "T-08",
+        "T-09"
+      ]
+    },
+    {
+      "id": "cancel",
+      "title": "Cancel an order",
+      "area": "Orders & returns",
+      "feature": "Cancellation",
+      "audience": "Customers",
+      "roles": [
+        "Shopper",
+        "Support agent"
+      ],
+      "screen": "Order history",
+      "owner": "Fulfillment",
+      "summary": "Cancel an unshipped order and release its reserved inventory.",
+      "path": [
+        "cancel",
+        "cancelApi",
+        "unshipped",
+        "stock",
+        "restock"
+      ],
+      "rules": [
+        "R-18",
+        "R-19"
+      ],
+      "memory": "Recheck the shipment lock after reading the order. A successful cancel must release stock exactly once.",
+      "release": "v2.17 · Dec 4, 2026",
+      "customer": "You can cancel an order from Order history until the warehouse starts packing it."
+    },
+    {
+      "id": "return",
+      "title": "Approve a return",
+      "area": "Orders & returns",
+      "feature": "Returns",
+      "audience": "Internal",
+      "roles": [
+        "Returns specialist",
+        "Manager"
+      ],
+      "screen": "Returns desk",
+      "owner": "Payments",
+      "summary": "Accept an inspected return and send the refundable amount to Payments.",
+      "path": [
+        "returns",
+        "returnApi",
+        "policy",
+        "ledger",
+        "receipt"
+      ],
+      "rules": [
+        "R-45",
+        "R-42",
+        "R-43",
+        "R-44"
+      ],
+      "memory": "The returns desk shares RefundPanel and RefundPolicy. Check the inspection first. Never import the order page permission into this placement.",
+      "release": "v2.18 · Dec 9, 2026",
+      "customer": "We’ll email a receipt once your inspected return has been refunded.",
+      "alternate": {
+        "name": "Approval required",
+        "path": [
+          "returns",
+          "returnApi",
+          "policy",
+          "hold",
+          "review"
+        ]
+      },
+      "tests": [
+        "T-02",
+        "T-04",
+        "T-06",
+        "T-07",
+        "T-08",
+        "T-12",
+        "T-17"
+      ]
+    },
+    {
+      "id": "ship",
+      "title": "Change a delivery address",
+      "area": "Fulfillment",
+      "feature": "Delivery changes",
+      "audience": "Customers",
+      "roles": [
+        "Shopper",
+        "Support agent"
+      ],
+      "screen": "Order history",
+      "owner": "Fulfillment",
+      "summary": "Update the shipping destination before a label is purchased.",
+      "path": [
+        "address",
+        "shipApi",
+        "label",
+        "destination",
+        "reprice"
+      ],
+      "rules": [
+        "R-61"
+      ],
+      "memory": "Carrier label creation closes the address window. Compare the label version in the same write.",
+      "release": "v2.18 · Dec 9, 2026",
+      "customer": "You can update the delivery address before we create a shipping label."
+    },
+    {
+      "id": "invoice",
+      "title": "Resend an invoice",
+      "area": "Billing",
+      "feature": "Invoices",
+      "audience": "Internal",
+      "roles": [
+        "Billing admin"
+      ],
+      "screen": "Invoice details",
+      "owner": "Finance",
+      "summary": "Send a copy of the original invoice to the verified billing contact.",
+      "path": [
+        "invoice",
+        "invoiceApi",
+        "verified",
+        "delivery",
+        "pdf"
+      ],
+      "rules": [
+        "R-65"
+      ],
+      "memory": "Read the existing invoice snapshot. A resend cannot recalculate tax or add a new charge.",
+      "release": "v2.17 · Dec 4, 2026",
+      "customer": "Contact billing to have a copy sent to your verified billing address."
+    },
+    {
+      "id": "invite",
+      "title": "Invite a teammate",
+      "area": "Access",
+      "feature": "Team membership",
+      "audience": "Internal",
+      "roles": [
+        "Manager"
+      ],
+      "screen": "Team settings",
+      "owner": "Identity",
+      "summary": "Invite a teammate to a store with a single-use link that expires in 48 hours.",
+      "path": [
+        "invite",
+        "inviteApi",
+        "team",
+        "link",
+        "email"
+      ],
+      "rules": [
+        "R-76"
+      ],
+      "memory": "Read the store membership first. Use the invitation clock abstraction for both creation and expiration.",
+      "release": "v2.16 · Nov 28, 2026",
+      "customer": null
+    }
+  ],
+  "nodes": {
+    "panel": {
+      "layer": 0,
+      "title": "Refund panel",
+      "symbol": "Order details",
+      "file": "storefront/RefundPanel.tsx",
+      "line": 34,
+      "detail": "Support enters an amount and a reason. The button submits cents to the order API.",
+      "code": "function submitRefund() {\n  if (!reason || cents <= 0 || cents > balance) return\n  return post(\"/api/orders/\" + orderId + \"/refunds\",\n    { cents, reason })\n}",
+      "uses": [
+        "Order details · Refund panel",
+        "Returns desk · Refund panel"
+      ]
+    },
+    "api": {
+      "layer": 1,
+      "title": "Refund API",
+      "symbol": "POST /api/orders/:id/refunds",
+      "file": "payments/RefundController.cs",
+      "line": 78,
+      "detail": "Check the role, validate the request and branch on the approval result.",
+      "code": "RequireRole(Support, Manager);\nValidate(reason, cents, order.Remaining);\nif (RefundPolicy.RequiresApproval(user, cents))\n    return Accepted(await Hold(order, cents));\nreturn Ok(await Settle(order.Charge, cents));",
+      "uses": [
+        "Order details · Refund request"
+      ]
+    },
+    "policy": {
+      "layer": 2,
+      "title": "Approval policy",
+      "symbol": "RequiresApproval()",
+      "file": "payments/RefundPolicy.cs",
+      "line": 21,
+      "detail": "The code holds $500 or more for non-managers. The rule allows exactly $500.",
+      "code": "public static bool RequiresApproval(\n    Actor actor, long cents)\n{\n    return !actor.IsManager && cents >= 50000;\n}",
+      "uses": [
+        "RefundController.Create · Order details",
+        "ReturnsController.Approve · Returns desk"
+      ]
+    },
+    "ledger": {
+      "layer": 3,
+      "title": "Refund ledger",
+      "symbol": "refunds + outbox",
+      "file": "payments/RefundService.cs",
+      "line": 109,
+      "detail": "Credit the original charge and record the settled refund with its outbox event.",
+      "code": "var credit = await gateway.Refund(charge, cents);\nawait db.Transaction(async () => {\n    await refunds.Add(credit);\n    await outbox.Add(\"refund.settled\", credit.Id);\n});",
+      "uses": [
+        "RefundController.Create · Order details",
+        "ReturnsController.Approve · Returns desk"
+      ]
+    },
+    "receipt": {
+      "layer": 4,
+      "title": "Send receipt",
+      "symbol": "refund.settled",
+      "file": "jobs/receipt_worker.py",
+      "line": 47,
+      "detail": "A worker consumes the settlement event and sends email. Failed deliveries can retry three times.",
+      "code": "@consume(\"refund.settled\", retries=3)\ndef send_receipt(event):\n    refund = refunds.get(event.refund_id)\n    mail.send(refund.customer, receipt(refund),\n              key=refund.id)",
+      "uses": [
+        "Payments outbox · Order details",
+        "Returns outbox · Returns desk"
+      ]
+    },
+    "hold": {
+      "layer": 3,
+      "title": "Approval hold",
+      "symbol": "refund_holds",
+      "file": "payments/ApprovalService.cs",
+      "line": 18,
+      "detail": "Store a pending request and emit an approval event without moving funds.",
+      "code": "await holds.Add(order, cents);\nawait outbox.Add(\"refund.pending\", order.Id);",
+      "uses": [
+        "RefundController.Create · Order details",
+        "ReturnsController.Approve · Returns desk"
+      ]
+    },
+    "review": {
+      "layer": 4,
+      "title": "Notify manager",
+      "symbol": "refund.pending",
+      "file": "jobs/approval_worker.py",
+      "line": 28,
+      "detail": "Open one review task. A manager must decide before funds move.",
+      "code": "@consume(\"refund.pending\")\ndef queue_review(event):\n    tasks.create_once(\"review\", event.order_id)",
+      "uses": [
+        "Orders · Manager inbox",
+        "Returns · Manager inbox"
+      ]
+    },
+    "cancel": {
+      "title": "Cancel action",
+      "symbol": "OrderActions.tsx",
+      "code": "post(\"/cancel\", order.id)",
+      "layer": 0,
+      "file": "storefront/OrderActions.tsx",
+      "line": 17,
+      "detail": "Cancel an unshipped order and release its reserved inventory.",
+      "uses": [
+        "Cancel an order · Order history"
+      ]
+    },
+    "cancelApi": {
+      "title": "Orders API",
+      "symbol": "POST /api/cancel",
+      "code": "orderService.cancel(order)",
+      "layer": 1,
+      "file": "fulfillment/cancelApi.ts",
+      "line": 25,
+      "detail": "Accept a request from Order history.",
+      "uses": [
+        "Cancel an order · Order history"
+      ]
+    },
+    "unshipped": {
+      "title": "Packing check",
+      "symbol": "canCancel",
+      "code": "return !order.packingStarted",
+      "layer": 2,
+      "file": "fulfillment/unshipped.ts",
+      "line": 33,
+      "detail": "Only cancel orders before packing begins.",
+      "uses": [
+        "Cancel an order · Order history"
+      ]
+    },
+    "stock": {
+      "title": "Reservations",
+      "symbol": "reservations",
+      "code": "reservations.markReleased(order.id)",
+      "layer": 3,
+      "file": "fulfillment/stock.ts",
+      "line": 41,
+      "detail": "Record the change in reservations.",
+      "uses": [
+        "Cancel an order · Order history"
+      ]
+    },
+    "restock": {
+      "title": "Restock",
+      "symbol": "order.canceled",
+      "code": "inventory.releaseOnce(reservation.id)",
+      "layer": 4,
+      "file": "fulfillment/restock.ts",
+      "line": 49,
+      "detail": "Consume order.canceled after the write completes.",
+      "uses": [
+        "Cancel an order · Order history"
+      ]
+    },
+    "returns": {
+      "title": "Return panel",
+      "symbol": "RefundPanel.tsx",
+      "code": "post(\"/returns/approve\", { inspection, cents })",
+      "layer": 0,
+      "file": "storefront/RefundPanel.tsx",
+      "line": 67,
+      "detail": "Accept an inspected return and send the refundable amount to Payments.",
+      "uses": [
+        "Order details · Refund panel",
+        "Returns desk · Refund panel"
+      ]
+    },
+    "returnApi": {
+      "title": "Returns API",
+      "symbol": "POST /api/returns/approve",
+      "code": "requireInspection(user, inspection)\nif (requiresApproval(user, cents)) return hold()\nreturn settle()",
+      "layer": 1,
+      "file": "payments/returnApi.ts",
+      "line": 25,
+      "detail": "Accept a request from Returns desk.",
+      "uses": [
+        "Approve a return · Returns desk"
+      ]
+    },
+    "address": {
+      "title": "Address editor",
+      "symbol": "AddressEditor.tsx",
+      "code": "post(\"/delivery\", destination)",
+      "layer": 0,
+      "file": "storefront/AddressEditor.tsx",
+      "line": 17,
+      "detail": "Update the shipping destination before a label is purchased.",
+      "uses": [
+        "Change a delivery address · Order history"
+      ]
+    },
+    "shipApi": {
+      "title": "Shipping API",
+      "symbol": "POST /api/delivery",
+      "code": "shipping.update(order, destination)",
+      "layer": 1,
+      "file": "fulfillment/shipApi.ts",
+      "line": 25,
+      "detail": "Accept a request from Order history.",
+      "uses": [
+        "Change a delivery address · Order history"
+      ]
+    },
+    "label": {
+      "title": "Label check",
+      "symbol": "canReroute",
+      "code": "return !order.labelPurchased",
+      "layer": 2,
+      "file": "fulfillment/label.ts",
+      "line": 33,
+      "detail": "Lock delivery edits when the first shipping label is purchased.",
+      "uses": [
+        "Change a delivery address · Order history"
+      ]
+    },
+    "destination": {
+      "title": "Destination",
+      "symbol": "addresses",
+      "code": "addresses.compareAndSet(version, destination)",
+      "layer": 3,
+      "file": "fulfillment/destination.ts",
+      "line": 41,
+      "detail": "Record the change in addresses.",
+      "uses": [
+        "Change a delivery address · Order history"
+      ]
+    },
+    "reprice": {
+      "title": "Reprice route",
+      "symbol": "address.changed",
+      "code": "carrier.estimate(destination)",
+      "layer": 4,
+      "file": "fulfillment/reprice.ts",
+      "line": 49,
+      "detail": "Consume address.changed after the write completes.",
+      "uses": [
+        "Change a delivery address · Order history"
+      ]
+    },
+    "invoice": {
+      "title": "Resend button",
+      "symbol": "Invoice.tsx",
+      "code": "post(\"/invoices/resend\", invoice.id)",
+      "layer": 0,
+      "file": "storefront/Invoice.tsx",
+      "line": 17,
+      "detail": "Send a copy of the original invoice to the verified billing contact.",
+      "uses": [
+        "Resend an invoice · Invoice details"
+      ]
+    },
+    "invoiceApi": {
+      "title": "Billing API",
+      "symbol": "POST /api/invoices/resend",
+      "code": "invoices.resend(invoice.id)",
+      "layer": 1,
+      "file": "finance/invoiceApi.ts",
+      "line": 25,
+      "detail": "Accept a request from Invoice details.",
+      "uses": [
+        "Resend an invoice · Invoice details"
+      ]
+    },
+    "verified": {
+      "title": "Check contact",
+      "symbol": "canSend",
+      "code": "return contact.verified",
+      "layer": 2,
+      "file": "finance/verified.ts",
+      "line": 33,
+      "detail": "Resend the original invoice only to the verified billing address.",
+      "uses": [
+        "Resend an invoice · Invoice details"
+      ]
+    },
+    "delivery": {
+      "title": "Email outbox",
+      "symbol": "mail_queue",
+      "code": "mailQueue.add(invoice.snapshot)",
+      "layer": 3,
+      "file": "finance/delivery.ts",
+      "line": 41,
+      "detail": "Record the change in mail_queue.",
+      "uses": [
+        "Resend an invoice · Invoice details"
+      ]
+    },
+    "pdf": {
+      "title": "Send PDF",
+      "symbol": "invoice.requested",
+      "code": "mail.send(contact, invoice.pdf)",
+      "layer": 4,
+      "file": "finance/pdf.ts",
+      "line": 49,
+      "detail": "Consume invoice.requested after the write completes.",
+      "uses": [
+        "Resend an invoice · Invoice details"
+      ]
+    },
+    "invite": {
+      "title": "Invite form",
+      "symbol": "Team.tsx",
+      "code": "post(\"/team/invite\", contact)",
+      "layer": 0,
+      "file": "storefront/Team.tsx",
+      "line": 17,
+      "detail": "Invite a teammate to a store with a single-use link that expires in 48 hours.",
+      "uses": [
+        "Invite a teammate · Team settings"
+      ]
+    },
+    "inviteApi": {
+      "title": "Team API",
+      "symbol": "POST /api/team/invite",
+      "code": "team.invite(contact)",
+      "layer": 1,
+      "file": "identity/inviteApi.ts",
+      "line": 25,
+      "detail": "Accept a request from Team settings.",
+      "uses": [
+        "Invite a teammate · Team settings"
+      ]
+    },
+    "team": {
+      "title": "Link policy",
+      "symbol": "isActive",
+      "code": "return !link.used && ageHours(link) < 48",
+      "layer": 2,
+      "file": "identity/team.ts",
+      "line": 33,
+      "detail": "Team links expire after 48 hours and can be used only once.",
+      "uses": [
+        "Invite a teammate · Team settings"
+      ]
+    },
+    "link": {
+      "title": "Invitations",
+      "symbol": "team_invites",
+      "code": "links.save(invitation)",
+      "layer": 3,
+      "file": "identity/link.ts",
+      "line": 41,
+      "detail": "Record the change in team_invites.",
+      "uses": [
+        "Invite a teammate · Team settings"
+      ]
+    },
+    "email": {
+      "title": "Send invite",
+      "symbol": "invite.created",
+      "code": "mail.send(contact, link.url)",
+      "layer": 4,
+      "file": "identity/email.ts",
+      "line": 49,
+      "detail": "Consume invite.created after the write completes.",
+      "uses": [
+        "Invite a teammate · Team settings"
+      ]
+    }
+  },
+  "rules": [
+    {
+      "id": "R-41",
+      "title": "Refund permissions",
+      "text": "Only support agents and managers can refund an order.",
+      "why": "Avoid untracked credits from read-only staff accounts.",
+      "by": "Lena Ortiz",
+      "date": "Dec 2",
+      "node": "panel",
+      "source": "Policy workbook · Permissions!B18",
+      "version": 1
+    },
+    {
+      "id": "R-42",
+      "title": "Manager approval",
+      "text": "Refunds over $500 require manager approval.",
+      "why": "Keep routine refunds in the support queue while limiting large credits. Exactly $500 stays with the agent.",
+      "by": "Ava Morgan",
+      "date": "Dec 10",
+      "node": "policy",
+      "source": "Decision 108 · Payments review",
+      "version": 3
+    },
+    {
+      "id": "R-43",
+      "title": "Original payment method",
+      "text": "Refund the original payment method up to the remaining balance.",
+      "why": "Prevent double credits and keep each refund tied to its charge.",
+      "by": "Kai Chen",
+      "date": "Nov 29",
+      "node": "ledger",
+      "source": "Payments policy · §4.2",
+      "version": 1
+    },
+    {
+      "id": "R-44",
+      "title": "Refund receipt",
+      "text": "Send one receipt per settled refund, even after a retry.",
+      "why": "A duplicate receipt makes one credit look like two. Pending refunds have no receipt.",
+      "by": "Ava Morgan",
+      "date": "Dec 6",
+      "node": "receipt",
+      "source": "Decision 102 · Customer support",
+      "version": 1
+    },
+    {
+      "id": "R-18",
+      "title": "Cancellation window",
+      "text": "Only cancel orders before packing begins.",
+      "why": "Packing creates a warehouse handoff that cannot be reversed here.",
+      "by": "Omar Bell",
+      "date": "Dec 3",
+      "node": "unshipped",
+      "source": "Fulfillment policy · §2",
+      "version": 1
+    },
+    {
+      "id": "R-19",
+      "title": "Inventory release",
+      "text": "Release a reservation once for each canceled order.",
+      "why": "Keep units available for sale after a cancellation.",
+      "by": "Omar Bell",
+      "date": "Dec 3",
+      "node": "restock",
+      "source": "Fulfillment policy · §3",
+      "version": 1
+    },
+    {
+      "id": "R-45",
+      "title": "Completed inspection",
+      "text": "A returns specialist or manager must record an inspection before refunding a return.",
+      "why": "The returns team needs a record of the goods received.",
+      "by": "Lena Ortiz",
+      "date": "Dec 1",
+      "node": "returnApi",
+      "source": "Return desk playbook · §1",
+      "version": 1
+    },
+    {
+      "id": "R-61",
+      "title": "Address cutoff",
+      "text": "Lock delivery edits when the first shipping label is purchased.",
+      "why": "Avoid sending the order to a superseded destination.",
+      "by": "Omar Bell",
+      "date": "Nov 17",
+      "node": "label",
+      "source": "Fulfillment policy · §9",
+      "version": 1
+    },
+    {
+      "id": "R-65",
+      "title": "Verified contact",
+      "text": "Resend the original invoice only to the verified billing address.",
+      "why": "Keep billing documents with the authorized contact.",
+      "by": "Kai Chen",
+      "date": "Dec 1",
+      "node": "verified",
+      "source": "Invoice policy · §2",
+      "version": 1
+    },
+    {
+      "id": "R-76",
+      "title": "Invitation lifetime",
+      "text": "Team links expire after 48 hours and can be used only once.",
+      "why": "Limit how long an unclaimed store invitation stays active.",
+      "by": "Lena Ortiz",
+      "date": "Nov 24",
+      "node": "team",
+      "source": "Membership review · §4",
+      "version": 1
+    }
+  ],
+  "tests": [
+    {
+      "id": "T-01",
+      "title": "A viewer cannot issue a refund",
+      "rule": "R-41",
+      "level": "Unit",
+      "status": "Passed",
+      "node": "panel",
+      "assertion": "expect(refundPanel(viewer).canSubmit).toBe(false)",
+      "file": "tests/panel.spec.ts",
+      "line": 17,
+      "run": {
+        "id": 1842,
+        "revision": "8e41a0f"
+      },
+      "given": "A viewer opens a paid order",
+      "when": "They attempt to issue a refund"
+    },
+    {
+      "id": "T-02",
+      "title": "An agent can refund $499.99",
+      "rule": "R-42",
+      "level": "Unit",
+      "status": "Passed",
+      "node": "policy",
+      "assertion": "Assert.False(RequiresApproval(agent, 49999));",
+      "file": "tests/policy.Tests.cs",
+      "line": 26,
+      "run": {
+        "id": 1842,
+        "revision": "8e41a0f"
+      },
+      "given": "A support agent has an eligible order with at least $499.99 remaining",
+      "when": "They submit a refund for 49,999 cents"
+    },
+    {
+      "id": "T-03",
+      "title": "Exactly $500 clears without approval",
+      "rule": "R-42",
+      "level": "Integration",
+      "status": "Failed",
+      "node": "policy",
+      "assertion": "var response = await RefundAsAgent(50000);\nAssert.Equal(200, response.Status);",
+      "detail": "Expected 200 · Settled, received 202 · Pending approval. Run #1842 verified the order endpoint only. The returns path shares the check and needs its own run.",
+      "file": "tests/policy.Tests.cs",
+      "line": 35,
+      "run": {
+        "id": 1842,
+        "revision": "8e41a0f"
+      },
+      "given": "A support agent has an eligible order with at least $500 remaining",
+      "when": "They submit a refund for 50,000 cents"
+    },
+    {
+      "id": "T-04",
+      "title": "An agent needs approval at $500.01",
+      "rule": "R-42",
+      "level": "Unit",
+      "status": "Passed",
+      "node": "policy",
+      "assertion": "Assert.True(RequiresApproval(agent, 50001));",
+      "file": "tests/policy.Tests.cs",
+      "line": 44,
+      "run": {
+        "id": 1842,
+        "revision": "8e41a0f"
+      },
+      "given": "A support agent has an eligible order above the approval threshold",
+      "when": "They submit a refund for 50,001 cents"
+    },
+    {
+      "id": "T-05",
+      "title": "The amount cannot exceed the balance",
+      "rule": "R-43",
+      "level": "Browser",
+      "status": "Passed",
+      "node": "panel",
+      "assertion": "await fillAmount(balance + 1)\nawait expect(submit).toBeDisabled()",
+      "file": "tests/panel.spec.ts",
+      "line": 53,
+      "run": {
+        "id": 1842,
+        "revision": "8e41a0f"
+      },
+      "given": "The remaining balance is less than the requested amount",
+      "when": "An agent submits the refund"
+    },
+    {
+      "id": "T-06",
+      "title": "Credit returns to the original card",
+      "rule": "R-43",
+      "level": "Integration",
+      "status": "Passed",
+      "node": "ledger",
+      "assertion": "Assert.Equal(charge.Id, credit.OriginalId);",
+      "file": "tests/ledger.Tests.cs",
+      "line": 62,
+      "run": {
+        "id": 1842,
+        "revision": "8e41a0f"
+      },
+      "given": "An order was paid by card",
+      "when": "The refund settles"
+    },
+    {
+      "id": "T-07",
+      "title": "A settled refund sends a receipt",
+      "rule": "R-44",
+      "level": "Unit",
+      "status": "Passed",
+      "node": "receipt",
+      "assertion": "send_receipt(settled)\nassert mailbox.count(settled.id) == 1",
+      "file": "tests/receipt.test.py",
+      "line": 71,
+      "run": {
+        "id": 1842,
+        "revision": "8e41a0f"
+      },
+      "given": "The refund has settled",
+      "when": "The receipt worker handles the event"
+    },
+    {
+      "id": "T-08",
+      "title": "Retrying a receipt sends no duplicate",
+      "rule": "R-44",
+      "level": "Integration",
+      "status": "Gap",
+      "node": "receipt",
+      "assertion": null,
+      "detail": "Replay the same settled event twice and verify one delivery.",
+      "run": null,
+      "given": "The delivery provider accepted the first receipt",
+      "when": "The same event is delivered again"
+    },
+    {
+      "id": "T-09",
+      "title": "A missing reason blocks submission",
+      "rule": null,
+      "level": "Unit",
+      "status": "Passed",
+      "node": "panel",
+      "assertion": "expect(refundPanel({reason: \"\"}).canSubmit).toBe(false)",
+      "file": "tests/panel.spec.ts",
+      "line": 89,
+      "run": {
+        "id": 1842,
+        "revision": "8e41a0f"
+      },
+      "given": "The reason field is empty",
+      "when": "An agent submits the refund"
+    },
+    {
+      "id": "T-10",
+      "title": "Packing blocks cancellation",
+      "rule": "R-18",
+      "level": "Unit",
+      "status": "Passed",
+      "node": "unshipped",
+      "assertion": "expect(canCancel(packing)).toBe(false)",
+      "file": "tests/unshipped.spec.ts",
+      "line": 98,
+      "run": {
+        "id": 1842,
+        "revision": "8e41a0f"
+      },
+      "given": "Packing has started",
+      "when": "An agent tries to cancel the order"
+    },
+    {
+      "id": "T-11",
+      "title": "Two cancel events release stock once",
+      "rule": "R-19",
+      "level": "Integration",
+      "status": "Stale",
+      "node": "restock",
+      "assertion": "expect(releaseCount(reservation)).toBe(1)",
+      "file": "tests/restock.spec.ts",
+      "line": 107,
+      "run": {
+        "id": 1781,
+        "revision": "2bf83ca"
+      },
+      "given": "The reservation has been released",
+      "when": "The same cancellation event arrives again"
+    },
+    {
+      "id": "T-12",
+      "title": "An uninspected return is blocked",
+      "rule": "R-45",
+      "level": "Unit",
+      "status": "Passed",
+      "node": "returnApi",
+      "assertion": "expect(approve(unchecked)).toThrow()",
+      "file": "tests/returnApi.spec.ts",
+      "line": 116,
+      "run": {
+        "id": 1842,
+        "revision": "8e41a0f"
+      },
+      "given": "A returned item has not been inspected",
+      "when": "An agent tries to approve the return"
+    },
+    {
+      "id": "T-13",
+      "title": "A purchased label locks the address",
+      "rule": "R-61",
+      "level": "Browser",
+      "status": "Gap",
+      "node": "label",
+      "assertion": null,
+      "detail": "Buy a label in another session, then try to save an address.",
+      "run": null,
+      "given": "A shipping label has been purchased",
+      "when": "An agent tries to change the address"
+    },
+    {
+      "id": "T-14",
+      "title": "Unverified contacts cannot get invoices",
+      "rule": "R-65",
+      "level": "Unit",
+      "status": "Not run",
+      "node": "verified",
+      "assertion": "expect(canSend(unverified)).toBe(false)",
+      "file": "tests/verified.spec.ts",
+      "line": 134,
+      "run": null,
+      "given": "A billing address is unverified",
+      "when": "An agent attempts to resend an invoice"
+    },
+    {
+      "id": "T-15",
+      "title": "Expired invitations are rejected",
+      "rule": "R-76",
+      "level": "Unit",
+      "status": "Passed",
+      "node": "team",
+      "assertion": "expect(isActive(after48Hours)).toBe(false)",
+      "file": "tests/team.spec.ts",
+      "line": 143,
+      "run": {
+        "id": 1842,
+        "revision": "8e41a0f"
+      },
+      "given": "An invitation has expired",
+      "when": "A teammate attempts to accept it"
+    },
+    {
+      "id": "T-16",
+      "title": "A used invitation stays invalid",
+      "rule": "R-76",
+      "level": "Unit",
+      "status": "Gap",
+      "node": "team",
+      "assertion": null,
+      "detail": "Redeem the same invitation twice within 48 hours.",
+      "run": null,
+      "given": "A teammate has accepted an invitation",
+      "when": "Someone attempts to use the same invitation again"
+    },
+    {
+      "id": "T-17",
+      "title": "An inspected $500 return clears without approval",
+      "rule": "R-42",
+      "node": "returnApi",
+      "status": "Not run",
+      "level": "Integration",
+      "file": "tests/ReturnTests.cs",
+      "line": 79,
+      "assertion": "var result = await ApproveReturn(inspection, 50000);\nAssert.Equal(200, result.Status);",
+      "run": null,
+      "given": "A support agent has inspected a $500 return",
+      "when": "They approve the return"
+    }
+  ],
+  "issues": [
+    {
+      "id": "BUG-28",
+      "type": "Bug",
+      "title": "Exactly $500 triggers approval",
+      "test": "T-03",
+      "priority": "High",
+      "detail": "A support agent enters $500 on a paid order. The API holds it for manager review. The approved boundary permits immediate settlement.",
+      "action": "Compare cents using > 50000 and verify both callers at $499.99, $500 and $500.01."
+    },
+    {
+      "id": "GAP-09",
+      "type": "Test gap",
+      "title": "No duplicate check on retry",
+      "test": "T-08",
+      "priority": "Medium",
+      "detail": "A mail provider may accept a receipt before a timeout. No assertion checks a second delivery attempt.",
+      "action": "Simulate a timeout and replay the event. Assert a single receipt for the refund ID."
+    },
+    {
+      "id": "GAP-15",
+      "type": "Test gap",
+      "title": "Address changes after label purchase",
+      "test": "T-13",
+      "priority": "High",
+      "detail": "The browser can hold a stale address form. Concurrent edits are untested.",
+      "action": "Verify the saved address stays unchanged when the warehouse prints a label."
+    },
+    {
+      "id": "GAP-17",
+      "type": "Test gap",
+      "title": "Invitation reuse",
+      "test": "T-16",
+      "priority": "Medium",
+      "detail": "The expiration test never redeems the same link twice.",
+      "action": "Prove a second redemption cannot create another membership."
+    }
+  ],
+  "timeline": [
+    [
+      "Dec 13, 2026 · 9:14 AM CT",
+      "Test run",
+      "Boundary test failed at $500",
+      "CI #1842 expected a settled refund. The API returned a pending approval.",
+      "8e41a0f",
+      "R-42"
+    ],
+    [
+      "Dec 12, 2026 · 3:26 PM CT",
+      "Code",
+      "Shared the approval check with Returns",
+      "The extracted cents comparison includes equality. No owner decision changed the threshold.",
+      "8e41a0f",
+      "R-42"
+    ],
+    [
+      "Dec 10, 2026 · 10:20 AM CT",
+      "Decision",
+      "Raised the approval threshold",
+      "Ava Morgan raised the threshold from $250 to $500 to reduce manual reviews.",
+      "149d26c",
+      "R-42"
+    ],
+    [
+      "Dec 9, 2026 · 2:02 PM CT",
+      "Release",
+      "Shipped Commerce v2.18",
+      "This is the last release with a receipt. The new approval threshold has no release receipt yet.",
+      "2bf83ca",
+      "R-42"
+    ],
+    [
+      "Dec 6, 2026 · 11:47 AM CT",
+      "Decision",
+      "One email per settled refund",
+      "Ava Morgan clarified retry behavior after duplicate receipt reports.",
+      "0d831ce",
+      "R-44"
+    ]
+  ],
+  "placements": [
+    {
+      "id": "submit",
+      "name": "Issue refund",
+      "type": "Button",
+      "node": "panel",
+      "description": "Checks the amount, then submits the request. The server decides whether it needs approval.",
+      "rules": [
+        "R-41",
+        "R-42",
+        "R-43"
+      ],
+      "tests": [
+        "T-01",
+        "T-02",
+        "T-03",
+        "T-04",
+        "T-06"
+      ],
+      "path": [
+        "panel",
+        "api",
+        "policy",
+        "ledger",
+        "receipt"
+      ]
+    },
+    {
+      "id": "amount",
+      "name": "Refund amount",
+      "type": "Currency field",
+      "node": "panel",
+      "description": "Accepts a positive amount up to the remaining balance. The server compares whole cents against the approval limit.",
+      "rules": [
+        "R-42",
+        "R-43"
+      ],
+      "tests": [
+        "T-02",
+        "T-03",
+        "T-04",
+        "T-05"
+      ],
+      "path": [
+        "panel",
+        "api",
+        "policy",
+        "ledger"
+      ]
+    },
+    {
+      "id": "reason",
+      "name": "Reason for refund",
+      "type": "Select field",
+      "node": "panel",
+      "description": "A reason is required. The form sends its code to the API with the refund request.",
+      "rules": [],
+      "tests": [
+        "T-09"
+      ],
+      "path": [
+        "panel",
+        "api"
+      ]
+    },
+    {
+      "id": "form",
+      "name": "Refund panel",
+      "type": "Shared component",
+      "node": "panel",
+      "description": "Support agents and managers can return all or part of a settled charge from Order details.",
+      "rules": [
+        "R-41",
+        "R-42",
+        "R-43",
+        "R-44"
+      ],
+      "tests": [
+        "T-01",
+        "T-02",
+        "T-03",
+        "T-04",
+        "T-05",
+        "T-06",
+        "T-07",
+        "T-08",
+        "T-09"
+      ],
+      "path": [
+        "panel",
+        "api",
+        "policy",
+        "ledger",
+        "receipt"
+      ]
+    },
+    {
+      "id": "method",
+      "name": "Payment method",
+      "type": "Read-only field",
+      "node": "ledger",
+      "description": "Each refund follows the original charge. Staff cannot redirect funds to a different card.",
+      "rules": [
+        "R-43"
+      ],
+      "tests": [
+        "T-05",
+        "T-06"
+      ],
+      "path": [
+        "api",
+        "ledger"
+      ]
+    },
+    {
+      "id": "endpoint",
+      "name": "Create refund",
+      "type": "POST endpoint",
+      "node": "api",
+      "description": "Checks access and available funds, evaluates the policy and records one of two outcomes.",
+      "rules": [
+        "R-41",
+        "R-42",
+        "R-43"
+      ],
+      "tests": [
+        "T-01",
+        "T-02",
+        "T-03",
+        "T-04",
+        "T-05",
+        "T-06",
+        "T-09"
+      ],
+      "path": [
+        "api",
+        "policy",
+        "ledger",
+        "receipt"
+      ]
+    },
+    {
+      "id": "comparison",
+      "name": "Approval policy",
+      "type": "Domain method",
+      "node": "policy",
+      "description": "Compares the requested cents and the caller’s role. The code holds exactly $500 for non-managers.",
+      "rules": [
+        "R-42"
+      ],
+      "tests": [
+        "T-02",
+        "T-03",
+        "T-04"
+      ],
+      "path": [
+        "api",
+        "policy",
+        "hold",
+        "review"
+      ]
+    },
+    {
+      "id": "worker",
+      "name": "Receipt worker",
+      "type": "Background job",
+      "node": "receipt",
+      "description": "Reads a settled refund event and sends a receipt. The outbox retries up to three times. Duplicate suppression still needs a test.",
+      "rules": [
+        "R-44"
+      ],
+      "tests": [
+        "T-07",
+        "T-08"
+      ],
+      "path": [
+        "ledger",
+        "receipt"
+      ]
+    },
+    {
+      "id": "queue",
+      "name": "Approval queue",
+      "type": "Background job",
+      "node": "review",
+      "description": "Creates an approval task for a manager. A hold does not issue a credit or send a customer receipt.",
+      "rules": [
+        "R-42"
+      ],
+      "tests": [
+        "T-03",
+        "T-04"
+      ],
+      "path": [
+        "policy",
+        "hold",
+        "review"
+      ]
+    }
+  ],
+  "proposals": [
+    {
+      "id": "REQ-12",
+      "title": "Clarify the approval boundary",
+      "op": "refund",
+      "type": "Rule change",
+      "rule": "R-42",
+      "proposed": "Support agents may refund up to and including $500. A manager must approve larger refunds.",
+      "reason": "Remove ambiguity about the exact amount. The current implementation holds $500.",
+      "assignee": "Ava Morgan",
+      "status": "Review",
+      "base": 3
+    },
+    {
+      "id": "REQ-13",
+      "title": "Recheck inventory release on cancellation",
+      "op": "cancel",
+      "type": "Verify tests",
+      "test": "T-11",
+      "reason": "The stock worker changed after the last passing run. Recheck duplicate cancellations.",
+      "assignee": "Codex",
+      "status": "Draft"
+    }
+  ],
+  "queue": [
+    [
+      "Backend",
+      1348,
+      1380,
+      "Codex",
+      "Review dynamic endpoint routing",
+      "payments/RefundController.cs"
+    ],
+    [
+      "Frontend",
+      884,
+      960,
+      "Claude",
+      "Resolve nested controls in Returns",
+      "storefront/RefundPanel.tsx"
+    ],
+    [
+      "Tests",
+      2307,
+      2610,
+      "Codex",
+      "Check receipt delivery retries",
+      "jobs/receipt_worker.py"
+    ],
+    [
+      "Documentation",
+      126,
+      150,
+      "Ava Morgan",
+      "Confirm the payment policy",
+      "Payments workbook · Rules!B42"
+    ]
+  ],
+  "sources": [
+    [
+      "Product workbook",
+      "14 of 14 tabs compared",
+      "Owner wording",
+      "Rule 42 says “over $500”. The supporting examples use $499 and $501.",
+      "Reviewed"
+    ],
+    [
+      "Repository",
+      "3 packages · main",
+      "Implementation",
+      "React, C# and Python share a single commerce workspace. The policy uses >= 50000.",
+      "Conflict"
+    ],
+    [
+      "Agent instructions",
+      "34 instructions",
+      "Workflow guidance",
+      "Ask an owner before changing any refund threshold. Proposed instructions stay inactive.",
+      "Reviewed"
+    ],
+    [
+      "CI artifacts",
+      "Run #1842",
+      "Execution evidence",
+      "The $500 test failed. No replay assertion was found for the mail worker.",
+      "Reviewed"
+    ]
+  ],
+  "approval": {
+    "rule": "R-42",
+    "limit": 50000,
+    "operator": ">",
+    "implementation": ">=",
+    "amounts": [
+      49999,
+      50000,
+      50001
+    ],
+    "suggestedLimit": 75000,
+    "exemptRole": "Manager",
+    "linked": [
+      "refund",
+      "return"
+    ]
+  },
+  "constraints": [
+    {
+      "id": "A-07",
+      "kind": "Architecture",
+      "title": "Publish after settlement",
+      "body": "Write the refund and its outbox event in one transaction. Only a committed event can trigger the email worker.",
+      "authority": "Architecture review · Nov 30",
+      "operations": [
+        "refund",
+        "return"
+      ],
+      "node": "ledger"
+    },
+    {
+      "id": "A-11",
+      "kind": "Architecture",
+      "title": "Store money in minor units",
+      "body": "The browser sends integer cents. Compare amounts in the charge currency before deciding whether approval is necessary.",
+      "authority": "Payments contract · Dec 4",
+      "operations": [
+        "refund",
+        "return"
+      ],
+      "node": "policy"
+    },
+    {
+      "id": "A-18",
+      "kind": "Architecture",
+      "title": "Read the latest fulfillment state",
+      "body": "Check the warehouse lock inside the write. Do not rely on a cached button state.",
+      "authority": "Fulfillment review · Dec 2",
+      "operations": [
+        "cancel",
+        "ship"
+      ]
+    },
+    {
+      "id": "G-03",
+      "kind": "Agent guidance",
+      "title": "Review both refund callers",
+      "body": "Before proposing a threshold change, inspect Order details and Returns desk. Preserve each role check and obtain an owner decision.",
+      "authority": "Payments team · Dec 10",
+      "operations": [
+        "refund",
+        "return"
+      ],
+      "trigger": "Plan a change"
+    },
+    {
+      "id": "G-08",
+      "kind": "Agent guidance",
+      "title": "Inspect assertions before reporting coverage",
+      "body": "Compare the checkout revision to the run. Quote the assertion for the affected outcome. Record a missing assertion as a gap.",
+      "authority": "Quality team · Dec 5",
+      "operations": [
+        "refund",
+        "cancel",
+        "return",
+        "ship",
+        "invoice",
+        "invite"
+      ],
+      "trigger": "Investigate a failure"
+    },
+    {
+      "id": "G-12",
+      "kind": "Agent guidance",
+      "title": "Trace each existing caller",
+      "body": "List every affected entry point. Separate shared implementation from each screen’s permission rules before estimating scope.",
+      "authority": "Engineering · Dec 7",
+      "operations": [
+        "refund",
+        "cancel",
+        "return",
+        "ship",
+        "invoice",
+        "invite"
+      ],
+      "trigger": "Plan a change"
+    }
+  ],
+  "maintenanceJobs": [
+    {
+      "title": "Recheck changed callers",
+      "schedule": "After a merge to main",
+      "status": "Completed",
+      "detail": "8e41a0f · Reopened the policy after its boundary changed."
+    },
+    {
+      "title": "Compare workbook decisions",
+      "schedule": "Daily · 6:00 AM CT",
+      "status": "Needs review",
+      "detail": "14 tabs compared · 1 conflict still needs an owner."
+    },
+    {
+      "title": "Find stale test runs",
+      "schedule": "Fridays · 3:00 PM CT",
+      "status": "Paused",
+      "detail": "Inventory release evidence still points to 2bf83ca."
+    }
+  ]
+}

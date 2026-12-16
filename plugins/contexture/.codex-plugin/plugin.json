@@ -1,0 +1,22 @@
+{
+  "name": "contexture",
+  "version": "1.1.0",
+  "description": "Better Context Management for Humans and Agents",
+  "skills": "./skills/",
+  "hooks": "./hooks/hooks.json",
+  "requires_local_executor": true,
+  "interface": {
+    "displayName": "Contexture",
+    "shortDescription": "Better Context Management",
+    "longDescription": "Better Context Management for Humans and Agents",
+    "developerName": "Contexture",
+    "category": "Productivity",
+    "logo": "./assets/contexture.png",
+    "composerIcon": "./assets/contexture.png",
+    "defaultPrompt": [
+      "$contexture:document-product"
+    ]
+  },
+  "mcpServers": "./.mcp.json",
+  "onboardingSkill": "./skills/setup/SKILL.md"
+}

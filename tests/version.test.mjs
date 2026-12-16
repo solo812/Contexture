@@ -1,0 +1,80 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {copyFileSync,cpSync,mkdirSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
+import {join,dirname} from 'node:path';
+import {tmpdir} from 'node:os';
+import {profiles,synchronize} from '../distribution/version.mjs';
+import {requireNewer,checkPublished} from '../distribution/published.mjs';
+import {read,route} from '../migrations/engine.mjs';
+
+test('editing just manifest.json sets every release version and preserves dependencies',t=>{
+  const root=mkdtempSync(join(tmpdir(),'ctx-versions-'));
+  t.after(()=>rmSync(root,{recursive:true,force:true}));
+  const plugin='plugins/contexture';
+  const packages=['distribution/cli/package.json','web/package.json','web/package-lock.json',
+    plugin+'/.claude-plugin/plugin.json',plugin+'/.codex-plugin/plugin.json',plugin+'/gemini-extension.json'];
+  for(const file of [...packages,'Cargo.toml','Cargo.lock','migrations/registry.json']){
+    mkdirSync(dirname(join(root,file)),{recursive:true});
+    copyFileSync(file,join(root,file));
+  }
+  const inspector=plugin+'/skills/setup/inspector';
+  cpSync(inspector,join(root,inspector),{recursive:true});
+  const manifest=read('manifest.json'),[major,minor]=manifest.version.split('.').map(Number);
+  const next=major+'.'+(minor+1),semver=next+'.0';
+  writeFileSync(join(root,'manifest.json'),JSON.stringify({...manifest,version:next}));
+  assert.throws(()=>synchronize(root),/sync/);
+  synchronize(root,true);
+  assert.deepEqual(synchronize(root,true).changed,[]);
+  const json=file=>read(join(root,file));
+  for(const file of packages)assert.equal(json(file).version,semver);
+  const lock=json('web/package-lock.json').packages,original=read('web/package-lock.json').packages;
+  assert.equal(lock[''].version,semver);
+  delete lock[''];delete original[''];
+  assert.deepEqual(lock,original);
+  for(const file of ['Cargo.toml','Cargo.lock']){
+    const before=readFileSync(file,'utf8');
+    assert.equal(readFileSync(join(root,file),'utf8'),before.replace('name = "contexture"\nversion = "'+manifest.version+'.0"','name = "contexture"\nversion = "'+semver+'"'));
+  }
+  for(const hashes of Object.values(json(inspector+'/releases.json').assets))
+    assert.ok(Object.values(hashes).some(versions=>versions.includes(semver)));
+  const entries=json('migrations/registry.json');
+  assert.equal(route(manifest.version,next,entries).length,1);
+  assert.equal(route(next,manifest.version,entries).length,1);
+});
+
+test('unchanged minors are reversible and major boundaries require explicit profiles',()=>{
+  const entries=profiles([],'1.8','1.10');
+  assert.deepEqual(route('1.10','1.8',entries).map(step=>step.to),['1.9','1.8']);
+  assert.throws(()=>profiles(entries,'1.8','2.0'),/Explicit migration/);
+  const major={...entries[0],from:'1.10',to:'2.0'};
+  assert.equal(profiles([...entries,major],'1.8','2.1').length,4);
+});
+
+test('compare numeric pairs and reject ties even when npm includes a patch',()=>{
+  requireNewer('1.10','npm',['1.9.0','latest']);
+  requireNewer('2.0','tags',['1.99','v1.10','release-0.14.2-cab65937819b']);
+  for(const item of ['1.10','1.10.0','1.10.2','v1.11','2.0','2.0.0'])
+    assert.throws(()=>requireNewer('1.10','registry',[item]),/must be newer/);
+  for(const item of ['1.2.0','v1.2','01.2','1','1.0-alpha'])
+    assert.throws(()=>requireNewer(item,'test',[]));
+});
+
+test('reject conflicts in any registry including paginated tags and fail closed on errors',async()=>{
+  const manifest={...read('manifest.json'),version:'1.10'};
+  const check=conflict=>checkPublished(manifest,'fake',async(url,options)=>{
+    const npm=url.startsWith('https://registry.npmjs.org/');
+    assert.equal(options.headers?.Authorization,npm?undefined:'Bearer fake');
+    if(conflict==='failure')return {ok:false,status:503};
+    if(npm&&conflict==='first')return {ok:false,status:404};
+    const hit=url.includes(conflict);
+    const release=hit?'1.10':'1.9';
+    const row=url.includes('/versions')?{metadata:{container:{tags:['latest',release]}}}:{tag_name:release,name:release};
+    return {ok:true,json:async()=>npm?{versions:{[release+'.0']: {}}}:
+      url.includes('/tags?')&&url.endsWith('page=1')?Array(100).fill({name:'0.1'}):[row]};
+  });
+  await check('first');
+  await check('none');
+  for(const conflict of ['/tags?','/releases?','npmjs.org','contexture-api','contexture-atlas'])
+    await assert.rejects(check(conflict),/must be newer/);
+  await assert.rejects(check('failure'),/503/);
+});

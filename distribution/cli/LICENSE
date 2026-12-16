@@ -1,0 +1,66 @@
+Contexture Internal Use License 1.0
+
+Copyright © 2026 solo812. All rights reserved.
+
+1. Scope and ownership
+
+This license applies to the Contexture source code, software, documentation,
+plugins, inspector, artwork, deployment packages and modifications supplied
+under these terms (the Software). The copyright holder named above is the
+Licensor. The Licensor reserves all intellectual property rights in the Software
+and Contexture branding except the limited permissions expressly granted here.
+No ownership transfers to you. You retain your rights in your own application,
+records, product knowledge and other content. The restrictions below do not
+prevent you from selling your independently developed application.
+
+2. Permitted use
+
+Subject to these terms, you may download, inspect, install, run, self-host,
+back up and modify the Software for your own or your organization's internal
+use, including developing commercial applications. You may allow employees
+and contractors acting on your behalf to use it solely for those purposes
+under these restrictions. You may embed the inspector in internal development
+and test environments. You may submit proposed changes to the official
+Contexture repository. Keep this license and applicable notices with copies.
+
+3. Restrictions
+
+Without prior written permission from the Licensor, you may not:
+
+- Sell, resell, rent, sublicense, redistribute or otherwise provide the Software,
+  a modified version or any substantial part to third parties.
+- Offer the Software to others as a hosted, managed or subscription service,
+  bundle it into a distributed product or provide it as a customer-facing feature.
+- Use any part of the Software to create or offer your own product based on
+  Contexture, whether competing or otherwise, under any name or business model.
+- White-label, rebrand, rename, obscure, replace or remove Contexture names,
+  logos, attribution, copyright, license or proprietary notices. Preserve the
+  supplied branding in its original placement and prominence on all interfaces
+  and copies. Naming a deployment after your application is permitted while
+  Contexture branding remains intact.
+- Use Contexture marks to imply endorsement, affiliation or sponsorship.
+  No trademark rights are granted beyond displaying the supplied branding
+  in permitted use and accurately identifying the Software.
+
+4. Other rights
+
+Third-party materials retain their own licenses. These terms do not revoke
+rights previously granted under the MIT license for earlier versions or change
+rights in material separately licensed to you. See LICENSE-MIT-legacy for the
+historical notice. These terms do not limit rights that cannot lawfully be
+restricted or permissions required by the official hosting platform's terms
+for viewing and forking the published repository.
+
+5. Termination
+
+Permission ends automatically upon breach. You must then cease using the
+Software and remove your copies except as required by law. Ownership,
+restrictions on unauthorized use and the following disclaimer survive.
+
+6. Disclaimer
+
+THE SOFTWARE IS PROVIDED AS IS, WITHOUT WARRANTY OF ANY KIND, EXPRESS OR
+IMPLIED, INCLUDING MERCHANTABILITY, FITNESS FOR A PARTICULAR PURPOSE AND
+NONINFRINGEMENT. TO THE MAXIMUM EXTENT PERMITTED BY LAW, THE LICENSOR AND
+CONTRIBUTORS WILL NOT BE LIABLE FOR CLAIMS, DAMAGES OR OTHER LIABILITY
+ARISING FROM THE SOFTWARE, ITS USE OR THE INABILITY TO USE IT.

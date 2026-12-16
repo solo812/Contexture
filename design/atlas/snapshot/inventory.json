@@ -1,0 +1,741 @@
+{
+  "format": "contexture-design/1",
+  "synthetic": true,
+  "screens": [
+    {
+      "id": "01-visit",
+      "phase": "P06",
+      "role": "Dispatch",
+      "title": "Spot a wrong recipient",
+      "caption": "The visit is scheduled, but the site has no contact. The orange marker on the activity row opens the blade and explains why an email reached billing.",
+      "group": "FD-218",
+      "route": "visit"
+    },
+    {
+      "id": "02-trace",
+      "phase": "P06",
+      "role": "Investigation",
+      "title": "Find the exact handoff",
+      "caption": "Follow the saved visit through the API and outbox. At line 54 the worker substituted a billing contact. The shared policy received the wrong recipient.",
+      "group": "FD-218",
+      "route": "visit"
+    },
+    {
+      "id": "03-owner",
+      "phase": "P07",
+      "role": "Owner review",
+      "title": "Confirm what should happen",
+      "caption": "The report links to an existing bug. Ava can pause for clarification or keep the rule. The appointment must survive, no email should go out, and dispatch needs a warning.",
+      "group": "FD-218",
+      "route": "visit"
+    },
+    {
+      "id": "04-brief",
+      "phase": "P08",
+      "role": "AI context",
+      "title": "Scope the brief",
+      "caption": "The agent receives the rule, the failed case, a synthetic reproduction and a billing constraint. Names and addresses stay out. The brief is tied to this revision.",
+      "group": "FD-218",
+      "route": "visit"
+    },
+    {
+      "id": "05-patch",
+      "phase": "P08",
+      "role": "AI proposal",
+      "title": "Inspect the patch",
+      "caption": "The agent proposes a guard in the visit worker and a browser test for the warning. Engineering can inspect the exact edits or compare a broader alternative.",
+      "group": "FD-218",
+      "route": "visit"
+    },
+    {
+      "id": "06-blocked",
+      "phase": "P09",
+      "role": "Counterexample",
+      "title": "See the shared fix fail",
+      "caption": "The alternative blocks billing recipients across 52 callers. The original test now passes, yet the warning is missing and a legitimate payment receipt is blocked. Release stops.",
+      "group": "FD-218",
+      "route": "visit"
+    },
+    {
+      "id": "07-replay",
+      "phase": "P09",
+      "role": "Test replay",
+      "title": "Prove the local fix",
+      "caption": "Restore the worker change. Five checks now pass, including the missing warning, an opt-out and a valid receipt. The build in use is still unchanged.",
+      "group": "FD-218",
+      "route": "visit"
+    },
+    {
+      "id": "08-expired",
+      "phase": "P08",
+      "role": "Freshness",
+      "title": "Invalidate stale work",
+      "caption": "An engineer requests a duplicate-event check. Then the base branch advances. The old brief expires. Regenerate the patch and run all six checks against the new base.",
+      "group": "FD-218",
+      "route": "visit"
+    },
+    {
+      "id": "09-approvals",
+      "phase": "P09",
+      "role": "Human review",
+      "title": "Separate the approvals",
+      "caption": "Ava owns the business rule. Lena reviews the code. Noah checks the assertions and replay. Each approval has its own actor and place in the activity history.",
+      "group": "FD-218",
+      "route": "visit"
+    },
+    {
+      "id": "10-release",
+      "phase": "P10",
+      "role": "Release",
+      "title": "Check the exact candidate",
+      "caption": "Only the reviewed version can advance. The demo merges the worker change and verifies the merged build before publishing new evidence.",
+      "group": "FD-218",
+      "route": "visit"
+    },
+    {
+      "id": "11-context",
+      "phase": "P10",
+      "role": "Context update",
+      "title": "Refresh every linked view",
+      "caption": "The rule keeps its wording. The warning test now exists, the failing evidence is replaced, the bug closes and the next agent gets revised guidance. The original failure stays in history.",
+      "group": "FD-218",
+      "route": "visit"
+    },
+    {
+      "id": "12-verified",
+      "phase": "P10",
+      "role": "Dispatch",
+      "title": "Verify it where it began",
+      "caption": "The dispatcher saves another visit with no site contact. The visit stays scheduled, no email is queued and a follow-up warning appears.",
+      "group": "FD-218",
+      "route": "visit"
+    },
+    {
+      "id": "13-support",
+      "phase": "P10",
+      "role": "Support",
+      "title": "Close the loop",
+      "caption": "The blade prepares a reply that acknowledges the original mistake and explains the new behavior. No code details, personal data or test IDs appear. A person reviews the draft.",
+      "group": "FD-218",
+      "route": "visit"
+    },
+    {
+      "id": "overview",
+      "group": "Operation",
+      "phase": "P01",
+      "route": "overview?op=refund",
+      "title": "Read the refund decision"
+    },
+    {
+      "id": "rules",
+      "group": "Operation",
+      "phase": "P01",
+      "route": "rules?op=refund",
+      "title": "See applicable rules"
+    },
+    {
+      "id": "code",
+      "group": "Operation",
+      "phase": "P01",
+      "route": "code?op=refund",
+      "title": "Trace implementation"
+    },
+    {
+      "id": "tests",
+      "group": "Operation",
+      "phase": "P04",
+      "route": "tests?op=refund",
+      "title": "Inspect test evidence"
+    },
+    {
+      "id": "notes",
+      "group": "Operation",
+      "phase": "P03",
+      "route": "notes?op=refund",
+      "title": "Find scoped work"
+    },
+    {
+      "id": "docs",
+      "group": "Operation",
+      "phase": "P05",
+      "route": "docs?op=refund",
+      "title": "Read related guides"
+    },
+    {
+      "id": "history",
+      "group": "Operation",
+      "phase": "P03",
+      "route": "history?op=refund",
+      "title": "Follow one operation over time"
+    },
+    {
+      "id": "impact",
+      "group": "Operation",
+      "phase": "P07",
+      "route": "overview?op=refund",
+      "title": "Compare a $750 threshold",
+      "actions": [
+        "View impact",
+        "$750.00"
+      ]
+    },
+    {
+      "id": "proposal",
+      "group": "Operation",
+      "phase": "P07",
+      "route": "overview?op=refund",
+      "title": "Draft an owner request",
+      "actions": [
+        "View impact",
+        "$750.00",
+        "Draft a proposal"
+      ]
+    },
+    {
+      "id": "blade",
+      "group": "Operation",
+      "phase": "P06",
+      "route": "app?op=refund&place=amount",
+      "title": "Inspect the amount field"
+    },
+    {
+      "id": "backend",
+      "group": "Operation",
+      "phase": "P06",
+      "route": "app?op=refund&side=backend&place=endpoint",
+      "title": "Inspect the API request"
+    },
+    {
+      "id": "call-path",
+      "group": "Operation",
+      "phase": "P06",
+      "route": "app?op=refund&place=submit",
+      "title": "Read the call sequence",
+      "actions": [
+        "Call path",
+        "Mermaid sequence"
+      ]
+    },
+    {
+      "id": "mobile-blade",
+      "group": "Operation",
+      "phase": "P06",
+      "route": "app?op=refund&place=submit",
+      "title": "Use the blade on a phone",
+      "actions": [
+        "Call path"
+      ],
+      "mobile": true
+    },
+    {
+      "id": "catalog",
+      "group": "Northstar",
+      "phase": "P02",
+      "route": "catalog",
+      "title": "Explore operations"
+    },
+    {
+      "id": "search",
+      "group": "Northstar",
+      "phase": "P02",
+      "route": "search?q=refnud",
+      "title": "Recover a misspelled query"
+    },
+    {
+      "id": "decisions",
+      "group": "Northstar",
+      "phase": "P03",
+      "route": "decisions",
+      "title": "Find constraints and decisions"
+    },
+    {
+      "id": "sources",
+      "group": "Northstar",
+      "phase": "P01",
+      "route": "sources",
+      "title": "Browse source references"
+    },
+    {
+      "id": "coverage",
+      "group": "Northstar",
+      "phase": "P04",
+      "route": "coverage",
+      "title": "Find missing assertions"
+    },
+    {
+      "id": "issues",
+      "group": "Northstar",
+      "phase": "P04",
+      "route": "issues",
+      "title": "Triage gaps and bugs"
+    },
+    {
+      "id": "work",
+      "group": "Northstar",
+      "phase": "P03",
+      "route": "work",
+      "title": "Manage tasks and notes"
+    },
+    {
+      "id": "documents",
+      "group": "Northstar",
+      "phase": "P05",
+      "route": "documents",
+      "title": "Browse documentation"
+    },
+    {
+      "id": "journal",
+      "group": "Northstar",
+      "phase": "P03",
+      "route": "journal",
+      "title": "Compare changes across records"
+    },
+    {
+      "id": "review",
+      "group": "Northstar",
+      "phase": "P07",
+      "route": "review",
+      "title": "Review exact wording"
+    },
+    {
+      "id": "memory",
+      "group": "Northstar",
+      "phase": "P08",
+      "route": "memory",
+      "title": "Inspect agent context"
+    },
+    {
+      "id": "index",
+      "group": "Northstar",
+      "phase": "P11",
+      "route": "index",
+      "title": "Check indexing progress"
+    },
+    {
+      "id": "settings",
+      "group": "Northstar",
+      "phase": "P11",
+      "route": "settings",
+      "title": "Review setup choices"
+    },
+    {
+      "id": "research",
+      "group": "Northstar",
+      "phase": "P12",
+      "route": "research",
+      "title": "Read design research"
+    },
+    {
+      "id": "fd",
+      "group": "FD Maintain",
+      "phase": "P02",
+      "route": "fd",
+      "title": "Navigate 300 features"
+    },
+    {
+      "id": "fdsearch",
+      "group": "FD Maintain",
+      "phase": "P02",
+      "route": "fdsearch?q=SV-011",
+      "title": "Resolve a rule ID"
+    },
+    {
+      "id": "shared",
+      "group": "FD Maintain",
+      "phase": "P02",
+      "route": "shared?part=part0",
+      "title": "Compare shared callers"
+    },
+    {
+      "id": "fdinbox",
+      "group": "FD Maintain",
+      "phase": "P07",
+      "route": "fdinbox",
+      "title": "Compare intent, code and proof"
+    },
+    {
+      "id": "fdindex",
+      "group": "FD Maintain",
+      "phase": "P11",
+      "route": "fdindex",
+      "title": "Inspect coverage by area"
+    },
+    {
+      "id": "fdrules",
+      "group": "FD Maintain",
+      "phase": "P03",
+      "route": "fdrules",
+      "title": "Browse 3,300 rules"
+    },
+    {
+      "id": "fdwork",
+      "group": "FD Maintain",
+      "phase": "P03",
+      "route": "fdwork",
+      "title": "Manage work across areas"
+    },
+    {
+      "id": "fdtests",
+      "group": "FD Maintain",
+      "phase": "P04",
+      "route": "fdtests",
+      "title": "Find test cases by status"
+    },
+    {
+      "id": "fddocs",
+      "group": "FD Maintain",
+      "phase": "P05",
+      "route": "fddocs",
+      "title": "Find guides by audience"
+    },
+    {
+      "id": "fdhistory",
+      "group": "FD Maintain",
+      "phase": "P03",
+      "route": "fdhistory",
+      "title": "Compare revisions"
+    },
+    {
+      "id": "mobile-fd",
+      "group": "FD Maintain",
+      "phase": "P02",
+      "route": "fd",
+      "title": "Browse features on a phone",
+      "mobile": true
+    },
+    {
+      "id": "owner",
+      "group": "Scheduling",
+      "phase": "P01",
+      "route": "feature?fid=F001",
+      "title": "Review the owner summary"
+    },
+    {
+      "id": "developer",
+      "group": "Scheduling",
+      "phase": "P01",
+      "route": "feature?fid=F001&persona=Developer",
+      "title": "Read the developer view"
+    },
+    {
+      "id": "qa",
+      "group": "Scheduling",
+      "phase": "P04",
+      "route": "feature?fid=F001&persona=QA+lead",
+      "title": "Plan QA checks"
+    },
+    {
+      "id": "stakeholder",
+      "group": "Scheduling",
+      "phase": "P05",
+      "route": "feature?fid=F001&persona=Stakeholder",
+      "title": "Read the stakeholder view"
+    },
+    {
+      "id": "agent",
+      "group": "Scheduling",
+      "phase": "P08",
+      "route": "feature?fid=F001&persona=AI+agent",
+      "title": "Check the focused agent brief"
+    },
+    {
+      "id": "investigation",
+      "group": "Scheduling",
+      "phase": "P07",
+      "route": "feature?fid=F001&view=trace",
+      "title": "Find the incorrect fallback"
+    },
+    {
+      "id": "counterexample",
+      "group": "Scheduling",
+      "phase": "P08",
+      "route": "feature?fid=F001&view=trace&option=2",
+      "title": "Test a shared change against billing"
+    },
+    {
+      "id": "feature-rules",
+      "group": "Scheduling",
+      "phase": "P03",
+      "route": "feature?fid=F001&view=rules",
+      "title": "Inspect governing decisions"
+    },
+    {
+      "id": "mermaid",
+      "group": "Scheduling",
+      "phase": "P01",
+      "route": "feature?fid=F001&view=implementation",
+      "title": "Follow the Mermaid call stack"
+    },
+    {
+      "id": "criteria",
+      "group": "Scheduling",
+      "phase": "P04",
+      "route": "feature?fid=F001&view=tests",
+      "title": "Read the failing scenario",
+      "actions": [
+        "@No site contact available"
+      ]
+    },
+    {
+      "id": "feature-work",
+      "group": "Scheduling",
+      "phase": "P03",
+      "route": "feature?fid=F001&view=work",
+      "title": "Plan immediate work"
+    },
+    {
+      "id": "enhancements",
+      "group": "Scheduling",
+      "phase": "P03",
+      "route": "feature?fid=F001&view=work&kind=Enhancement",
+      "title": "Review future enhancements"
+    },
+    {
+      "id": "agent-notes",
+      "group": "Scheduling",
+      "phase": "P03",
+      "route": "feature?fid=F001&view=work&kind=Agent+note",
+      "title": "Check note freshness"
+    },
+    {
+      "id": "feature-docs",
+      "group": "Scheduling",
+      "phase": "P05",
+      "route": "feature?fid=F001&view=docs",
+      "title": "Find feature guides"
+    },
+    {
+      "id": "guide",
+      "group": "Scheduling",
+      "phase": "P05",
+      "route": "feature?fid=F001&view=docs",
+      "title": "Read the discrepancy banner",
+      "actions": [
+        "@Scheduling a service visit"
+      ]
+    },
+    {
+      "id": "feature-history",
+      "group": "Scheduling",
+      "phase": "P03",
+      "route": "feature?fid=F001&view=history",
+      "title": "Audit the feature"
+    },
+    {
+      "id": "edit-rule",
+      "group": "Editors",
+      "phase": "P03",
+      "route": "feature?fid=F001&view=rules",
+      "title": "Edit a rule",
+      "actions": [
+        "@Missing contact",
+        "Edit"
+      ]
+    },
+    {
+      "id": "edit-decision",
+      "group": "Editors",
+      "phase": "P03",
+      "route": "feature?fid=F001&view=rules&kind=Decision",
+      "title": "Edit a decision",
+      "actions": [
+        "@#first",
+        "Edit"
+      ]
+    },
+    {
+      "id": "edit-todo",
+      "group": "Editors",
+      "phase": "P03",
+      "route": "feature?fid=F001&view=work",
+      "title": "Write a to-do",
+      "actions": [
+        "New to-do"
+      ]
+    },
+    {
+      "id": "edit-enhancement",
+      "group": "Editors",
+      "phase": "P03",
+      "route": "feature?fid=F001&view=work&kind=Enhancement",
+      "title": "Edit an enhancement",
+      "actions": [
+        "@#first",
+        "Edit"
+      ]
+    },
+    {
+      "id": "edit-note",
+      "group": "Editors",
+      "phase": "P03",
+      "route": "feature?fid=F001&view=work&kind=Agent+note",
+      "title": "Write an agent note",
+      "actions": [
+        "New agent note"
+      ]
+    },
+    {
+      "id": "edit-test",
+      "group": "Editors",
+      "phase": "P04",
+      "route": "feature?fid=F001&view=tests",
+      "title": "Edit Given, When and Then",
+      "actions": [
+        "@Save and notify the assigned site",
+        "Edit"
+      ]
+    },
+    {
+      "id": "edit-doc",
+      "group": "Editors",
+      "phase": "P05",
+      "route": "feature?fid=F001&view=docs",
+      "title": "Compose a guide with live references",
+      "actions": [
+        "@Scheduling a service visit",
+        "Edit"
+      ]
+    },
+    {
+      "id": "preview-doc",
+      "group": "Editors",
+      "phase": "P05",
+      "route": "feature?fid=F001&view=docs",
+      "title": "Preview a diagram block",
+      "actions": [
+        "@Scheduling a service visit",
+        "Edit",
+        "Diagram",
+        "Preview"
+      ]
+    },
+    {
+      "id": "new-visit",
+      "group": "FD Maintain",
+      "phase": "P06",
+      "route": "visit?try=yes",
+      "title": "Reproduce a missing contact"
+    },
+    {
+      "id": "mobile-visit",
+      "group": "FD Maintain",
+      "phase": "P06",
+      "route": "visit",
+      "title": "Report from a phone",
+      "mobile": true
+    }
+  ],
+  "sourceSHA256": {
+    "main.jsx": "ddd2f76854bb062666de45b5567d0cb1d0d3a0bb2cbf000d321d6f646e4fdc16",
+    "art.jsx": "46562414f848e8c558e526812be69c187c25e254963b8748fca322f4c13750c8",
+    "studio.jsx": "e86d24642ab78d0083bccfb27ed524d76da846c00b83c6d5dc3b2110559c4cfc",
+    "workflow.jsx": "4e7abe7d609f009e56c5df0b2d119a6bc2c1606147d4c9aba3682db74d1b96d1",
+    "diagrams.jsx": "b40c5ede455730ef61a7c7c3228484b8b8d5c74abe6eca4e24f4d67fd8417650",
+    "atlas.css": "e27ade9bfe7b469af500bda3e75308e01f2fb5d594e2c6f2ed1d297046488b73",
+    "studio.css": "64a1e1d635f9c85af0e2355df21339b51e7308c72fc5524c9f8b97f0698e3238",
+    "workflow.css": "84e0d3ee1542a59b0e6e6e8986addb9896ff6e8d5e3258ecfef932961ed1a080",
+    "data.mjs": "d24a8e9d87a454c384143a5052b62dfce1b300146c4e6e3438f1d7946526177d",
+    "model.mjs": "4bd3a631c7e32a8ebd8930ac82b51ef0503ae8f4a77ea55b14f91eae90a167cd",
+    "cycle.mjs": "26b2b5fb84e8397b71c1de4c221a919bf830db0106f40afe19c17e96bc21bc28",
+    "build.mjs": "d1c13baba8693b22a29f9e9d6c4e7765a5929aedbd28c539b90aa9f9099fbdd9",
+    "workspace.json": "0cda572c259a93cb0bcac82ad3e284d193d44bda7f91f33cc574d371466ccb36",
+    "library.json": "5fb0eff813eb89bab44632da40127186350e2aa38944c2ddcffe5cebfcd89d62",
+    "scale.json": "b038122fbe3ddaa7bb790503670d372eb7c54cef57aac5c107108c5c89afe5c4",
+    "research.json": "d201b8944a1d92e68db4d223d13875ace329acdff53cedff929dfbc4f01affaf",
+    "workflow.json": "009328e6ad2b3b2a17145af764b8981e3ff389c60764a8351b4e0501d570ae69",
+    "tour.html": "272e18ead3f861a19bd0f1986e17620f91a7c36cf71d29fecc8a4a7f60e2b07c",
+    "tour.mjs": "4cde426960cc6ff35344e8f218912ddbba3267d0389c53869a51175e589ce60a",
+    "tour.json": "47dd956116aed7468eb6c2c2fc03ed1cf3064fb1ca1ac44936b09fadbd12d8b2",
+    "screens.json": "a06e642d424a9b1626aa50423032e582d8a6a9b84f2d18cc8a1a16fd893f0469",
+    "gallery.template": "f77503a4de0ccb43952504b4a993d964dd020d6ab54895c5e47aa99c88ed8429",
+    "archive.mjs": "50722f5432bb1fb72d2eae42fe339cc9a18ef1ae1a24f46b555f02af3dfe3058",
+    "capture.mjs": "28f29341b3c5bccfbb2b9b473d8b6bf1859f1dfb0105bdb592e3871480eeda1e",
+    "workflow-smoke.mjs": "4477eed3f442be3e354f8bb158508c09d55b2c942ceb45a16bdd00c4b062273f"
+  },
+  "sha256": {
+    "index.html": "b0f2cd38bea3f27f80120f085c2e9234d8c8e34d674cfeffccdfa185a5f88877",
+    "Contexture.html": "615517d498d867710bd8a9d841fe3dced010dc5e71687f3a831c986cc9a9e21d",
+    "FD-Maintain.html": "e099b3676561bf23d5db18ad78cc30ea4648bddcdfa8129f4e5a667666a888c1",
+    "FD-Maintain-tour.html": "454771e9856e3fc8b03aec83b538c6fba90f709dfb3f50830a9655e3df83c608",
+    "Design-review.html": "d2a6f92f3407027e0c7ee3c275ed3955602800d9075b3eab8d224bc8a31f23ce",
+    "FD-218.json": "48d8b2544e0950e08dd78cd9cffb42c588f9b62db569d142bf7c4ccc503a6425",
+    "records.json": "594fc24032156c25bb229d73ff8da726b182ff5766b55e1becf5615c08dc8237",
+    "screens/01-visit.png": "e6db9754e8182ec60f7afdb08b75fedd893c2a04529de7baf914c6631dba15f8",
+    "screens/02-trace.png": "2e4323f5e5dd206eb41be4826d0edb400242ffeebfa82034a78e7099b7de89ad",
+    "screens/03-owner.png": "baa076fe8c2f9d48b8388c3b8dc2310177afa8ff3dd44cd5410fb2bac60ab17f",
+    "screens/04-brief.png": "8a6d71a4dfd906c3d42bd7dcfa0226362cf58a2131dfc51fe65d491a9f9b6bbb",
+    "screens/05-patch.png": "f146dc44f2a7d2a3b5dbf31567719913df8269102295afb0018c2333373585ad",
+    "screens/06-blocked.png": "46684d253c1e13620c321204eb8b3b63a74ab06cb432b2d3cefc1fce3ea3787d",
+    "screens/07-replay.png": "532c3c30e2b56d9cde498abe4088885672525a35823fc22f9fadf327a89c5b73",
+    "screens/08-expired.png": "16e72212d3f0c0d5795aec64deb90c65d3951118861710849dcea07385f32e4f",
+    "screens/09-approvals.png": "282e9ac55fcd38bdb55ffbed83ca48720775a45ec009f46aafef8cb8c61d6723",
+    "screens/10-release.png": "59c391c33d805b2b815fb4bc29552eede68da0526adb9ba8f7293bf0f2a17d96",
+    "screens/11-context.png": "a4fa6d91be313a7d30eda389ea5c4b16f1e99a8aae8aee0cca1913b2fb2a2232",
+    "screens/12-verified.png": "efbe277beb3fcd26f78229bfc255c7c2bf20ce657c66af763068e5077c02f9f0",
+    "screens/13-support.png": "6be3ec6fb2063090cd0f1dd76302dca1d57576ae3296ea7787ec44f555297ff7",
+    "screens/overview.png": "c71363d24d95b9c9eb475f7fcf0a11e6f265b766a88dd223d0e7356f8d0e57cd",
+    "screens/rules.png": "acddc5ba7eb3463ee26179265a4d6f8c3f09962e5cef593b2ccb545fc92a4f67",
+    "screens/code.png": "63d1ffb32f48b59ef869d50eaeb55d1c2febb672700594de694721462fa1cd4b",
+    "screens/tests.png": "65fac374c2d652f758a7fc14908ca04a2a1e53a34b93f1d714d5bdabfb57e052",
+    "screens/notes.png": "a70e94f39a4a9ae0b421d888c983c1da99d243f03321f92e22289aa68c77fd44",
+    "screens/docs.png": "a1f45a13a0676912640a0e78350cc96e9c871088a9512715e3ca3f4f09392d76",
+    "screens/history.png": "3da2492e0471a4af4f858de1acf01149edcc68d9e2e88df479092d2df4191a7c",
+    "screens/impact.png": "a66293243ae8cfdaef7bc57b3afa3cb4742dfa06bbde913abea16e3216541160",
+    "screens/proposal.png": "07757512b07fedc14862509db489840940743cb75b66056817409df5cb81e186",
+    "screens/blade.png": "ba598d1afb7840fd23abaf93fb279f80bd2898a593aae1e34c95ac4bbc3f29a3",
+    "screens/backend.png": "a5e0c73e3b2127c4b6df8a741265bc51c0b3a566eb717e3a019b513c41f2e3ef",
+    "screens/call-path.png": "44c155cce34f7ac608b38ef33e88b77cc311bc56fc23bd9cf5510093d9019635",
+    "screens/mobile-blade.png": "937d2b690d200a4c892e68cdb7ee17f0710c934f97fe0c26edefc23cb6df9cb0",
+    "screens/catalog.png": "5d8422d00d88c24717320e9c7f3a7147f69dca450bb50cd515abe62f78b39b41",
+    "screens/search.png": "1d81ada022b948b0978f9a16908ded3255ba374903de1b0dac33ea29c8708a1c",
+    "screens/decisions.png": "2f80ee8b663a85eff6951e51bb2a1417b63e57de0e6c773eb571685fdcb65e15",
+    "screens/sources.png": "2a911cd0963dc329f9086a5476a826776ad695e095db12c227bb16f2eb5c622f",
+    "screens/coverage.png": "b927e1b1d005ab8262caac20ff891af50c04095ca814a6e28852b04ab5c5d59f",
+    "screens/issues.png": "9d185571413f1e7e93f9cf26a562be688b3de33a89ee7a6356b96764cc65949e",
+    "screens/work.png": "73032af3def3bdd7c19a6f786438d1dd10e2e69e98c3c687e7ff34b214c9d265",
+    "screens/documents.png": "6aac9765e2c611c381d14915806d0116eec43324c5e66f9b35a2a4c3dd0c403d",
+    "screens/journal.png": "4a45a35e23910af0b1c4f376ad13c7a826c5686a9775a3bb8e662e9e8221a6f4",
+    "screens/review.png": "3aef57383ee28e0a505ea6782ec4192561a67fad749b744c32c22c13569007da",
+    "screens/memory.png": "49626216064fdb4647c21e353add9ed6ee152f0a5826f9af255fff59851c482e",
+    "screens/index.png": "b8180707ea8e44a09e9dc3cb3d02134ccf85d64c26362a13727a609a9e08f1ff",
+    "screens/settings.png": "ca170486945d2ed325180450e363b2c9563dfcf1b75f76cc1ad56158a7c65b2d",
+    "screens/research.png": "d9366dbbb744da58b369f25c220cb2a855d16125ffa449841fc9b0a37f4161ba",
+    "screens/fd.png": "5b38c3bb5009beacde7da3a36c29ef3f208766d2171eb5fbef27a8e22ee0caca",
+    "screens/fdsearch.png": "b979a2d02c9fcc115cecb81d1aff3bb2b60879955ed8c5ec251cfcb0050ed16c",
+    "screens/shared.png": "f562e60e809e2708b9e02a6711e6098655f267bd9c0c4cc4b6ab8b9ddcc574da",
+    "screens/fdinbox.png": "beebc60627ee764b4a1aa175312d4685f6c3a433cd6e64d1d0fef22032a36580",
+    "screens/fdindex.png": "4891c0ed6f03b91759a239d6b31da993fdb58791f09e7d86b93cbee619daafd3",
+    "screens/fdrules.png": "e0b991dbc91ad5b51bf97755a8c4c4405eb4c10136da3ec86599c63900792a4a",
+    "screens/fdwork.png": "680d7b3beefb9ab48cec23640f3518e02a4a73b342afa96e0653b340ae78a7e7",
+    "screens/fdtests.png": "c2c185c656094886fd892a2d4814852c2bb14784e411177b3c835e4c8a9cea98",
+    "screens/fddocs.png": "4355685a0d1c5fee923a10216d99fe4bfcf26320ceda66a1df3c87c45fd82a5e",
+    "screens/fdhistory.png": "f94f6da787a6c912289ac614f15d0bf4d684f3e9b9d057240a61068978511ddf",
+    "screens/mobile-fd.png": "53cc7918beb96edf77a6d06c9654452812a9a941fa55ead37ca7dd5c4d547aee",
+    "screens/owner.png": "d3d54ea1f4ce4d67c9f597f11692cc7156c9f28ee6bc038d713041b6828d1d7a",
+    "screens/developer.png": "18df86ef449452b47d38ba1b523e3b726b3606065c526cf5314257fcfeadba32",
+    "screens/qa.png": "9ca104ed7997808d11560e010a899fd084c1faca73f7ae8e0a95f368e60699ed",
+    "screens/stakeholder.png": "bdce51c3eec9ebbb5d8b5157f7c2fb6eef02a61e10e0dcc82458888a4d292ff9",
+    "screens/agent.png": "5ee467aa93837ffc049ca051d65b48a47d1a1594b542f2ef186e50c99a83f102",
+    "screens/investigation.png": "d59da52224f97f530f4b93767e3fe3a3f77c8a4e0ec657d23b308f0a61f7ee15",
+    "screens/counterexample.png": "ee4e7d24b0b082c4bb68ad51411fd321e3f6ffe2210c391970c0b62a62a8876f",
+    "screens/feature-rules.png": "0bebbd7e59b7804da134229405051eb590f40522a240bfcee2490de7218fde38",
+    "screens/mermaid.png": "053abe14d2d12043ab06449736d6b1bb206b45106439411aa7fb126136cf99eb",
+    "screens/criteria.png": "df974beb87395be1e135fb0d2c48ac5e173de1c13da6cf3f4b1fe1f721e7d578",
+    "screens/feature-work.png": "34c3a800b84fc37a7cad555a403e50a1c2ef9d75c2a3be58188570a789ba56c3",
+    "screens/enhancements.png": "692e9f7176d8d33aac2c1e8a397526455d4694fed76a6446cacf6a95d73a9ab8",
+    "screens/agent-notes.png": "9550e95ecc2fc6dc44797e3c75cd1bc4e0a37156a3df3d4d2af85d4d9d1e6d3b",
+    "screens/feature-docs.png": "bd8f3c526eb8d91d4a7191d5c56b07750ef0cc987c735608384a148d46acbeaa",
+    "screens/guide.png": "1ba5e5d22007d9368c9fca21238717caaa014ab0c1335eed6ffbd3a2ad16877c",
+    "screens/feature-history.png": "aa3f166359531963acfa56df21edc410861cfef5b2aa7924b9335d666f7763c3",
+    "screens/edit-rule.png": "17823e8c8b45910eeb070472d2ce3e08374d5b8a51392e49614068bfeb36c323",
+    "screens/edit-decision.png": "16ac5dcfdd19a13f5be4e644b609f93766dc01f0abba4d1a4d46befd8aab35ab",
+    "screens/edit-todo.png": "d4dcca1960241dd699c543c526c638782e91f280c42e35179c6ee5605985100f",
+    "screens/edit-enhancement.png": "d756ef26a702373c6dac954425f11ae6a0fae96dfbc5dc9dfea1d99b17b7349b",
+    "screens/edit-note.png": "06f608c5208ee8dfa079bffb17dbd4129ff87e1761c8dd81d66e5a87fa7b92e0",
+    "screens/edit-test.png": "48701f941139039aa0aae0c15e5b268e4b2eaf8340da494b93cb47d049603cf0",
+    "screens/edit-doc.png": "183b2abaa89cb0aab9ad685d188bd993bc024a4ca7c5f6894fdc6ab3812582b3",
+    "screens/preview-doc.png": "4bc5cffdff66ef9f0cf8104652244255fc6da509eb066257bf90ad716ff0692a",
+    "screens/new-visit.png": "51dd2d7e3ee82a588b2eb10396a38d2d71013ee55808ebddc84765627a352f34",
+    "screens/mobile-visit.png": "a019b710f82e50dd272968b63b5530b7c8c473bb3c7bf98d21aabf315ef0b589"
+  }
+}

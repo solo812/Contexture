@@ -1,0 +1,761 @@
+{
+  "name": "FD Maintain",
+  "revision": "fa316de",
+  "areas": [
+    {
+      "name": "Service scheduling",
+      "icon": "CalendarDays",
+      "team": "Dispatch",
+      "role": "Dispatcher",
+      "features": [
+        "Schedule a service visit",
+        "Reschedule a visit",
+        "Cancel a service visit",
+        "Assign a technician",
+        "Plan a route",
+        "Reserve a time slot",
+        "Manage recurring visits",
+        "Set travel time",
+        "Send visit confirmations",
+        "Review scheduling conflicts",
+        "Set a preferred service date",
+        "Manage dispatch zones",
+        "Transfer a visit to another crew",
+        "Split a multi-day visit",
+        "Create an on-call rotation",
+        "Block time off",
+        "Review overdue service",
+        "Move an entire route",
+        "Track unassigned visits",
+        "Publish the weekly schedule"
+      ]
+    },
+    {
+      "name": "Customers",
+      "icon": "Users",
+      "team": "Customer success",
+      "role": "Office administrator",
+      "features": [
+        "Create a customer",
+        "Merge customer accounts",
+        "Manage service locations",
+        "Map equipment locations",
+        "Update a billing contact",
+        "Review service history",
+        "Set customer preferences",
+        "Share a site summary",
+        "Add an account contact",
+        "Assign a territory",
+        "Manage account alerts",
+        "Import a customer list",
+        "Deactivate a location",
+        "Transfer account ownership",
+        "Manage contact permissions",
+        "Search for a customer",
+        "Review open service requests",
+        "Collect a signature",
+        "Schedule a follow-up",
+        "Send an account statement"
+      ]
+    },
+    {
+      "name": "Equipment",
+      "icon": "Package",
+      "team": "Asset operations",
+      "role": "Equipment coordinator",
+      "features": [
+        "Register equipment",
+        "Scan a serial number",
+        "Import equipment records",
+        "Transfer equipment",
+        "Assign a service cycle",
+        "Record an inspection",
+        "Track service status",
+        "Print a barcode label",
+        "Review part history",
+        "Identify duplicate records",
+        "Retire equipment",
+        "Manage equipment categories",
+        "Update storage locations",
+        "View upcoming maintenance",
+        "Record a loan",
+        "Return loaned equipment",
+        "Review equipment notes",
+        "Update equipment ownership",
+        "Attach equipment photos",
+        "Export an asset list"
+      ]
+    },
+    {
+      "name": "Technician app",
+      "icon": "Smartphone",
+      "team": "Field services",
+      "role": "Service technician",
+      "features": [
+        "Prepare a job package",
+        "Start a service visit",
+        "Sync offline work",
+        "Recover an interrupted job",
+        "Complete a field inspection",
+        "Record service expenses",
+        "Update technician availability",
+        "Add service photos",
+        "View today’s route",
+        "Record travel time",
+        "Print service records",
+        "Review offline conflicts",
+        "Save a draft report",
+        "Collect customer sign-off",
+        "Read site instructions",
+        "Request office support",
+        "Complete a service visit",
+        "Reopen a draft visit",
+        "Share a completion summary",
+        "Clear synced work"
+      ]
+    },
+    {
+      "name": "Air test imports",
+      "icon": "FlaskConical",
+      "team": "Lab operations",
+      "role": "Lab coordinator",
+      "features": [
+        "Review an import",
+        "Prepare worksheets",
+        "Upload a lab report",
+        "Validate sample identifiers",
+        "Resolve an unmatched location",
+        "Map import columns",
+        "Review duplicate samples",
+        "Queue a batch import",
+        "Review failed imports",
+        "Preview report attachments",
+        "Retry a failed import",
+        "Record a lab partner",
+        "Match a service visit",
+        "Route exceptions to staff",
+        "Verify submission dates",
+        "Archive a lab report",
+        "Cancel a queued import",
+        "Reconcile sample counts",
+        "View batch history",
+        "Send results for review"
+      ]
+    },
+    {
+      "name": "Service delivery",
+      "icon": "ClipboardCheck",
+      "team": "Field services",
+      "role": "Service manager",
+      "features": [
+        "Create a work order",
+        "Prioritize open work",
+        "Approve a completed visit",
+        "Review the work queue",
+        "Track missing paperwork",
+        "Assign a supervisor",
+        "Review job readiness",
+        "Record a repair request",
+        "Collect visit details",
+        "Reassign a work order",
+        "Publish service reports",
+        "Check service eligibility",
+        "Set service frequencies",
+        "Manage service bundles",
+        "Archive a work order",
+        "Record follow-up work",
+        "Review completion notes",
+        "Create a service estimate",
+        "Update job instructions",
+        "Change a service category"
+      ]
+    },
+    {
+      "name": "Forms & surveys",
+      "icon": "ListChecks",
+      "team": "Product experience",
+      "role": "Form designer",
+      "features": [
+        "Build a service form",
+        "Share a site survey",
+        "Configure required fields",
+        "Preview a form",
+        "Create a form version",
+        "Retire a form version",
+        "Attach a survey to a job",
+        "Set field conditions",
+        "Collect a site response",
+        "Review form submissions",
+        "Export survey responses",
+        "Copy a form template",
+        "Add an expense field",
+        "Configure photo uploads",
+        "Translate a label",
+        "Record site access notes",
+        "Validate a field value",
+        "Review signature fields",
+        "Promote a draft form",
+        "Set a default form"
+      ]
+    },
+    {
+      "name": "Billing & pricing",
+      "icon": "ReceiptText",
+      "team": "Finance",
+      "role": "Billing specialist",
+      "features": [
+        "Prepare an invoice",
+        "Approve an estimate",
+        "Update a price list",
+        "Send a payment receipt",
+        "Record an adjustment",
+        "Apply a service discount",
+        "Add a travel fee",
+        "Review unpaid balances",
+        "Record a payment",
+        "Match invoice lines",
+        "Create a credit memo",
+        "Export billing records",
+        "Configure a payment term",
+        "Resend an invoice",
+        "Manage tax categories",
+        "Update account billing",
+        "Review a disputed charge",
+        "Schedule a billing reminder",
+        "Finalize a service quote",
+        "Reconcile monthly totals"
+      ]
+    },
+    {
+      "name": "Reports",
+      "icon": "ChartColumn",
+      "team": "Analytics",
+      "role": "Service manager",
+      "features": [
+        "Build a service report",
+        "Schedule a summary",
+        "Download a visit PDF",
+        "Review monthly revenue",
+        "Track service volume",
+        "Review staff utilization",
+        "Export service history",
+        "View outstanding work",
+        "Compare service territories",
+        "Summarize customer visits",
+        "Review report delivery",
+        "Manage saved views",
+        "Share a filtered report",
+        "Track completion rates",
+        "Review expense totals",
+        "Export a schedule",
+        "Format a PDF template",
+        "Validate report totals",
+        "Archive scheduled reports",
+        "Filter by equipment type"
+      ]
+    },
+    {
+      "name": "Shared files",
+      "icon": "FolderOpen",
+      "team": "Platform",
+      "role": "Office administrator",
+      "features": [
+        "Upload an attachment",
+        "Share a folder",
+        "Revoke a link",
+        "Preview a document",
+        "Move a file",
+        "Rename a folder",
+        "Restore a file version",
+        "Review storage use",
+        "Set a link expiration",
+        "Archive shared files",
+        "Download an attachment",
+        "Assign folder access",
+        "Recover deleted files",
+        "Copy a shared link",
+        "Review external access",
+        "Request an upload",
+        "Replace an attachment",
+        "Tag customer files",
+        "Pin a folder",
+        "Audit file activity"
+      ]
+    },
+    {
+      "name": "Notifications",
+      "icon": "Bell",
+      "team": "Communications",
+      "role": "Office administrator",
+      "features": [
+        "Compose a reminder",
+        "Preview an email",
+        "Retry bounced mail",
+        "Manage recipient preferences",
+        "Review scheduled mail",
+        "Configure delivery windows",
+        "Change a notification template",
+        "Translate a message",
+        "Pause account notifications",
+        "Queue a service alert",
+        "Review delivery history",
+        "Cancel an unsent message",
+        "Resend a confirmation",
+        "Track opt-outs",
+        "Update sender details",
+        "Set an escalation delay",
+        "Test a template",
+        "Review undelivered mail",
+        "Route incoming replies",
+        "Review quiet hours"
+      ]
+    },
+    {
+      "name": "Identity & access",
+      "icon": "KeyRound",
+      "team": "Platform",
+      "role": "Administrator",
+      "features": [
+        "Invite a team member",
+        "Review a role",
+        "Disable a user",
+        "Assign a service territory",
+        "Review account access",
+        "Expire a session",
+        "Switch organizations",
+        "Reset a forgotten password",
+        "View sign-in activity",
+        "Restore a user",
+        "Assign a temporary role",
+        "Review pending invitations",
+        "Link a staff profile",
+        "Grant report access",
+        "Manage tenant access",
+        "Transfer team ownership",
+        "Create a staff group",
+        "Review audit events",
+        "Update a profile",
+        "Review an access request"
+      ]
+    },
+    {
+      "name": "Product catalog",
+      "icon": "BookOpen",
+      "team": "Merchandising",
+      "role": "Catalog manager",
+      "features": [
+        "Publish a catalog",
+        "Add a product",
+        "Review product images",
+        "Set a service category",
+        "Import supplier data",
+        "Update a description",
+        "Retire a product",
+        "Track product versions",
+        "Preview a listing",
+        "Organize product groups",
+        "Review price changes",
+        "Share a catalog",
+        "Manage product options",
+        "Configure a bundle",
+        "Review a publication",
+        "Update SKU mappings",
+        "Link supporting documents",
+        "Request supplier details",
+        "Resolve a duplicate SKU",
+        "Approve a listing"
+      ]
+    },
+    {
+      "name": "Training",
+      "icon": "GraduationCap",
+      "team": "Enablement",
+      "role": "Training manager",
+      "features": [
+        "Create a training plan",
+        "Assign a course",
+        "Track attendance",
+        "Publish a lesson",
+        "Review quiz scores",
+        "Schedule a workshop",
+        "Send a course reminder",
+        "Issue a certificate",
+        "Record a credential",
+        "Update learning materials",
+        "Invite a trainer",
+        "Record a course exemption",
+        "Review expiring credentials",
+        "Create a quiz",
+        "Preview a training video",
+        "Approve course completion",
+        "Manage attendee groups",
+        "Review a learning path",
+        "Archive a workshop",
+        "Export training history"
+      ]
+    },
+    {
+      "name": "Integrations",
+      "icon": "Cable",
+      "team": "Platform",
+      "role": "Integration administrator",
+      "features": [
+        "Connect a data source",
+        "Review sync status",
+        "Schedule an export",
+        "Import a contact list",
+        "Resolve mapping conflicts",
+        "Review an outbound event",
+        "Retry a delivery",
+        "Pause a connector",
+        "Inspect sync history",
+        "Test a connection",
+        "Rotate a connection key",
+        "Review permission scopes",
+        "Match external identifiers",
+        "Retry a failed batch",
+        "Create a data mapping",
+        "Export failed records",
+        "Validate a payload",
+        "Review sync alerts",
+        "Restore a connector",
+        "Retire a connection"
+      ]
+    }
+  ],
+  "rules": [
+    [
+      "Access",
+      "Only a {role} assigned to the current organization can {action}.",
+      "Keep work inside the assigned organization."
+    ],
+    [
+      "Required details",
+      "Before users can {action}, show which required fields are missing and leave their entries intact.",
+      "Prevent incomplete submissions without losing work."
+    ],
+    [
+      "Duplicate requests",
+      "When two requests to {action} have the same request ID, apply the first request once and return its result to both callers.",
+      "A network retry should not create a second change."
+    ],
+    [
+      "Change history",
+      "When users {action}, record the actor, timestamp and changed values in the {area} history.",
+      "Allow the team to reconstruct what changed."
+    ],
+    [
+      "Concurrent edits",
+      "If another user has updated the record, show both versions before allowing anyone to {action}.",
+      "Protect changes made from another session."
+    ],
+    [
+      "Cancellation",
+      "If a user cancels the request to {action} before confirmation, keep the original record unchanged.",
+      "A canceled action must be safe to repeat."
+    ],
+    [
+      "Shared record",
+      "Show the same result in every {area} view after users {action}.",
+      "People working across screens need consistent results."
+    ],
+    [
+      "Recovery",
+      "After a failed attempt to {action}, keep the submitted details and offer a retry.",
+      "Preserve the user's work during interruptions."
+    ],
+    [
+      "Visibility",
+      "When users {action}, show the result only to people with access to this {area} record.",
+      "Keep related records within the same audience."
+    ],
+    [
+      "User feedback",
+      "After staff {action}, display the result and link to the affected record.",
+      "Make success distinguishable from a queued attempt."
+    ],
+    [
+      "Follow-up",
+      "If a request to {action} stays pending for one business day, notify the {team} team.",
+      "Make stuck work visible to a person who can resolve it."
+    ],
+    [
+      "Corrections",
+      "When staff need to correct the result after they {action}, retain the original in the {area} history.",
+      "Support can verify the original outcome during a review."
+    ],
+    [
+      "Delegation",
+      "When acting for another team member, a {role} must identify the person they represent before they {action}.",
+      "Make delegated changes traceable."
+    ]
+  ],
+  "shared": [
+    [
+      "NotificationPolicy",
+      "Shared service",
+      "Decides whether each recipient can receive a message.",
+      "Core/Notifications/NotificationPolicy.cs",
+      "return optedIn && !muted && !alreadySent;"
+    ],
+    [
+      "VisitEditor",
+      "Shared component",
+      "Validates the time, location and assigned technician.",
+      "Portal/Visits/VisitEditor.tsx",
+      "return validateWindow(start, end, technician);"
+    ],
+    [
+      "TenantScope",
+      "Shared service",
+      "Keeps each query inside the selected organization.",
+      "Core/Access/TenantScope.cs",
+      "return query.Where(x => x.TenantId == current.Id);"
+    ],
+    [
+      "OutboxDispatcher",
+      "Background job",
+      "Dispatches committed events and retries delivery.",
+      "Jobs/OutboxDispatcher.cs",
+      "await queue.SendOnce(item.EventId, item.Payload);"
+    ],
+    [
+      "ActivityTimeline",
+      "Shared component",
+      "Lists who changed a record and when.",
+      "Portal/Shared/ActivityTimeline.tsx",
+      "return changes.map(change => render(change));"
+    ],
+    [
+      "OfflineQueue",
+      "Shared service",
+      "Replays locally saved changes once a connection returns.",
+      "Field/Sync/OfflineQueue.ts",
+      "await replayOnce(pending.requestId);"
+    ],
+    [
+      "ReportBuilder",
+      "Shared service",
+      "Renders a document from a saved snapshot.",
+      "Core/Reports/ReportBuilder.cs",
+      "return Render(snapshot, template);"
+    ]
+  ],
+  "examples": {
+    "1": {
+      "summary": "Dispatchers reserve a technician’s time and send a confirmation to the site contact when requested.",
+      "control": "Save visit",
+      "policy": "Check availability",
+      "event": "VisitScheduled",
+      "job": "Send confirmation",
+      "rules": [
+        [
+          "Who can schedule",
+          "Dispatchers can schedule visits only for customers in their own organization.",
+          "Keep each service team within its assigned accounts."
+        ],
+        [
+          "Visit window",
+          "The end time must be later than the start time in the service location’s time zone.",
+          "Avoid invalid routes when dispatch and the customer are in different time zones."
+        ],
+        [
+          "Prevent duplicate visits",
+          "A retry with the same request ID must return the original visit.",
+          "A slow connection can lead a dispatcher to press Save twice."
+        ],
+        [
+          "Visit audit",
+          "Record the dispatcher and the original time slot when a visit is scheduled.",
+          "Support staff need to reconstruct later changes."
+        ],
+        [
+          "Prevent double booking",
+          "If the assigned technician already has a visit at that time, show the conflict and offer the next available slot.",
+          "Avoid sending a technician to two sites at once."
+        ],
+        [
+          "Discard a draft",
+          "Closing a draft without saving leaves the schedule unchanged.",
+          "A draft must not reserve a slot."
+        ],
+        [
+          "Confirmation recipients",
+          "When confirmation is enabled, send one message to the primary site contact after the visit is saved.",
+          "The billing contact may work at another site."
+        ],
+        [
+          "Retry a confirmation",
+          "A failed confirmation can retry without creating another visit or sending a second email.",
+          "Keep delivery failures separate from scheduling."
+        ],
+        [
+          "Private visit notes",
+          "Only assigned staff can read internal visit notes.",
+          "Keep operational notes out of customer correspondence."
+        ],
+        [
+          "Delivery status",
+          "Show “Scheduled” when the visit is saved and “Sent” only after the email provider accepts the message.",
+          "Scheduling and email delivery can succeed independently."
+        ],
+        [
+          "Missing contact",
+          "If no primary site contact exists, save the visit and flag it for follow-up without emailing the billing contact.",
+          "An absent recipient must not block dispatch or silently redirect the message."
+        ]
+      ]
+    },
+    "2": {
+      "summary": "Move an existing visit while preserving the original visit ID, service history and assigned crew.",
+      "control": "Save new time",
+      "policy": "Validate change",
+      "event": "VisitMoved",
+      "job": "Send updated time",
+      "rule": "A reschedule sends the new time and previous time to the primary site contact only when the dispatcher selects Notify contact.",
+      "assertion": "expect(mail.body).toContain(previousTime)"
+    },
+    "3": {
+      "summary": "Cancel a scheduled visit, release the technician’s slot and stop any pending reminders.",
+      "control": "Cancel visit",
+      "policy": "Check visit state",
+      "event": "VisitCanceled",
+      "job": "Stop reminders",
+      "rule": "A canceled visit must suppress pending reminders, including messages already waiting for delivery.",
+      "assertion": "expect(pendingReminders).toHaveLength(0)"
+    },
+    "63": {
+      "summary": "Upload saved field edits after reconnecting. Conflicts stay visible for manual review.",
+      "control": "Sync now",
+      "policy": "Compare versions",
+      "event": "WorkSynced",
+      "job": "Reconcile edits",
+      "rule": "A queued field edit must never replace a newer office edit without a technician’s confirmation.",
+      "assertion": "expect(change.requiresConfirmation).toBe(true)"
+    },
+    "144": {
+      "summary": "Send a payment receipt to the verified billing contact for the account that paid the invoice.",
+      "control": "Send receipt",
+      "policy": "Check invoice payment",
+      "event": "ReceiptRequested",
+      "job": "Deliver receipt",
+      "rule": "A payment receipt must go to the verified billing contact. Never substitute the service location contact.",
+      "assertion": "expect(delivery.to).toEqual(invoice.verifiedBillingContact)"
+    }
+  },
+  "history": [
+    {
+      "id": "TODO-003",
+      "at": "Dec 12, 2026, 9:31 AM CT",
+      "actor": "Lena Ortiz",
+      "reason": "The save succeeded but the worker selected the billing address. Fix the recipient lookup before the next release.",
+      "before": {
+        "status": "Open",
+        "branch": "",
+        "answer": ""
+      }
+    },
+    {
+      "id": "DOC-004",
+      "at": "Dec 11, 2026, 4:15 PM CT",
+      "actor": "Ava Morgan",
+      "reason": "Share the dispatch instructions and link the acceptance case so readers can see the rollout risk.",
+      "before": {
+        "status": "Review"
+      }
+    },
+    {
+      "id": "SV-011",
+      "at": "Dec 9, 2026, 2:16 PM CT",
+      "actor": "Ava Morgan",
+      "reason": "Dispatch must be able to book a visit even when the customer has not named a contact. A billing address does not grant permission to receive site details.",
+      "before": {
+        "body": "Require a primary site contact before a dispatcher can save a visit.",
+        "why": "Every new visit was assumed to need a confirmation email."
+      }
+    },
+    {
+      "id": "DEC-002",
+      "at": "Dec 9, 2026, 2:10 PM CT",
+      "actor": "Ava Morgan",
+      "reason": "The service team confirmed a saved visit can be assigned before its confirmation is sent.",
+      "before": {
+        "status": "Proposed"
+      }
+    }
+  ],
+  "investigations": {
+    "F001": {
+      "title": "Who gets the visit confirmation?",
+      "subtitle": "The site has no primary contact. A billing contact exists and the dispatcher has requested a confirmation.",
+      "test": "CASE-003",
+      "rule": "SV-011",
+      "decision": "DEC-002",
+      "work": "TODO-003",
+      "doc": "DOC-004",
+      "part": "part0",
+      "file": "Jobs/VisitConfirmation.cs",
+      "line": 54,
+      "steps": [
+        [
+          "Visit saved",
+          "The scheduling service commits the appointment and queues VisitScheduled."
+        ],
+        [
+          "Recipient selected",
+          "The worker substitutes the billing contact before the shared policy runs."
+        ],
+        [
+          "Confirmation sent",
+          "The shared policy checks delivery preferences. It receives no information about how the recipient was selected."
+        ]
+      ],
+      "scenarios": [
+        {
+          "title": "Current build",
+          "outcome": "Email sent to billing",
+          "status": "Observed",
+          "detail": "The appointment is saved. The integration test caught one outgoing message. The warning is still untested.",
+          "code": "var to = site.PrimaryContact ?? customer.BillingContact;\nif (NotificationPolicy.Allows(to))\n    await SendConfirmation(visit, to);"
+        },
+        {
+          "title": "Visit worker",
+          "outcome": "Save and flag the visit",
+          "status": "Proposed",
+          "detail": "Stop here if the site contact is missing. Leave unrelated email flows alone. Run the missing-contact test again and add a separate browser assertion for the warning.",
+          "code": "if (site.PrimaryContact is null)\n    return FlagForDispatch(visit);\nawait SendIfAllowed(visit, site.PrimaryContact);"
+        },
+        {
+          "title": "Shared policy",
+          "outcome": "Other callers could lose email",
+          "status": "Proposed",
+          "detail": "Rejecting every billing contact here could suppress legitimate billing messages. Review each caller’s recipient requirements before changing this policy.",
+          "code": "if (recipient.IsBillingContact) return false;\nreturn optedIn && !muted && !alreadySent;"
+        }
+      ],
+      "counterexample": "F144"
+    }
+  },
+  "ruleCounts": [
+    11,
+    13,
+    12,
+    9,
+    10,
+    13,
+    9,
+    11,
+    10,
+    12,
+    9,
+    11,
+    12,
+    10,
+    13,
+    10,
+    12,
+    9,
+    13,
+    11
+  ]
+}

@@ -1,0 +1,1918 @@
+{
+  "nodes": [
+    {
+      "kind": "business-operation",
+      "key": "search-flights",
+      "audiences": ["Customers"],
+      "roles": ["Traveler"],
+      "title": "Search for a flight",
+      "summary": "A traveler chooses departure and arrival airports and gets demo itineraries for that route. The results page carries the requested date, passenger count, and cabin class in its summary.",
+      "evidence": [
+        {
+          "path": "frontend/src/App.jsx",
+          "line": 124,
+          "anchor": "handleSubmit"
+        },
+        {
+          "path": "frontend/src/components/SearchResults.jsx",
+          "line": 45,
+          "anchor": "SearchResults"
+        },
+        {
+          "path": "backend/src/services/flightService.js",
+          "line": 23,
+          "anchor": "searchFlights"
+        }
+      ],
+      "availability": "local",
+      "domain": "Flight planning",
+      "outcome": "The traveler sees flight cards labeled with the requested route and can review their prices and segments. This demo reads a bundled timetable and records no reservation.",
+      "entry_paths": [
+        {
+          "key": "start-from-home",
+          "title": "Start on the home page",
+          "summary": "The main search form lets a traveler choose airports and open a results page.",
+          "steps": [
+            {
+              "title": "Choose the route and trip details",
+              "summary": "Select two airports, enter a departure date and at least one passenger, then choose a cabin class. A return date is optional.",
+              "node": {
+                "kind": "feature",
+                "key": "flight-search-form"
+              },
+              "evidence": [
+                {
+                  "path": "frontend/src/components/FlightSearchForm.jsx",
+                  "line": 108,
+                  "anchor": "FlightSearchForm"
+                }
+              ]
+            },
+            {
+              "title": "Open flight results",
+              "summary": "Submit the home form. It puts the selected values in the results URL so the results page can read them.",
+              "node": {
+                "kind": "screen",
+                "key": "flight-search-results"
+              },
+              "evidence": [
+                {
+                  "path": "frontend/src/App.jsx",
+                  "line": 124,
+                  "anchor": "handleSubmit"
+                }
+              ]
+            },
+            {
+              "title": "Check for departure and arrival",
+              "summary": "The screen loads airport labels. It asks for flights only when both airport codes are present.",
+              "node": {
+                "kind": "business-rule",
+                "key": "require-two-airports-to-query"
+              },
+              "evidence": [
+                {
+                  "path": "frontend/src/components/SearchResults.jsx",
+                  "line": 29,
+                  "anchor": "fetchAirportsAndFlights"
+                },
+                {
+                  "path": "frontend/src/components/SearchResults.jsx",
+                  "line": 46,
+                  "anchor": "fetchAirportsAndFlights"
+                }
+              ]
+            },
+            {
+              "title": "Load demo itineraries",
+              "summary": "The search endpoint applies the requested route to copies of the bundled itineraries. Date, passenger count, and class do not change which itineraries it returns.",
+              "node": {
+                "kind": "endpoint",
+                "key": "flight-search-api"
+              },
+              "evidence": [
+                {
+                  "path": "frontend/src/services/flightService.js",
+                  "line": 18,
+                  "anchor": "searchFlights"
+                },
+                {
+                  "path": "backend/src/routes/flightRoutes.js",
+                  "line": 11,
+                  "anchor": "POST /search"
+                },
+                {
+                  "path": "backend/src/services/flightService.js",
+                  "line": 23,
+                  "anchor": "searchFlights"
+                }
+              ]
+            },
+            {
+              "title": "Show the options",
+              "summary": "The page shows the selected criteria alongside its itinerary cards. An empty list shows No flights found.",
+              "node": {
+                "kind": "screen",
+                "key": "flight-search-results"
+              },
+              "evidence": [
+                {
+                  "path": "frontend/src/components/SearchResults.jsx",
+                  "line": 106,
+                  "anchor": "SearchResults"
+                }
+              ]
+            }
+          ]
+        },
+        {
+          "key": "refine-on-results",
+          "title": "Change a search on the results page",
+          "summary": "The shared search form is also available above the existing results.",
+          "steps": [
+            {
+              "title": "Change the route or departure date",
+              "summary": "Use the form above the cards to change the criteria that trigger an updated results request.",
+              "node": {
+                "kind": "feature",
+                "key": "flight-search-form"
+              },
+              "evidence": [
+                {
+                  "path": "frontend/src/components/SearchResults.jsx",
+                  "line": 98,
+                  "anchor": "SearchResults"
+                }
+              ]
+            },
+            {
+              "title": "Update the results URL",
+              "summary": "Submitting writes the current form state into the results page URL.",
+              "node": {
+                "kind": "screen",
+                "key": "flight-search-results"
+              },
+              "evidence": [
+                {
+                  "path": "frontend/src/components/SearchResults.jsx",
+                  "line": 72,
+                  "anchor": "handleSubmit"
+                }
+              ]
+            },
+            {
+              "title": "Reload demo options when route or date changes",
+              "summary": "The results effect runs again when departure, arrival or departure date changes. It still requires both airport codes.",
+              "node": {
+                "kind": "business-rule",
+                "key": "require-two-airports-to-query"
+              },
+              "evidence": [
+                {
+                  "path": "frontend/src/components/SearchResults.jsx",
+                  "line": 46,
+                  "anchor": "fetchAirportsAndFlights"
+                },
+                {
+                  "path": "frontend/src/components/SearchResults.jsx",
+                  "line": 58,
+                  "anchor": "useEffect"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "business-operation",
+      "key": "compare-flight-itineraries",
+      "audiences": ["Customers"],
+      "roles": ["Traveler"],
+      "title": "Compare flight itineraries",
+      "summary": "A traveler scans the returned cards for fare, duration, airport pairs, local clock times, and flight numbers. Every segment is visible on its card.",
+      "evidence": [
+        {
+          "path": "frontend/src/components/SearchResults.jsx",
+          "line": 128,
+          "anchor": "SearchResults"
+        },
+        {
+          "path": "frontend/src/components/FlightCard.jsx",
+          "line": 4,
+          "anchor": "FlightCard"
+        }
+      ],
+      "availability": "local",
+      "domain": "Flight planning",
+      "outcome": "The traveler can compare the displayed demo options. Select Flight is a placeholder on this screen and leaves the traveler on the results page.",
+      "entry_paths": [
+        {
+          "key": "read-search-result-cards",
+          "title": "Read the flight results cards",
+          "summary": "Start with a search that has returned at least one itinerary.",
+          "steps": [
+            {
+              "title": "Find the itinerary cards",
+              "summary": "The results page renders one card for each returned itinerary.",
+              "node": {
+                "kind": "screen",
+                "key": "flight-search-results"
+              },
+              "evidence": [
+                {
+                  "path": "frontend/src/components/SearchResults.jsx",
+                  "line": 128,
+                  "anchor": "SearchResults"
+                }
+              ]
+            },
+            {
+              "title": "Compare each fare and duration",
+              "summary": "The top of each card shows its price in US dollars and its listed duration.",
+              "node": {
+                "kind": "feature",
+                "key": "itinerary-cards"
+              },
+              "evidence": [
+                {
+                  "path": "frontend/src/components/FlightCard.jsx",
+                  "line": 7,
+                  "anchor": "FlightCard"
+                }
+              ]
+            },
+            {
+              "title": "Read the trip legs",
+              "summary": "Each segment shows the airport pair, departure and arrival times, and flight number.",
+              "node": {
+                "kind": "feature",
+                "key": "itinerary-cards"
+              },
+              "evidence": [
+                {
+                  "path": "frontend/src/components/FlightCard.jsx",
+                  "line": 12,
+                  "anchor": "FlightCard"
+                },
+                {
+                  "path": "frontend/src/components/SearchResults.jsx",
+                  "line": 60,
+                  "anchor": "formatDate"
+                }
+              ]
+            },
+            {
+              "title": "Recognize where the demo stops",
+              "summary": "Select Flight is rendered without a handler. It leaves the displayed results in place.",
+              "node": {
+                "kind": "business-rule",
+                "key": "selection-is-display-only"
+              },
+              "evidence": [
+                {
+                  "path": "frontend/src/components/FlightCard.jsx",
+                  "line": 34,
+                  "anchor": "FlightCard"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "business-operation",
+      "key": "browse-featured-destinations",
+      "audiences": ["Customers"],
+      "roles": ["Traveler"],
+      "title": "Browse featured destinations",
+      "summary": "A traveler opens the home page to see the featured destinations. Each card shows the city, country, promotional description, and starting fare.",
+      "evidence": [
+        {
+          "path": "frontend/src/App.jsx",
+          "line": 29,
+          "anchor": "DestinationGrid"
+        },
+        {
+          "path": "frontend/src/components/DestinationCard.jsx",
+          "line": 3,
+          "anchor": "DestinationCard"
+        },
+        {
+          "path": "backend/src/routes/destinationRoutes.js",
+          "line": 11,
+          "anchor": "GET /"
+        }
+      ],
+      "availability": "local",
+      "domain": "Destination discovery",
+      "outcome": "The traveler sees the promoted destinations or a clear message when the list is unavailable or empty.",
+      "entry_paths": [
+        {
+          "key": "open-home-destinations",
+          "title": "Open the home page and view the destination grid",
+          "summary": "The home screen loads the destination catalog when the grid opens.",
+          "steps": [
+            {
+              "title": "Open the home page",
+              "summary": "The home page renders the search form and a destination grid below it.",
+              "node": {
+                "kind": "screen",
+                "key": "travel-home"
+              },
+              "evidence": [
+                {
+                  "path": "frontend/src/main.jsx",
+                  "line": 12,
+                  "anchor": "Route /"
+                },
+                {
+                  "path": "frontend/src/App.jsx",
+                  "line": 150,
+                  "anchor": "App"
+                }
+              ]
+            },
+            {
+              "title": "Load the destination catalog",
+              "summary": "The browser requests the destination list and Express returns the bundled rows.",
+              "node": {
+                "kind": "endpoint",
+                "key": "destination-list-api"
+              },
+              "evidence": [
+                {
+                  "path": "frontend/src/services/destinationService.js",
+                  "line": 9,
+                  "anchor": "getDestinations"
+                },
+                {
+                  "path": "backend/src/routes/destinationRoutes.js",
+                  "line": 11,
+                  "anchor": "GET /"
+                },
+                {
+                  "path": "backend/src/services/destinationService.js",
+                  "line": 17,
+                  "anchor": "getDestinations"
+                }
+              ]
+            },
+            {
+              "title": "Keep only featured destinations",
+              "summary": "The browser includes rows whose featured value is exactly true.",
+              "node": {
+                "kind": "business-rule",
+                "key": "promote-featured-destinations-only"
+              },
+              "evidence": [
+                {
+                  "path": "frontend/src/App.jsx",
+                  "line": 39,
+                  "anchor": "fetchDestinations"
+                }
+              ]
+            },
+            {
+              "title": "Show cards or a status message",
+              "summary": "The grid shows destination cards when featured entries exist. It has separate loading, empty and request-failure states.",
+              "node": {
+                "kind": "feature",
+                "key": "featured-destination-grid"
+              },
+              "evidence": [
+                {
+                  "path": "frontend/src/App.jsx",
+                  "line": 52,
+                  "anchor": "DestinationGrid"
+                },
+                {
+                  "path": "frontend/src/App.jsx",
+                  "line": 79,
+                  "anchor": "DestinationGrid"
+                },
+                {
+                  "path": "frontend/src/components/DestinationCard.jsx",
+                  "line": 18,
+                  "anchor": "DestinationCard"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "business-operation",
+      "key": "lookup-flight-reference",
+      "audiences": ["Developers"],
+      "roles": ["API caller"],
+      "title": "Look up a flight by reference",
+      "summary": "An API caller supplies a known flight identifier to retrieve the original demo itinerary. This operation is available directly through the flight detail API.",
+      "evidence": [
+        {
+          "path": "backend/src/routes/flightRoutes.js",
+          "line": 27,
+          "anchor": "GET /:id"
+        },
+        {
+          "path": "backend/src/services/flightService.js",
+          "line": 50,
+          "anchor": "getFlightById"
+        }
+      ],
+      "availability": "local",
+      "domain": "Flight information API",
+      "outcome": "A matching reference returns the stored demo itinerary. An unknown reference returns HTTP 404 with Flight not found.",
+      "entry_paths": [
+        {
+          "key": "get-flight-detail",
+          "title": "Request a flight with its identifier",
+          "summary": "An API caller starts with a fixture identifier, such as one returned from flight search.",
+          "steps": [
+            {
+              "title": "Send the flight identifier",
+              "summary": "Call the flight detail endpoint with the identifier in the URL path.",
+              "node": {
+                "kind": "endpoint",
+                "key": "flight-detail-api"
+              },
+              "evidence": [
+                {
+                  "path": "backend/src/index.js",
+                  "line": 30,
+                  "anchor": "app.use('/api/flights')"
+                },
+                {
+                  "path": "backend/src/routes/flightRoutes.js",
+                  "line": 27,
+                  "anchor": "GET /:id"
+                }
+              ]
+            },
+            {
+              "title": "Match the original fixture",
+              "summary": "The handler compares the requested identifier to the original flight records.",
+              "node": {
+                "kind": "feature",
+                "key": "flight-reference-lookup"
+              },
+              "evidence": [
+                {
+                  "path": "backend/src/services/flightService.js",
+                  "line": 50,
+                  "anchor": "getFlightById"
+                }
+              ]
+            },
+            {
+              "title": "Return the itinerary or report it missing",
+              "summary": "The request returns the fixture when found and a 404 response when there is no matching identifier.",
+              "node": {
+                "kind": "business-rule",
+                "key": "unknown-flight-reference-is-missing"
+              },
+              "evidence": [
+                {
+                  "path": "backend/src/routes/flightRoutes.js",
+                  "line": 29,
+                  "anchor": "GET /:id"
+                }
+              ]
+            }
+          ]
+        }
+      ]
+    },
+    {
+      "kind": "feature",
+      "key": "flight-search-form",
+      "title": "Flight search form",
+      "summary": "The reusable form collects the route, dates, passengers and cabin class. It appears on the home page and above the results.",
+      "evidence": [
+        {
+          "path": "frontend/src/components/FlightSearchForm.jsx",
+          "line": 108,
+          "anchor": "FlightSearchForm"
+        },
+        {
+          "path": "frontend/src/App.jsx",
+          "line": 143,
+          "anchor": "App"
+        },
+        {
+          "path": "frontend/src/components/SearchResults.jsx",
+          "line": 99,
+          "anchor": "SearchResults"
+        }
+      ],
+      "availability": "local"
+    },
+    {
+      "kind": "feature",
+      "key": "airport-picker",
+      "title": "Airport picker",
+      "summary": "Travelers can find airports by name or code and reuse the same airport list on the home and results screens.",
+      "evidence": [
+        {
+          "path": "frontend/src/components/FlightSearchForm.jsx",
+          "line": 12,
+          "anchor": "AirportDropdown"
+        },
+        {
+          "path": "frontend/src/App.jsx",
+          "line": 105,
+          "anchor": "App"
+        },
+        {
+          "path": "frontend/src/components/SearchResults.jsx",
+          "line": 31,
+          "anchor": "fetchAirportsAndFlights"
+        }
+      ],
+      "availability": "local"
+    },
+    {
+      "kind": "feature",
+      "key": "itinerary-cards",
+      "title": "Itinerary comparison cards",
+      "summary": "Each flight card shows one itinerary with a price, total duration, and the airport pair, times and flight number for each segment.",
+      "evidence": [
+        {
+          "path": "frontend/src/components/FlightCard.jsx",
+          "line": 4,
+          "anchor": "FlightCard"
+        },
+        {
+          "path": "frontend/src/components/SearchResults.jsx",
+          "line": 128,
+          "anchor": "SearchResults"
+        }
+      ],
+      "availability": "local"
+    },
+    {
+      "kind": "feature",
+      "key": "featured-destination-grid",
+      "title": "Featured destination grid",
+      "summary": "The home page displays promoted cities as cards with a country label, tagline, starting price and either an image or a text placeholder.",
+      "evidence": [
+        {
+          "path": "frontend/src/App.jsx",
+          "line": 29,
+          "anchor": "DestinationGrid"
+        },
+        {
+          "path": "frontend/src/components/DestinationCard.jsx",
+          "line": 3,
+          "anchor": "DestinationCard"
+        }
+      ],
+      "availability": "local"
+    },
+    {
+      "kind": "feature",
+      "key": "flight-reference-lookup",
+      "title": "Flight reference lookup",
+      "summary": "The flight detail API resolves an exact identifier against the original demo fixture and returns its stored itinerary.",
+      "evidence": [
+        {
+          "path": "backend/src/routes/flightRoutes.js",
+          "line": 27,
+          "anchor": "GET /:id"
+        },
+        {
+          "path": "backend/src/services/flightService.js",
+          "line": 50,
+          "anchor": "getFlightById"
+        }
+      ],
+      "availability": "local"
+    },
+    {
+      "kind": "business-rule",
+      "key": "require-two-airports-to-query",
+      "title": "Choose both airports before searching",
+      "summary": "The results screen sends a flight search request only when the departure and arrival airport codes are both present. The Express search handler passes on the request body as received.",
+      "evidence": [
+        {
+          "path": "frontend/src/components/SearchResults.jsx",
+          "line": 46,
+          "anchor": "fetchAirportsAndFlights"
+        },
+        {
+          "path": "backend/src/routes/flightRoutes.js",
+          "line": 11,
+          "anchor": "POST /search"
+        }
+      ],
+      "availability": "local"
+    },
+    {
+      "kind": "business-rule",
+      "key": "minimum-one-passenger-and-departure-date",
+      "title": "Enter a departure date and at least one traveler",
+      "summary": "The browser form requires a departure date and a passenger count, with a minimum of one passenger. The return date field is optional.",
+      "evidence": [
+        {
+          "path": "frontend/src/components/FlightSearchForm.jsx",
+          "line": 131,
+          "anchor": "FlightSearchForm"
+        },
+        {
+          "path": "frontend/src/components/FlightSearchForm.jsx",
+          "line": 144,
+          "anchor": "FlightSearchForm"
+        },
+        {
+          "path": "frontend/src/components/FlightSearchForm.jsx",
+          "line": 158,
+          "anchor": "FlightSearchForm"
+        }
+      ],
+      "availability": "local"
+    },
+    {
+      "kind": "business-rule",
+      "key": "demo-flight-search-uses-fixtures",
+      "title": "Use demo itineraries for the requested route",
+      "summary": "The search handler copies bundled flight and segment records and applies the requested airport codes. Dates, cabin class, and passenger count are carried through the form and request without filtering the returned fixture rows.",
+      "evidence": [
+        {
+          "path": "backend/src/services/flightService.js",
+          "line": 23,
+          "anchor": "searchFlights"
+        },
+        {
+          "path": "frontend/src/components/SearchResults.jsx",
+          "line": 108,
+          "anchor": "SearchResults"
+        }
+      ],
+      "availability": "local"
+    },
+    {
+      "kind": "business-rule",
+      "key": "promote-featured-destinations-only",
+      "title": "Show only featured destinations",
+      "summary": "The home page includes only records whose featured field is the Boolean true. It presents separate empty and request-failure messages.",
+      "evidence": [
+        {
+          "path": "frontend/src/App.jsx",
+          "line": 38,
+          "anchor": "fetchDestinations"
+        },
+        {
+          "path": "frontend/src/App.jsx",
+          "line": 61,
+          "anchor": "DestinationGrid"
+        }
+      ],
+      "availability": "local"
+    },
+    {
+      "kind": "business-rule",
+      "key": "unknown-flight-reference-is-missing",
+      "title": "Report an unknown flight reference as missing",
+      "summary": "The flight detail endpoint returns HTTP 404 and Flight not found when its fixture lookup has no result.",
+      "evidence": [
+        {
+          "path": "backend/src/routes/flightRoutes.js",
+          "line": 27,
+          "anchor": "GET /:id"
+        },
+        {
+          "path": "backend/src/services/flightService.js",
+          "line": 50,
+          "anchor": "getFlightById"
+        }
+      ],
+      "availability": "local"
+    },
+    {
+      "kind": "business-rule",
+      "key": "selection-is-display-only",
+      "title": "Selecting a flight leaves the results in place",
+      "summary": "The bundled flight card renders the Select Flight control without a handler. There is no reservation action attached to it.",
+      "evidence": [
+        {
+          "path": "frontend/src/components/FlightCard.jsx",
+          "line": 34,
+          "anchor": "FlightCard"
+        },
+        {
+          "path": "frontend/src/main.jsx",
+          "line": 11,
+          "anchor": "Routes"
+        }
+      ],
+      "availability": "local"
+    },
+    {
+      "kind": "screen",
+      "key": "travel-home",
+      "title": "Contoso Air home",
+      "summary": "At /, travelers can open flight search or browse the featured destination grid.",
+      "evidence": [
+        {
+          "path": "frontend/src/main.jsx",
+          "line": 12,
+          "anchor": "Route /"
+        },
+        {
+          "path": "frontend/src/App.jsx",
+          "line": 139,
+          "anchor": "App"
+        }
+      ],
+      "availability": "local"
+    },
+    {
+      "kind": "screen",
+      "key": "flight-search-results",
+      "title": "Flight search results",
+      "summary": "At /search-results, travelers see a recap of their route, date, class and passenger count, can adjust the search, and can read the itinerary cards or the no-flights message.",
+      "evidence": [
+        {
+          "path": "frontend/src/main.jsx",
+          "line": 13,
+          "anchor": "Route /search-results"
+        },
+        {
+          "path": "frontend/src/components/SearchResults.jsx",
+          "line": 94,
+          "anchor": "SearchResults"
+        }
+      ],
+      "availability": "local"
+    },
+    {
+      "kind": "endpoint",
+      "key": "flight-search-api",
+      "title": "Flight search API",
+      "summary": "POST /api/flights/search accepts the form payload and returns demo itinerary rows with the requested airport codes. An unexpected handler failure returns HTTP 500.",
+      "evidence": [
+        {
+          "path": "backend/src/index.js",
+          "line": 30,
+          "anchor": "app.use('/api/flights')"
+        },
+        {
+          "path": "backend/src/routes/flightRoutes.js",
+          "line": 11,
+          "anchor": "POST /search"
+        },
+        {
+          "path": "backend/src/services/flightService.js",
+          "line": 23,
+          "anchor": "searchFlights"
+        }
+      ],
+      "availability": "local"
+    },
+    {
+      "kind": "endpoint",
+      "key": "airport-list-api",
+      "title": "Airport list API",
+      "summary": "GET /api/airports returns the bundled airports used to populate and label the route selectors.",
+      "evidence": [
+        {
+          "path": "backend/src/index.js",
+          "line": 28,
+          "anchor": "app.use('/api/airports')"
+        },
+        {
+          "path": "backend/src/routes/airportRoutes.js",
+          "line": 11,
+          "anchor": "GET /"
+        },
+        {
+          "path": "backend/src/services/airportService.js",
+          "line": 16,
+          "anchor": "getAirports"
+        }
+      ],
+      "availability": "local"
+    },
+    {
+      "kind": "endpoint",
+      "key": "destination-list-api",
+      "title": "Destination list API",
+      "summary": "GET /api/destinations returns the bundled catalog, including both featured and other destinations. The browser selects which destinations to promote.",
+      "evidence": [
+        {
+          "path": "backend/src/index.js",
+          "line": 29,
+          "anchor": "app.use('/api/destinations')"
+        },
+        {
+          "path": "backend/src/routes/destinationRoutes.js",
+          "line": 11,
+          "anchor": "GET /"
+        },
+        {
+          "path": "backend/src/services/destinationService.js",
+          "line": 17,
+          "anchor": "getDestinations"
+        }
+      ],
+      "availability": "local"
+    },
+    {
+      "kind": "endpoint",
+      "key": "flight-detail-api",
+      "title": "Flight detail API",
+      "summary": "GET /api/flights/:id reads an unmodified fixture record for an exact identifier. It returns HTTP 404 for a missing record.",
+      "evidence": [
+        {
+          "path": "backend/src/index.js",
+          "line": 30,
+          "anchor": "app.use('/api/flights')"
+        },
+        {
+          "path": "backend/src/routes/flightRoutes.js",
+          "line": 27,
+          "anchor": "GET /:id"
+        },
+        {
+          "path": "backend/src/services/flightService.js",
+          "line": 50,
+          "anchor": "getFlightById"
+        }
+      ],
+      "availability": "local"
+    },
+    {
+      "kind": "test",
+      "key": "local-flight-search-browser-check",
+      "title": "Flight search browser verification",
+      "summary": "JFK to LHR shows eight demo itineraries. Opening the results page without an arrival airport shows No flights found and sends no flight search request. Verified with a local smoke check. The sample has no checked-in test suite.",
+      "evidence": [
+        {
+          "path": "frontend/src/components/SearchResults.jsx",
+          "line": 46,
+          "anchor": "fetchAirportsAndFlights"
+        },
+        {
+          "path": "frontend/src/components/SearchResults.jsx",
+          "line": 120,
+          "anchor": "SearchResults"
+        }
+      ],
+      "availability": "local"
+    },
+    {
+      "kind": "test",
+      "key": "local-flight-card-browser-check",
+      "title": "Itinerary comparison browser verification",
+      "summary": "a returned card displays fare and segment flight number, and pressing Select Flight leaves the results page in place. Verified with a local smoke check. The sample has no checked-in test suite.",
+      "evidence": [
+        {
+          "path": "frontend/src/components/FlightCard.jsx",
+          "line": 7,
+          "anchor": "FlightCard"
+        },
+        {
+          "path": "frontend/src/components/FlightCard.jsx",
+          "line": 27,
+          "anchor": "FlightCard"
+        },
+        {
+          "path": "frontend/src/components/FlightCard.jsx",
+          "line": 34,
+          "anchor": "FlightCard"
+        }
+      ],
+      "availability": "local"
+    },
+    {
+      "kind": "test",
+      "key": "local-featured-destination-browser-check",
+      "title": "Featured destinations browser verification",
+      "summary": "eight of twenty-six destinations appeared as featured cards. Controlled browser responses verified the empty state and the request-failure message. Verified with a local smoke check. The sample has no checked-in test suite.",
+      "evidence": [
+        {
+          "path": "frontend/src/App.jsx",
+          "line": 38,
+          "anchor": "fetchDestinations"
+        },
+        {
+          "path": "frontend/src/App.jsx",
+          "line": 61,
+          "anchor": "DestinationGrid"
+        },
+        {
+          "path": "frontend/src/App.jsx",
+          "line": 70,
+          "anchor": "DestinationGrid"
+        }
+      ],
+      "availability": "local"
+    },
+    {
+      "kind": "test",
+      "key": "local-flight-detail-api-check",
+      "title": "Flight reference API verification",
+      "summary": "GET for a known fixture identifier returned HTTP 200. An unknown fixture identifier returned HTTP 404 and Flight not found. Verified with a local smoke check. The sample has no checked-in test suite.",
+      "evidence": [
+        {
+          "path": "backend/src/routes/flightRoutes.js",
+          "line": 27,
+          "anchor": "GET /:id"
+        },
+        {
+          "path": "backend/src/services/flightService.js",
+          "line": 50,
+          "anchor": "getFlightById"
+        }
+      ],
+      "availability": "local"
+    },
+    {
+      "kind": "test",
+      "key": "local-fixture-filtering-api-check",
+      "title": "Demo route and search criteria API verification",
+      "summary": "the search returned eight results with JFK and LHR on every trip and segment. Changing date, passenger count and cabin produced the same rows. Verified with a local smoke check. The sample has no checked-in test suite.",
+      "evidence": [
+        {
+          "path": "backend/src/routes/flightRoutes.js",
+          "line": 11,
+          "anchor": "POST /search"
+        },
+        {
+          "path": "backend/src/services/flightService.js",
+          "line": 23,
+          "anchor": "searchFlights"
+        }
+      ],
+      "availability": "local"
+    }
+  ],
+  "edges": [
+    {
+      "from": {
+        "kind": "business-operation",
+        "key": "search-flights"
+      },
+      "to": {
+        "kind": "feature",
+        "key": "flight-search-form"
+      },
+      "relation": "has-feature",
+      "evidence": [
+        {
+          "path": "frontend/src/App.jsx",
+          "line": 143,
+          "anchor": "App"
+        },
+        {
+          "path": "frontend/src/components/SearchResults.jsx",
+          "line": 99,
+          "anchor": "SearchResults"
+        }
+      ]
+    },
+    {
+      "from": {
+        "kind": "business-operation",
+        "key": "search-flights"
+      },
+      "to": {
+        "kind": "feature",
+        "key": "airport-picker"
+      },
+      "relation": "has-feature",
+      "evidence": [
+        {
+          "path": "frontend/src/components/FlightSearchForm.jsx",
+          "line": 111,
+          "anchor": "FlightSearchForm"
+        }
+      ]
+    },
+    {
+      "from": {
+        "kind": "business-operation",
+        "key": "search-flights"
+      },
+      "to": {
+        "kind": "business-rule",
+        "key": "require-two-airports-to-query"
+      },
+      "relation": "governed-by",
+      "evidence": [
+        {
+          "path": "frontend/src/components/SearchResults.jsx",
+          "line": 46,
+          "anchor": "fetchAirportsAndFlights"
+        }
+      ]
+    },
+    {
+      "from": {
+        "kind": "business-operation",
+        "key": "search-flights"
+      },
+      "to": {
+        "kind": "business-rule",
+        "key": "minimum-one-passenger-and-departure-date"
+      },
+      "relation": "governed-by",
+      "evidence": [
+        {
+          "path": "frontend/src/components/FlightSearchForm.jsx",
+          "line": 131,
+          "anchor": "FlightSearchForm"
+        },
+        {
+          "path": "frontend/src/components/FlightSearchForm.jsx",
+          "line": 158,
+          "anchor": "FlightSearchForm"
+        }
+      ]
+    },
+    {
+      "from": {
+        "kind": "business-operation",
+        "key": "search-flights"
+      },
+      "to": {
+        "kind": "business-rule",
+        "key": "demo-flight-search-uses-fixtures"
+      },
+      "relation": "governed-by",
+      "evidence": [
+        {
+          "path": "backend/src/services/flightService.js",
+          "line": 23,
+          "anchor": "searchFlights"
+        }
+      ]
+    },
+    {
+      "from": {
+        "kind": "business-operation",
+        "key": "search-flights"
+      },
+      "to": {
+        "kind": "screen",
+        "key": "travel-home"
+      },
+      "relation": "appears-on",
+      "evidence": [
+        {
+          "path": "frontend/src/App.jsx",
+          "line": 124,
+          "anchor": "handleSubmit"
+        },
+        {
+          "path": "frontend/src/App.jsx",
+          "line": 143,
+          "anchor": "App"
+        }
+      ]
+    },
+    {
+      "from": {
+        "kind": "business-operation",
+        "key": "search-flights"
+      },
+      "to": {
+        "kind": "screen",
+        "key": "flight-search-results"
+      },
+      "relation": "appears-on",
+      "evidence": [
+        {
+          "path": "frontend/src/components/SearchResults.jsx",
+          "line": 99,
+          "anchor": "SearchResults"
+        }
+      ]
+    },
+    {
+      "from": {
+        "kind": "business-operation",
+        "key": "search-flights"
+      },
+      "to": {
+        "kind": "test",
+        "key": "local-flight-search-browser-check"
+      },
+      "relation": "covered-by",
+      "evidence": [
+        {
+          "path": "frontend/src/components/SearchResults.jsx",
+          "line": 46,
+          "anchor": "fetchAirportsAndFlights"
+        },
+        {
+          "path": "frontend/src/components/SearchResults.jsx",
+          "line": 120,
+          "anchor": "SearchResults"
+        }
+      ]
+    },
+    {
+      "from": {
+        "kind": "business-operation",
+        "key": "search-flights"
+      },
+      "to": {
+        "kind": "business-operation",
+        "key": "compare-flight-itineraries"
+      },
+      "relation": "related-to",
+      "evidence": [
+        {
+          "path": "frontend/src/components/SearchResults.jsx",
+          "line": 128,
+          "anchor": "SearchResults"
+        }
+      ]
+    },
+    {
+      "from": {
+        "kind": "business-operation",
+        "key": "search-flights"
+      },
+      "to": {
+        "kind": "business-operation",
+        "key": "lookup-flight-reference"
+      },
+      "relation": "related-to",
+      "evidence": [
+        {
+          "path": "frontend/src/components/SearchResults.jsx",
+          "line": 129,
+          "anchor": "SearchResults"
+        },
+        {
+          "path": "backend/src/services/flightService.js",
+          "line": 50,
+          "anchor": "getFlightById"
+        }
+      ]
+    },
+    {
+      "from": {
+        "kind": "business-operation",
+        "key": "compare-flight-itineraries"
+      },
+      "to": {
+        "kind": "feature",
+        "key": "itinerary-cards"
+      },
+      "relation": "has-feature",
+      "evidence": [
+        {
+          "path": "frontend/src/components/SearchResults.jsx",
+          "line": 129,
+          "anchor": "SearchResults"
+        }
+      ]
+    },
+    {
+      "from": {
+        "kind": "business-operation",
+        "key": "compare-flight-itineraries"
+      },
+      "to": {
+        "kind": "screen",
+        "key": "flight-search-results"
+      },
+      "relation": "appears-on",
+      "evidence": [
+        {
+          "path": "frontend/src/components/SearchResults.jsx",
+          "line": 107,
+          "anchor": "SearchResults"
+        }
+      ]
+    },
+    {
+      "from": {
+        "kind": "business-operation",
+        "key": "compare-flight-itineraries"
+      },
+      "to": {
+        "kind": "business-rule",
+        "key": "selection-is-display-only"
+      },
+      "relation": "governed-by",
+      "evidence": [
+        {
+          "path": "frontend/src/components/FlightCard.jsx",
+          "line": 34,
+          "anchor": "FlightCard"
+        }
+      ]
+    },
+    {
+      "from": {
+        "kind": "business-operation",
+        "key": "compare-flight-itineraries"
+      },
+      "to": {
+        "kind": "test",
+        "key": "local-flight-card-browser-check"
+      },
+      "relation": "covered-by",
+      "evidence": [
+        {
+          "path": "frontend/src/components/FlightCard.jsx",
+          "line": 7,
+          "anchor": "FlightCard"
+        },
+        {
+          "path": "frontend/src/components/FlightCard.jsx",
+          "line": 34,
+          "anchor": "FlightCard"
+        }
+      ]
+    },
+    {
+      "from": {
+        "kind": "business-operation",
+        "key": "browse-featured-destinations"
+      },
+      "to": {
+        "kind": "feature",
+        "key": "featured-destination-grid"
+      },
+      "relation": "has-feature",
+      "evidence": [
+        {
+          "path": "frontend/src/App.jsx",
+          "line": 150,
+          "anchor": "App"
+        }
+      ]
+    },
+    {
+      "from": {
+        "kind": "business-operation",
+        "key": "browse-featured-destinations"
+      },
+      "to": {
+        "kind": "screen",
+        "key": "travel-home"
+      },
+      "relation": "appears-on",
+      "evidence": [
+        {
+          "path": "frontend/src/App.jsx",
+          "line": 150,
+          "anchor": "App"
+        }
+      ]
+    },
+    {
+      "from": {
+        "kind": "business-operation",
+        "key": "browse-featured-destinations"
+      },
+      "to": {
+        "kind": "business-rule",
+        "key": "promote-featured-destinations-only"
+      },
+      "relation": "governed-by",
+      "evidence": [
+        {
+          "path": "frontend/src/App.jsx",
+          "line": 39,
+          "anchor": "fetchDestinations"
+        }
+      ]
+    },
+    {
+      "from": {
+        "kind": "business-operation",
+        "key": "browse-featured-destinations"
+      },
+      "to": {
+        "kind": "test",
+        "key": "local-featured-destination-browser-check"
+      },
+      "relation": "covered-by",
+      "evidence": [
+        {
+          "path": "frontend/src/App.jsx",
+          "line": 38,
+          "anchor": "fetchDestinations"
+        },
+        {
+          "path": "frontend/src/App.jsx",
+          "line": 61,
+          "anchor": "DestinationGrid"
+        }
+      ]
+    },
+    {
+      "from": {
+        "kind": "business-operation",
+        "key": "lookup-flight-reference"
+      },
+      "to": {
+        "kind": "feature",
+        "key": "flight-reference-lookup"
+      },
+      "relation": "has-feature",
+      "evidence": [
+        {
+          "path": "backend/src/services/flightService.js",
+          "line": 50,
+          "anchor": "getFlightById"
+        }
+      ]
+    },
+    {
+      "from": {
+        "kind": "business-operation",
+        "key": "lookup-flight-reference"
+      },
+      "to": {
+        "kind": "endpoint",
+        "key": "flight-detail-api"
+      },
+      "relation": "uses",
+      "evidence": [
+        {
+          "path": "backend/src/routes/flightRoutes.js",
+          "line": 27,
+          "anchor": "GET /:id"
+        }
+      ]
+    },
+    {
+      "from": {
+        "kind": "business-operation",
+        "key": "lookup-flight-reference"
+      },
+      "to": {
+        "kind": "business-rule",
+        "key": "unknown-flight-reference-is-missing"
+      },
+      "relation": "governed-by",
+      "evidence": [
+        {
+          "path": "backend/src/routes/flightRoutes.js",
+          "line": 29,
+          "anchor": "GET /:id"
+        }
+      ]
+    },
+    {
+      "from": {
+        "kind": "business-operation",
+        "key": "lookup-flight-reference"
+      },
+      "to": {
+        "kind": "test",
+        "key": "local-flight-detail-api-check"
+      },
+      "relation": "covered-by",
+      "evidence": [
+        {
+          "path": "backend/src/routes/flightRoutes.js",
+          "line": 27,
+          "anchor": "GET /:id"
+        }
+      ]
+    },
+    {
+      "from": {
+        "kind": "feature",
+        "key": "flight-search-form"
+      },
+      "to": {
+        "kind": "screen",
+        "key": "travel-home"
+      },
+      "relation": "appears-on",
+      "evidence": [
+        {
+          "path": "frontend/src/App.jsx",
+          "line": 143,
+          "anchor": "App"
+        }
+      ]
+    },
+    {
+      "from": {
+        "kind": "feature",
+        "key": "flight-search-form"
+      },
+      "to": {
+        "kind": "screen",
+        "key": "flight-search-results"
+      },
+      "relation": "appears-on",
+      "evidence": [
+        {
+          "path": "frontend/src/components/SearchResults.jsx",
+          "line": 99,
+          "anchor": "SearchResults"
+        }
+      ]
+    },
+    {
+      "from": {
+        "kind": "feature",
+        "key": "flight-search-form"
+      },
+      "to": {
+        "kind": "business-rule",
+        "key": "minimum-one-passenger-and-departure-date"
+      },
+      "relation": "governed-by",
+      "evidence": [
+        {
+          "path": "frontend/src/components/FlightSearchForm.jsx",
+          "line": 131,
+          "anchor": "FlightSearchForm"
+        },
+        {
+          "path": "frontend/src/components/FlightSearchForm.jsx",
+          "line": 158,
+          "anchor": "FlightSearchForm"
+        }
+      ]
+    },
+    {
+      "from": {
+        "kind": "feature",
+        "key": "flight-search-form"
+      },
+      "to": {
+        "kind": "feature",
+        "key": "airport-picker"
+      },
+      "relation": "uses",
+      "evidence": [
+        {
+          "path": "frontend/src/components/FlightSearchForm.jsx",
+          "line": 111,
+          "anchor": "FlightSearchForm"
+        },
+        {
+          "path": "frontend/src/components/FlightSearchForm.jsx",
+          "line": 121,
+          "anchor": "FlightSearchForm"
+        }
+      ]
+    },
+    {
+      "from": {
+        "kind": "feature",
+        "key": "airport-picker"
+      },
+      "to": {
+        "kind": "endpoint",
+        "key": "airport-list-api"
+      },
+      "relation": "uses",
+      "evidence": [
+        {
+          "path": "frontend/src/services/airportService.js",
+          "line": 9,
+          "anchor": "getAirports"
+        },
+        {
+          "path": "frontend/src/components/FlightSearchForm.jsx",
+          "line": 12,
+          "anchor": "AirportDropdown"
+        }
+      ]
+    },
+    {
+      "from": {
+        "kind": "feature",
+        "key": "airport-picker"
+      },
+      "to": {
+        "kind": "screen",
+        "key": "travel-home"
+      },
+      "relation": "appears-on",
+      "evidence": [
+        {
+          "path": "frontend/src/App.jsx",
+          "line": 119,
+          "anchor": "App"
+        },
+        {
+          "path": "frontend/src/App.jsx",
+          "line": 143,
+          "anchor": "App"
+        }
+      ]
+    },
+    {
+      "from": {
+        "kind": "feature",
+        "key": "airport-picker"
+      },
+      "to": {
+        "kind": "screen",
+        "key": "flight-search-results"
+      },
+      "relation": "appears-on",
+      "evidence": [
+        {
+          "path": "frontend/src/components/SearchResults.jsx",
+          "line": 38,
+          "anchor": "fetchAirportsAndFlights"
+        },
+        {
+          "path": "frontend/src/components/SearchResults.jsx",
+          "line": 99,
+          "anchor": "SearchResults"
+        }
+      ]
+    },
+    {
+      "from": {
+        "kind": "feature",
+        "key": "itinerary-cards"
+      },
+      "to": {
+        "kind": "screen",
+        "key": "flight-search-results"
+      },
+      "relation": "appears-on",
+      "evidence": [
+        {
+          "path": "frontend/src/components/SearchResults.jsx",
+          "line": 129,
+          "anchor": "SearchResults"
+        }
+      ]
+    },
+    {
+      "from": {
+        "kind": "feature",
+        "key": "itinerary-cards"
+      },
+      "to": {
+        "kind": "business-rule",
+        "key": "selection-is-display-only"
+      },
+      "relation": "governed-by",
+      "evidence": [
+        {
+          "path": "frontend/src/components/FlightCard.jsx",
+          "line": 34,
+          "anchor": "FlightCard"
+        }
+      ]
+    },
+    {
+      "from": {
+        "kind": "feature",
+        "key": "featured-destination-grid"
+      },
+      "to": {
+        "kind": "screen",
+        "key": "travel-home"
+      },
+      "relation": "appears-on",
+      "evidence": [
+        {
+          "path": "frontend/src/App.jsx",
+          "line": 150,
+          "anchor": "App"
+        }
+      ]
+    },
+    {
+      "from": {
+        "kind": "feature",
+        "key": "featured-destination-grid"
+      },
+      "to": {
+        "kind": "business-rule",
+        "key": "promote-featured-destinations-only"
+      },
+      "relation": "governed-by",
+      "evidence": [
+        {
+          "path": "frontend/src/App.jsx",
+          "line": 38,
+          "anchor": "fetchDestinations"
+        }
+      ]
+    },
+    {
+      "from": {
+        "kind": "feature",
+        "key": "featured-destination-grid"
+      },
+      "to": {
+        "kind": "endpoint",
+        "key": "destination-list-api"
+      },
+      "relation": "uses",
+      "evidence": [
+        {
+          "path": "frontend/src/App.jsx",
+          "line": 37,
+          "anchor": "fetchDestinations"
+        },
+        {
+          "path": "frontend/src/services/destinationService.js",
+          "line": 9,
+          "anchor": "getDestinations"
+        }
+      ]
+    },
+    {
+      "from": {
+        "kind": "feature",
+        "key": "flight-reference-lookup"
+      },
+      "to": {
+        "kind": "endpoint",
+        "key": "flight-detail-api"
+      },
+      "relation": "uses",
+      "evidence": [
+        {
+          "path": "backend/src/routes/flightRoutes.js",
+          "line": 27,
+          "anchor": "GET /:id"
+        }
+      ]
+    },
+    {
+      "from": {
+        "kind": "feature",
+        "key": "flight-reference-lookup"
+      },
+      "to": {
+        "kind": "business-rule",
+        "key": "unknown-flight-reference-is-missing"
+      },
+      "relation": "governed-by",
+      "evidence": [
+        {
+          "path": "backend/src/routes/flightRoutes.js",
+          "line": 29,
+          "anchor": "GET /:id"
+        }
+      ]
+    },
+    {
+      "from": {
+        "kind": "screen",
+        "key": "travel-home"
+      },
+      "to": {
+        "kind": "endpoint",
+        "key": "airport-list-api"
+      },
+      "relation": "calls",
+      "evidence": [
+        {
+          "path": "frontend/src/App.jsx",
+          "line": 108,
+          "anchor": "fetchAirports"
+        },
+        {
+          "path": "frontend/src/services/airportService.js",
+          "line": 9,
+          "anchor": "getAirports"
+        }
+      ]
+    },
+    {
+      "from": {
+        "kind": "screen",
+        "key": "travel-home"
+      },
+      "to": {
+        "kind": "endpoint",
+        "key": "destination-list-api"
+      },
+      "relation": "calls",
+      "evidence": [
+        {
+          "path": "frontend/src/App.jsx",
+          "line": 37,
+          "anchor": "fetchDestinations"
+        },
+        {
+          "path": "frontend/src/services/destinationService.js",
+          "line": 9,
+          "anchor": "getDestinations"
+        }
+      ]
+    },
+    {
+      "from": {
+        "kind": "screen",
+        "key": "flight-search-results"
+      },
+      "to": {
+        "kind": "endpoint",
+        "key": "flight-search-api"
+      },
+      "relation": "calls",
+      "evidence": [
+        {
+          "path": "frontend/src/components/SearchResults.jsx",
+          "line": 47,
+          "anchor": "fetchAirportsAndFlights"
+        },
+        {
+          "path": "frontend/src/services/flightService.js",
+          "line": 16,
+          "anchor": "searchFlights"
+        }
+      ]
+    },
+    {
+      "from": {
+        "kind": "screen",
+        "key": "flight-search-results"
+      },
+      "to": {
+        "kind": "endpoint",
+        "key": "airport-list-api"
+      },
+      "relation": "calls",
+      "evidence": [
+        {
+          "path": "frontend/src/components/SearchResults.jsx",
+          "line": 31,
+          "anchor": "fetchAirportsAndFlights"
+        },
+        {
+          "path": "frontend/src/services/airportService.js",
+          "line": 9,
+          "anchor": "getAirports"
+        }
+      ]
+    },
+    {
+      "from": {
+        "kind": "screen",
+        "key": "flight-search-results"
+      },
+      "to": {
+        "kind": "business-rule",
+        "key": "require-two-airports-to-query"
+      },
+      "relation": "governed-by",
+      "evidence": [
+        {
+          "path": "frontend/src/components/SearchResults.jsx",
+          "line": 46,
+          "anchor": "fetchAirportsAndFlights"
+        }
+      ]
+    },
+    {
+      "from": {
+        "kind": "endpoint",
+        "key": "flight-search-api"
+      },
+      "to": {
+        "kind": "business-rule",
+        "key": "demo-flight-search-uses-fixtures"
+      },
+      "relation": "governed-by",
+      "evidence": [
+        {
+          "path": "backend/src/services/flightService.js",
+          "line": 23,
+          "anchor": "searchFlights"
+        }
+      ]
+    },
+    {
+      "from": {
+        "kind": "endpoint",
+        "key": "flight-detail-api"
+      },
+      "to": {
+        "kind": "business-rule",
+        "key": "unknown-flight-reference-is-missing"
+      },
+      "relation": "governed-by",
+      "evidence": [
+        {
+          "path": "backend/src/routes/flightRoutes.js",
+          "line": 29,
+          "anchor": "GET /:id"
+        }
+      ]
+    },
+    {
+      "from": {
+        "kind": "endpoint",
+        "key": "flight-detail-api"
+      },
+      "to": {
+        "kind": "test",
+        "key": "local-flight-detail-api-check"
+      },
+      "relation": "covered-by",
+      "evidence": [
+        {
+          "path": "backend/src/routes/flightRoutes.js",
+          "line": 27,
+          "anchor": "GET /:id"
+        }
+      ]
+    },
+    {
+      "from": {
+        "kind": "business-rule",
+        "key": "require-two-airports-to-query"
+      },
+      "to": {
+        "kind": "test",
+        "key": "local-flight-search-browser-check"
+      },
+      "relation": "covered-by",
+      "evidence": [
+        {
+          "path": "frontend/src/components/SearchResults.jsx",
+          "line": 46,
+          "anchor": "fetchAirportsAndFlights"
+        },
+        {
+          "path": "frontend/src/components/SearchResults.jsx",
+          "line": 120,
+          "anchor": "SearchResults"
+        }
+      ]
+    },
+    {
+      "from": {
+        "kind": "business-rule",
+        "key": "demo-flight-search-uses-fixtures"
+      },
+      "to": {
+        "kind": "test",
+        "key": "local-fixture-filtering-api-check"
+      },
+      "relation": "covered-by",
+      "evidence": [
+        {
+          "path": "backend/src/services/flightService.js",
+          "line": 23,
+          "anchor": "searchFlights"
+        }
+      ]
+    },
+    {
+      "from": {
+        "kind": "endpoint",
+        "key": "flight-search-api"
+      },
+      "to": {
+        "kind": "test",
+        "key": "local-fixture-filtering-api-check"
+      },
+      "relation": "covered-by",
+      "evidence": [
+        {
+          "path": "backend/src/routes/flightRoutes.js",
+          "line": 11,
+          "anchor": "POST /search"
+        },
+        {
+          "path": "backend/src/services/flightService.js",
+          "line": 23,
+          "anchor": "searchFlights"
+        }
+      ]
+    },
+    {
+      "from": {
+        "kind": "business-rule",
+        "key": "promote-featured-destinations-only"
+      },
+      "to": {
+        "kind": "test",
+        "key": "local-featured-destination-browser-check"
+      },
+      "relation": "covered-by",
+      "evidence": [
+        {
+          "path": "frontend/src/App.jsx",
+          "line": 38,
+          "anchor": "fetchDestinations"
+        },
+        {
+          "path": "frontend/src/App.jsx",
+          "line": 61,
+          "anchor": "DestinationGrid"
+        }
+      ]
+    }
+  ]
+}

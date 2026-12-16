@@ -1,0 +1,71 @@
+name: contexture-fieldwork
+services:
+  prepare:
+    image: node:22-bookworm
+    working_dir: /repo/examples/monorepo
+    network_mode: none
+    volumes:
+      - .:/repo/examples/monorepo:ro
+      - ../../plugins/contexture:/repo/plugins/contexture:ro
+      - handbook:/sample/handbook
+      - state:/sample/state
+      - keys:/sample/keys
+    command: ["node", "scripts/prepare.mjs", "--compose"]
+  contexture:
+    build:
+      context: ../..
+      dockerfile: docker/Dockerfile
+    depends_on:
+      prepare:
+        condition: service_completed_successfully
+    ports:
+      - "127.0.0.1:${FIELDWORK_PORT:-24881}:4780"
+    volumes:
+      - handbook:/handbook
+      - state:/state
+      - keys:/keys:ro
+      - ./scripts/verify.mjs:/verify.mjs:ro
+    environment:
+      CONTEXTURE_DATA_DIR: /handbook
+      CONTEXTURE_STATE_DIR: /state
+      CONTEXTURE_WORKTREE: example
+      CONTEXTURE_CASE_SCOPE: fieldwork/example/dispatch
+    entrypoint: ["/bin/sh", "-ec"]
+    command:
+      - |
+        export CONTEXTURE_OWNER_TOKEN="$$(cat /keys/owner)"
+        export CONTEXTURE_READER_TOKEN="$$(cat /keys/reader)"
+        export CONTEXTURE_REPORTER_TOKEN="$$(cat /keys/reporter)"
+        export CONTEXTURE_AGENT_TOKEN="$$(cat /keys/agent)"
+        exec contexture serve --bind 0.0.0.0:4780
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4780/health/ready').then(r=>process.exit(r.ok?0:1))"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+  app:
+    image: node:22-bookworm
+    working_dir: /repo/examples/monorepo
+    user: node
+    read_only: true
+    volumes:
+      - .:/repo/examples/monorepo:ro
+      - ../../plugins/contexture/skills/setup/inspector:/inspector:ro
+    ports:
+      - "127.0.0.1:${FIELDWORK_APP_PORT:-24880}:8080"
+    environment:
+      FIELDWORK_PORT: ${FIELDWORK_PORT:-24881}
+      FIELDWORK_APP_PORT: ${FIELDWORK_APP_PORT:-24880}
+      HOST: 0.0.0.0
+      PORT: "8080"
+      INSPECTOR_ROOT: /inspector
+    command: ["node", "scripts/app.mjs"]
+    healthcheck:
+      test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/dispatch').then(r=>process.exit(r.ok?0:1))"]
+      interval: 3s
+      timeout: 5s
+      retries: 20
+volumes:
+  handbook:
+  state:
+  keys:

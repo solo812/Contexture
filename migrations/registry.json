@@ -1,0 +1,52 @@
+[
+  {
+    "from": "0.14",
+    "to": "1.0",
+    "up": {
+      "products": {
+        "rename": {},
+        "analyze": [
+          "summary"
+        ]
+      },
+      "private": {
+        "rename": {}
+      },
+      "inspector": "refresh"
+    },
+    "down": {
+      "products": {
+        "rename": {},
+        "analyze": []
+      },
+      "private": {
+        "rename": {}
+      },
+      "inspector": "restore"
+    }
+  },
+  {
+    "from": "1.0",
+    "to": "1.1",
+    "up": {
+      "products": {
+        "rename": {},
+        "analyze": []
+      },
+      "private": {
+        "rename": {}
+      },
+      "inspector": "preserve"
+    },
+    "down": {
+      "products": {
+        "rename": {},
+        "analyze": []
+      },
+      "private": {
+        "rename": {}
+      },
+      "inspector": "preserve"
+    }
+  }
+]

@@ -1,4 +1,4 @@
-// Check the public registry without credentials. An approval must publish the exact CI tarball.
+// Check the public registry without credentials. Confirm the registry serves the exact CI tarball.
 import {createHash} from 'node:crypto';
 import {readFileSync} from 'node:fs';
 import {pathToFileURL} from 'node:url';
@@ -18,10 +18,10 @@ export async function waitForPackage(name,version,bytes,{request=fetch,attempts=
       return;
     }
     if(response.status!==404&&response.status!==429&&response.status<500)
-      throw Error('Cannot check npm approval: HTTP '+response.status);
+      throw Error('Cannot check npm publication: HTTP '+response.status);
     if(i+1<attempts)await pause(15000);
   }
-  throw Error('Timed out waiting for npm publication. Check staged packages before retrying.');
+  throw Error('Timed out waiting for npm publication. Check the registry before retrying.');
 }
 
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){

@@ -36,7 +36,6 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
           node-version: 24
-          registry-url: https://registry.npmjs.org
           package-manager-cache: false
       - name: Assemble and verify the release
         run: |
@@ -88,22 +87,11 @@ jobs:
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
         with:
           node-version: 24
-          registry-url: https://registry.npmjs.org
           package-manager-cache: false
       - name: Prepare npm for trusted publishing
         run: |
           npm install --global npm@11.21.0 --ignore-scripts
           echo "CLI_PACKAGE=$(node -p 'require("./manifest.json").npm')" >> "$GITHUB_ENV"
-      - name: Check npm publishing prerequisites
-        run: |
-          if [ -n "$NODE_AUTH_TOKEN" ]; then
-            npm whoami
-          elif ! npm view "$CLI_PACKAGE" version >/dev/null; then
-            echo "::error::Set the initial npm publishing credential NPM_TOKEN in the release environment."
-            exit 1
-          fi
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
       - name: Assemble and verify the release
         run: |
           node distribution/version.mjs --write
@@ -120,19 +108,9 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: node distribution/published.mjs
-      - name: Submit the tested npm candidate
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: |
-          archive="target/release-assets/$CLI_ARCHIVE"
-          if [[ -n "$NODE_AUTH_TOKEN" ]]; then
-            npm stage publish "$archive" --access public --tag candidate --provenance
-            echo "::notice::Approve $CLI_PACKAGE@$CLI_VERSION in npm Staged Packages within one hour."
-            echo "Approve [$CLI_PACKAGE@$CLI_VERSION](https://www.npmjs.com/settings/solo812/staged-packages) within one hour." >> "$GITHUB_STEP_SUMMARY"
-          else
-            npm publish "$archive" --access public --tag candidate --provenance
-          fi
-      - name: Verify approved npm tarball before promoting images
+      - name: Publish npm candidate with GitHub OIDC
+        run: npm publish "target/release-assets/$CLI_ARCHIVE" --access public --tag candidate --provenance
+      - name: Verify public npm tarball before promoting images
         timeout-minutes: 65
         run: node distribution/await-npm.mjs "target/release-assets/$CLI_ARCHIVE"
       - name: Publish versioned GHCR images
@@ -156,5 +134,3 @@ jobs:
           done
       - name: Promote npm package
         run: npm dist-tag add "$CLI_PACKAGE@$CLI_VERSION" latest
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

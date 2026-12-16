@@ -43,13 +43,15 @@ Run these commands at your application's Git root on macOS or Linux with Docker 
 npx @solo812/contexture install
 ```
 
-**Specific release (example pin)**
+**Specific release**
+
+Replace `x.x` with a published [major.minor release tag](https://github.com/solo812/Contexture/releases).
 
 ```bash
-npx @solo812/contexture install 1.2
+npx @solo812/contexture install x.x
 ```
 
-Enter your application name or press Return to use the folder name. For example, **helloworld** creates a Docker Compose project called `helloworld-contexture` with **Atlas** and **API**. The installer prints the available loopback URL, typically [localhost:4780](http://127.0.0.1:4780). MCP runs inside the API container. The installer registers the release plugin with detected Codex, Claude Code and Gemini CLI clients. Accept any client trust prompts only for a verified release.
+Enter your application name or press Return to use the folder name. For example, `helloworld` creates a Docker Compose project called `helloworld-contexture` with **Atlas** and **API**. The installer prints the available loopback URL, typically [localhost:4780](http://127.0.0.1:4780). MCP runs inside the API container. The installer registers the release plugin with detected Codex, Claude Code and Gemini CLI clients. Accept any client trust prompts only for a verified release.
 
 Commit `contexture/config.json` with your handbook. It records the application name and required version. Keep extracted version folders out of Git. The npm installer creates `contexture/.gitignore` when absent. A teammate can run the first command without answering setup questions. An explicit update changes the pin. Review the generated product scope before running documentation.
 
@@ -64,7 +66,7 @@ npx @solo812/contexture start
 
 ### Option B · Install manually without npm
 
-**1. Download one release.** Choose one block. The second pins the GitHub release tag to `1.2`.
+**1. Download one release.** Choose one block. For a specific release, replace `x.x` with its [major.minor tag](https://github.com/solo812/Contexture/releases).
 
 **Latest stable release**
 
@@ -73,10 +75,10 @@ release=https://github.com/solo812/Contexture/releases/latest/download
 curl -fsSL "$release/contexture.tar.gz" -o contexture.tar.gz
 ```
 
-**Specific release (example pin)**
+**Specific release**
 
 ```bash
-release=https://github.com/solo812/Contexture/releases/download/1.2
+release=https://github.com/solo812/Contexture/releases/download/x.x
 curl -fsSL "$release/contexture.tar.gz" -o contexture.tar.gz
 ```
 
@@ -163,13 +165,13 @@ If `contexture/manifest.json` has `"format": "contexture/1"` and no `schemaVersi
 **With npm**, preview the migration from the application Git root.
 
 ```bash
-npx @solo812/contexture migrate --dry-run 1.2
+npx @solo812/contexture migrate --dry-run x.x
 ```
 
-Expect `legacy: true`, the registered products and a transition from `0.14` through `1.0` to `1.2`. Stop the old service using its original launcher and pause handbook writers. Keep the same checkout and private state location. Then run the upgrade.
+Expect `legacy: true`, the registered products and the migration steps from `0.14` through `1.0` to your chosen release. Stop the old service using its original launcher and pause handbook writers. Keep the same checkout and private state location. Then run the upgrade.
 
 ```bash
-npx @solo812/contexture update 1.2
+npx @solo812/contexture update x.x
 ```
 
 **Without npm**, download the new bundle and follow manual steps 1–3 using the original state directory and portal port. Preview from the new bundle.
@@ -203,18 +205,18 @@ npx @solo812/contexture restore 1797383681602
 
 ### Upgrade or downgrade
 
-Pause handbook writers first. For npm installations, choose **one** command. Downgrades require an explicit published target.
+Pause handbook writers first. For npm installations, choose **one** command. Replace `x.x` with the published version you want. Downgrades require an explicit target.
 
 ```bash
 npx @solo812/contexture update
 ```
 
 ```bash
-npx @solo812/contexture update 1.2
+npx @solo812/contexture update x.x
 ```
 
 ```bash
-npx @solo812/contexture downgrade 1.2
+npx @solo812/contexture downgrade x.x
 ```
 
 For manual installations, save the old bundle path with `old=$bundle`, download and extract the target using steps 1–2, then reuse step 3. Run the migration from the **newer** of the two bundles. Choose `engine=$old` for a downgrade. Review the plan before applying it.

@@ -1,5 +1,9 @@
 # Changelog
 
+## 1.3
+
+- Publish the CLI and promote its npm tag directly from GitHub Actions with trusted publishing. The data format is unchanged.
+
 ## 1.2
 
 - Stage the first npm publication for owner approval. Check the published package integrity before promoting Docker images and the GitHub release.

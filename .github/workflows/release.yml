@@ -2,38 +2,91 @@ name: Release
 on:
   push:
     branches: [main]
-  workflow_dispatch:
 
 permissions:
   contents: read
-
 concurrency:
-  group: release-${{ github.ref }}
+  group: contexture-publication
   cancel-in-progress: false
-
 jobs:
-  release:
-    if: github.ref == 'refs/heads/main'
+  checks:
+    uses: ./.github/workflows/docs.yml
+  publish:
+    if: github.repository == 'solo812/Contexture'
+    needs: checks
+    environment: release
     runs-on: ubuntu-latest
-    timeout-minutes: 15
+    permissions:
+      contents: write
+      packages: write
+      id-token: write
+    env:
+      REGISTRY: ghcr.io/solo812/contexture
     steps:
-      - name: Check release credentials
-        id: credentials
-        env:
-          RELEASE_TOKEN: ${{ secrets.RELEASE_PLEASE_TOKEN }}
-        run: |
-          if [ -n "$RELEASE_TOKEN" ]; then
-            echo "ready=true" >> "$GITHUB_OUTPUT"
-          elif [ "$GITHUB_EVENT_NAME" = workflow_dispatch ]; then
-            echo "::error::Configure RELEASE_PLEASE_TOKEN as described in docs/releases.md, then rerun Release."
-            exit 1
-          else
-            echo "::warning::Release automation is inactive until RELEASE_PLEASE_TOKEN is configured. See docs/releases.md."
-          fi
-      - uses: googleapis/release-please-action@45996ed1f6d02564a971a2fa1b5860e934307cf7 # v5.0.0
-        if: steps.credentials.outputs.ready == 'true'
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803
         with:
-          token: ${{ secrets.RELEASE_PLEASE_TOKEN }}
-          target-branch: main
-          config-file: release-please-config.json
-          manifest-file: .release-please-manifest.json
+          fetch-depth: 0
+          persist-credentials: false
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38
+        with:
+          node-version: 24
+          registry-url: https://registry.npmjs.org
+          package-manager-cache: false
+      - name: Prepare npm for trusted publishing
+        run: |
+          npm install --global npm@11.21.0 --ignore-scripts
+          echo "CLI_PACKAGE=$(node -p 'require("./manifest.json").npm')" >> "$GITHUB_ENV"
+      - name: Check npm publishing prerequisites
+        run: |
+          if [ -n "$NODE_AUTH_TOKEN" ]; then
+            npm whoami
+          elif ! npm view "$CLI_PACKAGE" version >/dev/null; then
+            echo "::error::Set the initial npm publishing credential NPM_TOKEN in the release environment."
+            exit 1
+          fi
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+      - name: Assemble and verify the release
+        run: |
+          node distribution/package.mjs --release
+          v=$(node -p 'require("./manifest.json").version')
+          echo "VERSION=$v" >> "$GITHUB_ENV"
+          for image in api atlas; do
+            docker build --target "$image" -f docker/Dockerfile -t "contexture-fixture-$image:$v" .
+          done
+          bash tests/package-smoke.sh
+          archive=$(npm pack ./distribution/cli --silent --pack-destination target/release-assets)
+          echo "CLI_ARCHIVE=$archive" >> "$GITHUB_ENV"
+          bash tests/cli-smoke.sh "$archive"
+          cd target/release-assets
+          sha256sum contexture.tar.gz contexture.zip "$archive" > checksums.sha256
+      - uses: docker/setup-qemu-action@c7c53464625b32c7a7e944ae62b3e17d2b600130 # v3
+      - uses: docker/setup-buildx-action@8d2750c68a42422c14e847fe6c8ac0403b4cbd6f # v3
+      - name: Publish versioned GHCR images
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          echo "$GH_TOKEN" | docker login ghcr.io -u "$GITHUB_ACTOR" --password-stdin
+          for image in api atlas; do
+            docker buildx build --platform linux/amd64,linux/arm64 --target "$image" -f docker/Dockerfile \
+              --label "org.opencontainers.image.source=$GITHUB_SERVER_URL/$GITHUB_REPOSITORY" \
+              --label "org.opencontainers.image.revision=$GITHUB_SHA" \
+              -t "$REGISTRY-$image:$VERSION" --push .
+            docker buildx imagetools inspect "$REGISTRY-$image:$VERSION"
+          done
+      - name: Publish npm candidate
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: npm publish "target/release-assets/$CLI_ARCHIVE" --access public --tag candidate --provenance
+      - name: Create GitHub release and promote GHCR images
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$VERSION" target/release-assets/* --target "$GITHUB_SHA" --generate-notes --latest
+          for image in api atlas; do
+            docker buildx imagetools create -t "$REGISTRY-$image:latest" "$REGISTRY-$image:$VERSION"
+          done
+      - name: Promote npm package
+        run: npm dist-tag add "$CLI_PACKAGE@$VERSION.0" latest
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}

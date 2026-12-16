@@ -69,7 +69,7 @@ Para conectar seu aplicativo, siga o [guia de instalação](../get-started/pt-BR
 
 ## Guias e recursos
 
-[Primeiros passos com o Contexture](../get-started/pt-BR.md) · [Fieldwork](../../examples/monorepo/README.md) · [CLI / MCP](../../contexture-developer-guide.md#cli-mcp-and-http-reference) · [GitHub Releases](https://github.com/solo812/Contexture/releases) · [MIT](../../LICENSE)
+[Primeiros passos com o Contexture](../get-started/pt-BR.md) · [Fieldwork](../../examples/monorepo/README.md) · [CLI / MCP](../../contexture-developer-guide.md#cli-mcp-and-http-reference) · [GitHub Releases](https://github.com/solo812/Contexture/releases) · [Contexture Internal Use License](../../LICENSE)
 
 Use Discussions para perguntas e Issues para erros reproduzíveis. A [página do Discord](../community.md#discord) traz o convite e os canais do projeto.
 

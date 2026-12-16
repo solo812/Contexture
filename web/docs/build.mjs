@@ -92,7 +92,7 @@ function build(file, route) {
     headings.map(({ text, slug }) => h('a', { key: slug, href: '#' + slug }, text)));
   const body = h('body', null, header, h('main', { className: 'wrap' }, toc,
     h('article', { dangerouslySetInnerHTML: { __html: content } }),
-    h('footer', null, h('a', { href: repo + '/blob/HEAD/' + file }, 'GitHub', icon(ArrowUpRight)), 'Contexture · MIT')));
+    h('footer', null, h('a', { href: repo + '/blob/HEAD/' + file }, 'GitHub', icon(ArrowUpRight)), 'Contexture · All rights reserved')));
   const head = h('head', null, h('meta', { charSet: 'utf-8' }),
     h('meta', { name: 'viewport', content: 'width=device-width, initial-scale=1' }),
     h('title', null, title + ' · Contexture'),

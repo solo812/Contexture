@@ -120,8 +120,12 @@ fn parse_reference(value: Value, scope: &Scope) -> std::result::Result<Reference
     };
     Ok(Reference { records, links, drift, coverage: value["coverage"].clone(), surface: value["surface"].clone() })
 }
+const RELEASE: &str = concat!(env!("CARGO_PKG_VERSION_MAJOR"), ".", env!("CARGO_PKG_VERSION_MINOR"));
+
 #[derive(Deserialize)]
 struct Manifest {
+    #[serde(rename = "schemaVersion", default)]
+    schema_version: Option<String>,
     format: String,
     repo: String,
     products: Vec<String>,
@@ -384,6 +388,9 @@ impl Store {
     }
     fn scopes(&self) -> Result<Vec<Scope>> {
         let m: Manifest = serde_json::from_value(read(&self.data.join("manifest.json"))?)?;
+        if m.schema_version.as_deref().is_some_and(|v| v != RELEASE) {
+            return Err(Conflict("incompatible handbook version, install the team release"));
+        }
         if m.format != "contexture/1"
             || m.products.is_empty()
             || m.products.iter().collect::<BTreeSet<_>>().len() != m.products.len()
@@ -399,6 +406,10 @@ impl Store {
                     product,
                 };
                 s.validate().map_err(invalid)?;
+                let marker = self.private_dir(&s).join("schema.json");
+                if marker.try_exists()? && read(&marker)?["version"] != RELEASE {
+                    return Err(Conflict("incompatible private state, migrate this checkout"));
+                }
                 Ok(s)
             })
             .collect()
@@ -465,6 +476,7 @@ impl Store {
             }
         }
         if !changes.is_empty() {
+            self.scopes()?;
             let writes = Value::Array(changes);
             check_files(&dir, &private, &writes, false)?;
             replace(&journal, &writes)?;

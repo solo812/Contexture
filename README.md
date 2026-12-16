@@ -27,6 +27,221 @@ Open **Issue a refund** in Contexture and you can see the problem on one screen.
 
 [Try the demo](#try-the-demo) · [See more examples](#see-contexture-in-action) · [Ask a coding agent](#ask-a-coding-agent) · [Connect your app](#use-it-in-your-repository) · [Community](#community)
 
+## License and branding
+
+Copyright © 2026 solo812. The [Contexture Internal Use License](LICENSE) permits internal development and self-hosting, including work on commercial applications. Keep Contexture branding and notices intact. Resale, white-labeling, hosted services for others and products derived from Contexture require prior written permission. Your application and product knowledge remain yours. Earlier MIT grants and third-party licenses remain in effect.
+
+## Install Contexture
+
+Run these commands at your application's Git root on macOS or Linux with Docker Compose v2, Node.js 22.14+, npm, curl and tar. The packages below become available when the first release is published. Use a trusted single-user development machine. Anyone who can reach the local portal has owner access.
+
+### Option A · Install with npm
+
+**Team version, or latest stable on first install**
+
+```bash
+npx @solo812/contexture install
+```
+
+**Specific release**
+
+```bash
+npx @solo812/contexture install 1.0
+```
+
+Enter your application name or press Return to use the folder name. For example, **SCBAS** creates a Docker Compose project called `scbas-contexture` with **Atlas** and **API**. The installer prints the available loopback URL, typically [localhost:4780](http://127.0.0.1:4780). MCP runs inside the API container. The installer registers the release plugin with detected Codex, Claude Code and Gemini CLI clients. Accept any client trust prompts only for a verified release.
+
+Commit `contexture/config.json` with your handbook. It records the application name and required version. Keep extracted version folders out of Git. The npm installer creates `contexture/.gitignore` when absent. A teammate can run the first command without answering setup questions. An explicit update changes the pin. Review the generated product scope before running documentation.
+
+Deployment files go in `contexture/<version>/`. Products stay in `contexture/products/`. To run a second instance, use another checkout and a distinct application name. For unattended setup, set `CONTEXTURE_NAME`. Override the project with `CONTEXTURE_COMPOSE_PROJECT` and the port with `CONTEXTURE_PORT` on first install.
+
+```bash
+npx @solo812/contexture status
+npx @solo812/contexture doctor
+npx @solo812/contexture stop
+npx @solo812/contexture start
+```
+
+### Option B · Install manually without npm
+
+**1. Download one release.** Choose one block. The second pins the GitHub release tag to `1.0`.
+
+**Latest stable release**
+
+```bash
+release=https://github.com/solo812/Contexture/releases/latest/download
+curl -fsSL "$release/contexture.tar.gz" -o contexture.tar.gz
+```
+
+**Specific release**
+
+```bash
+release=https://github.com/solo812/Contexture/releases/download/1.0
+curl -fsSL "$release/contexture.tar.gz" -o contexture.tar.gz
+```
+
+**2. Verify and extract.** Continue in the same shell. Stop if verification fails. Extract only into a new version directory.
+
+```bash
+curl -fsSL "$release/checksums.sha256" -o checksums.sha256
+grep '  contexture.tar.gz$' checksums.sha256 | shasum -a 256 -c - &&
+  tar -xzf contexture.tar.gz
+bundle=$(tar -tzf contexture.tar.gz | grep -E '^contexture/[0-9]+\.[0-9]+/manifest.json$' | sed 's|/manifest.json$||')
+echo "$bundle"
+```
+
+**3. Configure this checkout.** Replace `scbas` with your lowercase application key. Use another port for a second project. Keep the same state directory and worktree identity across upgrades.
+
+```bash
+export CONTEXTURE_NAME=scbas
+export COMPOSE_PROJECT_NAME="$CONTEXTURE_NAME-contexture"
+export CONTEXTURE_PORT=4780
+export CONTEXTURE_UID="$(id -u)" CONTEXTURE_GID="$(id -g)"
+export CONTEXTURE_WORKTREE="local-$(node -p "require('crypto').createHash('sha256').update(process.cwd()).digest('hex').slice(0,24)")"
+export CONTEXTURE_STATE_DIR="$HOME/.config/contexture/state"
+```
+
+**4. Initialize a new handbook.** For an unversioned handbook follow [first upgrade](#first-upgrade-from-an-unversioned-handbook). For a packaged installation follow [upgrade or downgrade](#upgrade-or-downgrade). This block uses only shell commands and creates empty inventories for one product. It never runs the npm installer.
+
+```bash
+(
+  set -eu
+  test ! -e contexture/manifest.json
+  test ! -e contexture/products
+  test ! -e contexture/inspector
+  product="contexture/products/$CONTEXTURE_NAME"
+  test ! -e contexture/config.json
+  case "$CONTEXTURE_NAME" in ""|*[!a-z0-9-]*|-*) exit 1 ;; esac
+  mkdir -p "$product" "$CONTEXTURE_STATE_DIR"
+  printf '{"application":"%s","version":"%s"}\n' "$CONTEXTURE_NAME" "${bundle##*/}" > contexture/config.json
+  printf '{"format":"contexture/1","schemaVersion":"%s","repo":"%s","products":["%s"],"roots":{"%s":["."]}}\n' \
+    "${bundle##*/}" "$CONTEXTURE_NAME" "$CONTEXTURE_NAME" "$CONTEXTURE_NAME" > contexture/manifest.json
+  printf '{"revision":"unindexed","source":"Git"}\n' > "$product/index.json"
+  for layer in frontend backend documentation tests; do
+    printf '[]\n' > "$product/$layer.json"
+  done
+  scope=$(printf '%s' "/api/v1/workspaces/$CONTEXTURE_NAME/$CONTEXTURE_WORKTREE/$CONTEXTURE_NAME" | shasum -a 256 | cut -d' ' -f1)
+  mkdir -m 700 "$CONTEXTURE_STATE_DIR/$scope"
+  printf '{"version":"%s"}\n' "${bundle##*/}" > "$CONTEXTURE_STATE_DIR/$scope/schema.json"
+)
+```
+
+**5. Start both services and check readiness.** HTTP 204 means the API is ready. Open the portal at the printed address.
+
+```bash
+docker compose --env-file /dev/null -f "$bundle/compose.yaml" up -d --wait
+curl -fsS -o /dev/null -w '%{http_code}\n' "http://127.0.0.1:$CONTEXTURE_PORT/health/ready"
+echo "http://127.0.0.1:$CONTEXTURE_PORT/"
+```
+
+**6. Optional agent support.** Run only the blocks for clients you use. The release plugin launches MCP through Docker in the API container for the active Git root. No native host binary is needed. Start Docker and the project's services before connecting.
+
+**Codex**
+
+```bash
+codex plugin marketplace add "$PWD/$bundle"
+codex plugin add contexture@contexture-local
+```
+
+**Claude Code**
+
+```bash
+claude plugin marketplace add "$PWD/$bundle"
+claude plugin install contexture@contexture-local --scope local
+```
+
+**Gemini CLI**
+
+```bash
+gemini extensions link "$PWD/$bundle/plugins/contexture"
+```
+
+### First upgrade from an unversioned handbook
+
+If `contexture/manifest.json` has `"format": "contexture/1"` and no `schemaVersion`, keep `contexture/products/<product>/` and `contexture/inspector/<product>/` in place. No old release folder or npm registration is required. Skip the empty handbook initialization.
+
+**With npm**, preview the migration from the application Git root.
+
+```bash
+npx @solo812/contexture migrate --dry-run 1.0
+```
+
+Expect `legacy: true`, the registered products and a transition from `0.14` to `1.0`. Stop the old service using its original launcher and pause handbook writers. Keep the same checkout and private state location. Then run the upgrade.
+
+```bash
+npx @solo812/contexture update 1.0
+```
+
+**Without npm**, download the new bundle and follow manual steps 1–3 using the original state directory and portal port. Preview from the new bundle.
+
+```bash
+node "$bundle/distribution/manage.mjs" plan "${bundle##*/}"
+```
+
+Stop the old service and pause writers. After reviewing the plan, run the migration and continue with manual steps 5–6.
+
+```bash
+node "$bundle/distribution/manage.mjs" migrate "${bundle##*/}"
+```
+
+Restart the host development build to regenerate inspector assets. Check both product links and the inspector before resuming edits. The shared release pin and handbook schema can now be reviewed together in Git.
+
+### Back up and recover
+
+For npm installations, preview a release transition and create a private snapshot before making changes. The backup command prints the snapshot path.
+
+```bash
+npx @solo812/contexture migrate --dry-run
+npx @solo812/contexture backup
+```
+
+To restore, use the numeric folder name from the backup path in place of the example. Restore replaces the current handbook and private state after taking a safety copy. Use the matching installed version.
+
+```bash
+npx @solo812/contexture restore 1797383681602
+```
+
+### Upgrade or downgrade
+
+Pause handbook writers first. For npm installations, choose **one** command. Downgrades require an explicit published target.
+
+```bash
+npx @solo812/contexture update
+```
+
+```bash
+npx @solo812/contexture update 1.0
+```
+
+```bash
+npx @solo812/contexture downgrade 1.0
+```
+
+For manual installations, save the old bundle path with `old=$bundle`, download and extract the target using steps 1–2, then reuse step 3. Run the migration from the **newer** of the two bundles. Choose `engine=$old` for a downgrade. Review the plan before applying it.
+
+```bash
+engine=$bundle
+docker compose --env-file /dev/null -f "$old/compose.yaml" stop
+node "$engine/distribution/manage.mjs" plan "${bundle##*/}"
+```
+
+```bash
+node "$engine/distribution/manage.mjs" migrate "${bundle##*/}" &&
+  docker compose --env-file /dev/null -f "$bundle/compose.yaml" up -d --wait
+```
+
+Repeat the readiness and agent steps for the selected release. The [developer guide](contexture-developer-guide.md#packaged-installations) covers backups, recovery and the reanalysis backlog. Agent hooks never download releases.
+
+### Uninstall
+
+Remove this checkout's Compose deployment and local registration. The command preserves the handbook, private state, backups, downloaded files and shared agent integrations.
+
+```bash
+npx @solo812/contexture uninstall
+```
+
+For manual deployments, use the existing shell settings and run `docker compose --env-file /dev/null -f "$bundle/compose.yaml" down`.
+
 ## How it works
 
 Contexture helps you build a product guide from your existing code, tests, and documentation. Each entry describes something a user can do, like issuing a refund. Your team reviews the rules and links them to the screens, code paths, and tests that explain the outcome.
@@ -119,8 +334,6 @@ The local portal opens with owner access for anyone who can reach it. Keep it on
 
 Anyone who can read your repository can read committed excerpts. Keep credentials and private service state outside Git. [Background agent tasks](contexture-developer-guide.md#run-an-agent-task) are off by default. An enabled provider can receive the inputs you select.
 
-On new or forked threads, the plugin checks [release tags on GitHub](contexture-developer-guide.md#update-the-plugin-from-main) and asks before updating. Set `CONTEXTURE_UPDATE_CHECK=0` in the client environment to skip the network check.
-
 ## Community
 
 <a href="https://discord.gg/JH9fq9tNr"><img alt="Join Discord" src="https://img.shields.io/badge/Join%20Discord-5865F2?style=for-the-badge&amp;logo=discord&amp;logoColor=white" height="32"></a>
@@ -130,4 +343,4 @@ Say hello in [#general](https://discord.com/channels/1581887158548037705/1581887
 
 - [Setup guide](docs/get-started/README.md) · [Vision](vision.md) · [Known issues](issues.md) · [All guides](docs/README.md) · [Developer and operator guide](contexture-developer-guide.md) · [CLI and MCP](contexture-developer-guide.md#cli-mcp-and-http-reference)
 - [Report a bug or request a feature](https://github.com/solo812/Contexture/issues/new/choose) · [Report a security concern privately](SECURITY.md)
-- [Contribute](CONTRIBUTING.md) · [Releases](https://github.com/solo812/Contexture/releases) · [Changelog](CHANGELOG.md) · [Release process](docs/releases.md) · [MIT license](LICENSE)
+- [Contribute](CONTRIBUTING.md) · [Releases](https://github.com/solo812/Contexture/releases) · [Changelog](CHANGELOG.md) · [Release process](docs/releases.md) · [Contexture Internal Use License](LICENSE)

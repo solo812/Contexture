@@ -60,7 +60,10 @@ function documentProduct(inspect){
     expireClaims(queue.items);
     const reference=readReference(join(data,'products',product),product);
     const leads=queue.providers.filter(p=>p.hints.length||/^(AGENTS|CLAUDE|GEMINI)\.md$/i.test(p.path));
-    return {...report,product,roots:manifest.roots[product],coverage:describeCoverage(reference,product),work:summary(queue.items),
+    const outstanding=read(join(data,'products',product,'migration-tasks.json'))||[];
+    const migrationTasks=outstanding.filter(task=>task.status==='pending'&&
+      manifest.schemaVersion?.localeCompare(task.version,'en',{numeric:true})>=0);
+    return {...report,product,...(migrationTasks.length?{migrationTasks}:{}),roots:manifest.roots[product],coverage:describeCoverage(reference,product),work:summary(queue.items),
       providers:queue.providers.length,leads:leads.map(({path,hints})=>({path,hints})),next:next(reference,queue.items,missed(root,manifest.repo,product))};
   });
   return {root,repo:manifest.repo,setupRequired,inspector,mode:inspect?'inspect':'working-tree',products};

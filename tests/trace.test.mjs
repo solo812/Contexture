@@ -358,3 +358,17 @@ test('a staged inspector page tracks its own evidence without reading unstaged e
     assert(check(root).stale.some(e=>e.path===map));
   });
 });
+
+test('migration backlog surfaces unresolved fields only for applicable schemas',t=>{
+  const {root,write}=fixture(t);
+  const path='contexture/manifest.json';
+  const manifest=JSON.parse(readFileSync(join(root,path)));
+  write(path,JSON.stringify({...manifest,schemaVersion:'1.10'}));
+  const task={entity:'feature:billing',field:'summary',status:'pending',version:'1.9'};
+  write('contexture/products/portal/migration-tasks.json',JSON.stringify([
+    task,{...task,status:'completed'},{...task,version:'2.0'}
+  ]));
+  assert.deepEqual(documentFrom(root,'--inspect').products[0].migrationTasks,[task]);
+  runInstalled(hosting,root,'--confirm','offline','skip');
+  assert.deepEqual(documentFrom(root).products[0].migrationTasks,[task]);
+});

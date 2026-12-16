@@ -20,7 +20,14 @@ pub struct LocalClient {
 }
 
 impl LocalClient {
-    pub fn origin(&self)->String{self.base.to_string()}
+    pub fn origin(&self) -> String {
+        if std::env::var("CONTEXTURE_CONTAINER").as_deref() == Ok("1")
+            && let Some(port) = std::env::var("CONTEXTURE_PORT").ok().and_then(|s| s.parse::<u16>().ok())
+        {
+            return format!("http://127.0.0.1:{port}/");
+        }
+        self.base.to_string()
+    }
     pub fn from_env(timeout: Duration) -> Result<Self> {
         Self::for_route(timeout, "")
     }

@@ -1,0 +1,28 @@
+[
+  {
+    "from": "0.14",
+    "to": "1.0",
+    "up": {
+      "products": {
+        "rename": {},
+        "analyze": [
+          "summary"
+        ]
+      },
+      "private": {
+        "rename": {}
+      },
+      "inspector": "refresh"
+    },
+    "down": {
+      "products": {
+        "rename": {},
+        "analyze": []
+      },
+      "private": {
+        "rename": {}
+      },
+      "inspector": "restore"
+    }
+  }
+]

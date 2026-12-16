@@ -1,6 +1,7 @@
 name: Pull request checks
 on:
   pull_request:
+  workflow_call:
   workflow_dispatch:
 
 permissions:
@@ -18,12 +19,17 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
+          fetch-depth: 0
       - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
         with:
           node-version: 22
           package-manager-cache: false
+      - name: Check release version and migration chain first
+        env:
+          BASE_SHA: ${{ github.event.pull_request.base.sha || github.event.before }}
+        run: node distribution/package.mjs --check
       - run: npm ci --ignore-scripts --prefix web
-      - run: node --test tests/documentation.test.mjs tests/rebuild.test.mjs tests/project.test.mjs tests/release-tag.test.mjs tests/plugin-update.test.mjs tests/agent-hooks.test.mjs
+      - run: node --test tests/documentation.test.mjs tests/rebuild.test.mjs tests/project.test.mjs tests/release-tag.test.mjs tests/plugin-update.test.mjs tests/agent-hooks.test.mjs tests/trace.test.mjs tests/legacy-migration.test.mjs tests/legacy-cli.test.mjs
       - run: npm run build --prefix web
 
   rust:

@@ -17,17 +17,26 @@ RUN --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/build/target \
     cargo build --locked --release && cp target/release/contexture /build/contexture
 
-FROM debian:bookworm-slim
+FROM nginxinc/nginx-unprivileged:stable-alpine AS atlas
+COPY LICENSE LICENSE-MIT-legacy /usr/share/doc/contexture/
+COPY --from=web /build/web/dist /usr/share/nginx/html
+COPY docker/atlas.conf /etc/nginx/conf.d/default.conf
+
+FROM debian:bookworm-slim AS api
+COPY LICENSE LICENSE-MIT-legacy /usr/share/doc/contexture/
 
 # Optional fixed HTTPS provider adapter. No host CLI or credential directory.
 COPY --from=web /usr/local/bin/node /usr/local/bin/node
 ENV CONTEXTURE_NODE=/usr/local/bin/node
 
 COPY --from=builder /build/contexture /usr/local/bin/contexture
-COPY --from=web /build/web/dist /opt/contexture/web
-ENV CONTEXTURE_UI_DIR=/opt/contexture/web
 USER 65532:65532
 EXPOSE 4780
 ENTRYPOINT ["contexture"]
 ENV CONTEXTURE_CONTAINER=1
 CMD ["serve", "--bind", "0.0.0.0:4780"]
+
+# Retain the existing source-build deployment for contributors.
+FROM api AS combined
+COPY --from=web /build/web/dist /opt/contexture/web
+ENV CONTEXTURE_UI_DIR=/opt/contexture/web

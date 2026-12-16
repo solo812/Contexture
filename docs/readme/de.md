@@ -69,7 +69,7 @@ Folge der [Installationsanleitung](../get-started/de.md), um deine Anwendung zu 
 
 ## Anleitungen und Ressourcen
 
-[Erste Schritte mit Contexture](../get-started/de.md) · [Fieldwork](../../examples/monorepo/README.md) · [CLI / MCP](../../contexture-developer-guide.md#cli-mcp-and-http-reference) · [GitHub Releases](https://github.com/solo812/Contexture/releases) · [MIT](../../LICENSE)
+[Erste Schritte mit Contexture](../get-started/de.md) · [Fieldwork](../../examples/monorepo/README.md) · [CLI / MCP](../../contexture-developer-guide.md#cli-mcp-and-http-reference) · [GitHub Releases](https://github.com/solo812/Contexture/releases) · [Contexture Internal Use License](../../LICENSE)
 
 Stelle Fragen in Discussions und melde reproduzierbare Fehler über Issues. Auf der [Discord-Seite](../community.md#discord) findest du die Einladung und die Kanäle.
 

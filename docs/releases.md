@@ -1,6 +1,6 @@
 # Release Contexture
 
-Each squash merge to `main` creates a [commit tag](../.github/workflows/tag-main.yml). Separately, [Release Please](https://github.com/googleapis/release-please-action) can turn Conventional Commits into a changelog, a reviewable pull request and a GitHub source release. Neither workflow approves or merges pull requests.
+The [release workflow](../.github/workflows/release.yml) publishes the exact tested main revision. The software [manifest](../manifest.json) owns its major.minor version.
 
 ## Protect main
 
@@ -34,56 +34,22 @@ gh api repos/solo812/Contexture/private-vulnerability-reporting
 
 Expect `all_external_contributors` and `enabled: true`. Confirm secret scanning and push protection under **Settings → Code security**. Check the three rulesets again after changing visibility.
 
-## Verify a commit tag
+## License checks
 
-[Tag main commit](../tools/tag-main.sh) pushes a lightweight tag such as `release-0.14.2-0123456789ab` to the exact pushed commit. It uses the built-in token with Contents write permission, independently of the release credential below. Each push runs separately. Another commit with the same plugin version gets its own tag. A retry with the same target succeeds. If a name is already bound to a different target, investigate the conflict and ship a correction through a new PR.
+Confirm the Contexture Internal Use License names solo812 and that the historical MIT notice accompanies each package. The packager compares the notices in the plugin, web and npm trees to the root. The API and Atlas images include both under `/usr/share/doc/contexture/`. Review rights to each contribution and third-party notices before publishing.
 
-```sh
-git ls-remote --refs origin refs/heads/main 'refs/tags/release-*'
-node --test tests/release-tag.test.mjs tests/plugin-update.test.mjs
-```
+## Publish a coordinated release
 
-Check that the full hash on the newest main commit matches one tag and its 12-character suffix. [Plugin update checks](../contexture-developer-guide.md#update-the-plugin-from-main) compare the numeric version with the installed client. Keep `version.txt` and both client manifests aligned. Existing installations that predate the update hook need a one-time manual plugin refresh.
+Use the [developer checklist](../contexture-developer-guide.md#prepare-a-software-release). The required verify job rejects malformed, reused and older versions before npm installation. Numeric tags such as `1.0` must also be protected on GitHub. The checked-in ruleset is a proposal until applied by the repository owner.
 
-## Configure the release credential
+Use the GitHub [release environment](https://github.com/solo812/Contexture/settings/environments) with a deployment branch rule for `main` only. The publish job requests package, content and OIDC write permissions. GitHub provides the job token for GHCR and releases. Keep the repository default read-only. No GitHub personal access token is needed. After the first push, set the two container packages to public and verify anonymous pulls.
 
-A repository administrator sets this up once. Leave **Allow GitHub Actions to create and approve pull requests** off. The built-in token has read-only contents permission in this workflow.
+Confirm your npm account can publish `@solo812/contexture` under the `@solo812` scope. For the first publish, create a short-lived [granular npm token](https://docs.npmjs.com/creating-and-viewing-access-tokens/) with publish and stage access restricted to the scope, publishing 2FA bypass enabled for unattended CI and no organization administration privileges. Save it as the `NPM_TOKEN` environment secret under `release`. Never paste credentials into Git or workflow logs.
 
-1. Create a [fine-grained token](https://github.com/settings/personal-access-tokens/new) for a trusted release identity with access to **only** `solo812/Contexture`. Give **Contents**, **Issues** and **Pull requests** read and write for the release branch, tags, labels, release and PR. Set an expiry and plan rotation. See [GitHub permissions](https://docs.github.com/en/rest/authentication/permissions-required-for-fine-grained-personal-access-tokens).
-2. Store it as `RELEASE_PLEASE_TOKEN` under [Settings → Secrets and variables → Actions](https://github.com/solo812/Contexture/settings/secrets/actions). Use GitHub’s [repository secret instructions](https://docs.github.com/en/actions/how-tos/write-workflows/choose-what-workflows-do/use-secrets). Never put it in a commit, chat, log or command argument. Restrict who can push workflows and review changes to their code.
-3. On the default branch, use **Actions → Release → Run workflow** or let the next push trigger it. This is a live run. It can publish a previously merged release PR. With no credential, a push warns and skips release creation. A manual run reports a setup error.
+After the first publish, configure [npm trusted publishing](https://docs.npmjs.com/trusted-publishers/) for GitHub owner `solo812`, repository `Contexture`, workflow `release.yml` and environment `release`. Allow both publish and dist-tag actions. Remove the bootstrap secret, revoke the token and verify the next main release using OIDC. The workflow uses npm 11.21.0 for tokenless dist-tag updates.
 
-## Write the notes as you work
+Local and pull request checks validate only. Fixture tests remove their temporary unpacked trees. Release assembly requires an upstream GitHub Actions push to main with the checked-out commit matching the event SHA.
 
-Use a descriptive Conventional Commit subject for the commit that lands on the default branch. With squash merging, check the final subject. Here are examples.
+After merge the release workflow runs the PR checks, tests both deployment paths in temporary Compose applications, packs the npm CLI and generates SHA-256 checksums. It publishes both architecture variants of each image, stages npm under candidate, creates the numeric GitHub release and promotes image and npm latest tags. Installation fetches the plugins from that release archive of main. It verifies the archive against the release checksums. No session hook contacts GitHub.
 
-```text
-feat(inspector): show the caller behind a shared rule
-fix(portal): keep the selected product when reopening a record
-docs: add translated setup guides and Fieldwork examples
-```
-
-[Configuration](../release-please-config.json) groups features, fixes, performance, refactoring, documentation, tests and CI changes. Maintenance chores are hidden. Subjects such as `WIP` do not describe a releasable change. Use a `BREAKING CHANGE:` footer to explain migrations and review the version separately.
-
-## Review and publish
-
-1. On a qualifying push the action creates or updates one release PR. Review its notes and [changelog](../CHANGELOG.md), add highlights or upgrade instructions to both if needed, and check the linked commits. Automation can regenerate the PR on later pushes.
-2. Before merging, verify [the manifest](../.release-please-manifest.json), [version.txt](../version.txt), Cargo manifest and lockfile, portal package and lockfile and both plugin manifests. The first source release brings the CLI, portal and plugin together at **0.15.0**. The starting manifest value `0.0.0` means no prior source release.
-3. Preserve the generated title, notes structure and pending label. **Merging the release PR authorizes publication.** The resulting push creates a Git tag such as `contexture-0.15.0` and a GitHub release titled **contexture: v0.15.0** with the PR notes. This publishes source releases only. It does not deploy a site, publish a registry package or update an installed host.
-4. Check [tags](https://github.com/solo812/Contexture/tags) and [releases](https://github.com/solo812/Contexture/releases). The release commit should match the merged PR, with the same notes and version. Later entries link to the previous tag for comparison.
-
-The default strategy advances the minor version on each release, including fix-only batches. To deliberately select a patch or major version, include an explicit footer such as `Release-As: 0.15.1` on a qualifying commit. Confirm the proposed version is greater than the last release before merging. Version numbers here are examples, not a release announcement.
-
-## Verify and recover
-
-Run the checks in the software checkout before merging. The GitHub CLI command requires an authenticated reader. The local preview uses the same Release Please library as the pinned action with two fictional batches of commits. It generates PR data, tags, comparison links and notes in memory, checks every updated version and never contacts GitHub. Installation needs npm registry access.
-
-```sh
-npm ci --prefix web
-node --test tests/project.test.mjs tests/documentation.test.mjs tests/rebuild.test.mjs
-npm install --prefix target/release-check --ignore-scripts --no-audit --no-fund release-please@17.6.0
-node tools/preview-release.mjs
-gh release list --repo solo812/Contexture --limit 5
-```
-
-If no PR appears, inspect the [Release runs](https://github.com/solo812/Contexture/actions/workflows/release.yml), default branch, commit subjects and token expiry. A permissions error can also indicate branch or tag rules. Respect those rules. If publication fails after merge, check for an existing tag and release before retrying on the default branch. Never move a published tag to another commit. Ship a correction with a new version.
+Registries do not share a transaction. On failure compare the Git commit, release checksums, npm dist-tags and both image digests before resuming. Never overwrite an immutable version with different content. If a partial release cannot be verified, keep consumers pinned to the last good version and publish a higher correction. Restore any prematurely advanced latest pointers to the last verified release.

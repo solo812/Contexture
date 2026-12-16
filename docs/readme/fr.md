@@ -69,7 +69,7 @@ Pour connecter votre application, suivez le [guide d’installation](../get-star
 
 ## Guides et ressources
 
-[Premiers pas avec Contexture](../get-started/fr.md) · [Fieldwork](../../examples/monorepo/README.md) · [CLI / MCP](../../contexture-developer-guide.md#cli-mcp-and-http-reference) · [GitHub Releases](https://github.com/solo812/Contexture/releases) · [MIT](../../LICENSE)
+[Premiers pas avec Contexture](../get-started/fr.md) · [Fieldwork](../../examples/monorepo/README.md) · [CLI / MCP](../../contexture-developer-guide.md#cli-mcp-and-http-reference) · [GitHub Releases](https://github.com/solo812/Contexture/releases) · [Contexture Internal Use License](../../LICENSE)
 
 Posez vos questions dans Discussions et signalez les anomalies reproductibles dans Issues. La [page Discord](../community.md#discord) contient l’invitation et les liens vers les salons.
 

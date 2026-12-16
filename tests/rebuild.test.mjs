@@ -111,13 +111,13 @@ test('shipped skills need descriptions, examples and matching manifest versions'
   const hooks=read(hook);
   writeFileSync(hook,'{}');
   assert.throws(()=>pluginInfo(root,manual),/hooks and MCP/);
-  writeFileSync(hook,hooks.replace('/hooks/update.mjs','/hooks/disabled.mjs'));
+  writeFileSync(hook,hooks.replace('/hooks/session-start.sh','/hooks/disabled.mjs'));
   assert.throws(()=>pluginInfo(root,manual),/hooks and MCP/);
   writeFileSync(hook,hooks);
-  const update=join(root,'hooks/update.mjs');
+  const update=join(root,'hooks/session-start.sh');
   rmSync(update);
   assert.throws(()=>pluginInfo(root,manual),/Incomplete plugin/);
-  copyFileSync(join(source,'hooks/update.mjs'),update);
+  copyFileSync(join(source,'hooks/session-start.sh'),update);
   const css=join(root,'skills/setup/inspector/contexture.css');
   rmSync(css);
   assert.throws(()=>pluginInfo(root,manual),/Incomplete plugin/);

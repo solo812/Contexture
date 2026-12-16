@@ -5,7 +5,7 @@ import {createHash,randomUUID} from 'node:crypto';
 import {chmodSync,closeSync,copyFileSync,existsSync,lstatSync,mkdirSync,mkdtempSync,openSync,
   readdirSync,readFileSync,realpathSync,renameSync,rmSync,symlinkSync,writeFileSync} from 'node:fs';
 import {homedir} from 'node:os';
-import {dirname,join,resolve} from 'node:path';
+import {basename,dirname,join,resolve} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {setTimeout as wait} from 'node:timers/promises';
 import {missingReleases,upgrade} from '../plugins/contexture/skills/setup/scripts/upgrade.mjs';
@@ -70,7 +70,7 @@ export function pluginInfo(source,manual){
     'skills/setup/scripts/hosting.mjs','skills/setup/agents/openai.yaml','skills/document-product/scripts/document-product.mjs','skills/document-product/agents/openai.yaml',
     'skills/deliver-redesign/agents/openai.yaml','skills/contexture/references/assessment.md',
     'skills/contexture/references/drafts.md','skills/contexture/references/workbook-evidence.md','skills/contexture/references/handbook-authoring.md',
-    ...['discover_product','markdown_handbook','workbook_evidence','workbook_tables','build_handbook','capture_coverage','operation_review','scheduled_jobs','product_diagrams'].map(s=>'skills/contexture/scripts/'+s+'.py'),'skills/contexture-maintain/tracing.md','hooks/session-start.sh','hooks/post-commit.sh','hooks/hooks.json','hooks/update.mjs','.mcp.json']){
+    ...['discover_product','markdown_handbook','workbook_evidence','workbook_tables','build_handbook','capture_coverage','operation_review','scheduled_jobs','product_diagrams'].map(s=>'skills/contexture/scripts/'+s+'.py'),'skills/contexture-maintain/tracing.md','hooks/session-start.sh','hooks/post-commit.sh','hooks/hooks.json','.mcp.json']){
     requireThat(list.includes(required),'Incomplete plugin, missing '+required);
   }
   // An upgrade recognises an unedited host copy only by its listed digest.
@@ -81,7 +81,6 @@ export function pluginInfo(source,manual){
   requireThat(codex.skills==='./skills/'&&codex.hooks==='./hooks/hooks.json'&&codex.mcpServers==='./.mcp.json'&&
     json(join(source,'.mcp.json')).mcpServers?.contexture?.command&&
     hooks?.SessionStart?.some(rule=>rule.hooks?.some(h=>h.command?.includes('/hooks/session-start.sh')))&&
-    hooks?.SessionStart?.some(rule=>rule.matcher==='startup|fork'&&rule.hooks?.some(h=>h.command?.includes('/hooks/update.mjs')))&&
     ['SessionStart','UserPromptSubmit','Stop'].every(event=>hooks?.[event]?.some(
       rule=>rule.hooks?.some(h=>h.command?.includes('/contexture-maintain/scripts/agent.mjs')))),
     'Incomplete plugin, check skills, hooks and MCP registration');
@@ -137,7 +136,8 @@ function siblingMarketplace(host,path){
 }
 
 function installCodex(host,bundle,version,codex){
-  const market='contexture-local';
+  const market=basename(bundle)==='release-marketplace'?'contexture-release':'contexture-local';
+  const id='contexture@'+market;
   const existing=JSON.parse(output(codex,['plugin','marketplace','list','--json'],host)).marketplaces.find(m=>m.name===market);
   if(existing?.root!==bundle){
     if(existing){
@@ -151,13 +151,13 @@ function installCodex(host,bundle,version,codex){
     }
   }
   const result=JSON.parse(output(codex,['plugin','add',id,'--json'],host));
-  const list=JSON.parse(output(codex,['plugin','list','-m','contexture-local','--json'],host));
+  const list=JSON.parse(output(codex,['plugin','list','-m',market,'--json'],host));
   requireThat(result.version===version&&list.installed.some(p=>p.pluginId===id&&p.version===version&&p.enabled),
     'Codex did not enable the requested build');
   return result.installedPath;
 }
 
-function installPlugins(host,bundle,version,{codex,claude}){
+export function installPlugins(host,bundle,version,{codex,claude}){
   const paths=[];
   if(codex)paths.push(installCodex(host,bundle,version,codex));
   if(claude)paths.push(installClaude(host,bundle,version,claude));
@@ -175,7 +175,8 @@ function installPlugins(host,bundle,version,{codex,claude}){
 // a linked worktree to the main checkout, so running it there would change
 // another checkout's record and leave this one behind. Return the loaded path.
 export function installClaude(host,bundle,version,claude){
-  const market='contexture-local';
+  const market=basename(bundle)==='release-marketplace'?'contexture-release':'contexture-local';
+  const id='contexture@'+market;
   const marketplace=()=>JSON.parse(output(claude,['plugin','marketplace','list','--json'],host)).find(m=>m.name===market);
   const current=marketplace();
   if(current?.path!==bundle){

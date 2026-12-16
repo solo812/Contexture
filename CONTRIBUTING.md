@@ -9,7 +9,7 @@ Start from current `main` on a topic branch. External contributors should work i
 1. Read the [contributor instructions](AGENTS.md) and [developer guide](contexture-developer-guide.md). Keep the software repository separate from any application that uses it. Use fixtures for tests.
 2. Update the relevant guide, example and focused tests with the change. Keep the skills index and both client manifests consistent. Preserve application records and owner decisions.
 3. Run the focused checks below from the Contexture root with Node.js 22.14+ and Git. Building the documentation uses the portal’s locked dependencies. See [development checks](contexture-developer-guide.md#developing-contexture) for the Rust and browser prerequisites.
-4. Describe the behavior, its verification and remaining limitations in the pull request. Choose a [Conventional Commit subject](docs/releases.md#write-the-notes-as-you-work) for the final commit so the release notes explain the change. Leave version bumps to the release PR.
+4. Describe the behavior, its verification and remaining limitations in the pull request. Coordinate the release version and bidirectional migration profile with the maintainer before merging.
 
 ```sh
 npm ci --prefix web
@@ -44,4 +44,4 @@ Set `CONTEXTURE_PLAYWRIGHT_MODULE` before running these commands. Check for skip
 
 The orange mark in `assets/contexture.svg` follows the portal’s [Mark component](web/src/atlas-art.tsx).
 
-Contributions to this software are covered by the [MIT license](LICENSE).
+Read the [Contexture Internal Use License](LICENSE) before contributing. Only submit work you have the right to license. By submitting a contribution, you grant the maintainer a perpetual, worldwide, irrevocable, royalty-free, nonexclusive right to use, modify, distribute and sublicense it as part of Contexture under these or other terms. You retain ownership of your contribution.

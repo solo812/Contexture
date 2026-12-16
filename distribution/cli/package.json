@@ -1,0 +1,10 @@
+{
+  "name": "@solo812/contexture",
+  "version": "1.0.0",
+  "description": "Install and manage a local Contexture deployment",
+  "license": "SEE LICENSE IN LICENSE",
+  "repository": "github:solo812/Contexture",
+  "bin": { "contexture": "./cli.mjs" },
+  "engines": { "node": ">=20" },
+  "publishConfig": { "access": "public" }
+}

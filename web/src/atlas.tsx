@@ -151,9 +151,14 @@ function useRead({ path }: Connection, request?: string) {
     setResult(undefined);
     if (!request) return;
     const abort = new AbortController();
-    getJson<Projection>(path + '/context/explore', { signal: abort.signal, body: JSON.parse(request) })
+    let busy = false;
+    const refresh = () => {
+      if (busy || document.hidden || abort.signal.aborted) return;
+      busy = true;
+      getJson<Projection>(path + '/context/explore', { signal: abort.signal, body: JSON.parse(request) })
       .then((data) => {
-        if (!abort.signal.aborted) setResult({ key, data });
+        if (!abort.signal.aborted) setResult(old =>
+          old?.key === key && JSON.stringify(old.data) === JSON.stringify(data) ? old : { key, data });
       })
       .catch((e) => {
         if (abort.signal.aborted) return;
@@ -163,8 +168,16 @@ function useRead({ path }: Connection, request?: string) {
             ? 'Access denied. Reconnect with a valid credential.'
             : !navigator.onLine ? 'You are offline. Reconnect and retry.' : errorText(e);
         setResult({ key, error });
-      });
-    return () => abort.abort();
+      }).finally(() => { busy = false; });
+    };
+    refresh();
+    const timer = window.setInterval(refresh, 30000);
+    document.addEventListener('visibilitychange', refresh);
+    return () => {
+      abort.abort();
+      clearInterval(timer);
+      document.removeEventListener('visibilitychange', refresh);
+    };
   }, [key, path, request]);
   return { ...(result?.key === key ? result : {}), retry: () => setAttempt((v) => v + 1) };
 }

@@ -17,3 +17,8 @@ web/.env*
 !plugins/contexture/skills/contexture/
 !plugins/contexture/skills/contexture/references/
 !plugins/contexture/skills/contexture/references/handbook-authoring.md
+
+!docker/
+!docker/atlas.conf
+!LICENSE
+!LICENSE-MIT-legacy

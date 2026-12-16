@@ -44,8 +44,48 @@ fn words(text: &str) -> impl Iterator<Item = &str> {
     text.split(|c: char| !c.is_alphanumeric()).filter(|w| !w.is_empty())
 }
 
-fn stems(text: &str) -> BTreeSet<String> {
-    words(text).map(stem).collect()
+/// Literal text is matched before a single edit (including adjacent transposition).
+pub(crate) fn near(a: &str, b: &str) -> bool {
+    let (a, b) = (a.as_bytes(), b.as_bytes());
+    if !a.is_ascii() || !b.is_ascii() || a.len() < 4 || a.len().abs_diff(b.len()) > 1 {
+        return false;
+    }
+    let i = a.iter().zip(b).take_while(|(x, y)| x == y).count();
+    if i == a.len().min(b.len()) {
+        return true;
+    }
+    match a.len().cmp(&b.len()) {
+        std::cmp::Ordering::Greater => a[i + 1..] == b[i..],
+        std::cmp::Ordering::Less => a[i..] == b[i + 1..],
+        std::cmp::Ordering::Equal => {
+            a[i + 1..] == b[i + 1..]
+                || (i + 1 < a.len()
+                    && a[i] == b[i + 1]
+                    && b[i] == a[i + 1]
+                    && a[i + 2..] == b[i + 2..])
+        }
+    }
+}
+
+// Cache only token sets for content in the already-authorized projection.
+// Edits change the digest, so unchanged text can be reused across queries.
+fn stems(text: &str) -> std::sync::Arc<BTreeSet<String>> {
+    use std::sync::{Arc, LazyLock, Mutex};
+    type Terms = Arc<BTreeSet<String>>;
+    static INDEX: LazyLock<Mutex<BTreeMap<String, Terms>>> = LazyLock::new(Default::default);
+    let key = crate::model::hash(text);
+    if let Some(hit) = INDEX.lock().unwrap().get(&key) {
+        return hit.clone();
+    }
+    let result: Terms = Arc::new(words(text).map(stem).collect());
+    if text.len() <= 4096 {
+        let mut index = INDEX.lock().unwrap();
+        if index.len() >= 8192 {
+            index.pop_first();
+        }
+        index.insert(key, result.clone());
+    }
+    result
 }
 
 fn placeholder(r: &Value) -> bool {
@@ -225,6 +265,11 @@ pub(crate) fn search<'a>(
             found.insert(i, (8000, "Title matches".into()));
             continue;
         }
+        if r["fields"]["Aliases"].as_str().unwrap_or_default().lines()
+            .any(|alias| alias.trim().eq_ignore_ascii_case(&q)) {
+            found.insert(i, (7500, "Alias".into()));
+            continue;
+        }
         if q.contains(' ') && title.contains(&q) {
             found.insert(i, (7000, format!("Title contains \u{201c}{}\u{201d}", query.trim())));
             continue;
@@ -256,6 +301,9 @@ pub(crate) fn search<'a>(
             let in_title = hits.iter().filter(|(_, place)| *place == 3).count();
             let share = in_title as f64 / title_words.len().max(1) as f64;
             matched.push((i, hits, share));
+        } else if !path_like && !q.contains(':') && terms.len() <= 8
+            && terms.iter().all(|(_, w)| words(&title).any(|t| t == *w || near(w, t))) {
+            found.insert(i, (850, "Similar spelling".into()));
         }
     }
     // A path or address that governs nothing must match as a whole, not by "src" or "cs".
@@ -320,6 +368,17 @@ mod tests {
     fn record(id: &str, title: &str, summary: &str, fields: Value) -> Value {
         json!({"id":id,"kind":id.split(':').next().unwrap(),"key":id.split(':').nth(1).unwrap(),
             "title":title,"summary":summary,"fields":fields})
+    }
+
+    #[test]
+    fn aliases_typos_and_updated_terms_share_the_same_ranking() {
+        let mut rows = vec![record("feature:refund", "Refund", "", json!({"Aliases":"Reverse charge"}))];
+        for (query, reason) in [("refnud","Similar spelling"),("reverse charge","Alias")] {
+            assert_eq!(search(&rows,query,None,false,1,0)[0]["reason"], reason);
+        }
+        rows[0]["title"] = json!("Payment");
+        assert!(search(&rows,"refnud",None,false,1,0).is_empty());
+        assert_eq!(search(&rows,"paymant",None,false,1,0).len(),1);
     }
 
     #[test]

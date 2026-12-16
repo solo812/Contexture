@@ -69,7 +69,7 @@ Contexture で予約の保存処理をたどり、ルール、コード、失敗
 
 ## ガイドと関連情報
 
-[Contexture のはじめ方](../get-started/ja.md) · [Fieldwork](../../examples/monorepo/README.md) · [CLI / MCP](../../contexture-developer-guide.md#cli-mcp-and-http-reference) · [GitHub Releases](https://github.com/solo812/Contexture/releases) · [MIT](../../LICENSE)
+[Contexture のはじめ方](../get-started/ja.md) · [Fieldwork](../../examples/monorepo/README.md) · [CLI / MCP](../../contexture-developer-guide.md#cli-mcp-and-http-reference) · [GitHub Releases](https://github.com/solo812/Contexture/releases) · [Contexture Internal Use License](../../LICENSE)
 
 質問は Discussions、再現可能な不具合は Issues に投稿してください。[Discord の案内](../community.md#discord)に招待リンクと各チャンネルへのリンクがあります。
 

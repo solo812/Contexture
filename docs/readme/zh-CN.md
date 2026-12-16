@@ -69,7 +69,7 @@ Dispatch 的测试检查系统是否在保存上门安排的同时显示警告�
 
 ## 指南与资源
 
-[开始使用 Contexture](../get-started/zh-CN.md) · [Fieldwork](../../examples/monorepo/README.md) · [CLI / MCP](../../contexture-developer-guide.md#cli-mcp-and-http-reference) · [GitHub Releases](https://github.com/solo812/Contexture/releases) · [MIT](../../LICENSE)
+[开始使用 Contexture](../get-started/zh-CN.md) · [Fieldwork](../../examples/monorepo/README.md) · [CLI / MCP](../../contexture-developer-guide.md#cli-mcp-and-http-reference) · [GitHub Releases](https://github.com/solo812/Contexture/releases) · [Contexture Internal Use License](../../LICENSE)
 
 请在 Discussions 中提问，通过 Issues 报告可复现的问题。[Discord 社区页面](../community.md#discord)提供邀请链接和各频道的入口。
 

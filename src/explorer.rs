@@ -194,29 +194,6 @@ fn rule(kind: &str) -> bool {
     matches!(kind, "business-rule" | "architecture-rule" | "agent-rule")
 }
 
-/// Literal text is matched before a single edit (including adjacent transposition).
-fn near(a: &str, b: &str) -> bool {
-    let (a, b) = (a.as_bytes(), b.as_bytes());
-    if !a.is_ascii() || !b.is_ascii() || a.len() < 4 || a.len().abs_diff(b.len()) > 1 {
-        return false;
-    }
-    let i = a.iter().zip(b).take_while(|(x, y)| x == y).count();
-    if i == a.len().min(b.len()) {
-        return true;
-    }
-    match a.len().cmp(&b.len()) {
-        std::cmp::Ordering::Greater => a[i + 1..] == b[i..],
-        std::cmp::Ordering::Less => a[i..] == b[i + 1..],
-        std::cmp::Ordering::Equal => {
-            a[i + 1..] == b[i + 1..]
-                || (i + 1 < a.len()
-                    && a[i] == b[i + 1]
-                    && b[i] == a[i + 1]
-                    && a[i + 2..] == b[i + 2..])
-        }
-    }
-}
-
 fn rank(r: &Value, q: &str) -> Option<(u8, &'static str)> {
     if q.is_empty() {
         return Some((0, ""));
@@ -283,12 +260,11 @@ fn rank(r: &Value, q: &str) -> Option<(u8, &'static str)> {
     }
     let words: Vec<_> = title.split(|c: char| !c.is_alphanumeric()).collect();
     q.split_whitespace()
-        .all(|w| words.iter().any(|t| *t == w || near(w, t)))
+        .all(|w| words.iter().any(|t| *t == w || crate::search::near(w, t)))
         .then_some((8, "Similar spelling"))
 }
 
-// The portal, CLI and MCP share one ranking. The explorer adds aliases, partial
-// IDs and near spellings for records that ranking does not find.
+// The portal, CLI and MCP share one ranking. The explorer adds partial IDs and source details for records that ranking does not find.
 fn shared_ranking(rows: &BTreeMap<&str, &Value>, q: &str) -> BTreeMap<String, (u32, String)> {
     if q.is_empty() {
         return BTreeMap::new();

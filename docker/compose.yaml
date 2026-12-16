@@ -3,7 +3,7 @@ services:
     build:
       context: ..
       dockerfile: docker/Dockerfile
-    image: contexture-local:0.2.0
+    image: contexture-local:1.0
     restart: unless-stopped
     labels:
       com.contexture.worktree: ${CONTEXTURE_WORKTREE:?choose a host checkout}

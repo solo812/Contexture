@@ -50,29 +50,18 @@ test('all READMEs share the screenshot tour and the Discord invite in the commun
   }
 });
 
-test('release tag policy and client versions agree, including both locks after bootstrap', () => {
-  const config = json('release-please-config.json');
-  const pkg = config.packages['.'];
-  const version = read('version.txt').trim();
-  const manifest = json('.release-please-manifest.json')['.'];
-  assert.equal(pkg.component, 'contexture');
-  assert.equal(config['include-component-in-tag'], true);
-  assert.equal(config['tag-separator'], '-');
-  assert.equal(config['include-v-in-tag'], false);
-  assert.equal(config['include-v-in-release-name'], true);
-  assert.equal(config.versioning, 'always-bump-minor');
+test('release versions agree with the canonical manifest', () => {
+  const version = json('manifest.json').version + '.0';
   for (const client of ['claude', 'codex']) {
     assert.equal(json('plugins/contexture/.' + client + '-plugin/plugin.json').version, version);
   }
+  assert.equal(json('distribution/cli/package.json').version,version);
   const cargo = read('Cargo.toml').match(/^version = "([^"]+)"/m)[1];
   const portal = json('web/package.json').version;
   assert.equal(read('Cargo.lock').match(/name = "contexture"\nversion = "([^"]+)"/)[1], cargo);
   assert.equal(json('web/package-lock.json').version, portal);
   assert.equal(json('web/package-lock.json').packages[''].version, portal);
-  if (manifest !== '0.0.0') {
-    assert.deepEqual([cargo, portal, version], [manifest, manifest, manifest]);
-    assert.ok(read('CHANGELOG.md').includes(manifest));
-  }
+  assert.deepEqual([cargo,portal],[version,version]);
 });
 
 test('rendered pages keep local links and section targets valid under a path prefix', () => {

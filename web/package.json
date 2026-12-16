@@ -1,8 +1,8 @@
 {
   "name": "contexture-portal",
-  "version": "0.14.2",
+  "version": "1.0.0",
   "private": true,
-  "license": "MIT",
+  "license": "SEE LICENSE IN LICENSE",
   "type": "module",
   "engines": {
     "node": ">=22.12.0"

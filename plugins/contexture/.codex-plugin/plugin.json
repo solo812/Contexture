@@ -1,0 +1,22 @@
+{
+  "name": "contexture",
+  "version": "1.3.0",
+  "description": "A Better Way for Humans & AI to Share Context",
+  "skills": "./skills/",
+  "hooks": "./hooks/hooks.json",
+  "requires_local_executor": true,
+  "interface": {
+    "displayName": "Contexture",
+    "shortDescription": "Better Context Management",
+    "longDescription": "A Better Way for Humans & AI to Share Context",
+    "developerName": "Contexture",
+    "category": "Productivity",
+    "logo": "./assets/contexture.png",
+    "composerIcon": "./assets/contexture.png",
+    "defaultPrompt": [
+      "$contexture:document-product"
+    ]
+  },
+  "mcpServers": "./.mcp.json",
+  "onboardingSkill": "./skills/setup/SKILL.md"
+}

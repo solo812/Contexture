@@ -1,0 +1,240 @@
+import {execFileSync,spawnSync} from 'node:child_process';
+import {createServer} from 'node:net';
+import {createInterface} from 'node:readline/promises';
+import {homedir} from 'node:os';
+import {basename,dirname,join,resolve} from 'node:path';
+import {pathToFileURL,fileURLToPath} from 'node:url';
+import {copyFileSync,cpSync,existsSync,lstatSync,mkdirSync,readFileSync,realpathSync,renameSync,rmSync,writeFileSync} from 'node:fs';
+import {placement,verifyProject,remember} from '../tools/hosting.mjs';
+import {installPlugins} from '../tools/rebuild.mjs';
+import {locked,snapshot,restoreSnapshot} from '../migrations/recovery.mjs';
+import {compare,migrate,read,save,version} from '../migrations/engine.mjs';
+
+const docker=args=>execFileSync('docker',args,{encoding:'utf8'}).trim();
+const guide='contexture-developer-guide.md';
+async function available(port){
+  return new Promise((ok,fail)=>{
+    const socket=createServer();
+    socket.once('error',e=>e.code==='EADDRINUSE'?ok(false):fail(e));
+    socket.listen(port,'127.0.0.1',()=>socket.close(()=>ok(true)));
+  });
+}
+function replace(source,file){
+  mkdirSync(dirname(file),{recursive:true,mode:0o700});
+  copyFileSync(source,file+'.tmp',1);
+  renameSync(file+'.tmp',file);
+}
+function integrations(root,bundle,v){
+  const home=join(homedir(),'.config/contexture');
+  const detected=name=>spawnSync(name,['--version'],{stdio:'ignore'}).status===0;
+  const codex=detected('codex')?'codex':null,claude=detected('claude')?'claude':null;
+  const gemini=detected('gemini');
+  if(!codex&&!claude&&!gemini)return;
+  const market=join(home,'release-marketplace');
+  mkdirSync(market,{recursive:true,mode:0o700});
+  const current=join(market,'plugins/contexture');
+  const marker=join(market,'installed.json');
+  const clients={version:v,codex,claude,gemini};
+  if(existsSync(marker)&&JSON.stringify(read(marker))===JSON.stringify(clients)&&existsSync(current)){
+    if(claude)installPlugins(root,market,v+'.0',{claude});
+    return;
+  }
+  if(existsSync(current))renameSync(current,current+'.old');
+  try{
+    for(const part of ['plugins','.agents','.claude-plugin'])cpSync(join(bundle,part),join(market,part),{recursive:true});
+    for(const file of ['.agents/plugins/marketplace.json','.claude-plugin/marketplace.json']){
+      const path=join(market,file);
+      save(path,{...read(path),name:'contexture-release'});
+    }
+    if(codex||claude)installPlugins(root,market,v+'.0',{codex,claude});
+    if(gemini)execFileSync('gemini',['extensions','link',current],{cwd:root,stdio:'inherit'});
+    save(marker,clients);
+    rmSync(current+'.old',{recursive:true,force:true});
+  }catch(error){
+    rmSync(current,{recursive:true,force:true});
+    if(existsSync(current+'.old'))renameSync(current+'.old',current);
+    throw error;
+  }
+}
+function checkState(plan){
+  if(plan.prior.state&&plan.state!==plan.prior.state)
+    throw Error('Use the registered private state directory before migrating this checkout');
+}
+
+async function checkStopped(plan){
+  if(['native','docker'].includes(plan.prior.mode)&&!await available(plan.prior.port||plan.port))
+    throw Error('Stop the previous Contexture service on port '+(plan.prior.port||plan.port)+' before migrating this checkout');
+}
+
+export async function deployRelease({root,bundle,command,active,receipt,team}){
+  const data=join(root,'contexture');
+  if(lstatSync(data,{throwIfNoEntry:false})?.isSymbolicLink())throw Error('Unexpected handbook link');
+  const target=read(join(bundle,'manifest.json')).version;
+  version(target);
+  const prior=active?read(receipt):{};
+  const down=active&&compare(target,active)<0;
+  if(command!=='migrate'&&!(command==='install'&&team?.version===target)&&Boolean(down)!==(command==='downgrade'))throw Error('Use downgrade with a lower release or update with a newer one');
+  const old=join(data,active||target);
+  let name=team?.application||prior.application||process.env.CONTEXTURE_NAME;
+  if(!name&&existsSync(join(data,'manifest.json')))name=read(join(data,'manifest.json')).repo;
+  if(!name&&command==='migrate')name=basename(root);
+  if(!name){
+    const prompt=createInterface({input:process.stdin,output:process.stdout});
+    try{name=(await prompt.question('Application name ('+basename(root)+'): ')).trim()||basename(root)}
+    finally{prompt.close()}
+  }
+  const repo=name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
+  if(!repo||repo.length>51)throw Error('Choose a short application name containing letters or digits');
+  const project=prior.project||process.env.CONTEXTURE_COMPOSE_PROJECT||repo+'-contexture';
+  const plan=placement(root,{...process.env,CONTEXTURE_COMPOSE_PROJECT:project});
+  if(active&&prior.worktree!=='local-'+plan.key)throw Error('Wrong checkout for this deployment');
+  checkState(plan);
+  if(command==='migrate'){
+    const preview=migrate({data,state:plan.state,worktree:'local-'+plan.key,repo,target,localVersion:active,plan:true});
+    console.log(JSON.stringify(preview,null,2));
+    return;
+  }
+  if(!active)await checkStopped(plan);
+  verifyProject(plan,docker);
+  if(!active&&!process.env.CONTEXTURE_PORT){
+    while(plan.port<65535&&!await available(plan.port))plan.port++;
+  }
+  const worktree='local-'+plan.key,dir=join(data,target);
+  const base=join(plan.config,'recovery',plan.key);
+  return locked(base,async()=>{
+    const backup=join(base,String(Date.now()));
+    const options={data,state:plan.state,worktree,repo,target,backup,localVersion:active};
+    const preview=migrate({...options,plan:true});
+    if(!active&&preview.from!==target&&compare(preview.from,target)>0)throw Error('Use the newer release to migrate this handbook down first');
+    if(active&&preview.from!==active&&preview.from!==target)throw Error('Installed version and handbook disagree');
+    if(existsSync(join(root,guide))&&!readFileSync(join(root,guide),'utf8').startsWith('<!-- Contexture developer guide'))
+      throw Error('Unrelated guide at host root');
+    if(existsSync(dir)){
+      if(!lstatSync(dir).isDirectory()||read(join(dir,'manifest.json')).version!==target)
+        throw Error('Unexpected deployment directory');
+    }else cpSync(bundle,dir,{recursive:true});
+    mkdirSync(plan.state,{recursive:true,mode:0o700});
+    const env={...process.env,CONTEXTURE_WORKTREE:worktree,CONTEXTURE_PORT:String(plan.port),
+      CONTEXTURE_UID:String(process.getuid()),CONTEXTURE_GID:String(process.getgid()),CONTEXTURE_STATE_DIR:plan.state};
+    const compose=(folder,...args)=>execFileSync('docker',['compose','-p',project,'--env-file','/dev/null','-f','compose.yaml',...args],
+      {cwd:folder,env,stdio:'inherit'});
+    compose(dir,'pull');
+    if(active)compose(old,'stop');
+    let result;
+    try{
+      result=migrate(options);
+      console.log('Recovery snapshot '+backup);
+      compose(dir,'up','-d','--wait');
+      const url='http://127.0.0.1:'+plan.port;
+      for(const path of ['/','/health/ready']){
+        const response=await fetch(url+path,{redirect:'error',signal:AbortSignal.timeout(10000)});
+        if(!response.ok)throw Error('Service failed at '+path);
+      }
+      integrations(root,bundle,target);
+      save(join(data,'config.json'),{...team,application:name,version:target});
+      const ignore=join(data,'.gitignore');
+      if(!existsSync(ignore))writeFileSync(ignore,'# Local Contexture releases\n/[0-9]*.[0-9]*/\n',{flag:'wx'});
+      replace(join(bundle,guide),join(root,guide));
+      remember(plan,'docker');
+      const portFile=join(plan.config,'ports',plan.key);
+      mkdirSync(dirname(portFile),{recursive:true});
+      writeFileSync(portFile,String(plan.port));
+      const choice=join(plan.config,'onboarding',plan.key+'.json');
+      if(!existsSync(choice))save(choice,{repo:result.repo,mode:'docker',inspector:existsSync(join(data,'inspector'))?'enable':'skip'});
+      save(receipt,{application:name,project,version:target,port:plan.port,previous:active,worktree});
+      console.log(project+' ready at '+url);
+    }catch(error){
+      if(result){
+        compose(dir,'stop');
+        result.restore();
+      }
+      if(active)compose(old,'up','-d','--wait');
+      throw error;
+    }
+  });
+}
+
+if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){
+  const root=realpathSync(execFileSync('git',['rev-parse','--show-toplevel'],{encoding:'utf8'}).trim());
+  const data=join(root,'contexture'),bundle=dirname(dirname(fileURLToPath(import.meta.url)));
+  const [action,target=read(join(bundle,'manifest.json')).version]=process.argv.slice(2);
+  if(!['plan','migrate'].includes(action))throw Error('Use plan or migrate [major.minor]');
+  const plan=placement(root);
+  checkState(plan);
+  const base=join(plan.config,'recovery',plan.key);
+  const options={data,repo:process.env.CONTEXTURE_NAME,state:plan.state,worktree:'local-'+plan.key,target};
+  if(action==='plan'){
+    console.log(JSON.stringify(migrate({...options,plan:true}),null,2));
+  }else{
+    await checkStopped(plan);
+    const backup=join(base,String(Date.now()));
+    const result=await locked(base,()=>migrate({...options,backup}));
+    console.log({from:result.from,target,steps:result.steps.map(s=>s.to),backup});
+  }
+}
+
+export async function operate({root,receipt,command,arg}){
+  const {version:active,port,project,worktree}=read(receipt);
+  const plan=placement(root);
+  if(plan.project!==project||worktree!=='local-'+plan.key||plan.port!==port||plan.state!==plan.prior.state)
+    throw Error('Checkout or placement mismatch. Use the original local settings.');
+  const data=join(root,'contexture'),dir=join(data,active);
+  const base=join(plan.config,'recovery',plan.key);
+  const options={data,state:plan.state,worktree,backup:join(base,String(Date.now()))};
+  const env={...process.env,CONTEXTURE_WORKTREE:worktree,CONTEXTURE_PORT:String(port),
+    CONTEXTURE_UID:String(process.getuid()),CONTEXTURE_GID:String(process.getgid()),CONTEXTURE_STATE_DIR:plan.state};
+  const compose=(...args)=>execFileSync('docker',['compose','-p',project,'--env-file','/dev/null','-f','compose.yaml',...args],
+    {cwd:dir,env,stdio:'inherit'});
+  verifyProject(plan,docker);
+  const config=command==='restore'?{}:read(join(data,'config.json'));
+  const status={project,installed:active,required:config.version,portal:'http://127.0.0.1:'+port};
+  if(['status','doctor'].includes(command)){
+    console.log(status);
+    compose('ps');
+    if(command==='status')return;
+    compose('config','--quiet');
+    const preview=migrate({...options,target:active,plan:true});
+    if(preview.from!==active||config.version!==active)throw Error('Run install to align with team version');
+    for(const path of ['/','/health/ready']){
+      const response=await fetch(status.portal+path,{redirect:'error',signal:AbortSignal.timeout(5000)});
+      if(!response.ok)throw Error('Unhealthy '+path);
+    }
+    console.log('Atlas, API, handbook and private schema checks passed');
+    return;
+  }
+  if(command==='stop')return compose('stop');
+  if(command==='uninstall'){
+    compose('down');
+    rmSync(receipt);
+    for(const file of [plan.file,join(plan.config,'ports',plan.key)])rmSync(file,{force:true});
+    console.log('Removed this Compose deployment. Shared clients, files, state and backups retained.');
+    return;
+  }
+  if(config.version!==active&&command!=='restore')throw Error('Install the team release first');
+  const start=()=>compose('up','-d','--wait');
+  if(command==='start')return start();
+  if(command==='restart')return compose('restart');
+  return locked(base,()=>{
+    const source=arg&&join(base,arg);
+    if(source&&read(join(source,'snapshot.json')).version!==active)
+      throw Error('Select the matching deployment version before restoring this snapshot');
+    const running=docker(['ps','-q','--filter','label=com.docker.compose.project='+project]);
+    if(running)compose('stop');
+    let undo;
+    try{
+      const manifest=command==='restore'?read(join(source,'snapshot.json')):read(join(data,'manifest.json'));
+      undo=snapshot(options,manifest);
+      console.log('Backup '+options.backup);
+      if(command==='restore'){
+        restoreSnapshot({...options,backup:source});
+        migrate({...options,target:active,plan:true});
+        console.log('Restored '+arg);
+      }
+      if(running)start();
+    }catch(error){
+      if(undo&&command==='restore'){compose('stop');undo()}
+      if(running)start();
+      throw error;
+    }
+  }, {recover:command==='restore'});
+}

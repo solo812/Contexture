@@ -1,0 +1,4 @@
+interface:
+  display_name: "Document product"
+  short_description: "Start or resume the product guide from code"
+  default_prompt: "$contexture:document-product"

@@ -1,0 +1,347 @@
+import test from 'node:test';
+import assert from 'node:assert/strict';
+import {execFileSync} from 'node:child_process';
+import {createHash} from 'node:crypto';
+import {existsSync,mkdirSync,mkdtempSync,readFileSync,realpathSync,rmSync,writeFileSync} from 'node:fs';
+import {dirname,join,resolve} from 'node:path';
+import {tmpdir} from 'node:os';
+import {apply} from '../plugins/contexture/skills/contexture-maintain/scripts/apply.mjs';
+
+const plugin=resolve('plugins/contexture');
+const script=join(plugin,'skills/contexture-maintain/scripts/agent.mjs');
+const {hooks}=JSON.parse(readFileSync(join(plugin,'hooks/hooks.json')));
+function fixture(t){
+  const dir=realpathSync(mkdtempSync(join(tmpdir(),'contexture hooks ')));
+  t.after(()=>rmSync(dir,{recursive:true,force:true}));
+  const root=join(dir,'host');
+  const write=(path,data)=>{mkdirSync(dirname(join(root,path)),{recursive:true});writeFileSync(join(root,path),typeof data==='string'?data:JSON.stringify(data))};
+  const read=path=>JSON.parse(readFileSync(join(root,path)));
+  const env={...process.env,XDG_CONFIG_HOME:join(dir,'settings'),CONTEXTURE_NODE:process.execPath,CLAUDE_PLUGIN_ROOT:'',CODEX_PLUGIN_ROOT:'',PLUGIN_ROOT:''};
+  const run=(cmd,args,input)=>execFileSync(cmd,args,{cwd:root,env,input,encoding:'utf8',stdio:'pipe'});
+  const agent=(...args)=>JSON.parse(run(process.execPath,[script,...args]));
+  const event=(name,options={})=>{
+    const {command}=hooks[name].flatMap(group=>group.hooks).find(h=>h.command.includes('agent.mjs'));
+    return JSON.parse(run('sh',['-c',command],JSON.stringify({cwd:join(root,'app'),hook_event_name:name,session_id:'fixture',...options}))||'null');
+  };
+  const manifest={format:'contexture/1',repo:'demo',products:['shop','desk'],roots:{shop:['app','shared'],desk:['office','shared']},
+    agent:{enabled:true,shared:'desk',rules:{shop:['app/docs'],desk:['office/docs']},
+      workbooks:{shop:'shop_workbook',desk:'desk_workbook'},when:{'Every request':'Read Start','Planning or coding':'Read design'}}};
+  const source='app/Features/Orders/Pay.cs';
+  write('contexture/manifest.json',manifest);
+  write(source,'// Rule: PAY-001\nProcess();');
+  write('app/docs/checkout.md','### PAY-001: Choose how to pay\nDo not expose this body');
+  write('office/docs/desk.html','<h3>ADMIN-001: Edit orders</h3>');
+  write('shared/Features/Cost/Cost.cs','First();');
+  write('app/.local/skip.cs','// Rule: PRIVATE-001');
+  run('git',['init','-q']);
+  for(const product of manifest.products)apply({root,product,workingTree:true});
+  const lookup=(...args)=>agent('lookup','--product','shop',...args);
+  const screen={kind:'screen',id:'screen:order',title:'Order',review:{paths:['app/Features/Orders/','app/docs/checkout.md']},
+    decisions:[{key:'pay',category:'Choice',rule:'PAY-001',stage:'Checkout',title:'Payment',note:'Choose a method.'}]};
+  const map=()=>write('contexture/inspector/shop/inspector.json',{routes:{'/order':[screen]}});
+  map();
+  const verify=()=>{screen.review.digest=lookup('--id',screen.id).results[0].review.fingerprint;map()};
+  verify();
+  env.PLUGIN_ROOT=plugin;
+  return {agent,event,read,write,lookup,source,manifest,env,root,verify,screen,map};
+}
+
+test('agent opt-in is local and binds task-specific context to both clients, including compaction',t=>{
+  const {agent,event,root,env,write,manifest}=fixture(t);
+  assert.equal(event('SessionStart'),null);
+  assert.equal(existsSync(join(root,'.contexture-runtime')),false);
+  agent('enable');
+  env.PLUGIN_ROOT='';
+  for(const client of ['CODEX_PLUGIN_ROOT','CLAUDE_PLUGIN_ROOT']){
+    env[client]=plugin;
+    const {hookSpecificOutput:result}=event('SessionStart',{source:'compact'});
+    assert.equal(result.hookEventName,'SessionStart');
+    assert.match(result.additionalContext,/Planning or coding — Read design/);
+    assert.match(result.additionalContext,/shop_workbook/);
+    assert.doesNotMatch(result.additionalContext,/PAY-001|Do not expose/);
+    env[client]='';
+  }
+  env.PLUGIN_ROOT=plugin;
+  write('contexture/manifest.json',{...manifest,agent:{...manifest.agent,shared:'shop'}});
+  assert(event('UserPromptSubmit').systemMessage);
+  agent('disable');
+  assert.equal(event('UserPromptSubmit'),null);
+});
+
+test('the working directory resolves a single rule, feature and screen without copying prose or cross-product records',t=>{
+  const {agent,lookup,source}=fixture(t);
+  assert.deepEqual(lookup('--when','Planning or coding').read,['Read Start','Read design']);
+  const [rule]=lookup('--id','PAY-001').results;
+  assert.equal(rule.id,'business-rule:pay-001');
+  assert.equal(rule.title,'Choose how to pay');
+  assert.equal(rule.feature,'feature:checkout');
+  assert.equal(rule.path,'app/docs/checkout.md');
+  assert.equal(rule.fields['Canonical source'],'app/docs/checkout.md#PAY-001');
+  assert.equal(rule.fields['Implemented in'],source);
+  assert.deepEqual(lookup('--kind','rule').results.map(item=>item.id),['business-rule:pay-001']);
+  assert.deepEqual(lookup('--kind','screen').results.map(item=>item.id),['screen:order']);
+  assert.deepEqual(lookup('--id','feature:orders').results[0].files,[source]);
+  assert.deepEqual(lookup('--id','feature:checkout').results[0].rules,['PAY-001']);
+  // "What governs this": the file's feature, the rules it cites and the rule's feature.
+  const governs=lookup('--path',source);
+  assert.equal(governs.feature.id,'feature:orders');
+  assert.deepEqual(governs.rules.cited.map(r=>r.ruleId),['PAY-001']);
+  assert.equal(lookup('--query','how do I choose to pay').results[0].id,'business-rule:pay-001');
+  assert.match(lookup('--query','choose pay').results[0].why,/title/);
+  assert.equal(lookup('--id','screen:order').results[0].review.stale,false);
+  assert.equal(lookup('--id','ADMIN-001').results.length,0);
+  assert.equal(agent('lookup','--product','desk','--id','ADMIN-001').results.length,1);
+  assert.doesNotMatch(JSON.stringify(lookup('--query','pay')),/Do not expose|PRIVATE/);
+});
+
+test('Stop catches shell writes and added files, opens one review, preserves curated text and refreshes only affected products',t=>{
+  const {agent,event,source,write,read,verify,lookup}=fixture(t);
+  const index=p=>'contexture/products/'+p+'/index.json';
+  const untouched=read(index('desk')),old=read(index('shop'));
+  const rule='contexture/products/shop/business-rules/pay.json';
+  write(rule,{id:'business-rule:pay',summary:'Owner wording'});
+  agent('enable');
+  event('UserPromptSubmit',{prompt:'private content'});
+  write(source,'Changed();');
+  write('app/Features/Orders/Extra.cs','New();');
+  event('UserPromptSubmit',{prompt:'Another message during this turn'});
+  const stop=event('Stop');
+  assert.equal(stop.decision,'block');
+  assert.match(stop.reason,/shop changed workflow: \/order/);
+  assert.doesNotMatch(stop.reason,/private content|desk/);
+  assert.notEqual(read(index('shop')).fingerprint,old.fingerprint);
+  assert.deepEqual(read(index('desk')),untouched);
+  assert.equal(read(rule).summary,'Owner wording');
+  assert(lookup('--id','screen:order').results[0].review.stale);
+  assert(event('Stop',{stop_hook_active:true}).systemMessage);
+  event('UserPromptSubmit');
+  verify();
+  assert.equal(event('Stop'),null);
+  const updated=read(index('shop'));
+  event('UserPromptSubmit');
+  assert.equal(event('Stop'),null);
+  assert.deepEqual(read(index('shop')),updated);
+});
+
+test('shared inputs refresh both products and unrelated prior drift does not force a continuation',t=>{
+  const {agent,event,read,write}=fixture(t);
+  agent('enable');
+  write('contexture/products/shop/screens/unrelated.json',{id:'screen:unrelated',evidence:[{path:'missing.cs',sha256:'old'}]});
+  const indices=()=>['shop','desk'].map(product=>read('contexture/products/'+product+'/index.json').fingerprint);
+  const old=indices();
+  event('UserPromptSubmit');
+  write('shared/Features/Cost/Cost.cs','Updated();');
+  assert.equal(event('Stop'),null);
+  indices().forEach((hash,i)=>assert.notEqual(hash,old[i]));
+});
+
+test('Stop can reconcile a changed guide record from the checkout without MCP',t=>{
+  const {agent,event,env,lookup,read,source,write}=fixture(t);
+  env.CONTEXTURE_URL='http://127.0.0.1:1';
+  const guidePath='contexture/products/shop/operations/answer.json';
+  const record={kind:'operation',id:'operation:answer',title:'Answer',summary:'Reviewed wording',
+    evidence:[{path:source,sha256:createHash('sha256').update('// Rule: PAY-001\nProcess();').digest('hex')},
+      {path:'office/docs/desk.html',sha256:'outside'}]};
+  write(guidePath,record);
+  write('contexture/products/shop/screens/order.json',{...record,kind:'screen',id:'screen:order'});
+  agent('enable');
+  event('UserPromptSubmit');
+  write(source,'Changed();');
+  const stop=event('Stop');
+  assert.equal(stop.decision,'block');
+  assert.match(stop.reason,/operation:answer/);
+  assert.match(stop.reason,/lookup --product PRODUCT --id ID/);
+  assert.match(stop.reason,/guidePath/);
+  assert.doesNotMatch(stop.reason,/Reviewed wording|office\/docs|Changed\(\)/);
+  for(const id of [record.id,'screen:order']){
+    const [entry]=lookup('--id',id).results;
+    assert.equal(entry.guidePath,id===record.id?guidePath:'contexture/products/shop/screens/order.json');
+    assert.deepEqual(entry.changedEvidence,[source]);
+    assert.equal(entry.unavailableEvidence,1);
+    // A lookup by ID answers with the record's own words, never source or another product's paths.
+    assert.equal(entry.summary,'Reviewed wording');
+    assert.doesNotMatch(JSON.stringify(entry),/office\/docs|Changed\(\)/);
+  }
+  assert.equal(lookup('--query','answer').results[0].guidePath,undefined);
+  const followup=event('Stop',{stop_hook_active:true}).systemMessage;
+  assert.match(followup,/operation:answer/);
+  assert.doesNotMatch(followup,/lookup --product|impact --turn/);
+  assert.deepEqual(read(guidePath),record);
+});
+
+test('both clients put impact before updates and keep the old backlog out of prompts',t=>{
+  const {agent,event,env,write,source}=fixture(t);
+  agent('enable');
+  write(source,'Already changed();');
+  env.PLUGIN_ROOT='';
+  for(const client of ['CODEX_PLUGIN_ROOT','CLAUDE_PLUGIN_ROOT']){
+    env[client]=plugin;
+    const start=event('SessionStart').hookSpecificOutput.additionalContext;
+    const prompt=event('UserPromptSubmit').hookSpecificOutput.additionalContext;
+    assert.match(prompt,/first.*business rules.*features.*operations.*screens.*then.*update only/i);
+    assert.match(prompt,/no impact/i);
+    assert.match(start,/shared/i);
+    assert.match(start,/owner/i);
+    assert.match(start,/todo --product PRODUCT --feature feature:KEY/);
+    assert.match(prompt,/agent.mjs todo/);
+    assert.doesNotMatch(prompt,/stale page|\/order|PAY-001/);
+    assert.equal(event('Stop'),null);
+    env[client]='';
+  }
+});
+
+test('a deferral without source edits creates one scoped to-do, preserves owner work and leaves Stop quiet',t=>{
+  const {agent,event,read,write,root}=fixture(t);
+  const feature='feature:orders',title='Offer a printable receipt',summary='Let the operator print after checkout.';
+  const path='contexture/products/shop/';
+  const parent={kind:'feature',id:feature,fields:{},links:[]};
+  write(path+'features/orders.json',parent);
+  write(path+'operations/pay.json',{kind:'operation',id:'operation:pay',links:[feature]});
+  const save=(...more)=>agent('todo','--product','shop','--feature',feature,'--title',title,'--summary',summary,...more);
+  assert.throws(save,/enabled host scope/);
+  agent('enable');
+  event('UserPromptSubmit',{prompt:'No'});
+  assert.equal(event('Stop'),null);
+  assert(!existsSync(join(root,path,'todos')));
+  event('UserPromptSubmit',{prompt:'No, add it to my to-dos'});
+  const result=save('--id','operation:pay');
+  assert(result.created);
+  const todo=read(result.guidePath);
+  assert.deepEqual(todo.links,[feature,'operation:pay']);
+  assert.equal(todo.fields.Scope,feature);
+  assert.equal(todo.fields.Status,'Requested');
+  assert.equal(todo.fields['Blade title'],title);
+  assert.deepEqual(read(path+'features/orders.json'),parent);
+  assert.match(result.portal,/repo=demo&worktree=local-\w+&product=shop&section=work&id=todo%3A/);
+  assert.equal(event('Stop'),null);
+  todo.fields.Status='Done';
+  write(result.guidePath,todo);
+  assert.equal(save().created,false);
+  assert.deepEqual(read(result.guidePath),todo);
+  todo.summary='Owner edit';
+  write(result.guidePath,todo);
+  assert.throws(save,/edited to-do/);
+  assert.deepEqual(read(result.guidePath),todo);
+});
+
+test('saving a deferred item refuses unknown, private, unrelated or unsafe targets',t=>{
+  const {agent,write}=fixture(t);
+  agent('enable');
+  const save=(feature,title='Propose a reminder',...more)=>agent('todo','--product','shop','--feature',feature,'--title',title,'--summary','Send before arrival',...more);
+  assert.throws(()=>save('feature:../unsafe'),/--feature/);
+  assert.throws(()=>save('feature:unknown'),/existing active/);
+  // A feature that exists only in the generated reference can take to-dos.
+  assert(save('feature:checkout').created);
+  const path='contexture/products/shop/';
+  const parent={kind:'feature',id:'feature:orders',fields:{Access:'Owner'},links:[]};
+  write(path+'features/orders.json',parent);
+  assert.throws(()=>save(parent.id),/shareable/);
+  write(path+'features/orders.json',{...parent,fields:{}});
+  assert.throws(()=>save(parent.id,'Email a@example.com'),/blade-safe/);
+  write(path+'screens/other.json',{kind:'screen',id:'screen:other',links:['feature:other']});
+  assert.throws(()=>save(parent.id,undefined,'--id','screen:other'),/linked/);
+});
+
+test('batch impact isolates net changes, even when one record has older stale evidence',t=>{
+  const {agent,event,read,write,source}=fixture(t);
+  const path='contexture/products/shop/operations/payment.json';
+  const old='app/Features/Orders/Old.cs';
+  write(old,'Earlier();');
+  const record={id:'operation:payment',kind:'operation',evidence:[{path:source,sha256:'previous'},{path:old,sha256:'old'}]};
+  write(path,record);
+  agent('enable');
+  const prompt=event('UserPromptSubmit').hookSpecificOutput.additionalContext;
+  const turn=prompt.match(/impact --turn ([a-f0-9]+)/)?.[1];
+  assert.ok(turn);
+  const impact=(...args)=>agent('impact','--turn',turn,...args);
+  const index='contexture/products/shop/index.json',baseline=read(index);
+  write(source,'Next();');
+  write('app/.local/skip.cs','private content');
+  event('UserPromptSubmit');
+  const result=impact();
+  assert(result.results.some(r=>r.id===record.id&&r.path===source&&r.guidePath===path));
+  assert(result.results.some(r=>r.route==='/order'&&r.path===source));
+  assert.doesNotMatch(JSON.stringify(result),/Old\.cs|Earlier|\.local|private content|Next\(\)/);
+  assert.deepEqual(read(index),baseline);
+  const stop=event('Stop');
+  assert.match(stop.reason,/Pay\.cs/);
+  assert.doesNotMatch(stop.reason,/Old\.cs|for each affected record/);
+  // Fix only this turn's evidence. Older stale inputs must not demand follow-up.
+  record.evidence[0].sha256=createHash('sha256').update('Next();').digest('hex');
+  write(path,record);
+  assert(!impact().results.some(r=>r.id===record.id));
+  assert.doesNotMatch(event('Stop',{stop_hook_active:true}).systemMessage,/operation:payment/);
+  assert.throws(()=>impact());
+  assert.throws(()=>agent('impact','--turn','../other'));
+});
+
+test('resolving one stale path does not reopen a different stale path on the same record',t=>{
+  const {agent,event,write}=fixture(t);
+  const path='shared/Features/Cost/Cost.cs';
+  write('contexture/products/shop/operations/cost.json',{id:'operation:cost',kind:'operation',
+    evidence:[{path,sha256:createHash('sha256').update('Fixed();').digest('hex')},{path:'app/Other.cs',sha256:'old'}]});
+  agent('enable');
+  event('UserPromptSubmit');
+  write(path,'Fixed();');
+  assert.equal(event('Stop'),null);
+});
+
+test('shared changes, additions and removals stay discoverable beyond the size of a Stop message',t=>{
+  const {agent,event,root,write}=fixture(t);
+  const path='shared/Features/Cost/Cost.cs';
+  for(const product of ['desk','shop'])for(let i=0;i<7;i++){
+    write('contexture/products/'+product+'/jobs/job-'+i+'.json',{id:'job:job-'+i,kind:'job',evidence:[{path,sha256:'old'}]});
+  }
+  agent('enable');
+  event('UserPromptSubmit');
+  rmSync(join(root,path));
+  write('app/Features/New/Run.cs','Run();');
+  const stop=event('Stop');
+  assert.equal(stop.decision,'block');
+  const turn=stop.reason.match(/impact --turn ([a-f0-9]+)/)?.[1];
+  assert.ok(turn);
+  let offset=0;
+  const all=[];
+  do{
+    const page=agent('impact','--turn',turn,'--offset',String(offset));
+    assert(page.results.length<=8);
+    all.push(...page.results);
+    offset=page.next_offset;
+  }while(offset!==undefined);
+  assert.equal(all.filter(r=>r.change==='removed'&&r.path===path&&r.id?.startsWith('job:')).length,14);
+  assert(all.some(r=>r.change==='added'&&r.path==='app/Features/New/Run.cs'&&r.product==='shop'));
+  assert.equal(all.length,15);
+  assert(event('Stop',{stop_hook_active:true}).systemMessage);
+  assert.equal(event('Stop'),null);
+});
+
+test('an added feature without evidence gets a single assessment and a revert restores the index',t=>{
+  const {agent,event,read,root,write}=fixture(t);
+  const index='contexture/products/shop/index.json',original=read(index).fingerprint;
+  const path='app/Features/Shipping/New.cs';
+  agent('enable');
+  event('UserPromptSubmit');
+  write(path,'Deliver();');
+  const first=event('Stop');
+  assert.match(first.reason,/unmapped.*Shipping/);
+  assert.notEqual(read(index).fingerprint,original);
+  rmSync(join(root,path));
+  assert.equal(event('Stop',{stop_hook_active:true}),null);
+  assert.equal(read(index).fingerprint,original);
+  event('UserPromptSubmit');
+  write(path,'Deliver();');
+  assert.equal(event('Stop').decision,'block');
+  // Clients which omit stop_hook_active also get at most one continuation.
+  assert.match(event('Stop').systemMessage,/No repeat review/);
+  assert.equal(event('Stop'),null);
+});
+
+test('removing a watched page alerts only for that mapping even without a source edit',t=>{
+  const {agent,event,write}=fixture(t);
+  agent('enable');
+  event('UserPromptSubmit');
+  write('contexture/inspector/shop/inspector.json',{routes:{}});
+  const stop=event('Stop');
+  assert.match(stop.reason,/\/order.*mapping removed/);
+  assert.doesNotMatch(stop.reason,/desk/);
+});

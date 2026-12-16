@@ -1,0 +1,50 @@
+{
+  "id": "business-rule:contact",
+  "kind": "business-rule",
+  "key": "contact",
+  "title": "Choose the verified billing contact",
+  "summary": "Queue the receipt for the verified billing contact even when the site contact is missing.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:receipts"
+  ],
+  "fields": {
+    "Title": "Choose the verified billing contact",
+    "Canonical text": "Queue the receipt for the verified billing contact even when the site contact is missing.",
+    "Related records": "feature:receipts",
+    "Owner": "Billing",
+    "Rationale": "The two products have different recipients.",
+    "Authority": "Sample policy",
+    "Status": "Example"
+  },
+  "editable": [
+    "Title",
+    "Canonical text",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Canonical text",
+  "version": 1,
+  "history": [],
+  "evidence": [
+    {
+      "path": "apps/billing/Features/Receipts/ui/index.html",
+      "sha256": "f4c8876a1f34e71f0ddd13c46a02b1354bac4cc776d6557680aaf2f03629370e",
+      "role": "Record payment",
+      "line": 1
+    },
+    {
+      "path": "apps/billing/Features/Receipts/api/send.mjs",
+      "sha256": "fc75390f7b9a6face2d2b9967538ac814dce9c0f7f014580bcd8ea354d087df6",
+      "role": "Billing API",
+      "line": 1
+    },
+    {
+      "path": "packages/notifications/Features/Delivery/policy.mjs",
+      "sha256": "1b391137b769606cb61cc17082510efa3107456f43bbb793363b6ce4bc145ca0",
+      "role": "Shared delivery policy",
+      "line": 1
+    }
+  ]
+}

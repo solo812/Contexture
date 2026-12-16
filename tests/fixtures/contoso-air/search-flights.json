@@ -1,0 +1,11 @@
+{
+  "kind": "business-operation",
+  "key": "search-flights",
+  "title": "Search flights",
+  "summary": "The home form opens the results page with the passenger's search parameters. The results screen fetches routes after both airport codes are present. The server returns copies of its demo itineraries with the requested airport codes; it neither writes a booking nor filters those rows by date, passengers or cabin class.",
+  "evidence": [
+    {"path": "frontend/src/App.jsx", "anchor": "handleSubmit", "line": 124},
+    {"path": "frontend/src/components/SearchResults.jsx", "anchor": "SearchResults", "line": 46},
+    {"path": "backend/src/services/flightService.js", "anchor": "searchFlights", "line": 23}
+  ]
+}

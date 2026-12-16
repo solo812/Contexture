@@ -1,0 +1,8 @@
+{
+  "mcpServers": {
+    "contexture": {
+      "command": "sh",
+      "args": ["-c", "exec \"${CONTEXTURE_BIN:-$HOME/.config/contexture/bin/contexture}\" mcp"]
+    }
+  }
+}

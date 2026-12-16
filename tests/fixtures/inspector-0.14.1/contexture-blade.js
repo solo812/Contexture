@@ -1,0 +1,1033 @@
+/*!
+ * Contexture inspector — development only, link-only for private records.
+ * See docs/host-embedding-plan.md. Only host-approved display text is available
+ * here. Read source, edit rules and review changes in the authenticated portal.
+ */
+(function (root) {
+  'use strict';
+
+  var KEY = /^[a-z0-9][a-z0-9-]{0,63}$/;
+  var SECTION = /^[a-z0-9][a-z0-9-]{0,63}$/;
+  var CREDENTIAL = /token|secret|bearer|authori[sz]ation|password|credential|api[-_]?key/i;
+  var CONTROL = /[\u0000-\u001f\u007f]/;
+  // Record kind -> product guide section, mirroring web/src/context-model.ts.
+  var SECTIONS = {
+    start: 'start', screen: 'screens', operation: 'operations', feature: 'features',
+    'business-rule': 'business-rules', 'architecture-rule': 'architecture-rules',
+    'agent-rule': 'agent-rules', todo: 'work', work: 'in-flight', idea: 'ideas', gap: 'gaps',
+    tag: 'tags', note: 'notes', design: 'design', job: 'jobs', document: 'documents'
+  };
+
+  const scriptUrl = root.document?.currentScript?.src;
+  const CSS = `
+    :host{all:initial;color-scheme:light dark}
+    button,aside{position:fixed;z-index:2147483000;font:14px/1.5 system-ui,sans-serif;
+      color:var(--ink);background:var(--paper);box-sizing:border-box;
+      --paper:#fff;--ink:#192e34;--muted:#536772;--edge:#d9e4e3;--accent:#066c65;--wash:#f1f7f6}
+    @media(prefers-color-scheme:dark){button,aside{--paper:#172529;--ink:#f1f6f6;--muted:#adc2c6;--edge:#385054;--accent:#7ee3d6;--wash:#20363b}}
+    [hidden]{display:none!important}
+    button{cursor:pointer;border:0;padding:0}
+    .request{position:static;background:var(--accent);color:var(--paper);border-radius:7px;padding:7px 12px;margin:8px 0;font-weight:600}
+    textarea,select{width:100%;box-sizing:border-box;background:var(--wash);color:var(--ink);font:inherit;padding:8px;border:1px solid var(--edge);border-radius:6px;margin:5px 0 10px}
+    button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #eb9f21;outline-offset:2px}
+    .mark{height:32px;width:32px;border-radius:10px;background:#075e59;color:white;box-shadow:0 2px 9px #092e3440}
+    .mark img{display:block;width:100%;height:100%}
+    @media print{:host{display:none!important}}
+    .dock{position:fixed;z-index:2147482998;
+      display:flex;align-items:center;gap:1px;border-radius:10px;box-shadow:0 2px 9px #092e3440}
+    .dock button{position:static;white-space:nowrap;display:flex;align-items:center;gap:6px;background:#075e59;color:white;
+      padding:4px;height:32px;font-size:13px;font-weight:600;border-radius:9px}
+    .dock img{width:22px;height:22px;pointer-events:none}
+    .dock{background:#122d30}
+    .hover-switch{display:flex;align-items:center;gap:8px;height:32px;padding:0 6px;
+      color:white;font:600 13px/1.5 system-ui,sans-serif;cursor:pointer}
+    .hover-switch input{appearance:none;box-sizing:border-box;margin:0;width:36px;height:20px;
+      border:1px solid #adc2c6;border-radius:20px;background:#52646b;cursor:pointer}
+    .hover-switch input::before{content:"";display:block;width:14px;height:14px;margin:2px;
+      border-radius:50%;background:white}
+    .hover-switch input:checked{background:#72e2cf;border-color:#72e2cf}
+    .hover-switch input:checked::before{transform:translateX(16px);background:#103835}
+    .hover-switch input:focus-visible{outline:3px solid #eb9f21;outline-offset:2px}
+    @media(forced-colors:active){.hover-switch input{appearance:auto}.hover-switch input::before{display:none}}
+    .dock .page{touch-action:none;cursor:grab}
+    .dock .page:active{cursor:grabbing}
+    .component{position:static;text-align:left;display:block;color:var(--accent);padding:6px 0;font-weight:600}
+    aside{inset:10px 10px 10px auto;width:min(390px,calc(100vw - 20px));border:1px solid var(--edge);
+      border-radius:16px;box-shadow:0 10px 45px #0b232f30;display:flex;flex-direction:column;overflow:hidden}
+    header,footer{padding:15px 19px;display:flex;align-items:center;gap:10px}
+    header{border-bottom:1px solid var(--edge);font-weight:650}
+    header img{width:25px;height:25px}
+    .close{position:static;margin-left:auto;font-size:22px;width:32px;border-radius:8px}
+    footer{border-top:1px solid var(--edge)}
+    .body{overflow:auto;overscroll-behavior:contain;padding:18px 20px;flex:1;overflow-wrap:anywhere}
+    h1,h2,p{margin:0 0 8px}
+    h1{font-size:21px;line-height:1.25;letter-spacing:-.45px}
+    h2,summary{font-size:14px;font-weight:650}
+    .label{color:var(--accent);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.15px;margin-bottom:7px}
+    details{border-top:1px solid var(--edge);margin-top:12px;padding-top:12px}
+    summary{cursor:pointer;padding:3px 0}
+    article{margin:12px 0}
+    .small{color:var(--muted);font-size:12px}
+    a{color:var(--accent);font-weight:600;font-size:13px;text-underline-offset:3px}
+    ol{padding:0;list-style:none;counter-reset:steps}
+    li{background:var(--wash);padding:10px 12px;border-radius:8px;counter-increment:steps}
+    li:before{content:counter(steps) ". ";color:var(--accent);font-weight:700}
+    li+li{margin-top:16px;position:relative}
+    li+li:after{position:absolute;content:"↓";top:-20px;left:20px;color:var(--accent)}
+    .gap{border-left:3px solid #db982d;padding:5px 10px;background:var(--wash)}
+    .ring{position:fixed;z-index:2147482999;border-radius:7px;outline:2px solid #e94e20;pointer-events:none}
+    .mark.warn{background:#a64008;box-shadow:0 0 0 3px #ffce9c}
+    .boundary{border-radius:9px;padding:12px;background:var(--wash);margin:12px 0}
+    .boundary.warn{background:#fff4e6;color:#873809}
+    .tabs{display:flex;flex-wrap:wrap;gap:4px;margin:12px 0;border-bottom:1px solid var(--edge)}
+    .tabs button{position:static;padding:7px 8px;font:inherit;color:inherit;background:none}
+    .tabs button[aria-pressed=true]{color:var(--accent);box-shadow:inset 0 -2px}
+    footer{flex-wrap:wrap;justify-content:space-between}
+    footer .request{color:white;background:#bb3811;text-decoration:none}
+    @media(max-width:500px){aside{inset:0;width:100%;border-radius:0}.body{padding:15px}footer,header{padding:10px 15px}}
+  `;
+
+  function isLoopbackHost(host) {
+    host = String(host || '').toLowerCase();
+    return host === 'localhost' || host === '[::1]' || host === '::1' || /^127(\.\d{1,3}){3}$/.test(host);
+  }
+
+  function refuseCredentials(object, where) {
+    Object.keys(object).forEach(function (name) {
+      if (CREDENTIAL.test(name)) {
+        throw new Error('Contexture blade: "' + name + '" in ' + where + ' looks like a credential; ' +
+          'tokens never belong in consumer source or URLs');
+      }
+    });
+  }
+
+  /** Origin of a loopback portal root URL, or throws. */
+  function portalOrigin(value, name) {
+    name = name || 'portal';
+    var url;
+    try { url = new URL(String(value)); } catch (error) { throw new Error('Contexture blade: ' + name + ' must be an absolute URL'); }
+    if (url.protocol !== 'http:' && url.protocol !== 'https:') throw new Error('Contexture blade: ' + name + ' must be http(s)');
+    if (url.username || url.password) throw new Error('Contexture blade: ' + name + ' URL must not contain credentials');
+    if (!isLoopbackHost(url.hostname)) throw new Error('Contexture blade: ' + name + ' must be a local (loopback) origin');
+    if (url.pathname !== '/' || url.search || url.hash) throw new Error('Contexture blade: ' + name + ' must be the site root, with no path, query or fragment');
+    return url.origin;
+  }
+
+  function normalizeScope(input) {
+    var scope = {};
+    ['repo', 'worktree', 'product'].forEach(function (name) {
+      var value = input && input[name];
+      if (typeof value !== 'string' || !KEY.test(value)) throw new Error('Contexture blade: invalid ' + name);
+      scope[name] = value;
+    });
+    return scope;
+  }
+
+  // Only declarative, whole-cent comparisons. No selectors, host callbacks or
+  // expressions from the map. The input and actor never become link parameters.
+  function boundarySpec(rule) {
+    if (rule == null) return null;
+    if (!Number.isSafeInteger(rule.cents) || rule.cents < 0 || typeof rule.actor !== 'string' || !KEY.test(rule.actor) ||
+        !['>','>='].includes(rule.approved) || !['>','>='].includes(rule.implemented))
+      throw Error('Contexture blade: invalid local comparison');
+    const paths=rule.paths;
+    if(paths!=null && (typeof paths.yes!=='string'||typeof paths.no!=='string'||
+        !KEY.test(paths.yes)||!KEY.test(paths.no)||paths.yes===paths.no))
+      throw Error('Contexture blade: provide two distinct reviewed path keys');
+    return {actor:rule.actor,cents:rule.cents,approved:rule.approved,implemented:rule.implemented,
+      paths:paths?{yes:paths.yes,no:paths.no}:null,
+      yes:String(rule.yes||'Approval required').slice(0,100),no:String(rule.no||'Proceed').slice(0,100)};
+  }
+  function compare(rule,value,actor) {
+    if (!rule || actor !== rule.actor || !/^\d{1,12}(\.\d{1,2})?$/.test(value)) return null;
+    const [whole,fraction='']=String(value).split('.');
+    const cents=Number(whole)*100+Number(fraction.padEnd(2,'0'));
+    const match=op=>op==='>'?cents>rule.cents:cents>=rule.cents;
+    return {approved:match(rule.approved),implemented:match(rule.implemented),
+      mismatch:match(rule.approved)!==match(rule.implemented)};
+  }
+
+  // A single source rule can govern several different decisions, even on one step.
+  // Only explicitly authored screen decisions span hidden states of a route.
+  const categories = ['Access','Validation','AI','Matching','Choice','Eligibility','Persistence','Recovery'];
+  function workflow(input,placement,kind) {
+    const items=input.decisions ?? [];
+    if (!Array.isArray(items) || (items.length && (placement || kind!=='screen')))
+      throw Error('Contexture blade: put decisions on a page screen');
+    const keys=new Set();
+    return items.map(item=>{
+      const {key,stage,category,rule,title,note,placements=[]}=item;
+      refuseCredentials(item,'decision');
+      const valid=(v,n)=>typeof v==='string' && v.trim() && v.length<=n && !CONTROL.test(v);
+      if (!valid(key,64) || !KEY.test(key) || keys.has(key) || !valid(stage,100) ||
+          !categories.includes(category) || !valid(rule,100) || !/^[a-z0-9][a-z0-9._-]*$/i.test(rule) ||
+          !valid(title,160) || !valid(note,500) || !Array.isArray(placements) ||
+          !placements.every(p=>valid(p,64) && KEY.test(p)))
+        throw Error('Contexture blade: invalid or duplicate workflow decision');
+      keys.add(key);
+      return {key,stage,category,rule,title,note,placements};
+    });
+  }
+
+  /** A curated mapping entry. Scope is inherited from the script and cannot be overridden. */
+  function todoLabel(text) {
+    return typeof text === 'string' && text.trim() === text && text.length > 0 && text.length <= 100 &&
+      !CONTROL.test(text) && !/[@<>\\]|:\/\/|www\.|\b(?:bearer|password|secret|token|api[-_ ]?key)\s*[:= ]\s*\S+/i.test(text);
+  }
+  function normalizeEntry(input) {
+    if (!input || typeof input !== 'object') throw new Error('Contexture blade: a mapping entry must be an object');
+    refuseCredentials(input, 'a mapping entry');
+    ['repo', 'worktree', 'product', 'portal'].forEach(function (name) {
+      if (name in input) throw new Error('Contexture blade: entries inherit ' + name + ' from the script tag');
+    });
+    var id = input.id;
+    if (typeof id !== 'string' || !id || id.length > 512 || CONTROL.test(id)) throw new Error('Contexture blade: invalid record id');
+    var kind = typeof input.kind === 'string' ? input.kind : '';
+    var section = typeof input.section === 'string' && input.section ? input.section : (SECTIONS[kind] || kind);
+    if (!SECTION.test(section)) throw new Error('Contexture blade: entry needs a valid kind or section');
+    const placement = input.placement ?? '';
+    if (typeof placement !== 'string' || (placement && !KEY.test(placement))) throw new Error('Contexture blade: invalid placement');
+    const anchor = input.anchor || '';
+    if (anchor && (!placement || typeof anchor !== 'string' ||
+        !/^(?:(?:id|class):[A-Za-z][\w-]{0,79}|data:[A-Za-z][\w-]{0,79}(?:=[\w-]{1,80})?|(?:term|heading|cell|action|caption):[^\x00-\x1f]{1,100})$/.test(anchor)))
+      throw Error('Contexture blade: invalid component anchor');
+    const coverage = (input.coverage || []).map(item => {
+      refuseCredentials(item, 'coverage');
+      if (!['Unit','Integration','UI'].includes(item.level) || !item.assertion || typeof item.assertion !== 'string')
+        throw new Error('Contexture blade: missing test level or assertion');
+      if(!['always','yes','no'].includes(item.branch??'always'))throw Error('Contexture blade: invalid test branch');
+      return {level:item.level, assertion:item.assertion.slice(0,500),branch:item.branch??'always',
+        result: typeof item.result === 'string' ? item.result.slice(0,200) : 'Run unknown'};
+    });
+    return {
+      anchor, navigation: !placement && input.navigation === true,
+      ...(input.todos?.length ? {todos:input.todos.map(({id,title})=>{
+        if (typeof id !== 'string' || !/^todo:[\w-]{1,150}$/.test(id) || !todoLabel(title))
+          throw Error('Contexture blade: invalid to-do link');
+        return {id,title};
+      })} : {}),
+      calculations: (input.calculations || []).map(item => {
+        refuseCredentials(item,'calculation');
+        if (typeof item.label !== 'string' || !item.label.trim() ||
+            typeof item.explanation !== 'string' || !item.explanation.trim() ||
+            item.label.length > 100 || item.explanation.length > 500)
+          throw Error('Contexture blade: invalid calculation');
+        return {label:item.label, explanation:item.explanation};
+      }),
+      placement, coverage, decisions:workflow(input,placement,kind), boundary: boundarySpec(input.boundary),
+      trace: (input.trace || []).slice(0,32).map(item=>{
+        if (!['UI','API','Job'].includes(item.layer) || !['always','yes','no'].includes(item.branch||'always') ||
+          typeof item.step!=='string' || !item.step.trim()) throw Error('Contexture blade: invalid trace step');
+        return {layer:item.layer,step:item.step.slice(0,320),branch:item.branch||'always'};
+      }),
+      usages: (input.usages || []).map(value => {
+        if (typeof value !== 'string' || !value || CONTROL.test(value)) throw new Error('Contexture blade: invalid usage');
+        return value.slice(0, 250);
+      }),
+      gap: typeof input.gap === 'string' ? input.gap.slice(0,500) : '',
+      steps: (input.steps || []).filter(step=>typeof step === 'string').slice(0,32).map(step=>step.slice(0,500)),
+      id: id, kind: kind, section: section,
+      path: typeof input.path === 'string' && SECTION.test(input.path) ? input.path : '',
+      title: typeof input.title === 'string' ? input.title.slice(0, 200) : '',
+      note: typeof input.note === 'string' ? input.note.slice(0, 500) : ''
+    };
+  }
+
+  /** Private portal route for the scope, or for one record in it. No credentials, ever. */
+  function recordUrl(config, entry) {
+    var params = new URLSearchParams();
+    params.set('repo', config.scope.repo);
+    params.set('worktree', config.scope.worktree);
+    params.set('product', config.scope.product);
+    if (entry) {
+      params.set('section', entry.section);
+      params.set('id', entry.id);
+      if (entry.path) params.set('path',entry.path);
+    }
+    return config.portal + '/#guide?' + params.toString();
+  }
+
+  function reportUrl(config,entry) {
+    const params=new URLSearchParams({...config.scope,section:'cases',id:entry.id});
+    if(entry.placement)params.set('path',entry.placement);
+    return config.portal+'/#atlas?'+params;
+  }
+
+  function segments(path) {
+    return String(path || '/').split(/[?#]/)[0].split('/').filter(Boolean);
+  }
+
+  /** Most specific pattern wins: literal segments, then `:param`, then a trailing `*`. */
+  function matchRoute(routes, path, ignoreCase) {
+    var parts = segments(path), best = -1, patterns = [];
+    Object.keys(routes || {}).forEach(function (pattern) {
+      var optional = /\?$/.test(pattern), want = segments(pattern), rest = want[want.length - 1] === '*', score = rest ? 0 : 1;
+      if (rest) want.pop();
+      // `:id?` also matches the address without it.
+      if (optional && parts.length === want.length - 1) want.pop();
+      if (rest ? parts.length < want.length : parts.length !== want.length) return;
+      for (var index = 0; index < want.length; index++) {
+        if (want[index].charAt(0) === ':') score += 2;
+        else if (want[index] === parts[index] || (ignoreCase && want[index].toLowerCase() === parts[index].toLowerCase())) score += 4;
+        else return;
+      }
+      if (score > best) { best = score; patterns = [pattern]; } else if (score === best) patterns.push(pattern);
+    });
+    var entries = [];
+    patterns.forEach(function (pattern) { entries = entries.concat(routes[pattern]); });
+    return { patterns: patterns, entries: entries, ambiguous: patterns.length > 1 };
+  }
+
+  function normalizeConfig(options) {
+    if (!options || typeof options !== 'object') throw new Error('Contexture blade: configuration is required');
+    refuseCredentials(options, 'the blade configuration');
+    var routes = {}, source = options.routes || {};
+    if (typeof source !== 'object') throw new Error('Contexture blade: routes must be an object');
+    Object.keys(source).forEach(function (pattern) {
+      if (pattern.charAt(0) !== '/') throw new Error('Contexture blade: route patterns start with "/"');
+      if (/\?(?!$)/.test(pattern) || (/\?$/.test(pattern) && !/\/:[^/]+\?$/.test(pattern))) throw new Error('Contexture blade: only a parameter in the last segment can be optional');
+      if (!Array.isArray(source[pattern])) throw new Error('Contexture blade: each route maps to a list of entries');
+      routes[pattern] = source[pattern].map(normalizeEntry);
+      const entries=routes[pattern], screens=entries.filter(e=>e.decisions.length);
+      if (screens.length>1 || screens.some(e=>e.decisions.some(d=>d.placements.some(p=>!entries.some(x=>x.placement===p)))))
+        throw Error('Contexture blade: use one workflow and mapped placements on '+pattern);
+    });
+    if (!['sensitive', 'insensitive'].includes(options.routeCase || 'sensitive')) throw new Error('Contexture blade: routeCase must be sensitive or insensitive');
+    return {
+      origins: (options.origins || []).map(function (value) { return portalOrigin(value, 'origin'); }),
+      portal: portalOrigin(options.portal), scope: normalizeScope(options), routes: routes,
+      routeSource: options.routeSource === 'hash' ? 'hash' : 'path', routeCase: options.routeCase || 'sensitive'
+    };
+  }
+
+  // A route approves a set of placements. A DOM marker can only select from that set.
+  function selection(config, origin, path, placement) {
+    if (!config.origins.includes(origin)) return null;
+    const match = matchRoute(config.routes, path, config.routeCase === 'insensitive');
+    if (match.patterns.length !== 1) return null;
+    const entries=match.entries.filter(entry => entry.placement === placement);
+    if (placement && entries.length) {
+      const screen=match.entries.find(entry=>entry.decisions?.length);
+      const decisions=screen?.decisions.filter(d=>d.placements.includes(placement));
+      if (decisions?.length) entries[0]={...entries[0],decisions};
+    }
+    return entries;
+  }
+
+  let instance = null;
+
+  function init(options) {
+    if (instance) return instance;
+    const doc = root.document, loc = root.location;
+    if (!doc || !loc) throw new Error('Contexture blade: needs a browser document');
+    if (!isLoopbackHost(loc.hostname)) return null;
+    const config = normalizeConfig(options);
+    if (!config.origins.includes(loc.origin)) return null;
+    const host = doc.createElement('div');
+    host.setAttribute('data-contexture-blade', 'local');
+    const shadow = host.attachShadow({mode:'closed'});
+    const sheet = new root.CSSStyleSheet();
+    // Adopted sheets follow linked styles. Put defaults in a lower cascade
+    // layer so ordinary rules in the host stylesheet win at equal specificity.
+    sheet.replaceSync('@layer contexture-defaults {' + CSS + '}');
+    shadow.adoptedStyleSheets = [sheet];
+    if (scriptUrl && options.hostStyle) loadStyle(scriptUrl);
+    function loadStyle(url) {
+      const style = doc.createElement('link');
+      style.rel = 'stylesheet';
+      style.href = new URL('contexture.css',url).href;
+      shadow.append(style);
+    }
+
+    function el(tag, className, text) {
+      const node = doc.createElement(tag);
+      if (className) node.className = className;
+      if (text) node.textContent = text;
+      return node;
+    }
+    function link(entry, text) {
+      const a = el('a','',text);
+      a.href = recordUrl(config,entry);
+      a.target = '_blank';
+      a.rel = 'noopener noreferrer';
+      return a;
+    }
+    function mark() {
+      if (!scriptUrl) return el('span','','C');
+      const img = el('img');
+      img.alt = '';
+      img.src = new URL('contexture-inspect.svg',scriptUrl).href;
+      return img;
+    }
+    function button(name, label) {
+      const node = el('button',name);
+      node.type = 'button';
+      node.setAttribute('aria-label',label);
+      return node;
+    }
+    // Keep the dock outside the transient popover, even on unmapped pages.
+    const launcher = doc.createElement('div');
+    const controls = launcher.attachShadow({mode:'closed'});
+    controls.adoptedStyleSheets = [sheet];
+    const dock = el('div','dock');
+    const page = button('page','Open page context');
+    const hoverLabel = el('label','hover-switch');
+    const toggle = el('input');
+    toggle.type = 'checkbox';
+    toggle.setAttribute('role','switch');
+    toggle.setAttribute('aria-label','Contexture hover');
+    hoverLabel.append(toggle);
+    page.title = 'Open page context. Drag or use arrow keys to move.';
+    page.append(mark());
+    dock.append(page,hoverLabel);
+    controls.append(dock);
+
+    const preference = 'ctx_' + config.scope.repo + '_' + config.scope.product + '=';
+    let enabled = true, x = 1, y = 0, drag, dragged;
+    try {
+      const saved = doc.cookie.split('; ').find(c=>c.startsWith(preference))?.slice(preference.length);
+      if (saved && /^[01],(0|1|0[.]\d+),(0|1|0[.]\d+)$/.test(saved)) {
+        const parts = saved.split(',').map(Number);
+        enabled = !!parts[0];
+        x = parts[1];
+        y = parts[2];
+      }
+    } catch {} // Storage may be disabled.
+    function remember() {
+      try {
+        doc.cookie = preference + [Number(enabled),x,y].join(',') + '; Path=/; Max-Age=31536000; SameSite=Lax';
+      } catch {}
+    }
+    const container = doc.body || doc.documentElement;
+    function placeDock() {
+      toggle.checked = enabled;
+      hoverLabel.title = enabled ? 'Turn off Contexture hover' : 'Turn on Contexture hover';
+      const w = Math.max(0,root.innerWidth - dock.offsetWidth);
+      const h = Math.max(0,root.innerHeight - dock.offsetHeight);
+      Object.assign(dock.style,{left:Math.min(10,w/2)+x*Math.max(0,w-20)+'px',
+        top:Math.min(10,h/2)+y*Math.max(0,h-20)+'px'});
+    }
+    function moveDock(dx,dy) {
+      const clamp = n=>Math.round(Math.min(1,Math.max(0,n))*10000)/10000;
+      x = clamp(x + dx/Math.max(1,root.innerWidth-dock.offsetWidth-20));
+      y = clamp(y + dy/Math.max(1,root.innerHeight-dock.offsetHeight-20));
+      placeDock();
+    }
+    page.onpointerdown = e=>{
+      if (!e.isPrimary || e.button !== 0) return;
+      dragged = false;
+      drag = {id:e.pointerId,left:e.clientX,top:e.clientY};
+      page.setPointerCapture(e.pointerId);
+    };
+    page.onpointermove = e=>{
+      if (drag?.id !== e.pointerId) return;
+      const dx=e.clientX-drag.left, dy=e.clientY-drag.top;
+      if (!dragged && Math.hypot(dx,dy)<4) return;
+      dragged=true;
+      moveDock(dx,dy);
+      drag.left=e.clientX;
+      drag.top=e.clientY;
+    };
+    page.onlostpointercapture = e=>{
+      if (drag?.id !== e.pointerId) return;
+      drag=null;
+      if (dragged) remember();
+    };
+    page.onkeydown = e=>{
+      const delta={ArrowLeft:[-12,0],ArrowRight:[12,0],ArrowUp:[0,-12],ArrowDown:[0,12]}[e.key];
+      if (!delta) return;
+      e.preventDefault();
+      moveDock(...delta);
+      remember();
+    };
+    function setHover(value) {
+      enabled = value;
+      remember();
+      reset();
+      toggle.focus({preventScroll:true});
+    }
+    toggle.onchange = ()=>setHover(toggle.checked);
+    page.onclick = e=>{
+      if (!dragged || !e.detail) open(null);
+    };
+    const outline = el('div','ring');
+    outline.hidden=true;
+    outline.setAttribute('aria-hidden','true');
+    const picker = button('mark picker','Inspect this component');
+    const panel = el('aside');
+    const header = el('header');
+    const close = button('close','Close Contexture');
+    const body = el('div','body');
+    const footer = el('footer');
+    panel.setAttribute('aria-label','Contexture');
+    close.textContent = '×';
+    picker.append(mark());
+    header.append(mark(),'Contexture',close);
+    panel.append(header,body,footer);
+    shadow.append(outline,picker,panel);
+    panel.hidden = picker.hidden = true;
+
+    function group(title) {
+      const details = el('details');
+      details.append(el('summary','',title));
+      body.append(details);
+      return details;
+    }
+    function changeRequest(entries) {
+      const editable = entries.filter(e=>!(e.navigation && e.placement) && ['feature','business-rule','operation'].includes(e.kind));
+      if (!editable.length) return;
+      const details = group('Request a change');
+      const label = el('label','','What should change?');
+      const select = el('select');
+      for (const item of editable) {
+        const option = el('option','',item.title || item.id);
+        option.value = item.id;
+        select.append(option);
+      }
+      label.append(select);
+      const reason = el('label','','Expected behavior and why');
+      const input = el('textarea');
+      input.rows = 3;
+      input.maxLength = 2000;
+      reason.append(input);
+      const copy = button('request','Copy change request');
+      copy.textContent = 'Copy change request';
+      const status = el('div','small','Paste into Claude or Codex with /contexture change. Omit private data.');
+      status.setAttribute('role','status');
+      copy.onclick = async () => {
+        if (!input.value.trim()) { input.focus(); return; }
+        const request = {type:'contexture.change.v1',scope:config.scope,id:select.value,
+          placement:editable[0].placement,request:input.value.trim()};
+        try {
+          await root.navigator.clipboard.writeText(JSON.stringify(request,null,2));
+          status.textContent = 'Copied. Review with /contexture change. Nothing has been saved yet.';
+        } catch {
+          status.textContent = 'Clipboard unavailable. Open the product guide to propose your change.';
+        }
+      };
+      details.append(label,reason,copy,status);
+    }
+    function comparison(entries,node) {
+      const rule=entries.find(e=>e.boundary)?.boundary;
+      if(!rule || !node || !node.matches('input[type=number],input[inputmode=decimal]'))return null;
+      return compare(rule,node.value,node.dataset.ctxActor);
+    }
+    let updateTrace;
+    function renderPath(entries) {
+      const entry=entries.find(e=>e.boundary);
+      const rule=entry?.boundary;
+      const trace=entries.flatMap(e=>e.trace);
+      if(!rule&&!trace.length)return;
+      const warning=el('section','boundary');
+      warning.setAttribute('role','status');
+      body.append(warning);
+      const nav=el('div','tabs');
+      const path=el('div');
+      let selected='All steps';
+      const tabs=['All steps','UI','API','Job'].map(name=>{
+        const b=button('',name);
+        b.textContent=name;
+        b.onclick=()=>{selected=name;updateTrace()};
+        nav.append(b);
+        return b;
+      });
+      if(trace.length)body.append(nav,path);
+      updateTrace=()=>{
+        const result=comparison(entries,returnTo);
+        warning.classList.toggle('warn',!!result?.mismatch);
+        warning.replaceChildren(el('h2','',result?.mismatch?'Policy and implementation disagree':'Reconstructed path'));
+        if(rule){
+          const outcome=flag=>flag?rule.yes:rule.no;
+          const limit=(rule.cents/100).toFixed(2);
+          warning.append(el('p','','Approved '+rule.approved+' '+limit+(result?' · '+outcome(result.approved):'')),
+            el('p','','Implementation '+rule.implemented+' '+limit+(result?' · '+outcome(result.implemented):'')));
+          if(result && rule.paths && ['operation','feature'].includes(entry.kind)){
+            const path=rule.paths[result.implemented?'yes':'no'];
+            const destination=link(entry,'Inspect this path, uses, tests and source ↗');
+            const params=new URLSearchParams({...config.scope,section:SECTIONS[entry.kind],id:entry.id,path});
+            destination.href=config.portal+'/#atlas?'+params;
+            warning.append(destination);
+          }
+          if(!result)warning.append(el('p','','No applicable local comparison for this role or input.'));
+        }
+        warning.append(el('div','','Static analysis only. Request runtime evidence to verify an actual delivery.'));
+        tabs.forEach(b=>b.setAttribute('aria-pressed',String(b.textContent===selected)));
+        const list=el('ol');
+        for(const row of trace){
+          if(selected!=='All steps'&&row.layer!==selected)continue;
+          if(result && row.branch!=='always' && row.branch!==(result.implemented?'yes':'no'))continue;
+          const branch=!result&&row.branch!=='always'?' · '+row.branch:'';
+          list.append(el('li','',row.layer+branch+' · '+row.step));
+        }
+        path.replaceChildren(list.childElementCount?list:el('p','gap','This part of the path is untraced.'));
+      };
+      updateTrace();
+    }
+    // Resolve static presentation labels only. Never take a record ID, test,
+    // URL parameter or calculation from the rendered application.
+    const marked = '[data-ctx-placement],[data-ctx-record]';
+    let anchors, candidates;
+    function indexAnchors() {
+      anchors = new Map();
+      const selectors = new Set([marked]);
+      const match = matchRoute(config.routes,route(),config.routeCase === 'insensitive');
+      if (match.patterns.length === 1) for (const entry of match.entries) {
+        if (!entry.anchor) continue;
+        const [kind,value] = entry.anchor.split(/:(.*)/);
+        const [attribute,literal]=value.split('=');
+        const selector = {id:'#'+value, class:'.'+value, data:'[data-'+attribute+(literal?'="'+literal+'"':'')+']',
+          caption:'article', term:'dl > div', heading:'h1,h2,h3,h4', cell:'td[data-label]', action:'button,a'}[kind];
+        selectors.add(selector);
+        const prior = anchors.get(entry.anchor);
+        if (prior && prior.key !== entry.placement) prior.key = null;
+        else if (!prior) anchors.set(entry.anchor,{selector,kind,value,key:entry.placement});
+      }
+      candidates = [...selectors].join(',');
+    }
+    function bound(node) {
+      if (node.matches(marked)) {
+        const key = node.dataset.ctxPlacement || node.dataset.ctxRecord;
+        return key ? records(key) || [] : [];
+      }
+      let key;
+      for (const binding of anchors.values()) {
+        if (!node.matches(binding.selector)) continue;
+        const {kind,value} = binding;
+        if (kind==='caption' && ![...node.children].some(child=>child.matches('span') && child.textContent.trim()===value)) continue;
+        if (kind==='term' && node.querySelector(':scope > dt')?.textContent.trim()!==value) continue;
+        if (kind==='cell' && node.dataset.label!==value) continue;
+        if (kind==='heading' && node.textContent.trim().split(' · ')[0]!==value) continue;
+        if (kind==='action' && node.textContent.trim()!==value) continue;
+        if (!binding.key || (key && key!==binding.key)) return [];
+        key = binding.key;
+      }
+      if (key) return records(key);
+      if (node.matches('a[href]') && config.routeSource==='path' && !node.hasAttribute('download')) {
+        let url;
+        try { url = new URL(node.href,loc.href); } catch { return; }
+        if (url.origin!==loc.origin || url.hash || url.search) return;
+        const pageRecords = selection(config,loc.origin,url.pathname,'') || [];
+        const destination = pageRecords.filter(e=>e.navigation);
+        if (destination.length===1) return [{...destination[0],placement:'navigation',decisions:[]},
+          ...pageRecords.filter(e=>e.kind==='business-rule' && !e.navigation)];
+      }
+    }
+    function nearest(element) {
+      for (let node=element; node?.matches; node=node.parentElement) {
+        if (!node.matches(candidates) && !node.matches('a[href]')) continue;
+        const entries=bound(node);
+        if (entries) return node;
+      }
+    }
+    function businessRules(entries,components=[]) {
+      const rules = new Map();
+      function collect(records,label) {
+        for (const rule of records) {
+          if (rule.kind !== 'business-rule') continue;
+          if (!rules.has(rule.id)) rules.set(rule.id,{rule,labels:new Set()});
+          if (label) rules.get(rule.id).labels.add(label);
+        }
+      }
+      collect(entries);
+      for (const {records,label} of components) collect(records,label);
+      const items = entries.flatMap(e=>e.decisions);
+      const stages = new Map(), ids = new Set(rules.keys());
+      for (const item of items) {
+        ids.add('business-rule:'+item.rule.toLowerCase());
+        if (!stages.has(item.stage)) stages.set(item.stage,[]);
+        stages.get(item.stage).push(item);
+      }
+      const decisions = group('Business rules · '+ids.size);
+      decisions.open = true;
+      if (!ids.size) decisions.append(el('p','small','No reviewed rules mapped here.'));
+      if (items.length) decisions.append(el('p','small',items.length===1?'1 decision':items.length+' decisions'));
+      const linked=new Set();
+      for (const [stage,rows] of stages) {
+        const section=el('details');
+        section.open=stages.size===1;
+        section.append(el('summary','',stage+' · '+rows.length));
+        for (const row of rows) {
+          const article=el('article');
+          article.append(el('div','label',row.category+' · '+row.rule),el('h2','',row.title),el('p','',row.note));
+          const id='business-rule:'+row.rule.toLowerCase();
+          if (rules.has(id) && !linked.has(id)) {
+            article.append(link(rules.get(id).rule,'Review rule in product guide ↗'));
+            linked.add(id);
+          }
+          section.append(article);
+        }
+        decisions.append(section);
+      }
+      for (const {rule,labels} of rules.values()) {
+        if (linked.has(rule.id)) continue;
+        const article = el('article');
+        article.append(el('h2','',rule.title || rule.id),el('p','',rule.note));
+        if (labels.size) article.append(el('p','small','Applies to '+[...labels].join(', ')));
+        article.append(link(rule,'Review rule in product guide ↗'));
+        decisions.append(article);
+      }
+    }
+    function featureTodos(entries) {
+      const items = new Map();
+      for (const entry of entries) {
+        if (entry.navigation && entry.placement) continue;
+        for (const todo of entry.todos || []) items.set(todo.id,todo);
+      }
+      if (!items.size) return;
+      const details = group('To-dos · '+items.size);
+      details.open = true;
+      for (const {id,title} of items.values()) {
+        const item = el('article');
+        item.append(link({id,section:'work'},title+' ↗'));
+        details.append(item);
+      }
+    }
+    function pageContents(entries) {
+      const components = new Map();
+      const list = el('section');
+      for (const node of doc.querySelectorAll(candidates)) {
+        const records = bound(node);
+        const entry = records?.[0];
+        const key = entry?.placement;
+        if (!key || entry.navigation || components.has(key) || !node.getClientRects().length ||
+            node.closest('[inert],[aria-hidden=true]') || root.getComputedStyle(node).visibility!=='visible') continue;
+        const label = entry.title || key;
+        components.set(key,{records,label});
+        const item = button('component',label);
+        item.textContent = label;
+        item.onclick = ()=>open(node);
+        list.append(item);
+      }
+      businessRules(entries,components.values());
+      featureTodos([...entries,...Array.from(components.values()).flatMap(c=>c.records)]);
+      if (components.size) {
+        body.append(el('h2','','On this page'),list);
+      } else body.append(el('p','small','No visible components have context here yet.'));
+    }
+    function render(entries) {
+      body.replaceChildren();
+      updateTrace = null;
+      if (!entries.length) {
+        body.append(el('h1','','This page'),el('p','gap','No page overview has been mapped yet.'));
+        pageContents(entries);
+        footer.replaceChildren(link(null,'Open product guide ↗'));
+        return;
+      }
+      const first = entries.find(e=>e.kind==='screen') || entries.find(e=>e.kind==='feature') || entries[0];
+      body.append(el('div','label',first.placement ? (first.navigation ? 'Navigation' : 'Selected component') : 'This page'),
+        el('h1','',first.title || first.id));
+      if (first.note && first.kind !== 'business-rule') body.append(el('p','',first.note));
+      const calculations = entries.flatMap(e=>e.calculations);
+      if (calculations.length) {
+        const section = el('section','boundary');
+        section.append(el('h2','','How this is calculated'));
+        for (const item of calculations)
+          section.append(el('strong','',item.label),el('p','',item.explanation));
+        body.append(section);
+      }
+      if (!first.placement) pageContents(entries);
+      renderPath(entries);
+      if (first.placement) {
+        businessRules(entries);
+        featureTodos(entries);
+      }
+      changeRequest(entries);
+      const features = entries.filter(e=>e!==first && e.kind!=='business-rule' && e.kind!=='agent-rule');
+      if (features.length) {
+        const more = group('Related features and operations');
+        for (const entry of features) {
+          const article = el('article');
+          article.append(link(entry,(entry.title || entry.id)+' ↗'),el('p','',entry.note));
+          more.append(article);
+        }
+      }
+      const usages = [...new Set(entries.flatMap(e=>e.usages))];
+      if (usages.length) {
+        const shared = group('Also used in · '+usages.length);
+        for (const usage of usages) shared.append(el('p','',usage));
+      }
+      const tests = entries.flatMap(e=>e.coverage);
+      const coverage = group('Test coverage');
+      const summary=coverage.querySelector('summary');
+      const updatePath=updateTrace;
+      updateTrace=()=>{
+        updatePath?.();
+        const result=comparison(entries,returnTo);
+        const applicable=tests.filter(t=>t.branch==='always'||result&&t.branch===(result.implemented?'yes':'no'));
+        summary.textContent='Test coverage · '+applicable.length+' written';
+        coverage.replaceChildren(summary);
+        for (const level of ['Unit','Integration','UI']) {
+          const rows = applicable.filter(test=>test.level===level);
+          coverage.append(el('h2','',level+' · '+(rows.length || 'No evidence supplied')));
+          for (const row of rows) coverage.append(el('p','',row.assertion),el('p','small',row.result));
+        }
+        for (const entry of entries) if (entry.gap) coverage.append(el('p','gap',entry.gap));
+      };
+      updateTrace();
+      for (const entry of entries) if (entry.steps.length) {
+        const flow = group('Reconstructed code path · '+(entry.title || entry.id));
+        const list = el('ol');
+        for (const step of entry.steps) list.append(el('li','',step));
+        flow.append(list);
+      }
+      const sources = group('Code, diagrams and agent rules');
+      sources.append(el('p','small','Private evidence and editing open in the product guide.'));
+      for (const entry of entries) {
+        const p = el('p');
+        p.append(link(entry,(entry.title || entry.id)+' ↗'));
+        sources.append(p);
+      }
+      if (!first.placement) {
+        const timing = root.performance;
+        const nav = timing?.getEntriesByType('navigation')[0];
+        const requests = (timing?.getEntriesByType('resource') || []).filter(item =>
+          ['fetch','xmlhttprequest'].includes(item.initiatorType) && new URL(item.name,loc.href).origin===loc.origin);
+        const metrics = group('Local visit diagnostics');
+        if (nav) metrics.append(el('p','small','Document load · '+Math.round(nav.duration)+' ms'));
+        for (const item of requests.slice(-20)) metrics.append(el('p','small',item.initiatorType+
+          ' · '+Math.round(item.duration)+' ms'+(item.responseStatus?' · HTTP '+item.responseStatus:'')));
+        metrics.append(el('p','small','Browser timings for this document. No server trace attached.'));
+      }
+      footer.replaceChildren(link(first,'Open in product guide ↗'));
+      if(first.placement && !first.navigation){
+        const report=link(first,'Report & investigate ↗');
+        report.className='request';
+        report.href=reportUrl(config,first);
+        footer.prepend(report);
+      }
+    }
+
+    let target, current, returnTo, timer, covered = true;
+    // Popovers draw above every z-index. Join their layer only while in use,
+    // above any opened since. Applications track popovers too, so never let
+    // them see this one open or close.
+    host.setAttribute('popover','manual');
+    function lower() {
+      if (host.isConnected && host.showPopover && host.matches(':popover-open')) host.hidePopover();
+      covered = true;
+    }
+    function raise() {
+      if (!covered || !host.showPopover) return;
+      lower();
+      host.showPopover();
+      covered = false;
+    }
+    function toggled(event) {
+      if (event.target === host) event.stopImmediatePropagation();
+      else if (event.newState === 'open') covered = true;
+    }
+    const resize = root.ResizeObserver && new root.ResizeObserver(()=>{if(target)position()});
+    const route = () => config.routeSource === 'hash' ? '/' + loc.hash.replace(/^#\/?/,'') : loc.pathname;
+    const records = key => selection(config,loc.origin,route(),key);
+    function clear() {
+      clearTimeout(timer);
+      resize?.disconnect();
+      target = null;
+      picker.hidden = outline.hidden = true;
+      if (panel.hidden) lower();
+    }
+    function reset() {
+      clear();
+      current = route();
+      indexAnchors();
+      panel.hidden = true;
+      lower();
+      body.replaceChildren();
+      returnTo = null;
+      updateTrace = null;
+      dock.hidden = false;
+      placeDock();
+    }
+    function position() {
+      if (!target?.isConnected || current !== route()) return reset();
+      const rect = target.getBoundingClientRect();
+      if (rect.bottom <= 0 || rect.top >= root.innerHeight || rect.right <= 0 ||
+          rect.left >= root.innerWidth || !rect.width || !rect.height) return clear();
+      // Anchor inside the upper right. Float outside compact controls so the
+      // original click target remains usable, even at the viewport edge.
+      const compact = rect.height < 64 || rect.width < 64 || target.matches('button,a,input,select,textarea,[role=button]');
+      let top = rect.top + 5, left = rect.right - 37;
+      if (target.closest('nav,[role=navigation]') && rect.right+32<=root.innerWidth && rect.height>=32) {
+        // Keep a vertical menu's picker beside its row, clear of adjacent links.
+        left = rect.right;
+        top = rect.top + (rect.height-32)/2;
+      } else if (compact) {
+        left = rect.right - 32;
+        top = rect.top >= 32 ? rect.top - 32 : rect.bottom;
+        if (top + 32 > root.innerHeight) {
+          top = rect.top;
+          left = rect.right + 32 <= root.innerWidth ? rect.right : rect.left - 32;
+        }
+      }
+      left = Math.max(0,Math.min(root.innerWidth-32,left));
+      top = Math.max(0,Math.min(root.innerHeight-32,top));
+      // The page icon and switch must remain reachable above any component.
+      const control = dock.getBoundingClientRect();
+      if (left < control.right && left+32 > control.left && top < control.bottom && top+32 > control.top) {
+        if (control.left >= 36) left = control.left-36;
+        else if (control.right+36 <= root.innerWidth) left = control.right+4;
+        else if (control.top >= 36) top = control.top-36;
+        else if (control.bottom+36 <= root.innerHeight) top = control.bottom+4;
+        else return clear();
+      }
+      picker.style.left = left+'px';
+      picker.style.top = top+'px';
+      Object.assign(outline.style,{top:rect.top+'px',left:rect.left+'px',width:rect.width+'px',height:rect.height+'px'});
+      outline.hidden=false;
+      const entries=bound(target);
+      if (!entries?.length) return clear();
+      const warn=!!(entries && comparison(entries,target)?.mismatch);
+      picker.classList.toggle('warn',warn);
+      picker.title=warn?'Policy and implementation disagree':'Inspect this component';
+      if(warn)picker.textContent='!';
+      else if(!picker.firstElementChild)picker.replaceChildren(mark());
+      picker.hidden = false;
+    }
+    function locate(event) {
+      if (current !== route()) reset();
+      if (!enabled || event.target === host || !panel.hidden) return;
+      if (event.target === launcher) return clear();
+      const node = nearest(event.target);
+      if (!node) {
+        if (target) { clearTimeout(timer); timer = setTimeout(clear,250); }
+        return;
+      }
+      const entries = bound(node);
+      if (!entries?.length) return clear();
+      clearTimeout(timer);
+      if (target !== node) {
+        resize?.disconnect();
+        resize?.observe(node);
+        target = node;
+      }
+      raise();
+      picker.setAttribute('aria-label','Inspect '+(entries[0].title || entries[0].placement));
+      position();
+    }
+    function open(node) {
+      if (current !== route() || (node && !node.isConnected)) return reset();
+      const entries = node ? bound(node) : records('');
+      if (node && !entries?.length) return;
+      returnTo = node || page;
+      clear();
+      dock.hidden = true;
+      render(entries || []);
+      panel.hidden = false;
+      raise();
+      // A hidden panel has no scroll box. Reset once the popover is visible.
+      body.scrollTop = 0;
+      close.focus({preventScroll:true});
+    }
+    function dismiss() {
+      const previous = returnTo;
+      reset();
+      previous?.focus({preventScroll:true});
+    }
+    function keydown(event) {
+      if (event.key === 'Escape' && !panel.hidden) dismiss();
+      else if (enabled && event.altKey && event.shiftKey && event.code === 'KeyC' && panel.hidden) {
+        const focused=nearest(doc.activeElement);
+        const node=focused || (event.target===host?target:null);
+        if (node && !bound(node)?.length) return;
+        event.preventDefault();
+        open(node);
+      }
+    }
+    function moved() {
+      if (current !== route() || (returnTo && !returnTo.isConnected)) reset();
+      else if (target) position();
+    }
+    picker.onclick = () => open(target);
+    picker.onpointerenter = () => clearTimeout(timer);
+    picker.onpointerleave = () => { timer = setTimeout(clear,250); };
+    close.onclick = dismiss;
+    function refreshLocal(event){
+      if(event.target===returnTo)updateTrace?.();
+      else if(event.target===target)position();
+    }
+    const observer = new root.MutationObserver(changes => {
+      if ((target && !target.isConnected) || (returnTo && !returnTo.isConnected) ||
+        changes.some(change => change.type === 'attributes' && change.attributeName!=='data-ctx-actor' && [returnTo,target].includes(change.target))) reset();
+      else for(const c of changes)if(c.attributeName==='data-ctx-actor')refreshLocal(c);
+    });
+    observer.observe(doc.documentElement,{childList:true,subtree:true,attributeFilter:['data-ctx-placement','data-ctx-record','data-ctx-actor']});
+    const listeners = [
+      [doc,'pointerover',locate],[doc,'pointerdown',locate],[doc,'focusin',locate],[doc,'keydown',keydown],[doc,'input',refreshLocal],[root,'toggle',toggled],[root,'beforetoggle',toggled],
+      [root,'scroll',moved],[root,'resize',moved],[root,'resize',placeDock],[root,'popstate',reset],
+      [root,'hashchange',reset],[root,'contexture:navigate',reset]
+    ];
+    if (root.navigation) listeners.push([root.navigation,'currententrychange',reset]);
+    for (const [object,event,fn] of listeners) object.addEventListener(event,fn,true);
+    container.append(host);
+    container.prepend(launcher);
+    reset();
+    instance = {
+      config,refresh:reset,
+      teardown() {
+        clear();
+        for (const [object,event,fn] of listeners) object.removeEventListener(event,fn,true);
+        observer.disconnect();
+        launcher.remove();
+        host.remove();
+        instance = null;
+      }
+    };
+    return instance;
+  }
+
+  /** Reads data-ctx-* from the script tag and, if given, the same-origin mapping file. */
+  function fromScript(script) {
+    const origins = (script.dataset.ctxOrigins || '').split(/\s+/).filter(Boolean).map(portalOrigin);
+    if (!origins.includes(root.location.origin)) return Promise.resolve(null);
+    var data = script.dataset, options = {
+      origins, hostStyle: data.ctxStyle === 'host',
+      portal: data.ctxPortal, repo: data.ctxRepo, worktree: data.ctxWorktree,
+      product: data.ctxProduct, routeSource: data.ctxRouteSource, routeCase: data.ctxRouteCase, routes: {}
+    };
+    refuseCredentials(data, 'the script tag');
+    if (!data.ctxMap) return Promise.resolve(init(options));
+    var mapUrl = new URL(data.ctxMap, root.location.href);
+    if (mapUrl.origin !== root.location.origin) throw new Error('Contexture blade: the mapping file must be same-origin');
+    return root.fetch(mapUrl.href, { credentials: 'omit', cache: 'no-store', redirect: 'error' })
+      .then(function (response) {
+        if (!response.ok) throw new Error('Contexture blade: mapping file returned ' + response.status);
+        if (!data.ctxMapDigest) return response.json();
+        return response.text().then(async text => {
+          if (!root.crypto?.subtle) throw Error('Contexture blade: cannot verify the mapping file');
+          const bytes=await root.crypto.subtle.digest('SHA-256',new TextEncoder().encode(text));
+          const digest=Array.from(new Uint8Array(bytes),b=>b.toString(16).padStart(2,'0')).join('');
+          if (digest!==data.ctxMapDigest) throw Error('Contexture blade: stale mapping file, reload the page');
+          return JSON.parse(text);
+        });
+      })
+      .then(function (map) {
+        refuseCredentials(map || {}, 'the mapping file');
+        options.routes = (map && map.routes) || {};
+        return init(options);
+      });
+  }
+
+  var api = {
+    compare, reportUrl, categories,
+    version: root.document?.currentScript?.dataset.ctxVersion || 'standalone', selection,
+    init: init,
+    teardown: function () { if (instance) instance.teardown(); },
+    isLoopbackHost: isLoopbackHost, portalOrigin: portalOrigin, normalizeScope: normalizeScope,
+    normalizeEntry: normalizeEntry, normalizeConfig: normalizeConfig, recordUrl: recordUrl, matchRoute: matchRoute, todoLabel: todoLabel
+  };
+
+  if (typeof module === 'object' && module.exports) module.exports = api;
+  if (!root.document) return;
+  if (root.ContextureBlade) return; // one instance per document
+  root.ContextureBlade = api;
+  var script = root.document.currentScript;
+  if (script && script.dataset && script.dataset.ctxPortal) {
+    var start = function () {
+      try {
+        fromScript(script).catch(function (error) { root.console.warn(error.message); });
+      } catch (error) { root.console.warn(error.message); }
+    };
+    if (root.document.readyState === 'loading') root.document.addEventListener('DOMContentLoaded', start);
+    else start();
+  }
+})(typeof window !== 'undefined' ? window : globalThis);

@@ -1,0 +1,39 @@
+{
+  "id": "test:warning",
+  "kind": "test",
+  "key": "warning",
+  "title": "Browser shows the missing contact warning",
+  "summary": "missing site contact",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:visits",
+    "business-rule:contact",
+    "operation:save-visit"
+  ],
+  "fields": {
+    "Title": "Browser shows the missing contact warning",
+    "Description": "missing site contact",
+    "Related records": "feature:visits\nbusiness-rule:contact\noperation:save-visit",
+    "Given": "Browser shows the missing contact warning",
+    "When": "Save visit",
+    "Criteria": "[{\"key\":\"result\",\"level\":\"Browser\",\"then\":\"missing site contact\",\"setup\":\"Synthetic order 042\",\"path\":\"apps/dispatch/Features/Visits/tests/placement.mjs\",\"line\":8,\"end\":8,\"assertion\":\"assert.match(await output.innerText(), /missing site contact/);\"}]"
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": [],
+  "evidence": [
+    {
+      "role": "Browser shows the missing contact warning",
+      "path": "apps/dispatch/Features/Visits/tests/placement.mjs",
+      "line": 8,
+      "sha256": "33133e8ba0912d55000dca730522c6c4a1a28bff0d31cbdeaacbd59b73796359"
+    }
+  ]
+}

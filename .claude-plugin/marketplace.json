@@ -1,0 +1,16 @@
+{
+  "name": "contexture-local",
+  "description": "A Better Way for Humans & AI to Share Context",
+  "owner": {
+    "name": "Contexture"
+  },
+  "plugins": [
+    {
+      "name": "contexture",
+      "displayName": "Contexture",
+      "author": {"name": "Contexture"},
+      "source": "./plugins/contexture",
+      "description": "A Better Way for Humans & AI to Share Context"
+    }
+  ]
+}

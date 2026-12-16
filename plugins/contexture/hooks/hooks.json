@@ -1,0 +1,53 @@
+{
+  "description": "Optional hooks check guide access, load guidance and flag entries affected by edits.",
+  "hooks": {
+    "SessionStart": [
+      {
+        "matcher": "startup|resume",
+        "hooks": [
+          {
+            "type": "command",
+            "statusMessage": "Checking whether the product guide is available",
+            "command": "root=\"${CLAUDE_PLUGIN_ROOT:-${CODEX_PLUGIN_ROOT:-${PLUGIN_ROOT:-}}}\"; if [ -n \"$root\" ]; then sh \"$root/hooks/session-start.sh\"; fi",
+            "timeout": 3
+          }
+        ]
+      },
+      {
+        "matcher": "startup|resume|clear|compact|fork",
+        "hooks": [
+          {
+            "type": "command",
+            "statusMessage": "Loading project scope and links to team rules",
+            "command": "root=\"${CLAUDE_PLUGIN_ROOT:-${CODEX_PLUGIN_ROOT:-${PLUGIN_ROOT:-}}}\"; if [ -n \"$root\" ]; then exec \"${CONTEXTURE_NODE:-node}\" \"$root/skills/contexture-maintain/scripts/agent.mjs\" hook; fi",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "statusMessage": "Recording file hashes before edits",
+            "command": "root=\"${CLAUDE_PLUGIN_ROOT:-${CODEX_PLUGIN_ROOT:-${PLUGIN_ROOT:-}}}\"; if [ -n \"$root\" ]; then exec \"${CONTEXTURE_NODE:-node}\" \"$root/skills/contexture-maintain/scripts/agent.mjs\" hook; fi",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "type": "command",
+            "statusMessage": "Checking which guide entries your edits affect",
+            "command": "root=\"${CLAUDE_PLUGIN_ROOT:-${CODEX_PLUGIN_ROOT:-${PLUGIN_ROOT:-}}}\"; if [ -n \"$root\" ]; then exec \"${CONTEXTURE_NODE:-node}\" \"$root/skills/contexture-maintain/scripts/agent.mjs\" hook; fi",
+            "timeout": 30
+          }
+        ]
+      }
+    ]
+  }
+}

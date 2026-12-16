@@ -1,0 +1,870 @@
+{
+  "synthetic": true,
+  "clock": "Illustrative UTC timestamps. No real execution or approval.",
+  "incident": "FD-218",
+  "timeline": [
+    {
+      "at": "2026-12-13T16:00:00.000Z",
+      "action": "report",
+      "stage": 1,
+      "attempt": 0,
+      "patch": "worker"
+    },
+    {
+      "at": "2026-12-13T16:01:00.000Z",
+      "action": "hold",
+      "stage": 1,
+      "attempt": 0,
+      "patch": "worker"
+    },
+    {
+      "at": "2026-12-13T16:02:00.000Z",
+      "action": "confirm",
+      "stage": 2,
+      "attempt": 0,
+      "patch": "worker"
+    },
+    {
+      "at": "2026-12-13T16:03:00.000Z",
+      "action": "generate",
+      "stage": 2,
+      "attempt": 1,
+      "patch": "worker",
+      "engineer": false,
+      "qa": false
+    },
+    {
+      "at": "2026-12-13T16:04:00.000Z",
+      "action": "switch",
+      "stage": 2,
+      "attempt": 2,
+      "patch": "shared",
+      "engineer": false,
+      "qa": false
+    },
+    {
+      "at": "2026-12-13T16:05:00.000Z",
+      "action": "test",
+      "stage": 3,
+      "attempt": 2,
+      "patch": "shared",
+      "engineer": false,
+      "qa": false
+    },
+    {
+      "at": "2026-12-13T16:06:00.000Z",
+      "action": "replay",
+      "stage": 3,
+      "attempt": 2,
+      "patch": "shared",
+      "engineer": false,
+      "qa": false,
+      "run": "R-101"
+    },
+    {
+      "at": "2026-12-13T16:07:00.000Z",
+      "action": "switch",
+      "stage": 2,
+      "attempt": 3,
+      "patch": "worker",
+      "engineer": false,
+      "qa": false
+    },
+    {
+      "at": "2026-12-13T16:08:00.000Z",
+      "action": "test",
+      "stage": 3,
+      "attempt": 3,
+      "patch": "worker",
+      "engineer": false,
+      "qa": false
+    },
+    {
+      "at": "2026-12-13T16:09:00.000Z",
+      "action": "replay",
+      "stage": 3,
+      "attempt": 3,
+      "patch": "worker",
+      "engineer": false,
+      "qa": false,
+      "run": "R-102"
+    },
+    {
+      "at": "2026-12-13T16:10:00.000Z",
+      "action": "review",
+      "stage": 4,
+      "attempt": 3,
+      "patch": "worker",
+      "engineer": false,
+      "qa": false,
+      "run": "R-102"
+    },
+    {
+      "at": "2026-12-13T16:11:00.000Z",
+      "action": "engineer",
+      "stage": 4,
+      "attempt": 3,
+      "patch": "worker",
+      "engineer": true,
+      "qa": false,
+      "run": "R-102"
+    },
+    {
+      "at": "2026-12-13T16:12:00.000Z",
+      "action": "revise",
+      "stage": 2,
+      "attempt": 3,
+      "patch": "worker",
+      "engineer": false,
+      "qa": false
+    },
+    {
+      "at": "2026-12-13T16:13:00.000Z",
+      "action": "generate",
+      "stage": 2,
+      "attempt": 4,
+      "patch": "worker",
+      "engineer": false,
+      "qa": false
+    },
+    {
+      "at": "2026-12-13T16:14:00.000Z",
+      "action": "expire",
+      "stage": 2,
+      "attempt": 4,
+      "patch": "worker",
+      "engineer": false,
+      "qa": false,
+      "stale": true
+    },
+    {
+      "at": "2026-12-13T16:15:00.000Z",
+      "action": "refresh",
+      "stage": 2,
+      "attempt": 4,
+      "patch": "worker",
+      "engineer": false,
+      "qa": false,
+      "stale": false
+    },
+    {
+      "at": "2026-12-13T16:16:00.000Z",
+      "action": "generate",
+      "stage": 2,
+      "attempt": 5,
+      "patch": "worker",
+      "engineer": false,
+      "qa": false,
+      "stale": false
+    },
+    {
+      "at": "2026-12-13T16:17:00.000Z",
+      "action": "test",
+      "stage": 3,
+      "attempt": 5,
+      "patch": "worker",
+      "engineer": false,
+      "qa": false,
+      "stale": false
+    },
+    {
+      "at": "2026-12-13T16:18:00.000Z",
+      "action": "replay",
+      "stage": 3,
+      "attempt": 5,
+      "patch": "worker",
+      "engineer": false,
+      "qa": false,
+      "stale": false,
+      "run": "R-103"
+    },
+    {
+      "at": "2026-12-13T16:19:00.000Z",
+      "action": "review",
+      "stage": 4,
+      "attempt": 5,
+      "patch": "worker",
+      "engineer": false,
+      "qa": false,
+      "stale": false,
+      "run": "R-103"
+    },
+    {
+      "at": "2026-12-13T16:20:00.000Z",
+      "action": "qa",
+      "stage": 4,
+      "attempt": 5,
+      "patch": "worker",
+      "engineer": false,
+      "qa": true,
+      "stale": false,
+      "run": "R-103"
+    },
+    {
+      "at": "2026-12-13T16:21:00.000Z",
+      "action": "engineer",
+      "stage": 4,
+      "attempt": 5,
+      "patch": "worker",
+      "engineer": true,
+      "qa": true,
+      "stale": false,
+      "run": "R-103"
+    },
+    {
+      "at": "2026-12-13T16:22:00.000Z",
+      "action": "release",
+      "stage": 5,
+      "attempt": 5,
+      "patch": "worker",
+      "engineer": true,
+      "qa": true,
+      "stale": false,
+      "run": "R-103"
+    },
+    {
+      "at": "2026-12-13T16:23:00.000Z",
+      "action": "ship",
+      "stage": 6,
+      "attempt": 5,
+      "patch": "worker",
+      "engineer": true,
+      "qa": true,
+      "stale": false,
+      "run": "R-103"
+    },
+    {
+      "at": "2026-12-13T16:24:00.000Z",
+      "action": "verify",
+      "stage": 6,
+      "attempt": 5,
+      "patch": "worker",
+      "engineer": true,
+      "qa": true,
+      "stale": false,
+      "run": "R-103"
+    }
+  ],
+  "runs": [
+    {
+      "id": "R-101",
+      "attempt": 2,
+      "base": "fa316de",
+      "passed": false,
+      "failures": [
+        "CASE-005",
+        "CASE-F144"
+      ],
+      "total": 5,
+      "at": "2026-12-13T16:06:00.000Z"
+    },
+    {
+      "id": "R-102",
+      "attempt": 3,
+      "base": "fa316de",
+      "passed": true,
+      "failures": [],
+      "total": 5,
+      "at": "2026-12-13T16:09:00.000Z"
+    },
+    {
+      "id": "R-103",
+      "attempt": 5,
+      "base": "b3e79ad",
+      "passed": true,
+      "failures": [],
+      "total": 6,
+      "at": "2026-12-13T16:18:00.000Z"
+    }
+  ],
+  "unchanged": [
+    {
+      "id": "SV-011",
+      "scope": "F001",
+      "kind": "Rule",
+      "title": "Missing contact",
+      "body": "If no primary site contact exists, save the visit and flag it for follow-up without emailing the billing contact.",
+      "why": "An absent recipient must not block dispatch or silently redirect the message.",
+      "status": "Approved",
+      "owner": "Dispatch",
+      "audience": "Dispatcher",
+      "source": "Service scheduling · Sample policy",
+      "commit": "fa316de",
+      "version": 2
+    },
+    {
+      "id": "DEC-002",
+      "scope": "F001",
+      "kind": "Decision",
+      "title": "Keep scheduling independent from email delivery",
+      "body": "Save the visit even if the site has no contact. Flag missing recipients for the dispatcher.",
+      "rule": "SV-011",
+      "owner": "Ava Morgan",
+      "status": "Approved",
+      "why": "A missing contact should never prevent a technician from receiving an assignment.",
+      "source": "Dispatch review · Dec 9",
+      "version": 2
+    },
+    {
+      "id": "CASE-004",
+      "scope": "F001",
+      "kind": "Test",
+      "title": "Retry after a provider timeout",
+      "body": "The provider delivers exactly one email for the visit.",
+      "rule": "SV-008",
+      "owner": "Ava Morgan",
+      "status": "Gap",
+      "given": "The provider accepted a message but the job timed out",
+      "when": "The worker retries the same event",
+      "level": "Integration",
+      "checks": [
+        [
+          "The provider delivers exactly one email",
+          "Unchecked"
+        ]
+      ],
+      "version": 1
+    },
+    {
+      "id": "NOTE-003",
+      "scope": "F001",
+      "kind": "Agent note",
+      "title": "Check the service location’s clock",
+      "body": "The planner sends local time. Convert the time using the site zone before checking technician availability.",
+      "rule": "SV-002",
+      "owner": "Ava Morgan",
+      "status": "Open",
+      "source": "Scheduling/VisitWindow.cs:27",
+      "commit": "9cb331a",
+      "category": "Finding",
+      "version": 1
+    }
+  ],
+  "changes": [
+    {
+      "before": {
+        "id": "CASE-003",
+        "scope": "F001",
+        "kind": "Test",
+        "title": "No site contact available",
+        "body": "Save the visit, show a warning and send no email.",
+        "rule": "SV-011",
+        "owner": "Ava Morgan",
+        "status": "Failed",
+        "given": "Only a billing contact exists",
+        "when": "A dispatcher saves with Send confirmation selected",
+        "level": "Integration",
+        "assertion": "Assert.True(result.Saved);\nAssert.Empty(outbox.Messages);",
+        "source": "tests/VisitConfirmationTests.cs:88",
+        "run": "#8241",
+        "commit": "fa316de",
+        "actual": "One message went to the billing contact. The visit was saved.",
+        "checks": [
+          [
+            "The visit is saved",
+            "Passed"
+          ],
+          [
+            "The email queue stays empty",
+            "Failed"
+          ],
+          [
+            "The dispatcher sees a follow-up warning",
+            "Unchecked"
+          ]
+        ],
+        "version": 1
+      },
+      "after": {
+        "id": "CASE-003",
+        "scope": "F001",
+        "kind": "Test",
+        "title": "No site contact available",
+        "body": "Save the visit and leave the email queue empty.",
+        "rule": "SV-011",
+        "owner": "Ava Morgan",
+        "status": "Passed",
+        "given": "Only a billing contact exists",
+        "when": "A dispatcher saves with Send confirmation selected",
+        "level": "Integration",
+        "assertion": "Assert.True(result.Saved);\nAssert.Empty(outbox.Messages);",
+        "source": "tests/VisitConfirmationTests.cs:88",
+        "run": "#8250",
+        "commit": "c729af4",
+        "actual": "The visit was saved. No outgoing email was queued. See CASE-005 for the warning.",
+        "checks": [
+          [
+            "The visit is saved",
+            "Passed"
+          ],
+          [
+            "The email queue stays empty",
+            "Passed"
+          ]
+        ],
+        "version": 2,
+        "modified": "2026-12-13T16:23:00.000Z"
+      },
+      "action": "Updated",
+      "actor": "Contexture · FD-218",
+      "at": "2026-12-13T16:23:00.000Z",
+      "reason": "Verified on the merged demo build c729af4 · #8250"
+    },
+    {
+      "after": {
+        "kind": "Test",
+        "scope": "F001",
+        "owner": "Noah Patel",
+        "rule": "SV-011",
+        "body": "The visit stays scheduled and the dispatcher sees “Missing site contact”.",
+        "title": "Show the dispatcher a follow-up warning",
+        "given": "A site has no primary contact and has a billing contact",
+        "when": "A dispatcher saves with Send confirmation on",
+        "source": "e2e/visit.spec.ts:87",
+        "level": "Browser",
+        "assertion": "await expect(status).toHaveText('Scheduled');\nawait expect(alert).toContainText('Missing site contact');",
+        "actual": "A follow-up warning appeared in the activity feed.",
+        "checks": [
+          [
+            "The dispatcher sees a follow-up warning",
+            "Passed"
+          ]
+        ],
+        "run": "#8250",
+        "status": "Passed",
+        "id": "CASE-005",
+        "version": 1,
+        "commit": "c729af4",
+        "modified": "2026-12-13T16:23:00.000Z"
+      },
+      "action": "Created",
+      "actor": "Contexture · FD-218",
+      "at": "2026-12-13T16:23:00.000Z",
+      "reason": "Verified on the merged demo build c729af4 · #8250"
+    },
+    {
+      "before": {
+        "id": "CASE-001",
+        "scope": "F001",
+        "kind": "Test",
+        "title": "Save and notify the assigned site",
+        "body": "Exactly one event targets the primary site contact.",
+        "rule": "SV-007",
+        "owner": "Ava Morgan",
+        "status": "Passed",
+        "given": "A site with a verified primary contact and an available technician",
+        "when": "The dispatcher saves with Send confirmation selected",
+        "level": "Integration",
+        "assertion": "Assert.Single(outbox.For(site.PrimaryContact));",
+        "source": "tests/VisitConfirmationTests.cs:51",
+        "run": "#8241",
+        "commit": "fa316de",
+        "checks": [
+          [
+            "One event targets the primary contact",
+            "Passed"
+          ],
+          [
+            "The provider delivers the email",
+            "Unchecked"
+          ]
+        ],
+        "version": 1
+      },
+      "after": {
+        "id": "CASE-001",
+        "scope": "F001",
+        "kind": "Test",
+        "title": "Save and notify the assigned site",
+        "body": "Exactly one event targets the primary site contact.",
+        "rule": "SV-007",
+        "owner": "Ava Morgan",
+        "status": "Passed",
+        "given": "A site with a verified primary contact and an available technician",
+        "when": "The dispatcher saves with Send confirmation selected",
+        "level": "Integration",
+        "assertion": "Assert.Single(outbox.For(site.PrimaryContact));",
+        "source": "tests/VisitConfirmationTests.cs:51",
+        "run": "#8250",
+        "commit": "c729af4",
+        "checks": [
+          [
+            "One event targets the primary contact",
+            "Passed"
+          ],
+          [
+            "The provider delivers the email",
+            "Unchecked"
+          ]
+        ],
+        "version": 2,
+        "modified": "2026-12-13T16:23:00.000Z"
+      },
+      "action": "Updated",
+      "actor": "Contexture · FD-218",
+      "at": "2026-12-13T16:23:00.000Z",
+      "reason": "Verified on the merged demo build c729af4 · #8250"
+    },
+    {
+      "before": {
+        "id": "CASE-002",
+        "scope": "F001",
+        "kind": "Test",
+        "title": "Do not send when unchecked",
+        "body": "The visit is scheduled with no confirmation event.",
+        "rule": "SV-007",
+        "owner": "Ava Morgan",
+        "status": "Passed",
+        "given": "A valid appointment and a primary contact",
+        "when": "The dispatcher clears Send confirmation and saves",
+        "level": "Browser",
+        "assertion": "await expect(status).toHaveText(\"Scheduled\");\nexpect(queuedEmails).toHaveLength(0);",
+        "source": "e2e/visit.spec.ts:71",
+        "run": "#8241",
+        "commit": "fa316de",
+        "checks": [
+          [
+            "The visit shows Scheduled",
+            "Passed"
+          ],
+          [
+            "The email queue stays empty",
+            "Passed"
+          ]
+        ],
+        "version": 1
+      },
+      "after": {
+        "id": "CASE-002",
+        "scope": "F001",
+        "kind": "Test",
+        "title": "Do not send when unchecked",
+        "body": "The visit is scheduled with no confirmation event.",
+        "rule": "SV-007",
+        "owner": "Ava Morgan",
+        "status": "Passed",
+        "given": "A valid appointment and a primary contact",
+        "when": "The dispatcher clears Send confirmation and saves",
+        "level": "Browser",
+        "assertion": "await expect(status).toHaveText(\"Scheduled\");\nexpect(queuedEmails).toHaveLength(0);",
+        "source": "e2e/visit.spec.ts:71",
+        "run": "#8250",
+        "commit": "c729af4",
+        "checks": [
+          [
+            "The visit shows Scheduled",
+            "Passed"
+          ],
+          [
+            "The email queue stays empty",
+            "Passed"
+          ]
+        ],
+        "version": 2,
+        "modified": "2026-12-13T16:23:00.000Z"
+      },
+      "action": "Updated",
+      "actor": "Contexture · FD-218",
+      "at": "2026-12-13T16:23:00.000Z",
+      "reason": "Verified on the merged demo build c729af4 · #8250"
+    },
+    {
+      "before": {
+        "kind": "Test",
+        "id": "CASE-F144",
+        "scope": "F144",
+        "owner": "Finance",
+        "rule": "F144-007",
+        "status": "Stale",
+        "title": "Send a payment receipt · Notification behavior",
+        "level": "Unit",
+        "given": "A billing specialist with an eligible record in Billing & pricing",
+        "when": "They send a payment receipt",
+        "body": "A payment receipt must go to the verified billing contact. Never substitute the service location contact.",
+        "commit": "2d760fa",
+        "run": "#8192",
+        "source": "tests/send-a-payment-receipt.spec.ts:48",
+        "assertion": "expect(delivery.to).toEqual(invoice.verifiedBillingContact)",
+        "version": 1
+      },
+      "after": {
+        "kind": "Test",
+        "id": "CASE-F144",
+        "scope": "F144",
+        "owner": "Finance",
+        "rule": "F144-007",
+        "status": "Passed",
+        "title": "Send a payment receipt · Notification behavior",
+        "level": "Unit",
+        "given": "A billing specialist with an eligible record in Billing & pricing",
+        "when": "They send a payment receipt",
+        "body": "A payment receipt must go to the verified billing contact. Never substitute the service location contact.",
+        "commit": "c729af4",
+        "run": "#8250",
+        "source": "tests/send-a-payment-receipt.spec.ts:48",
+        "assertion": "expect(delivery.to).toEqual(invoice.verifiedBillingContact)",
+        "version": 2,
+        "modified": "2026-12-13T16:23:00.000Z"
+      },
+      "action": "Updated",
+      "actor": "Contexture · FD-218",
+      "at": "2026-12-13T16:23:00.000Z",
+      "reason": "Verified on the merged demo build c729af4 · #8250"
+    },
+    {
+      "after": {
+        "kind": "Test",
+        "scope": "F001",
+        "owner": "Noah Patel",
+        "rule": "SV-011",
+        "body": "Replaying the visit event keeps one follow-up flag and sends nothing.",
+        "title": "Flag a missing contact once on retry",
+        "given": "A site has no primary contact and has a billing contact",
+        "when": "The worker receives the same visit event twice",
+        "source": "tests/VisitConfirmationTests.cs:96",
+        "level": "Integration",
+        "assertion": "Assert.Single(dispatch.FlagsFor(visit));\nAssert.Empty(outbox.Messages);",
+        "run": "#8250",
+        "status": "Passed",
+        "id": "CASE-006",
+        "version": 1,
+        "commit": "c729af4",
+        "modified": "2026-12-13T16:23:00.000Z"
+      },
+      "action": "Created",
+      "actor": "Contexture · FD-218",
+      "at": "2026-12-13T16:23:00.000Z",
+      "reason": "Verified on the merged demo build c729af4 · #8250"
+    },
+    {
+      "before": {
+        "id": "TODO-003",
+        "scope": "F001",
+        "kind": "To-do",
+        "title": "Prevent fallback to billing contact",
+        "body": "When the site has no contact, return a warning and leave the email queue empty.",
+        "rule": "SV-011",
+        "owner": "Lena Ortiz",
+        "status": "In progress",
+        "category": "Bug",
+        "priority": "P1",
+        "branch": "fix/visit-recipient",
+        "answer": "Keep the appointment. Show a warning in the activity timeline.",
+        "version": 2
+      },
+      "after": {
+        "id": "TODO-003",
+        "scope": "F001",
+        "kind": "To-do",
+        "title": "Prevent fallback to billing contact",
+        "body": "When the site has no contact, return a warning and leave the email queue empty.",
+        "rule": "SV-011",
+        "owner": "Lena Ortiz",
+        "status": "Done",
+        "category": "Bug",
+        "priority": "P1",
+        "branch": "fix/visit-recipient",
+        "answer": "Worker fallback removed. Visit saved with no email and a visible follow-up warning. Verified by #8250.",
+        "version": 3,
+        "commit": "c729af4",
+        "modified": "2026-12-13T16:23:00.000Z"
+      },
+      "action": "Updated",
+      "actor": "Contexture · FD-218",
+      "at": "2026-12-13T16:23:00.000Z",
+      "reason": "Owner intent, engineering approval and replay verified."
+    },
+    {
+      "before": {
+        "id": "NOTE-002",
+        "scope": "F001",
+        "kind": "Agent note",
+        "title": "Two email paths share a policy",
+        "body": "A new visit and a moved visit share the recipient policy. Only a moved visit includes the previous time in the email.",
+        "rule": "SV-007",
+        "owner": "Ava Morgan",
+        "status": "Open",
+        "source": "Core/Notifications/NotificationPolicy.cs:38",
+        "commit": "fa316de",
+        "category": "Gotcha",
+        "version": 1
+      },
+      "after": {
+        "id": "NOTE-002",
+        "scope": "F001",
+        "kind": "Agent note",
+        "title": "Two email paths share a policy",
+        "body": "Visit confirmations require the primary site contact. If missing, flag the visit and stop before NotificationPolicy. Billing receipts still use the verified billing contact. Check CASE-003 and CASE-005.",
+        "rule": "SV-011",
+        "owner": "Ava Morgan",
+        "status": "Open",
+        "source": "Jobs/VisitConfirmation.cs:54",
+        "commit": "c729af4",
+        "category": "Finding",
+        "version": 2,
+        "modified": "2026-12-13T16:23:00.000Z"
+      },
+      "action": "Updated",
+      "actor": "Contexture · FD-218",
+      "at": "2026-12-13T16:23:00.000Z",
+      "reason": "Refresh the next agent brief with verified behavior."
+    },
+    {
+      "before": {
+        "id": "DOC-004",
+        "scope": "F001",
+        "kind": "Document",
+        "title": "Scheduling a service visit",
+        "body": "Dispatchers select a site, assign a technician and reserve a time. When the dispatcher requests a confirmation, the intended recipient is the primary site contact.",
+        "rule": "SV-007",
+        "owner": "Ava Morgan",
+        "status": "Published",
+        "audience": "Stakeholders",
+        "blocks": [
+          [
+            "Heading",
+            "If a contact is missing"
+          ],
+          [
+            "Rule",
+            "SV-011"
+          ],
+          [
+            "Paragraph",
+            "The visit should stay on the schedule. Check the delivery history before sending a confirmation again."
+          ],
+          [
+            "Heading",
+            "How to confirm the outcome"
+          ],
+          [
+            "Test",
+            "CASE-003"
+          ]
+        ],
+        "version": 2
+      },
+      "after": {
+        "id": "DOC-004",
+        "scope": "F001",
+        "kind": "Document",
+        "title": "Scheduling a service visit",
+        "body": "Dispatchers select a site, assign a technician and reserve a time. When the dispatcher requests a confirmation, the intended recipient is the primary site contact.",
+        "rule": "SV-007",
+        "owner": "Ava Morgan",
+        "status": "Published",
+        "audience": "Stakeholders",
+        "blocks": [
+          [
+            "Heading",
+            "If a contact is missing"
+          ],
+          [
+            "Rule",
+            "SV-011"
+          ],
+          [
+            "Paragraph",
+            "The visit should stay on the schedule. Check the delivery history before sending a confirmation again."
+          ],
+          [
+            "Heading",
+            "How to confirm the outcome"
+          ],
+          [
+            "Test",
+            "CASE-003"
+          ],
+          [
+            "Test",
+            "CASE-005"
+          ]
+        ],
+        "version": 3,
+        "commit": "c729af4",
+        "modified": "2026-12-13T16:23:00.000Z"
+      },
+      "action": "Updated",
+      "actor": "Contexture · FD-218",
+      "at": "2026-12-13T16:23:00.000Z",
+      "reason": "Link the new warning assertion. Preserve the author’s wording."
+    },
+    {
+      "before": {
+        "id": "DOC-006",
+        "scope": "F001",
+        "kind": "Document",
+        "title": "Visit confirmation acceptance plan",
+        "body": "Verify the saved appointment and the outgoing message independently.",
+        "rule": "SV-007",
+        "owner": "Ava Morgan",
+        "status": "Review",
+        "audience": "QA",
+        "blocks": [
+          [
+            "Test",
+            "CASE-001"
+          ],
+          [
+            "Test",
+            "CASE-002"
+          ],
+          [
+            "Test",
+            "CASE-003"
+          ],
+          [
+            "Test",
+            "CASE-004"
+          ]
+        ],
+        "version": 1
+      },
+      "after": {
+        "id": "DOC-006",
+        "scope": "F001",
+        "kind": "Document",
+        "title": "Visit confirmation acceptance plan",
+        "body": "Verify the saved appointment and the outgoing message independently.",
+        "rule": "SV-007",
+        "owner": "Ava Morgan",
+        "status": "Review",
+        "audience": "QA",
+        "blocks": [
+          [
+            "Test",
+            "CASE-001"
+          ],
+          [
+            "Test",
+            "CASE-002"
+          ],
+          [
+            "Test",
+            "CASE-003"
+          ],
+          [
+            "Test",
+            "CASE-004"
+          ],
+          [
+            "Test",
+            "CASE-005"
+          ],
+          [
+            "Test",
+            "CASE-006"
+          ]
+        ],
+        "version": 2,
+        "commit": "c729af4",
+        "modified": "2026-12-13T16:23:00.000Z"
+      },
+      "action": "Updated",
+      "actor": "Contexture · FD-218",
+      "at": "2026-12-13T16:23:00.000Z",
+      "reason": "Include the new regression checks in the QA plan."
+    }
+  ],
+  "verified": true
+}

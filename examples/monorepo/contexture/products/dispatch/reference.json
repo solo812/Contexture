@@ -1,0 +1,85 @@
+{
+  "format": "contexture-reference/1",
+  "repo": "fieldwork",
+  "product": "dispatch",
+  "pages": [],
+  "records": [
+    {
+      "id": "feature:delivery",
+      "kind": "feature",
+      "key": "delivery",
+      "title": "Delivery",
+      "summary": "Not documented yet.",
+      "source": "Source map",
+      "row": 0,
+      "links": [],
+      "fields": {
+        "Title": "Delivery",
+        "Description": "Not documented yet.",
+        "Documentation status": "Undocumented",
+        "frontend": "packages/notifications/Features/Delivery/policy.mjs",
+        "backend": "",
+        "tests": "",
+        "documentation": ""
+      },
+      "editable": [
+        "Title",
+        "Description"
+      ],
+      "title_field": "Title",
+      "summary_field": "Description",
+      "version": 1,
+      "history": [],
+      "generated": true
+    },
+    {
+      "id": "feature:visits",
+      "kind": "feature",
+      "key": "visits",
+      "title": "Visits",
+      "summary": "Not documented yet.",
+      "source": "Source map",
+      "row": 0,
+      "links": [],
+      "fields": {
+        "Title": "Visits",
+        "Description": "Not documented yet.",
+        "Documentation status": "Undocumented",
+        "frontend": "apps/dispatch/Features/Visits/ui/index.html",
+        "backend": "apps/dispatch/Features/Visits/api/save.mjs\napps/dispatch/Features/Visits/api/worker.mjs",
+        "tests": "apps/dispatch/Features/Visits/tests/placement.mjs\napps/dispatch/Features/Visits/tests/save.test.mjs\napps/dispatch/Features/Visits/tests/worker.test.mjs",
+        "documentation": ""
+      },
+      "editable": [
+        "Title",
+        "Description"
+      ],
+      "title_field": "Title",
+      "summary_field": "Description",
+      "version": 1,
+      "history": [],
+      "generated": true
+    }
+  ],
+  "links": {},
+  "drift": [],
+  "coverage": {
+    "features": {
+      "documented": 1,
+      "undocumented": 1
+    },
+    "rules": {
+      "total": 0,
+      "implemented": 0,
+      "tested": 0
+    },
+    "screens": {
+      "total": 0,
+      "described": 0,
+      "withRules": 0
+    },
+    "undocumented": [
+      "feature:delivery"
+    ]
+  }
+}

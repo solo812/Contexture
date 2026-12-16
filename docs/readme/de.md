@@ -1,27 +1,119 @@
-<p align="center"><img src="../../plugins/contexture/skills/setup/inspector/contexture-inspect.svg" width="60" height="60" alt=""></p>
-<h1 align="center">Contexture</h1>
-<p align="center"><strong>Gemeinsamer Produktkontext für Menschen und KI-Agenten</strong></p>
 <p align="center">
-  <a href="https://discord.gg/JH9fq9tNr"><img alt="Discord beitreten" src="https://img.shields.io/badge/Discord-5865F2?style=for-the-badge&amp;logo=discord&amp;logoColor=white" height="36"></a>
+  <img src="../../plugins/contexture/skills/setup/inspector/contexture-inspect.svg" width="64" height="64" alt="">
+</p>
+<h1 align="center">Contexture</h1>
+<p align="center"><strong>Der bessere Weg, Kontext zwischen Menschen und KI zu teilen</strong></p>
+<p align="center">
+  Ein lebendiges Produkthandbuch, versioniert in Git: Dein Team liest es in der App, deine Programmierassistenten lesen es über MCP.<br>
+  Geschäftsregeln, Funktionen, Ansichten, Code und Tests – miteinander verknüpft und immer nur einen Klick entfernt.
+</p>
+<p align="center">
+  <a href="#in-drei-schritten-loslegen"><img alt="Contexture installieren" src="https://img.shields.io/badge/Contexture%20installieren-C34116?style=for-the-badge" height="30"></a>
+  <a href="https://discord.gg/JH9fq9tNr"><img alt="Discord beitreten" src="https://img.shields.io/badge/Discord%20beitreten-5865F2?style=for-the-badge&amp;logo=discord&amp;logoColor=white" height="30"></a>
+  <a href="#mitwirken"><img alt="PRs willkommen" src="https://img.shields.io/badge/PRs-willkommen-2EA043?style=for-the-badge" height="30"></a>
 </p>
 
 <p align="center">
   <sub><a href="../../README.md">English</a> · <a href="es.md">Español</a> · <a href="pt-BR.md">Português (Brasil)</a> · <a href="fr.md">Français</a> · <strong>Deutsch</strong> · <a href="ja.md">日本語</a> · <a href="zh-CN.md">简体中文</a></sub>
 </p>
 
-Für eine einzige Supportanfrage suchst du die Entscheidung in einem alten Ticket, liest den Code und fragst nach, was getestet wurde. Contexture verknüpft die Regeln einer Funktion mit der Oberfläche, dem Code und den Tests. Das durchsuchbare Produkthandbuch liegt im Git-Repository deiner Anwendung.
+## Das Problem
 
-## Contoso Real Estate mit Contexture
+Je mehr Arbeit Teams an KI-Agenten abgeben, desto mehr gilt: **Die Qualität dessen, was ausgeliefert wird, hängt vom Kontext ab.** Geschäftsregeln, Funktionen, UI-Abläufe und jüngste Änderungen müssen verstanden sein, bevor ein Mensch oder ein Agent die Software korrekt, vollständig und mit dem Nachweis ändern kann, dass sie weiterhin funktioniert.
 
-Wähle in dieser Beispielanwendung „Schedule a showing“, um die Regeln für Besichtigungen zu sehen.
+Heute steckt dieser Kontext meist in **Dutzenden Markdown- und HTML-Dateien**, verstreut im Repository, dazu ein, zwei Tabellen und das, was jemand im Kopf hat. Geschrieben wurden diese Dateien für Agenten, wirklich nutzen kann sie aber niemand:
+
+- **Menschen finden sich darin nicht zurecht.** Suchen, filtern und prüfen, ob eine Passage noch stimmt, dauert länger als die Änderung selbst. Lange Dateien werden nur überflogen (TL;DR), und Ausnahmen gehen unter.
+- **Agenten laden zu viel oder zu wenig.** Sie lesen ganze Dateien, verbrauchen Tokens für Nebensächliches, und eine neue Sitzung übersieht dieselbe Ausnahme, die gestern schon ein Kollege übersehen hat.
+- **Nichts ist verknüpft.** Eine Regel in einer Datei verweist weder auf die Ansicht, für die sie gilt, noch auf den Code, der sie umsetzt, oder den Test, der sie belegt. Wenn App und Dokumentation sich widersprechen, merkt es niemand.
+- **Alles driftet auseinander.** Kopien derselben Regel entwickeln sich auseinander, und fehlende Dokumentation fällt gar nicht erst auf.
+
+## Was Contexture bietet
+
+Contexture erstellt und pflegt **ein gemeinsames Produkthandbuch in Git** – aus strukturierten, verknüpften Einträgen statt loser Prosa. Product Owner formulieren Regeln in Alltagssprache. Entwickler verknüpfen sie mit Code und Tests. KI-Agenten rufen in jeder Sitzung genau die Einträge ab, die eine Aufgabe braucht.
+
+Contexture ordnet Wissen so, wie Menschen über ein Produkt nachdenken: **Geschäftsablauf → Funktion → Geschäftsregel**. An diesem Rückgrat hängen Ansichten, Bedienelemente, Berechnungen, Codepfade, Tests, Integrationen, Lücken und To-dos. Derselbe Eintrag steht dann an drei Orten bereit:
+
+| Wo | Für wen | Was passiert |
+|---|---|---|
+| 🔍 **In deiner laufenden App** | Alle | Kontexthinweise einschalten, über eine Seite, einen Tab, eine Karte oder einen Button fahren und die Regeln, Funktionen und Tests dahinter lesen. Kein Wühlen in Dateien. |
+| 🗂️ **Im Portal** | Product Owner, Support, QA, Stakeholder | Das gesamte Produkthandbuch wie eine Dokumentation durchsuchen, filtern und bearbeiten und Verknüpfungen von Abläufen über Regeln bis zu gemeinsam genutztem Code und Tests folgen. |
+| 🤖 **In deinem Programmierassistenten** | Codex, Claude Code, Gemini CLI | Ein integrierter, schreibgeschützter MCP-Server liefert eine kurze Zusammenfassung: die relevanten Regeln, Ausnahmen, Lücken, Codepfade und den nächsten auszuführenden Test. |
+
+**Ein Eintrag, eine Identität, drei Leser.** Product Owner, Entwicklerin und Agent landen von derselben Ansicht aus bei derselben Regel und derselben bekannten Lücke. So können alle auf dieselbe Aktion zeigen und mit denselben Worten darüber sprechen.
+
+### Warum das besser ist als ein Ordner voller Kontextdateien
+
+| | Verstreutes Markdown und HTML | Contexture |
+|---|---|---|
+| **Struktur** | Freie Prosa, jeder schreibt anders | Typisierte, verknüpfte Einträge mit stabilen IDs |
+| **Antworten finden** | Grep, überfliegen und hoffen | Suche per Frage in Alltagssprache, Regel-ID, Seitenadresse oder Dateipfad |
+| **Für Menschen lesbar** | Nur, wenn man weiß, wo man suchen muss | Ein Portal plus Hinweise direkt in der Ansicht, die du schon kennst |
+| **Kontext für Agenten** | Ganze Dateien, verschwendete Tokens | Eine gezielte Zusammenfassung, vollständige Belege auf Abruf |
+| **Beschlossen vs. gebaut vs. getestet** | In einem Absatz vermischt | Drei getrennte Fakten – eine freigegebene Regel kann trotzdem einen fehlschlagenden Test zeigen |
+| **Fehlendes Wissen** | Unsichtbar | Klar als „noch nicht dokumentiert“ markiert und nie mit Vermutungen aufgefüllt |
+| **Aktuell bleiben** | Driftet unbemerkt ab | Optionale Aktualisierung nach jedem Commit; Widersprüche landen in einem Prüfeingang |
+
+### Für Product Owner, Stakeholder und nicht-technische Teams
+
+All das wird direkt im Produkt erstellt und verwaltet. Ganz ohne Code.
+
+| | Funktion | Dein Gewinn |
+|:---:|---|---|
+| ✅ | **Funktionsbereiche und Funktionen** | Zusammengehörige Funktionen bündeln und sehen, wo sie genutzt werden. |
+| ✅ | **Geschäftsabläufe** | Jeden Ablauf beschreiben: wer ihn ausführt, wie er beginnt, endet und scheitert. |
+| ✅ | **Geschäftsregeln** | Eine Regel einmal unter einer stabilen ID formulieren und mit jeder Funktion verknüpfen, für die sie gilt. |
+| ✅ | **Integrationen von Drittanbietern** | Erklären, welche Daten ein Dienst erhält und was passiert, wenn er ausfällt. |
+| ✅ | **Ansichten und Berechnungen** | Wissen, wozu jede Seite und jeder Tab dient und wie jede Zahl darauf zustande kommt. |
+| ✅ | **Kontexthinweise in der App** | Hinweise einschalten und die Regeln hinter einer Ansicht, einem Abschnitt oder einem Button sehen. |
+| ✅ | **Prüfeingang** | Gemeldetes Verhalten mit der vereinbarten Regel vergleichen und den genauen Wortlaut einer Änderung freigeben. |
+| ✅ | **Lücken, To-dos und Ideen** | Offene Fragen bei der Funktion festhalten, zu der sie gehören – nicht in einem separaten Tracker, den niemand liest. |
+
+### Für Entwickler und Programmierassistenten
+
+| | Funktion | Dein Gewinn |
+|:---:|---|---|
+| ✅ | **Verlässlichere Ergebnisse** | Agenten starten bei freigegebenen Regeln und bekannten Ausnahmen, statt aus dem Code zu raten. |
+| ✅ | **Integrierter MCP-Server** | Agenten durchsuchen den aktuellen Arbeitsbereich per Frage, Regel-ID, Seitenadresse oder Dateipfad. |
+| ✅ | **Gemeinsamer Agentenkontext** | Codex, Claude Code und Gemini CLI erhalten dieselben Entscheidungen, Quellverweise und Tests. |
+| ✅ | **Entwicklungs-Inspektor** | Eine Seite, Ansicht, Komponente oder einen Bereich bis zu Regeln, Aufrufpfad und Tests zurückverfolgen, während du die App benutzt. |
+| ✅ | **Automatische Dokumentation** | Den optionalen [Post-Commit-Hook](../../contexture-developer-guide.md#plugin-and-skills-index) aktivieren, um die [Referenzdokumentation](../../contexture-developer-guide.md#what-every-refresh-generates) nach jedem Commit zu aktualisieren. |
+| ✅ | **Architektur- und Sequenzdiagramme** | Die Systemstruktur erkunden und Diagramme aus dokumentierten Schritten und verfolgten Aufrufen erzeugen. |
+| ✅ | **Auswirkungen von Änderungen** | Jede Funktion sehen, die eine gemeinsam genutzte Funktion aufruft, bevor du sie änderst. |
+| ✅ | **Testabdeckung** | Sehen, welche Regeln Tests haben und wo eine Regression unbemerkt bleiben könnte. |
+| ✅ | **Aufgaben für Agenten** | Mit einem konfigurierten Anbieter Analysen auf Abruf anfordern oder automatisch, wenn sich ein Eintrag ändert. |
+
+## So funktioniert es
+
+1. **Installieren** – mit einem Befehl im Repository deiner App. Contexture betreibt Portal und API lokal in Docker und registriert das Plugin bei deinem Programmierassistenten.
+2. **Dokumentieren.** Bitte deinen Agenten, eine Aktion, eine Ansicht oder einen ganzen Bereich zu dokumentieren. Er verfolgt die Oberfläche bis ins Backend, findet die Tests und schlägt Einträge vor. Du prüfst sie, bevor etwas geschrieben wird.
+3. **Committen.** Einträge sind JSON-Dateien unter `contexture/` in deinem Repository. So wird Wissen zusammen mit dem Code, den es beschreibt, geprüft, versioniert und verzweigt. Geheimnisse oder Kundendaten gehören nicht hinein.
+4. **Überall nutzen.** Hinweise im Entwicklungs-Build einschalten, im Portal stöbern und jede Agentensitzung über MCP eine gezielte Zusammenfassung abrufen lassen.
+5. **Lebendig halten.** Wenn sich das Produkt ändert, aktualisieren Agenten nur die Einträge, die ihr Diff berührt. Widersprüche zwischen App und Handbuch gehen in die Prüfung, und ein Mensch entscheidet. **Agenten können niemals eine Geschäftsregel freigeben.**
+
+Contexture arbeitet **lokal** und mit **jedem Stack**: Der Inspektor ist reines JavaScript über HTML, wird nur in Entwicklungs-Builds geladen und landet nie in der Produktion. Ohne laufendes Contexture funktioniert deine App genau wie zuvor.
+
+## Beispielanwendung Contoso Real Estate mit Contexture
+
+In diesem fiktiven Beispiel möchte ein Käufer morgen um 10 Uhr ein Haus besichtigen. Jetzt ist es heute 10 Uhr. **Warum kann der Makler diesen Termin nicht buchen?**
+
+Mit dem Schalter **blendest du Kontexthinweise ein oder aus**. Fahre über die Angebotsliste, um die Regeln für die ganze Gruppe zu sehen, oder untersuche **Schedule a showing** auf einer einzelnen Karte.
 
 <p align="center">
-  <a href="../../assets/screenshots/contoso-inspector.png"><img src="../../assets/screenshots/contoso-inspector.png" width="720" alt="Illustration mit Contexture-Symbolen an Navigation, Suche, Liste und einzelnen Angeboten. Das Seitenfenster erklärt die 24-Stunden-Regel."></a>
+  <a href="../../assets/screenshots/contoso-inspector.png"><img src="../../assets/screenshots/contoso-inspector.png" width="720" alt="Illustration mit Contexture-Markierungen an Navigation, Suche, der Angebotsliste und jedem der drei Häuser. Der Inspektor erklärt die 24-Stunden-Vorlaufregel."></a>
 </p>
 
-Die Regel erlaubt genau 24 Stunden Vorlauf, doch der Kalender blendet diesen Termin aus.
+<p align="center"><sub>Diese Illustration zeigt alle Inspektionspunkte gleichzeitig. In der App erscheint jedes Symbol beim Darüberfahren. Wähle das Bild aus, um es zu vergrößern.</sub></p>
 
-### Contexture · Contoso Real Estate
+**Die Regel erlaubt genau 24 Stunden Vorlauf, doch der Kalender blendet diesen Termin aus.** Der Inspektor zeigt die Abweichung, und alle können sie melden. Unter **Test coverage** sieht eine Entwicklerin, dass kein Test die Aktion abdeckt, und ergänzt einen für genau diese Uhrzeit. Die nächste Agentensitzung erhält dieselbe Regel, dieselbe Lücke und den neuen Test.
+
+## Ein Blick ins Contexture-Portal
+
+Der Inspektor beantwortet Fragen, während du die App benutzt. Im Portal formulierst du die Regeln, siehst, wo sie gelten, und prüfst vorgeschlagene Änderungen. Wähle einen Screenshot aus, um ihn zu vergrößern.
+
+### Die Regel hinter einem Ablauf finden
+
+Filtere unter **Business Operations** nach Funktionsbereich, Rolle oder Ansicht, um **Book a visit** zu finden. Öffne **Minimum notice** unter **Business rules**, um den freigegebenen Wortlaut und alle Abläufe zu sehen, für die die Regel gilt.
 
 <p align="center">
   <a href="../../assets/screenshots/contoso-operations.png"><img src="../../assets/screenshots/contoso-operations.png" width="350" alt="Contoso Real Estate · Geschäftsabläufe"></a>
@@ -29,37 +121,90 @@ Die Regel erlaubt genau 24 Stunden Vorlauf, doch der Kalender blendet diesen Ter
   <sub>Geschäftsabläufe &nbsp; · &nbsp; Geschäftsregeln</sub>
 </p>
 
+### Sehen, was eine Änderung noch betrifft
+
+**Screens and placements** verbindet **My listings** mit dem Buchungsablauf. **Feature explorer** zeigt, dass Planen und Verschieben dieselben zwei Regeln nutzen. Eine Änderung der Vorlaufzeit braucht also Tests für beides.
+
 <p align="center">
-  <a href="../../assets/screenshots/contoso-screens.png"><img src="../../assets/screenshots/contoso-screens.png" width="350" alt="Contoso Real Estate · Ansichten und Komponenten"></a>
+  <a href="../../assets/screenshots/contoso-screens.png"><img src="../../assets/screenshots/contoso-screens.png" width="350" alt="Contoso Real Estate · Ansichten und Platzierungen"></a>
   <a href="../../assets/screenshots/contoso-features.png"><img src="../../assets/screenshots/contoso-features.png" width="350" alt="Contoso Real Estate · Funktionsübersicht"></a><br>
-  <sub>Ansichten und Komponenten &nbsp; · &nbsp; Funktionsübersicht</sub>
+  <sub>Ansichten und Platzierungen &nbsp; · &nbsp; Funktionsübersicht</sub>
 </p>
+
+### Einen Agenten eine Änderung prüfen lassen
+
+Formuliere unter **Agent tasks** eine Frage zur Verkürzung der Vorlaufzeit und hänge den Eintrag **Minimum notice** an, damit seine Belege einfließen. Mit einem konfigurierten Anbieter führst du die Aufgabe einmalig oder bei jeder Änderung des Eintrags aus und prüfst dann das Ergebnis.
 
 <p align="center">
   <a href="../../assets/screenshots/contoso-tasks.png"><img src="../../assets/screenshots/contoso-tasks.png" width="460" alt="Contoso Real Estate · Aufgaben für Agenten"></a><br>
   <sub>Aufgaben für Agenten</sub>
 </p>
 
-## [Erste Schritte mit Contexture](../get-started/de.md)
+### Dein Agent ist schon im Bilde
 
-Fieldwork läuft mit fiktiven Daten und braucht weder einen Assistenten noch einen API-Schlüssel. Das Beispiel versendet keine E-Mails und verarbeitet keine Zahlungen.
+Das Plugin startet einen lokalen, schreibgeschützten [Model-Context-Protocol-Server (MCP)](../../contexture-developer-guide.md#cli-mcp-and-http-reference). Frag deinen Programmierassistenten:
 
-[Fieldwork](../../examples/monorepo/README.md#run-the-whole-example)
+> *Welche Funktionen nutzen die Regel zur Mindestvorlaufzeit, und welche Tests decken sie ab?*
 
-## Programmierassistent auswählen
+Er findet die relevanten Einträge, Codeauszüge und Testbelege selbst – ohne dass du Dateien zusammensuchen und in einen Prompt kopieren musst. Menschen verwalten Einträge und prüfen Änderungen im Portal.
 
-Das Beispiel funktioniert ohne Assistenten. Installiere für deine Anwendung die CLI von Codex oder Claude Code und melde dich an. Verwende `$contexture:setup` in Codex oder `/contexture:contexture` in Claude Code. Installiere für beide Clients beide CLIs und entferne `--codex-only`.
+## Dokumentation, die sich selbst weiterentwickelt
 
-```text
-Verfolge mit Contexture, wie eine Buchung gespeichert wird. Zeige die Regel, den Code und den Test für den Fehlerfall. Nenne offene Fragen, ohne Dateien zu ändern.
+Angenommen, das Team verkürzt die Mindestvorlaufzeit von 24 auf 12 Stunden. Ein Product Owner aktualisiert **Minimum notice** ein einziges Mal. Wer **Schedule a showing** oder **Reschedule a showing** öffnet, folgt der Verknüpfung zu derselben Entscheidung. Eine Entwicklerin prüft beide Kalender, und ein Programmierassistent schlägt anhand dieser Regel Tests für die neue Grenze vor.
+
+Mit aktivierter automatischer Aktualisierung bringt jeder Commit die Verknüpfungen zwischen Regeln, Code und Tests auf den neuesten Stand. Widersprechen sich App und Handbuch, kann jeder, der die Funktion untersucht, die Abweichung zur Prüfung melden. Das Team entscheidet, ob sich das Verhalten oder die Regel ändert.
+
+### Vom einzelnen Entwickler bis zur großen Organisation
+
+| Wer es nutzt | Wie gemeinsamer Kontext hilft |
+|---|---|
+| **Einzelentwickler** | Dort weitermachen, wo du aufgehört hast – auch in einer brandneuen KI-Sitzung. Deine Entscheidungen und Tests bleiben beim Code. |
+| **Kleines Team** | Produkt, Entwicklung und Support erhalten einen gemeinsamen Ort, um erwartetes Verhalten nachzuschlagen und widersprüchliche Meldungen zu klären. |
+| **Große Organisation** | Die Regeln jedes Produkts getrennt halten, gemeinsam genutzten Code über Funktionen hinweg verfolgen und neue Teams mit versionierten Handbüchern in Git einarbeiten. |
+
+## In drei Schritten loslegen
+
+Contexture wird in **das Git-Repository deiner Anwendung** installiert. Dieses Repository musst du nicht klonen.
+
+**Du brauchst:** Node.js 22.14+, Docker (Compose v2), Git und optional ein angemeldetes Codex, Claude Code oder Gemini CLI für die Agentenunterstützung.
+
+**1. Installieren.** Im Stammverzeichnis deiner App, bei laufendem Docker:
+
+```bash
+npx @solo812/contexture install
 ```
 
-Folge der [Installationsanleitung](../get-started/de.md), um deine Anwendung zu verbinden. Alle mit Zugriff auf das Repository können die in Git gespeicherten Einträge und Codeauszüge lesen.
+Drücke die Eingabetaste, um den Ordnernamen als App-Namen zu übernehmen. Sobald **ready at http://127.0.0.1:4780** erscheint, öffne diese Adresse.
 
-## Anleitungen und Ressourcen
+**2. Prüfen.**
 
-[Erste Schritte mit Contexture](../get-started/de.md) · [Fieldwork](../../examples/monorepo/README.md) · [CLI / MCP](../../contexture-developer-guide.md#cli-mcp-and-http-reference) · [GitHub Releases](https://github.com/solo812/Contexture/releases) · [AGPL-3.0-only](../../LICENSE)
+```bash
+npx @solo812/contexture doctor
+```
 
-Stelle Fragen in Discussions und melde reproduzierbare Fehler über Issues. Auf der [Discord-Seite](../community.md#discord) findest du die Einladung und die Kanäle.
+**3. Die erste Funktion dokumentieren.** Öffne deinen Programmierassistenten im App-Repository neu und frage:
 
-[GitHub Discussions](https://github.com/solo812/Contexture/discussions) · [Issues](https://github.com/solo812/Contexture/issues/new/choose) · [CONTRIBUTING](../../CONTRIBUTING.md) · [SECURITY](../../SECURITY.md)
+```text
+Dokumentiere mit Contexture die Aktion „Save booking“. Verfolge den Button bis
+ins Backend und finde die Tests, die ihn abdecken. Zeig mir die vorgeschlagenen
+Änderungen, bevor du etwas schreibst.
+```
+
+Prüfe die Einträge, committe `contexture/`, und deine Teamkollegen erhalten mit demselben Befehl dasselbe Handbuch.
+
+[Vollständige Installationsanleitung](../get-started/de.md) · [Installation ohne npm](../manual-install.md) · [Starten, stoppen und aktualisieren](../operations.md) · [Fieldwork-Demo ausprobieren](../../examples/monorepo/README.md#run-the-whole-example) · [Entwicklerhandbuch](../../contexture-developer-guide.md)
+
+## Mitwirken
+
+**PRs willkommen!** Wenn du schon einmal einen ganzen Nachmittag an eine veraltete Kontextdatei verloren hast, hilf uns, etwas Besseres zu bauen.
+
+- 🐛 Einen Fehler gefunden? [Eröffne ein Issue](https://github.com/solo812/Contexture/issues/new/choose) mit einer kleinen Reproduktion auf Basis fiktiver Daten.
+- 💡 Eine Idee? Starte einen Thread in den [Discussions](https://github.com/solo812/Contexture/discussions) oder sag Hallo auf [Discord](https://discord.gg/JH9fq9tNr).
+- 🔧 Bereit zum Programmieren? Lies [CONTRIBUTING.md](../../CONTRIBUTING.md), such dir ein Issue aus und öffne einen Pull Request gegen `main`. Dokumentation, Übersetzungen, Beispiele und neue Stack-Integrationen sind ideale erste Beiträge.
+
+[Eine Frage stellen](https://github.com/solo812/Contexture/discussions) · [Sicherheitsproblem melden](../../SECURITY.md) · [Releases](https://github.com/solo812/Contexture/releases)
+
+---
+
+<p align="center"><sub>© 2026 solo812 · <a href="../../LICENSE">AGPL-3.0-only</a></sub></p>
+<p align="center"><sub>Für kommerzielle Lizenzen, Partnerschaften oder andere geschäftliche Anfragen schreib an <a href="mailto:contexture812@gmail.com">contexture812@gmail.com</a>.</sub></p>

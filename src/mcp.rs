@@ -109,21 +109,13 @@ impl DocumentationTools {
         Ok(CallToolResult::structured(json!({"instructions":include_str!("../plugins/contexture/skills/contexture/references/handbook-authoring.md"),"skill":"contexture","compiler":"scripts/build_handbook.py"})))
     }
     #[tool(
-        description = "Look up private product context for this workspace. Search by query and optional kind, resolve one exact id with linked evidence, or pass a trigger for Start Here and scoped agent guidance. Follow next_offset for more. Use kind operation for Business Operations grouped by business area. In Git workspaces pass objective (understand, investigate or plan) with id for a current read-only task brief. Use brief=true with id for a compact handoff including open contradictions. The brief includes direct rule mapping, applicable guidance, verification, and up to four evidence anchors. Use anchor_query to select matching anchors, then excerpt with id to read just one. Include capture to pin either request. Use tests=true to retrieve scoped assertions and gaps, with state, level, target and id filters. A path or test name alone does not prove behavior. Report missing explanations or execution evidence explicitly.",
+        description = "Look up private product context for this workspace. Search by query and optional kind. A query can be a Rule ID, a plain question, a page address such as /acme/Customers/Details/5?view=air-testing, or a repository file path; an address or path answers what governs that page or file. You can also resolve one exact id with linked evidence, or pass a trigger for Start Here and scoped agent guidance. Follow next_offset for more. Use kind operation for Business Operations grouped by business area. In Git workspaces pass objective (understand, investigate or plan) with id for a current read-only task brief. Use brief=true with id for a compact handoff including open contradictions. The brief includes direct rule mapping, applicable guidance, verification, and up to four evidence anchors. Use anchor_query to select matching anchors, then excerpt with id to read just one. Include capture to pin either request. Use tests=true to retrieve scoped assertions and gaps, with state, level, target and id filters. A path or test name alone does not prove behavior. Report missing explanations or execution evidence explicitly.",
         annotations(read_only_hint = true)
     )]
     async fn get_product_context(&self, Parameters(input): Parameters<LibraryQuery>) -> ToolResult {
-        let path = format!("{}/context/lookup", input.workspace.resolve()?.route());
-        let result = async {
-            LocalClient::for_route(Duration::from_secs(10), &path)?
-                .post::<Value>(&path, &input.lookup)
-                .await
-        }
-        .await;
-        Ok(match result {
-            Ok(value) => CallToolResult::structured(value),
-            Err(error) => CallToolResult::structured_error(json!({"message":error.to_string()})),
-        })
+        let lookup = serde_json::to_value(&input.lookup)
+            .map_err(|error| ErrorData::invalid_params(error.to_string(), None))?;
+        Ok(context(&input.workspace.resolve()?, lookup).await)
     }
 
     #[tool(
@@ -164,7 +156,7 @@ impl DocumentationTools {
     }
 
     #[tool(
-        description = "Search the reviewed product catalog. Returns human-readable operations, features, business rules, screens, endpoints and tests for the exact workspace.",
+        description = "Search the reviewed product catalog. Returns human-readable operations, features, business rules, screens, endpoints and tests for the exact workspace. With no published catalog it searches the product records with the same ranking as get_product_context.",
         annotations(read_only_hint = true)
     )]
     async fn search_catalog(&self, Parameters(input): Parameters<CatalogQuery>) -> ToolResult {
@@ -184,6 +176,10 @@ impl DocumentationTools {
             Ok(catalog) => catalog,
             Err(error) => return Ok(error),
         };
+        if catalog["publication_id"].is_null() || catalog_nodes(&catalog).is_empty() {
+            let request = json!({"query":query,"kind":record_kind(input.kind.as_deref())});
+            return Ok(from_records(&scope, request, limit).await);
+        }
         let query = query.to_lowercase();
         let keywords = query
             .split(|c: char| !c.is_alphanumeric())
@@ -231,7 +227,7 @@ impl DocumentationTools {
     }
 
     #[tool(
-        description = "Read an exact reviewed product record, its outcome and entry paths, and up to 30 inbound and outbound relationships with evidence.",
+        description = "Read an exact reviewed product record, its outcome and entry paths, and up to 30 inbound and outbound relationships with evidence. With no published catalog it returns the record's brief instead.",
         annotations(read_only_hint = true)
     )]
     async fn get_catalog_record(
@@ -251,6 +247,10 @@ impl DocumentationTools {
             Err(error) => return Ok(error),
         };
         let nodes = catalog_nodes(&catalog);
+        if catalog["publication_id"].is_null() || nodes.is_empty() {
+            let id = format!("{}:{}", record_kind(Some(&input.kind)).unwrap_or_default(), input.key);
+            return Ok(context(&scope, json!({"id":id,"brief":true})).await);
+        }
         let Some(record) = nodes
             .iter()
             .find(|node| exact(node, &input.kind, &input.key))
@@ -310,9 +310,11 @@ impl DocumentationTools {
                         .last()
                         .and_then(|record| record.get("proposal_id"))
                         .filter(|_| records.len() == 50);
-                    CallToolResult::structured(
-                        json!({"scope": scope, "records": records, "next_after": next}),
-                    )
+                    let mut out = json!({"scope": scope, "records": records, "next_after": next});
+                    if after == 0 && records.is_empty() {
+                        out["message"] = json!(NO_CATALOG);
+                    }
+                    CallToolResult::structured(out)
                 }
                 Err(error) => error,
             },
@@ -325,6 +327,43 @@ impl ServerHandler for DocumentationTools {
     fn get_info(&self) -> ServerConfig {
         ServerConfig::new(ServerCapabilities::builder().enable_tools().build())
     }
+}
+
+const NO_CATALOG: &str =
+    "No reviewed catalog is published here. Use get_product_context with a query, a page address or a file path.";
+
+// Catalog kinds map to record kinds; the rest are the same.
+fn record_kind(kind: Option<&str>) -> Option<&str> {
+    kind.map(|k| if k == "business-operation" { "operation" } else { k })
+}
+
+async fn context(scope: &Scope, request: Value) -> CallToolResult {
+    let path = format!("{}/context/lookup", scope.route());
+    let result = async {
+        LocalClient::for_route(Duration::from_secs(10), &path)?
+            .post::<Value>(&path, &request)
+            .await
+    }
+    .await;
+    match result {
+        Ok(value) => CallToolResult::structured(value),
+        Err(error) => CallToolResult::structured_error(json!({"message":error.to_string()})),
+    }
+}
+
+// Search the product records when no reviewed catalog is published.
+async fn from_records(scope: &Scope, request: Value, limit: usize) -> CallToolResult {
+    let result = context(scope, request).await;
+    let Some(found) = result.structured_content.as_ref().filter(|_| result.is_error != Some(true)) else {
+        return result;
+    };
+    let matches = found["matches"].as_array().into_iter().flatten().take(limit).map(|hit| {
+        let id = text(hit, "id");
+        let (kind, key) = id.split_once(':').unwrap_or(("", id));
+        json!({"kind":kind,"key":key,"id":id,"title":hit["title"],"summary":hit["excerpt"],"reason":hit["reason"]})
+    }).collect::<Vec<_>>();
+    CallToolResult::structured(json!({"scope":scope,"source":"product records (no catalog is published)",
+        "matches":matches,"more":found["next_offset"].is_number()}))
 }
 
 async fn lookup<T: serde::de::DeserializeOwned>(path: &str) -> Result<T, CallToolResult> {

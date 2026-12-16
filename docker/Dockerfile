@@ -11,7 +11,7 @@ FROM rust:1.92.0-bookworm AS builder
 WORKDIR /build
 COPY Cargo.toml Cargo.lock ./
 COPY plugins/contexture/skills/contexture/references/handbook-authoring.md ./plugins/contexture/skills/contexture/references/handbook-authoring.md
-COPY plugins/contexture/skills/contexture-maintain/scripts/apply.mjs ./plugins/contexture/skills/contexture-maintain/scripts/apply.mjs
+COPY plugins/contexture/skills/contexture-maintain/scripts ./plugins/contexture/skills/contexture-maintain/scripts
 COPY src ./src
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/build/target \

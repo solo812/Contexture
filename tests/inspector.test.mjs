@@ -1,10 +1,11 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
-import {existsSync,mkdirSync,mkdtempSync,readFileSync,readdirSync,realpathSync,rmSync,statSync,writeFileSync} from 'node:fs';
+import {existsSync,mkdirSync,mkdtempSync,readFileSync,readdirSync,realpathSync,rmSync,statSync,symlinkSync,writeFileSync} from 'node:fs';
 import {join,resolve,dirname} from 'node:path';
 import {tmpdir} from 'node:os';
 import {createHash} from 'node:crypto';
+import {pathToFileURL} from 'node:url';
 
 const setup=resolve('plugins/contexture/skills/setup/scripts');
 const release=JSON.parse(readFileSync('plugins/contexture/.codex-plugin/plugin.json')).version;
@@ -116,7 +117,8 @@ test('a pinned host build projects only reviewed fields and derives shared place
   assert.equal(readdirSync(out).length,4);
   const {routes}=JSON.parse(readFileSync(join(out,'contexture-map.json')));
   assert.deepEqual(routes['/orders/:id'][0].usages,['Cart · /cart#save']);
-  assert.deepEqual(routes['/orders/:id'][0].coverage,[]);
+  // Empty values stay out of the download. The blade fills them in again.
+  assert.equal(routes['/orders/:id'][0].coverage,undefined);
   assert(!JSON.stringify(routes).includes('private source'));
   const vite=(await import(path)).default();
   assert.equal(vite.apply,'serve');
@@ -176,7 +178,7 @@ test('a host whose server ignores route case can opt in, and errors name the wro
   assert.equal(picked(optional,'/acme/Customers'),0);
   assert.equal(picked(optional,'/acme/Customers/Details/new'),0);
   assert.throws(()=>blade.normalizeConfig({...config,routes:{'/a/:id?/b':[]}}),/last segment/);
-  assert.throws(()=>blade.normalizeConfig({...config,origins:['http://localhost:5100/path']}),/origin must be the site root/);
+  assert.throws(()=>blade.normalizeConfig({...config,origins:['http://localhost:5100/path']}),/the origins setting has "http:\/\/localhost:5100\/path", which must be the site root/);
   writeFileSync(file,JSON.stringify({...config,routes:optional.routes,worktree:undefined,routeCase:'insensitive'}));
   const {mount}=run(join(directory,'build.mjs'),'--development');
   assert.match(readFileSync(join(mount,release,'contexture-blade.js'),'utf8'),/"ctxRouteCase":"insensitive"/);
@@ -280,7 +282,7 @@ test('Vite serves the opted-in app, places the icon and omits production assets'
   const content=await section.boundingBox();
   await overview.click();
   await page.getByRole('heading',{name:'Home'}).waitFor();
-  await page.getByText('Business rules · 3').waitFor();
+  await page.getByText('On this page · 3').waitFor();
   await page.getByText('To-dos · 1').waitFor();
   const receipt=page.getByRole('link',{name:/Offer printable receipts/});
   assert.equal(await receipt.count(),1);
@@ -302,7 +304,7 @@ test('Vite serves the opted-in app, places the icon and omits production assets'
   await overview.click();
   assert.equal(await home.evaluate(el=>el.parentElement.scrollTop),0);
   await page.setViewportSize(viewport);
-  assert.equal(await page.getByText('Draft required').count(),1);
+  assert.equal(await page.locator('article h2',{hasText:'Draft required'}).count(),1);
   await page.getByText('Applies to Order panel, Save order').waitFor();
   assert.equal(await page.getByText('Hidden rule').count(),0);
   assert.equal(await page.getByText('Cart rule').count(),0);
@@ -321,7 +323,7 @@ test('Vite serves the opted-in app, places the icon and omits production assets'
   assert.deepEqual(start,initial);
   assert.deepEqual(await section.boundingBox(),content);
   await overview.click();
-  await page.getByText('Business rules · 3').waitFor();
+  await page.getByText('On this page · 3').waitFor();
   await page.keyboard.press('Escape');
   assert(!await hover.isChecked());
   const offSwitch=await hover.boundingBox();
@@ -437,7 +439,7 @@ test('P06 late controls, local comparison, branch paths, safe report, route and 
     Element.prototype.attachShadow=function(o){return attach.call(this,{...o,mode:'open'})};
   });
   await page.goto(host+'/order/unique-test-value');
-  await page.addScriptTag({path:'tools/contexture-blade.js'});
+  await page.addScriptTag({path:'plugins/contexture/skills/setup/inspector/contexture-blade.js'});
   await page.evaluate(()=>{
     const entry={placement:'amount',kind:'feature',id:'feature:refund',title:'Refund amount',
       boundary:{actor:'support',cents:50000,approved:'>',implemented:'>=',yes:'Hold',no:'Settle',paths:{yes:'held',no:'settled'}},
@@ -485,7 +487,8 @@ test('P06 late controls, local comparison, branch paths, safe report, route and 
   await page.evaluate(()=>{history.pushState(null,'','/new');dispatchEvent(new Event('contexture:navigate'))});
   await page.locator('aside').waitFor({state:'hidden'});
   await page.getByRole('button',{name:'Open page context'}).click();
-  await page.getByText(/No visible components/).waitFor();
+  await page.getByRole('heading',{name:'This page is not documented yet'}).waitFor();
+  assert.equal(await page.getByText(/Business rules ·/).count(),0);
   await page.evaluate(()=>window.ContextureBlade.teardown());
   assert.equal(await page.locator('[data-contexture-blade]').count(),0);
   assert.deepEqual(requests.map(r=>r.url),[host+'/order/unique-test-value']);
@@ -541,4 +544,373 @@ test('wizard discovery follows script and controller constants to private classi
   assert.equal(worker.via,'shared rule');
   assert.deepEqual(worker.leads.map(l=>l.category),['AI','Matching']);
   assert(!flow.sources.some(s=>s.path==='app/Other.cs'));
+});
+
+// Product records as an authoring session and the refresh leave them.
+function records({write}){
+  const json=(file,value)=>write('contexture/products/sample/'+file,JSON.stringify(value));
+  json('screens/orders.json',{id:'screen:orders',kind:'screen',key:'orders',title:'Orders',summary:'Review open orders.',links:['operation:save-order'],
+    fields:{Title:'Orders',Description:'Review open orders.',Route:'/:tenant/orders','Source excerpts':JSON.stringify([{path:'app/Orders.cshtml',code:'SECRET-SOURCE'}])}});
+  json('operations/save-order.json',{id:'operation:save-order',kind:'operation',title:'Save an order',summary:'Saves the draft.',links:['feature:orders'],
+    fields:{Description:'Saves the draft.','Coverage gap':'Tracer note: another tracer owns this.'}});
+  json('business-rules/ord-1.json',{id:'business-rule:ord-1',kind:'business-rule',title:'ORD-1 — Order limit',summary:'At most ten lines.',links:['operation:save-order'],
+    fields:{'Rule ID':'ORD-1','Where the product differs':'The code allows eleven.','Conditions checked':'Checked at Orders.cs:12'}});
+  json('business-rules/ord-5.json',{id:'business-rule:ord-5',kind:'business-rule',title:'Draft wording',summary:'Old wording.',links:['operation:save-order'],fields:{'Rule ID':'ORD-5'}});
+  json('business-rules/hidden.json',{id:'business-rule:hidden',kind:'business-rule',title:'Owner only',links:['operation:save-order'],fields:{Access:'Owner'}});
+  const rule=(id,extra)=>({id:'business-rule:'+id,kind:'business-rule',key:id,title:id.toUpperCase()+' title',summary:'Text of '+id+'.',source:'Rule page',
+    links:['feature:orders'],generated:true,fields:{'Rule ID':id.toUpperCase(),Scope:'feature:orders',...extra}});
+  const reference={format:'contexture-reference/1',repo:'demo',product:'sample',pages:[],
+    coverage:{features:{documented:1,undocumented:0},rules:{total:2,implemented:1,tested:1},screens:{total:1,described:1,withRules:0},undocumented:[]},links:{'business-rule:ord-1':['feature:orders']},
+    drift:[{id:'business-rule:ord-5',rule:'ORD-5',source:'docs/orders.html#ORD-5',text:'New wording.'}],records:[
+      {id:'feature:orders',kind:'feature',key:'orders',title:'Orders',summary:'Take and change orders.',links:[],generated:true,
+        fields:{Title:'Orders',Description:'Take and change orders.','Documentation status':'Documented'}},
+      rule('ord-2',{'Implemented in':'app/Orders.cshtml',Tests:'tests/orders.test.js · keeps drafts\ntests/other.test.js'}),
+      rule('ord-3',{}),
+      {id:'screen:orders-history',kind:'screen',key:'orders-history',title:'Order history',summary:'Past orders.',links:['feature:orders'],generated:true,
+        fields:{Title:'Order history',Description:'Past orders.',Route:'/:tenantSlug/orders/:id??view=history',Feature:'feature:orders',Files:'app/History.cshtml'}}]};
+  json('reference.json',reference);
+  return reference;
+}
+
+test('an empty routes map still publishes every page from the product records, each record once',t=>{
+  const fixture=host(t);
+  const {hosting,install,run}=fixture;
+  hosting('--confirm','offline','enable');
+  const {directory,version}=install();
+  const reference=records(fixture);
+  const build=()=>run(join(directory,'build.mjs'),'--development');
+  const {coverage,mount}=build();
+  const map=JSON.parse(readFileSync(join(mount,version,'contexture-map.json'),'utf8'));
+  // The authored route and the refresh's tab route are one page with its tab.
+  assert.deepEqual(Object.keys(map.routes).sort(),['/:tenantSlug/orders/:id?','/:tenantSlug/orders/:id??view=history']);
+  assert.deepEqual(map.routes['/:tenantSlug/orders/:id?'].map(e=>e.id),['screen:orders','feature:orders','operation:save-order']);
+  const screen=map.records['screen:orders'];
+  assert.deepEqual(screen.features,['feature:orders']);
+  // Own rules: linked through the operation, or cited by the page's own files.
+  assert.deepEqual(screen.rules,['business-rule:ord-1','business-rule:ord-5','business-rule:ord-2']);
+  assert.deepEqual(map.records['feature:orders'].rules.sort(),['business-rule:ord-1','business-rule:ord-2','business-rule:ord-3']);
+  assert.deepEqual(map.records['business-rule:ord-1'],{kind:'business-rule',title:'ORD-1 — Order limit',note:'At most ten lines.',rule:'ORD-1',flag:'differs',detail:'The code allows eleven.'});
+  assert.equal(map.records['business-rule:ord-5'].flag,'drift');
+  assert.deepEqual([map.records['business-rule:ord-2'].tests,map.records['business-rule:ord-2'].testCount],[['keeps drafts','other.test.js'],2]);
+  const text=JSON.stringify(map);
+  for(const hidden of ['SECRET-SOURCE','Tracer note','Orders.cs:12','Owner only','business-rule:hidden'])assert(!text.includes(hidden),hidden);
+  assert.deepEqual(coverage,{pages:2,withoutDescription:0,withoutRules:1,records:8,mapBytes:Buffer.byteLength(text),unmatchedRoutes:[]});
+  // A hand-written entry adds detail and wins over the generated one with the same record and placement.
+  const file=join(directory,'inspector.json');
+  const config=JSON.parse(readFileSync(file));
+  config.routes={'/:tenant/orders':[{kind:'screen',id:'screen:orders',title:'Orders (hand)',calculations:[{label:'Total',explanation:'Sum of lines.'}]},
+    {placement:'save',kind:'operation',id:'operation:save-order'}],'/nowhere':[{placement:'x',kind:'feature',id:'feature:orders'}]};
+  writeFileSync(file,JSON.stringify(config));
+  const second=build();
+  const routes=JSON.parse(readFileSync(join(mount,version,'contexture-map.json'),'utf8')).routes;
+  assert.deepEqual(routes['/:tenantSlug/orders/:id?'].map(e=>[e.id,e.placement||'',e.title||'']),
+    [['screen:orders','','Orders (hand)'],['operation:save-order','save',''],['feature:orders','',''],['operation:save-order','','']]);
+  assert.deepEqual(second.coverage.unmatchedRoutes,['/nowhere']);
+  // Two routes that reach the same addresses equally well stop the build.
+  reference.records.push({...reference.records[3],id:'screen:orders-tab',fields:{...reference.records[3].fields,Route:'/:tenant/orders/:id??tab=:name'}},
+    {...reference.records[3],id:'screen:orders-mode',fields:{...reference.records[3].fields,Route:'/:tenant/orders/:id??mode=:name'}});
+  writeFileSync(join(fixture.root,'contexture/products/sample/reference.json'),JSON.stringify(reference));
+  assert.throws(build,/match the same addresses equally well: .*(tab=:name and .*mode=:name|mode=:name and .*tab=:name)/);
+});
+
+test('upgrade refreshes released assets, keeps inspector.json and stops at a host edit',t=>{
+  const {hosting,install,inspector,root}=host(t);
+  hosting('--confirm','offline','enable');
+  const {directory}=install();
+  const config=readFileSync(join(directory,'inspector.json'),'utf8');
+  // An integration that already exists needs no new setup answer.
+  hosting('--inspector','skip');
+  assert.deepEqual(inspector('upgrade','--product','sample').unchanged.length,4);
+  // The first commit holds the blade as released in 0.14.1 and 0.14.2.
+  const first=execFileSync('git',['rev-list','--max-parents=0','HEAD'],{encoding:'utf8'}).split('\n')[0];
+  const released=execFileSync('git',['show',first+':plugins/contexture/skills/setup/inspector/contexture-blade.js']);
+  writeFileSync(join(directory,'contexture-blade.js'),released);
+  writeFileSync(join(directory,'package.json'),JSON.stringify({name:'contexture-inspector-sample',private:true,version:'0.14.1',type:'commonjs'}));
+  writeFileSync(join(directory,'contexture.css'),'.mark{background:blue}\n');
+  const refused=()=>{try{inspector('upgrade','--product','sample')}catch(error){return error.stderr.toString()}};
+  assert.match(refused(),/Not upgraded\. contexture\.css was edited here: it differs from this release from line 1[\s\S]*\.mark\{background:blue\}[\s\S]*--accept FILE/);
+  assert.equal(readFileSync(join(directory,'contexture-blade.js')).equals(released),true);
+  const result=inspector('upgrade','--product','sample','--accept','contexture.css');
+  assert.deepEqual([result.from,result.to,result.replaced],['0.14.1',release.split('-')[0],['contexture.css','contexture-blade.js']]);
+  assert.equal(readFileSync(join(directory,'inspector.json'),'utf8'),config);
+  assert.equal(JSON.parse(readFileSync(join(directory,'package.json'))).version,release.split('-')[0]);
+  assert.throws(()=>inspector('upgrade','--product','sample','--accept','inspector.json'),/--accept takes/);
+  assert.throws(()=>inspector('install','--product','sample','--origin','http://localhost:5100','--accept','build.mjs'),/embed and upgrade only/);
+  assert(existsSync(join(root,'contexture/inspector/sample/build.mjs')));
+});
+
+test('a build reports an old inspector and an unknown checkout, and keeps to-dos through a symbolic link',async t=>{
+  const fixture=host(t);
+  const {hosting,install,run,env,root}=fixture;
+  hosting('--confirm','offline','enable');
+  const {directory}=install();
+  records(fixture);
+  const key=createHash('sha256').update(root).digest('hex').slice(0,24);
+  const config=join(env.XDG_CONFIG_HOME,'contexture');
+  mkdirSync(join(config,'ports'),{recursive:true});
+  mkdirSync(join(config,'marketplaces',key,'marketplace'),{recursive:true});
+  writeFileSync(join(config,'marketplaces',key,'marketplace/receipt.json'),JSON.stringify({version:'99.0.0-local.abc'}));
+  const {warnings}=run(join(directory,'build.mjs'),'--development');
+  assert.equal(warnings.length,2);
+  assert.match(warnings[0],/does not know this checkout/);
+  assert.match(warnings[1],/installed Contexture plugin is 99\.0\.0\. Run the plugin's inspector\.mjs upgrade --product sample/);
+  const dev=join(directory,'dev');
+  const script=readdirSync(dev).map(v=>readFileSync(join(dev,v,'contexture-blade.js'),'utf8'))[0];
+  assert.match(script,/"ctxWorkspace":"unknown"/);
+  writeFileSync(join(config,'ports',key),'4780\n');
+  assert.equal(run(join(directory,'build.mjs'),'--development').warnings.length,1);
+  // A checkout reached through a symbolic link still shows its to-dos.
+  const todo=saveTodo(fixture,'orders',['--id','operation:save-order']);
+  const link=join(dirname(root),'linked');
+  execFileSync('ln',['-s',root,link]);
+  const {development}=await import(join(directory,'build.mjs'));
+  const map=JSON.parse(development(join(link,'contexture/inspector/sample')).files['contexture-map.json']);
+  assert.deepEqual(Object.values(map.routes).flat().filter(e=>e.todos).map(e=>e.id),['feature:orders','operation:save-order','feature:orders']);
+  assert.equal(map.routes['/:tenantSlug/orders/:id?'].find(e=>e.todos).todos[0].id,todo.id);
+});
+
+test('page view: purpose, own and feature rules, tabs follow the address, records and change requests',{skip:!process.env.CONTEXTURE_PLAYWRIGHT_MODULE},async t=>{
+  const {chromium}=await import(process.env.CONTEXTURE_PLAYWRIGHT_MODULE);
+  const browser=await chromium.launch({channel:'chrome'});
+  t.after(()=>browser.close());
+  const page=await browser.newPage();
+  page.setDefaultTimeout(5000);
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  const host='http://localhost:4243';
+  await page.route('**/*',route=>route.request().url().startsWith(host+'/')?route.fulfill({contentType:'text/html',
+    body:'<main style="margin-top:120px"><button data-ctx-placement="save">Save</button> <button data-ctx-placement="limit">Limit</button>'+
+      '<p data-ctx-record="business-rule:ord-4" style="padding:20px;width:200px">Wording</p></main>'}):route.abort());
+  await page.addInitScript(()=>{
+    const attach=Element.prototype.attachShadow;
+    Element.prototype.attachShadow=function(o){return attach.call(this,{...o,mode:'open'})};
+    Object.defineProperty(navigator,'clipboard',{value:{writeText:async text=>{window.copied=text}}});
+  });
+  await page.goto(host+'/acme/orders/7?view=history');
+  await page.addScriptTag({path:'plugins/contexture/skills/setup/inspector/contexture-blade.js'});
+  await page.evaluate(()=>{
+    const rule=(title,rule,extra)=>({kind:'business-rule',title,rule,note:title+' text.',...extra});
+    window.ContextureBlade.init({repo:'example',worktree:'local',product:'shop',portal:'http://127.0.0.1:4780',origins:[location.origin],routeCase:'insensitive',
+      records:{
+        'screen:orders':{kind:'screen',title:'Orders',note:'Review open orders.',features:['feature:orders'],rules:['business-rule:ord-1']},
+        'screen:history':{kind:'screen',title:'Order history',note:'Past orders.',features:['feature:orders'],rules:['business-rule:ord-3']},
+        'feature:orders':{kind:'feature',title:'Orders',rules:['business-rule:ord-1','business-rule:ord-2','business-rule:ord-3','business-rule:ord-4']},
+        'business-rule:ord-1':rule('ORD-1 — Order limit','ORD-1',{flag:'differs',detail:'The code allows eleven.'}),
+        'business-rule:ord-2':rule('Draft only','ORD-2'),
+        'business-rule:ord-3':rule('History kept','ORD-3',{tests:['keeps history'],testCount:2}),
+        'business-rule:ord-4':rule('Wording rule','ORD-4',{flag:'drift'})},
+      routes:{'/:tenant/orders/:id?':[{id:'screen:orders'},{id:'feature:orders',kind:'feature'},
+        {id:'operation:save',kind:'operation',placement:'save',title:'Save order'},{id:'business-rule:ord-1',placement:'save'},
+        {id:'business-rule:ord-1',placement:'limit',title:'Limit'},{id:'business-rule:ord-2',placement:'limit'}],
+        '/:tenant/orders/:id??view=history':[{id:'screen:history'}]}});
+  });
+  const overview=page.getByRole('button',{name:'Open page context'});
+  await overview.click();
+  await page.getByRole('heading',{name:'Order history'}).waitFor();
+  await page.getByText('Past orders.').waitFor();
+  // Visible controls bring their rules, the data-ctx-record marker included.
+  await page.getByText('On this page · 4').waitFor();
+  assert.equal(await page.getByText(/Also applies/).count(),0);
+  await page.getByText('Test coverage · 2 written').waitFor();
+  // Disagreements sort first. Titles drop the code, which shows beside them.
+  const headings=await page.locator('article h2').allTextContents();
+  assert.equal(headings[0],'Order limitORD-1');
+  assert.equal(await page.getByText('Product and rule disagree').count(),1);
+  assert.equal(await page.getByText('ORD-1 —').count(),0);
+  await page.getByText('Applies to Save order, Limit').waitFor();
+  // Switching tabs in the page updates the open drawer.
+  await page.evaluate(()=>history.pushState(null,'','/acme/orders/7'));
+  await page.getByRole('heading',{name:'Orders',exact:true}).waitFor();
+  await page.getByText('On this page · 3').waitFor();
+  await page.getByText('Also applies: Orders · 1').waitFor();
+  const select=page.locator('aside select');
+  await page.getByText('Request a change').click();
+  await select.selectOption('business-rule:ord-2');
+  await page.locator('aside textarea').fill('Allow drafts to be copied.');
+  await page.getByRole('button',{name:'Copy change request'}).click();
+  await page.getByText(/Copied\./).waitFor();
+  const copied=JSON.parse(await page.evaluate(()=>window.copied));
+  assert.deepEqual([copied.id,copied.placement],['business-rule:ord-2','limit']);
+  // An undocumented address says so and points to the nearest page.
+  await page.evaluate(()=>history.pushState(null,'','/acme/orders/7/lines'));
+  await page.getByRole('heading',{name:'This page is not documented yet'}).waitFor();
+  await page.getByText('Nearest documented page:').waitFor();
+  assert.equal(await page.getByText(/Business rules ·|On this page ·/).count(),0);
+  await page.keyboard.press('Escape');
+  // A data-ctx-record marker opens its record.
+  await page.evaluate(()=>history.pushState(null,'','/acme/orders/7'));
+  await page.getByText('Wording',{exact:true}).hover();
+  await page.getByRole('button',{name:'Inspect Wording rule'}).click();
+  await page.getByText('Wording has changed').waitFor();
+  assert.deepEqual(errors,[]);
+});
+
+test('embed connects a whole ASP.NET Core application once and names what is left',t=>{
+  const {hosting,install,inspector,write,root}=host(t);
+  hosting('--confirm','offline','enable');
+  assert.throws(()=>inspector('embed','--product','sample'),/Use install first/);
+  install();
+  const project=(refs='',sdk='Web')=>'<Project Sdk="Microsoft.NET.Sdk.'+sdk+'"><ItemGroup>'+refs+'</ItemGroup></Project>';
+  write('app/portal/Portal.csproj',project('<ProjectReference Include="..\\shared\\Shared.csproj" />'));
+  write('app/worker/Worker.csproj',project('<ProjectReference Include="../portal/Portal.csproj" />'));
+  write('app/shared/Shared.csproj',project('','Razor'));
+  write('app/shared/Views/_Layout.cshtml','<!DOCTYPE html><html><body><script src="/__contexture/0.14.1/contexture-blade.js"></script></body></html>');
+  write('app/portal/Program.cs','// app.UseContexture(x) is only mentioned here\napp.UseInspector();');
+  const check=()=>inspector('embed','--product','sample','--check');
+  const before=check();
+  assert.equal(before.connected,false);
+  assert.deepEqual(before.notConnected,[{kind:'aspnet',file:'app/portal/Portal.csproj',pages:1}]);
+  assert.deepEqual(before.withoutPages,['app/worker/Worker.csproj']);
+  assert.match(before.steps[0],/--into FOLDER.*first middleware/);
+  // An integration from an earlier release hears about it from the upgrade.
+  assert.equal(inspector('upgrade','--product','sample').embedding.connected,false);
+  assert.throws(()=>inspector('embed','--product','sample','--into','../outside'),/folder of this repository/);
+  const outside=join(dirname(root),'outside');
+  mkdirSync(outside);symlinkSync(outside,join(root,'app/link'));
+  assert.throws(()=>inspector('embed','--product','sample','--into','app/link/new'),/leaves this repository/);
+  assert.deepEqual(readdirSync(outside),[]);
+  assert.equal(inspector('embed','--product','sample','--into','app/shared/Development').adapter.state,'added');
+  const file=join(root,'app/shared/Development/ContextureEmbedding.cs');
+  assert(readFileSync(file).equals(readFileSync('plugins/contexture/skills/setup/inspector/ContextureEmbedding.cs')));
+  // The portal reaches the connection through the host's own extension method.
+  write('app/shared/Inspector.cs','public static class Inspector { public static void UseInspector(this WebApplication app) => app.UseContexture("/dev"); }');
+  const open=check();
+  // Without a build switch the same code would reach production.
+  assert.deepEqual([open.connected,open.shipsToProduction],[false,['app/shared/Inspector.cs']]);
+  write('app/shared/Inspector.cs','public static class Inspector { public static void UseInspector(this WebApplication app) {\n#if CONTEXTURE_INSPECTOR\napp.UseContexture("/dev");\n#endif\n} }');
+  assert.match(check().steps.join(),/No project defines CONTEXTURE_INSPECTOR/);
+  write('app/shared/Shared.csproj','<Project Sdk="Microsoft.NET.Sdk.Razor"><PropertyGroup><DefineConstants Condition="\'$(Inspector)\' == \'true\'">CONTEXTURE_INSPECTOR</DefineConstants></PropertyGroup></Project>');
+  const after=check();
+  assert.equal(after.connected,true);
+  assert.deepEqual(after.perPage,['app/shared/Views/_Layout.cshtml']);
+  assert.match(after.steps.join(),/Remove the script/);
+  write('app/shared/Views/_Layout.cshtml','<!DOCTYPE html><html><body></body></html>');
+  assert.deepEqual(check().steps.map(step=>/verify --release/.test(step)),[true]);
+  // A host edit is never overwritten without a review.
+  writeFileSync(file,'// edited');
+  assert.throws(()=>inspector('embed','--product','sample'),/edited here/);
+  assert.equal(inspector('embed','--product','sample','--accept','ContextureEmbedding.cs').adapter.state,'replaced');
+  const config=join(root,'contexture/inspector/sample/inspector.json');
+  writeFileSync(config,JSON.stringify({...JSON.parse(readFileSync(config)),enabled:false}));
+  assert.throws(check,/switched this integration off/);
+});
+
+test('the Node middleware adds the script to every full page and leaves everything else alone',async t=>{
+  const fixture=host(t);
+  fixture.hosting('--confirm','offline','enable');
+  const {directory,src}=fixture.install();
+  const {createServer,request}=await import('node:http');
+  const page='<!doctype html><html><body>Hi é</body></html>',tag='<script src="'+src+'" defer></script>';
+  const routes={
+    '/end':res=>{res.setHeader('Content-Type','text/html');res.setHeader('Content-Length',Buffer.byteLength(page));res.end(page)},
+    '/head':res=>{res.writeHead(404,{'Content-Type':'text/html; charset=utf-8','Content-Length':Buffer.byteLength(page)});res.end(page)},
+    '/chunks':res=>{res.writeHead(200,'Fine',['Content-Type','text/html','Set-Cookie','a=1','Set-Cookie','b=2']);res.write('\n ');res.write(Buffer.from(page.slice(0,20)));res.end(page.slice(20))},
+    '/tagged':res=>{res.setHeader('Content-Type','text/html');res.end(page+tag)},
+    '/fragment':res=>{res.setHeader('Content-Type','text/html');res.end('<div>Row</div>')},
+    '/json':res=>{res.setHeader('Content-Type','application/json');res.end(page)},
+    '/download':res=>{res.setHeader('Content-Type','text/html');res.setHeader('Content-Disposition','attachment');res.end(page)},
+    '/redirect':res=>{res.writeHead(302,{Location:'/end'});res.end()}
+  };
+  const server=createServer((req,res)=>middleware(req,res,()=>routes[req.url](res)));
+  t.after(()=>{server.closeAllConnections();server.close()});
+  await new Promise(done=>server.listen(0,'127.0.0.1',done));
+  const origin='http://127.0.0.1:'+server.address().port;
+  const file=join(directory,'inspector.json');
+  writeFileSync(file,JSON.stringify({...JSON.parse(readFileSync(file)),origins:[origin]}));
+  const saved=[process.env.NODE_ENV,process.env.CONTEXTURE_INSPECTOR];
+  [process.env.NODE_ENV,process.env.CONTEXTURE_INSPECTOR]=['development','1'];
+  t.after(()=>['NODE_ENV','CONTEXTURE_INSPECTOR'].forEach((name,i)=>saved[i]===undefined?delete process.env[name]:process.env[name]=saved[i]));
+  const {middleware}=await import(pathToFileURL(join(directory,'build.mjs')));
+  const get=(path,accept='text/html,*/*',method='GET')=>new Promise((done,fail)=>request(origin+path,{method,headers:{accept}},res=>{
+    let body='';res.setEncoding('utf8').on('data',d=>body+=d).on('end',()=>done({status:res.statusCode,message:res.statusMessage,...(res.headers['set-cookie']?{cookies:res.headers['set-cookie']}:{}),body}))}).on('error',fail).end());
+  // Without any record there is no map yet. The page still loads.
+  assert.equal((await get('/end')).body,page);
+  records(fixture);
+  assert.equal((await get('/end')).body,page+tag);
+  assert.deepEqual(await get('/head'),{status:404,message:'Not Found',body:page+tag});
+  assert.deepEqual(await get('/chunks'),{status:200,message:'Fine',cookies:['a=1','b=2'],body:'\n '+page+tag});
+  assert.equal((await get('/end','application/json')).body,page);
+  assert.equal((await get('/end','text/html','HEAD')).body,'');
+  assert.equal((await get('/tagged')).body,page+tag);
+  assert.equal((await get('/fragment')).body,'<div>Row</div>');
+  assert.equal((await get('/json')).body,page);
+  assert.equal((await get('/download')).body,page);
+  assert.deepEqual(await get('/redirect'),{status:302,message:'Found',body:''});
+  assert.equal((await get(src)).status,200);
+});
+
+test('verify finds any trace of the inspector in a production build of any stack',async t=>{
+  const {inspector,write,root}=host(t);
+  const {gzipSync,brotliCompressSync}=await import('node:zlib');
+  const tag='<html><script src="/__contexture/1.0.0/contexture-blade.js" defer></script></html>';
+  const failed=(...args)=>{try{inspector('verify',...args)}catch(error){return JSON.parse(error.stdout)}throw Error('Expected a failure')};
+  write('out/index.html','<html><button data-ctx-placement="save">Save</button></html>');
+  // Placement markers are plain attributes, not the inspector.
+  assert.deepEqual(inspector('verify','--release',join(root,'out')).release,{clean:true,files:1,found:[],unread:[]});
+  write('out/app.dll',Buffer.concat([Buffer.from([0,1,2]),Buffer.from('contexture-blade.js','utf16le')]));
+  write('out/page.html.gz',gzipSync(tag));
+  write('out/page.html.br',brotliCompressSync(tag));
+  write('out/assets/main.js','load("/__contexture/x")');
+  write('out/app.war','zip');
+  const {release}=failed('--release',join(root,'out'));
+  assert.deepEqual([release.clean,release.found,release.unread],[false,['app.dll','assets/main.js','page.html.br','page.html.gz'],['app.war']]);
+  assert.throws(()=>inspector('verify'),/--page ADDRESS/);
+  assert.throws(()=>inspector('verify','--page','https://example.com/'),/on this computer/);
+});
+
+test('the usage index is short, keyed like the published pages and limited to 100 KB',async()=>{
+  const {usageIndex,notOurs,fnv}=await import(pathToFileURL(resolve('plugins/contexture/skills/setup/inspector/build.mjs')).href);
+  assert.equal(fnv(''),(0x811c9dc5).toString(36));
+  assert.equal(fnv('a'),(0xe40c292c).toString(36));
+  const routes={'/:tenant/orders/:id?':[],'/:tenant/orders/:id??view=history':[],'/:tenant/a':[],'/:tenant/b':[],'/:tenant/c':[]};
+  const pages={'/:tenantSlug/orders/:id?':{actions:['/:tenantSlug/api/orders/:orderId/print','/api/log','/:tenantSlug/orders/:id?']},
+    '/:tenantSlug/orders/:id??view=history':{actions:['/:tenantSlug/api/orders/:orderId/print','/api/log','/api/history']},
+    '/:tenantSlug/a':{actions:['/api/log']},'/:tenantSlug/b':{actions:['/api/log']},'/:tenantSlug/c':{actions:['/api/log','/x/:id']}};
+  const surface={actions:['/api/log','/:tenantSlug/api/orders/:orderId/print','/:tenantSlug/api/orders/:id/print','/api/history','/x/:id','/:tenantSlug/orders/:id?','/api/unused','bad route']
+    .map(route=>({route,methods:['GET'],path:'app/x.cs'})),controls:['#save','#row-*','@name'],scripts:['js/app.js'],outputs:['/dist/'],pages};
+  const screens=new Map([['screen:orders',{route:'/:tenant/orders/:id?',rules:[],features:['feature:orders']}],
+    ['screen:orders-history',{route:'/:tenant/orders/:id??view=history',rules:['business-rule:x'],features:['feature:orders']}],
+    ['screen:a',{route:'/:tenant/a',rules:['business-rule:x'],features:['feature:a']}]]);
+  const published={'screen:orders':{undocumented:true},'screen:orders-history':{undocumented:true},'screen:a':{}};
+  const usage=usageIndex(surface,{routes,screens,published,excluded:notOurs([{path:'/vendor/*',reason:'Third-party widget.'}])});
+  // Page addresses are known as pages; parameter names read :v; the most linked action comes first.
+  assert.deepEqual(usage.actions,['/api/log','/:v/api/orders/:v/print','/api/history','/x/:v','/api/unused']);
+  // Every page has links["*"]; a tab lists its links only when they differ from its page's.
+  assert.deepEqual(usage.links,{'*':[0],'/:tenant/c':[3],'/:tenant/orders/:id?':[1],'/:tenant/orders/:id??view=history':[1,2]});
+  assert.deepEqual([usage.controls,usage.patterns,usage.scripts,usage.outputs],[[fnv('#save'),fnv('@name')].sort(),['#row-*'],[fnv('js/app.js')],['/dist/']]);
+  assert.deepEqual(usage.thin,{'/:tenant/orders/:id?':['description','rules'],'/:tenant/orders/:id??view=history':['description']});
+  assert.deepEqual(usage.notOurs,['/vendor/*']);
+  const {digest,...rest}=usage;
+  assert.equal(digest,createHash('sha256').update(JSON.stringify(rest)).digest('hex').slice(0,16));
+  assert.deepEqual(usageIndex(surface,{routes,screens,published}),{...usageIndex(surface,{routes,screens,published})},'repeatable');
+  // A very large product gives up the links, never the build.
+  assert.equal(usageIndex(surface,{routes,screens,published,limit:200}).links,null);
+  for(const bad of [{path:'/x'},{path:'x',reason:'r'},{path:'/x?q=1',reason:'r'},{path:'/x',reason:' '},{path:'/x',reason:'r',extra:1},'/x'])
+    assert.throws(()=>notOurs([bad]),/notOurs/,JSON.stringify(bad));
+  assert.deepEqual(notOurs([{path:'#chat-*',reason:'Support chat.'},{path:'vendor/widget.js',reason:'Vendor.'}]),['#chat-*','vendor/widget.js']);
+});
+
+test('a host build publishes usage only for a product whose reference has a surface',t=>{
+  const fixture=host(t);
+  const {hosting,install,run}=fixture;
+  hosting('--confirm','offline','enable');
+  const {directory,version}=install();
+  const reference=records(fixture);
+  const build=()=>run(join(directory,'build.mjs'),'--development');
+  const map=()=>JSON.parse(readFileSync(join(directory,'dev',version,'contexture-map.json'),'utf8'));
+  build();
+  assert.equal(map().usage,undefined);
+  reference.surface={actions:[{route:'/:tenantSlug/api/orders/:id/save',methods:['POST'],path:'app/Orders.cs'}],controls:['#save'],scripts:[],outputs:[],
+    pages:{'/:tenantSlug/orders/:id?':{actions:['/:tenantSlug/api/orders/:id/save']}}};
+  writeFileSync(join(fixture.root,'contexture/products/sample/reference.json'),JSON.stringify(reference));
+  const file=join(directory,'inspector.json'),config=JSON.parse(readFileSync(file));
+  writeFileSync(file,JSON.stringify({...config,notOurs:[{path:'/vendor/*',reason:'A third-party widget.'}]}));
+  const {coverage}=build();
+  const usage=map().usage;
+  assert.deepEqual(usage.actions,['/:v/api/orders/:v/save']);
+  assert.deepEqual(usage.links,{'/:tenantSlug/orders/:id?':[0]});
+  assert.deepEqual(usage.notOurs,['/vendor/*']);
+  assert.equal(coverage.usageBytes,Buffer.byteLength(JSON.stringify(usage)));
+  writeFileSync(file,JSON.stringify({...config,notOurs:[{path:'/vendor/*'}]}));
+  assert.throws(build,/exactly a path and a reason/);
 });

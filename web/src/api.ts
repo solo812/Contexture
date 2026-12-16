@@ -195,7 +195,13 @@ export async function getJson<T>(
   return (text ? JSON.parse(text) : undefined) as T;
 }
 
+/** A refresh rewrites the guide for a moment. Writes made meanwhile only need another try. */
+export function refreshing(error: unknown): boolean {
+  return error instanceof ApiError && error.status === 409 && /refresh in progress/i.test(error.message);
+}
+
 export function errorText(error: unknown): string {
+  if (refreshing(error)) return 'Contexture is refreshing the guide. Try again in a moment.';
   if (error instanceof ApiError) return error.message;
   return 'Could not reach Contexture. Check that the local service is running and try again.';
 }

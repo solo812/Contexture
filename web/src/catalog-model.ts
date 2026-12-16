@@ -60,11 +60,6 @@ export function domainName(node: CatalogNode): string {
   return node.domain?.trim() || 'General';
 }
 
-export function workspaceName(key: string): string {
-  if (key === 'contoso-air') return 'Contoso Air';
-  return key.split('-').filter(Boolean).map(word => word.charAt(0).toUpperCase() + word.slice(1)).join(' ');
-}
-
 export function normalize(value: string): string {
   return value.toLowerCase().normalize('NFKD').replace(/\p{M}/gu, '').replace(/[^\p{L}\p{N}]+/gu, ' ').trim();
 }

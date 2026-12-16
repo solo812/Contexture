@@ -7,9 +7,10 @@ import {
 import { errorText, getJson, type Catalog, type CatalogNode, type Inventory } from './api';
 import {
   catalogLabels, connections, defaultFilters, domainName, edgeId, filters, lead, recordId,
-  sameRecord, singularKind, workspaceName, type Connection,
+  sameRecord, singularKind, type Connection,
 } from './catalog-model';
 import { CatalogExplorer } from './catalog-graph';
+import { productName } from './guide-model';
 import { OperationFeatures } from './operation-rules';
 import { Empty, EvidenceList, Failure, StatePill, TypeIcon } from './components';
 import { exploreRecord, openRecord, routeHash, type Navigate, type RecordTab, type Route } from './routes';
@@ -83,7 +84,7 @@ function Preview({ node, catalog, inventory, navigate }: {
       </section>}
       <dl className="preview-facts">
         <div><dt>Domain</dt><dd>{domainName(node)}</dd></div>
-        <div><dt>Product</dt><dd>{workspaceName(inventory.scope.product)}</dd></div>
+        <div><dt>Product</dt><dd>{productName(inventory.scope.product)}</dd></div>
         <div><dt>Status</dt><dd><Freshness node={node} /></dd></div>
       </dl>
       {!operation && actions}
@@ -276,7 +277,7 @@ function RecordDetail({ node, catalog, inventory, route, navigate, onEdit }: {
             <div><h2>What it does</h2><p>{node.summary}</p></div>
             <dl className="operation-facts">
               <div><dt>Domain</dt><dd>{domainName(node)}</dd></div>
-              <div><dt>Product</dt><dd>{workspaceName(inventory.scope.product)}</dd></div>
+              <div><dt>Product</dt><dd>{productName(inventory.scope.product)}</dd></div>
               <div><dt>Reviewed version</dt><dd>{node.version}</dd></div>
             </dl>
           </section>
@@ -288,7 +289,7 @@ function RecordDetail({ node, catalog, inventory, route, navigate, onEdit }: {
               <h2>About this record</h2><p>{node.summary}</p>
               <dl className="preview-facts">
                 <div><dt>Domain</dt><dd>{domainName(node)}</dd></div>
-                <div><dt>Product</dt><dd>{workspaceName(inventory.scope.product)}</dd></div>
+                <div><dt>Product</dt><dd>{productName(inventory.scope.product)}</dd></div>
                 <div><dt>Reviewed version</dt><dd>{node.version}</dd></div>
               </dl>
             </section>}

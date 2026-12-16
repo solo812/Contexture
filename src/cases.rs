@@ -1872,6 +1872,10 @@ pub fn read(pool: &Store, scope: Scope, actor: Actor, q: Query) -> Result<Value>
                 "group_count":count,"investigation":investigation(d,r,&hidden,outcomes)})
         }).collect::<Vec<_>>();
         out["cases"]=json!(list);
+        let related=q.record.as_deref().map(|id|linked(d,id));
+        out["differences"]=json!(differences(d,&hidden).into_iter()
+            .filter(|row|related.as_ref().is_none_or(|ids|row["record"].as_str().is_some_and(|id|ids.contains(id))))
+            .collect::<Vec<_>>());
         let mut record=q.record.as_deref();
         if let Some(id)=&q.id {
             let row=d.private["cases"].get(id).filter(|r|permitted(r)).ok_or(Missing("Case unavailable."))?;
@@ -1929,4 +1933,41 @@ pub fn read(pool: &Store, scope: Scope, actor: Actor, q: Query) -> Result<Value>
         }
         Ok(out)
     })
+}
+
+/// Review items derived on every read, never stored: rules whose record says the
+/// product differs from the rule page, and rules whose page wording has changed.
+/// Each one leaves the inbox when its record or the rule page is corrected.
+pub fn differences(d: &Data, hidden: &BTreeSet<String>) -> Vec<Value> {
+    let updated = |r: &Value| r["history"][0]["at"].as_str().unwrap_or_default().to_owned();
+    let mut rows = vec![];
+    for (id, r) in &d.records {
+        if r["kind"] != "business-rule" || hidden.contains(id) || !crate::studio::current(r) {
+            continue;
+        }
+        let detail = r["fields"]["Where the product differs"].as_str().map(str::trim).filter(|s| !s.is_empty());
+        let flagged = r["fields"]["Verification status"].as_str()
+            .is_some_and(|s| s.to_lowercase().contains("product differs"));
+        if detail.is_none() && !flagged {
+            continue;
+        }
+        rows.push(json!({"id":format!("differs/{id}"),"kind":"differs","record":id,"title":r["title"],
+            "rule":r["fields"]["Rule ID"],"source":r["fields"]["Canonical source"],"updated_at":updated(r),
+            "sentence":match detail {
+                Some(text) => format!("The product differs from the rule page. {text}"),
+                None => "The product differs from the rule page. The record does not say where.".into(),
+            }}));
+    }
+    for row in d.reference.iter().flat_map(|r| &r.drift) {
+        let Some(r) = row["id"].as_str().and_then(|id| d.records.get(id)).filter(|_| !hidden.contains(row["id"].as_str().unwrap_or_default())) else {
+            continue;
+        };
+        rows.push(json!({"id":format!("drift/{}",row["id"].as_str().unwrap_or_default()),"kind":"drift","record":row["id"],
+            "title":r["title"],"rule":row["rule"],"source":row["source"],"updated_at":updated(r),
+            "sentence":"The rule page has different wording from this rule. Choose which one is right.",
+            "page_text":row["text"],"record_text":r["fields"]["Canonical text"]}));
+    }
+    rows.sort_by(|a, b| b["updated_at"].as_str().cmp(&a["updated_at"].as_str())
+        .then_with(|| a["title"].as_str().cmp(&b["title"].as_str())));
+    rows
 }

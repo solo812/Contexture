@@ -3,8 +3,9 @@ import {lstatSync,readFileSync,realpathSync} from 'node:fs';
 import {join} from 'node:path';
 import {digestOf,directory,entry,save,withLock,workspacePortal} from './apply.mjs';
 import {localJson} from './directory.mjs';
+import {guide} from './reference.mjs';
 import blade from '../../setup/inspector/contexture-blade.js';
-import {activeRecord,belongsTo,development,emit} from '../../setup/inspector/build.mjs';
+import {belongsTo,development,emit} from '../../setup/inspector/build.mjs';
 
 function refreshBlade(root,repo,product,id){
   const base='contexture/inspector/'+product;
@@ -35,7 +36,15 @@ export function defer(root,{repo},{product,feature,title,summary,id}){
   if(!summary?.trim()||summary.length>1000||/[\x00-\x1f]/.test(summary))throw Error('Use a concise --summary of the proposed change');
   return withLock(root,()=>{
     const dir=join(root,'contexture/products',product);
-    const get=key=>activeRecord(dir,key);
+    // Written and generated records alike: a to-do can belong to a feature the refresh found.
+    const records=new Map(guide(root,product).records.map(r=>[r.id,r]));
+    const get=id=>{
+      const record=/^(feature|operation|screen|todo):[\w-]{1,150}$/.test(id||'')&&records.get(id);
+      const fields=record?.fields||{};
+      if(!record||!Array.isArray(record.links)||(fields.Lifecycle&&fields.Lifecycle!=='Active')||
+        [fields.Access,fields['Source access']].some(v=>/^(owner|private)$/i.test(String(v).trim())))return null;
+      return record;
+    };
     const parent=get(feature);
     if(!parent)throw Error('Choose an existing active, shareable feature in this product');
     if(id!==undefined&&(!/^(operation|screen):/.test(id)||!belongsTo(parent,get(id),get)))
@@ -62,5 +71,5 @@ export function defer(root,{repo},{product,feature,title,summary,id}){
     try{result.blade=refreshBlade(root,repo,product,todo.id)}
     catch{result.blade='refresh failed, check the development inspector build'}
     return result;
-  });
+  },'to-do');
 }

@@ -71,11 +71,23 @@ test('agent opt-in is local and binds task-specific context to both clients, inc
 test('the working directory resolves a single rule, feature and screen without copying prose or cross-product records',t=>{
   const {agent,lookup,source}=fixture(t);
   assert.deepEqual(lookup('--when','Planning or coding').read,['Read Start','Read design']);
-  assert.deepEqual(lookup('--id','PAY-001').results,[{kind:'rule',id:'PAY-001',title:'Choose how to pay',feature:'checkout',path:'app/docs/checkout.md',line:1}]);
-  assert.deepEqual(lookup('--kind','rule').results.map(item=>item.id),['PAY-001']);
+  const [rule]=lookup('--id','PAY-001').results;
+  assert.equal(rule.id,'business-rule:pay-001');
+  assert.equal(rule.title,'Choose how to pay');
+  assert.equal(rule.feature,'feature:checkout');
+  assert.equal(rule.path,'app/docs/checkout.md');
+  assert.equal(rule.fields['Canonical source'],'app/docs/checkout.md#PAY-001');
+  assert.equal(rule.fields['Implemented in'],source);
+  assert.deepEqual(lookup('--kind','rule').results.map(item=>item.id),['business-rule:pay-001']);
   assert.deepEqual(lookup('--kind','screen').results.map(item=>item.id),['screen:order']);
   assert.deepEqual(lookup('--id','feature:orders').results[0].files,[source]);
-  assert.deepEqual(lookup('--id','feature:orders').results[0].rules,['PAY-001']);
+  assert.deepEqual(lookup('--id','feature:checkout').results[0].rules,['PAY-001']);
+  // "What governs this": the file's feature, the rules it cites and the rule's feature.
+  const governs=lookup('--path',source);
+  assert.equal(governs.feature.id,'feature:orders');
+  assert.deepEqual(governs.rules.cited.map(r=>r.ruleId),['PAY-001']);
+  assert.equal(lookup('--query','how do I choose to pay').results[0].id,'business-rule:pay-001');
+  assert.match(lookup('--query','choose pay').results[0].why,/title/);
   assert.equal(lookup('--id','screen:order').results[0].review.stale,false);
   assert.equal(lookup('--id','ADMIN-001').results.length,0);
   assert.equal(agent('lookup','--product','desk','--id','ADMIN-001').results.length,1);
@@ -146,7 +158,9 @@ test('Stop can reconcile a changed guide record from the checkout without MCP',t
     assert.equal(entry.guidePath,id===record.id?guidePath:'contexture/products/shop/screens/order.json');
     assert.deepEqual(entry.changedEvidence,[source]);
     assert.equal(entry.unavailableEvidence,1);
-    assert.doesNotMatch(JSON.stringify(entry),/Reviewed wording|office\/docs|Changed\(\)/);
+    // A lookup by ID answers with the record's own words, never source or another product's paths.
+    assert.equal(entry.summary,'Reviewed wording');
+    assert.doesNotMatch(JSON.stringify(entry),/office\/docs|Changed\(\)/);
   }
   assert.equal(lookup('--query','answer').results[0].guidePath,undefined);
   const followup=event('Stop',{stop_hook_active:true}).systemMessage;
@@ -216,6 +230,8 @@ test('saving a deferred item refuses unknown, private, unrelated or unsafe targe
   const save=(feature,title='Propose a reminder',...more)=>agent('todo','--product','shop','--feature',feature,'--title',title,'--summary','Send before arrival',...more);
   assert.throws(()=>save('feature:../unsafe'),/--feature/);
   assert.throws(()=>save('feature:unknown'),/existing active/);
+  // A feature that exists only in the generated reference can take to-dos.
+  assert(save('feature:checkout').created);
   const path='contexture/products/shop/';
   const parent={kind:'feature',id:'feature:orders',fields:{Access:'Owner'},links:[]};
   write(path+'features/orders.json',parent);

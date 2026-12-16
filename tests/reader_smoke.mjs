@@ -52,6 +52,9 @@ try {
   await page.locator('.hb-directory-row').getByRole('button',{name:'My Profile',exact:true}).waitFor();
   await page.goto(directory('business-rules'));
   await page.getByText('36 of 36 business rules',{exact:true}).waitFor();
+  // Rules open grouped by feature; the operation view stays one click away.
+  await page.locator('.hb-directory-group').first().waitFor();
+  await page.getByRole('button',{name:'By operation',exact:true}).click();
   await page.getByRole('heading',{name:'Without a linked operation'}).waitFor();
   await page.getByRole('heading',{name:'Rules linked directly to this operation'}).first().waitFor();
 

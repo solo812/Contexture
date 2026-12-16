@@ -1,6 +1,7 @@
 import {domainName, normalize, oneEdit, recordId, search, type SearchHit} from './catalog-model';
 import type {Catalog, CatalogNode} from './api';
 import type {ContextIndex} from './context-model';
+import {otherChoice,roleChoices} from './guide-model';
 
 export const labels = {
   area:'Functional area', audience:'Audience', role:'Role', feature:'Feature', endpoint:'Endpoint', screen:'Screen',
@@ -25,8 +26,8 @@ export function catalogFields(catalog:Catalog): SearchIndex {
     const row:Row={};
     rows.set(id,row);
     add(row,'area',domainName(n));
-    for(const label of n.audiences ?? []) add(row,'audience',label);
-    for(const label of n.roles ?? []) add(row,'role',label);
+    for(const label of n.audiences ?? []) for(const name of roleChoices(label)) add(row,'audience',name);
+    for(const label of n.roles ?? []) for(const name of roleChoices(label)) add(row,'role',name);
   }
   function link(id:string, target?:CatalogNode) {
     const row=rows.get(id);
@@ -75,7 +76,8 @@ export function handbookFields(index:ContextIndex): SearchIndex {
         if(!Object.hasOwn(names,field))continue;
         const key=names[field];
         if(!key || (target!==r && key==='area')) continue;
-        for(const value of raw.split(/[\n;]+/)) add(row,key,value);
+        // Role and audience values are often sentences. Filter on their short names; anything else is "Other".
+        for(const value of key==='role'||key==='audience' ? roleChoices(raw) : raw.split(/[\n;]+/)) add(row,key,value);
       }
     }
   }
@@ -98,7 +100,8 @@ export function choices(index:SearchIndex, criteria:Criteria, key:Field) {
     }
   }
   if(criteria[key] && !options.has(criteria[key])) options.set(criteria[key],{label:criteria[key],count:0});
-  return [...options].sort(([a,x],[b,y])=>a==='?'?1:b==='?'?-1:x.label.localeCompare(y.label));
+  const last=(value:string)=>value==='?'?2:value===otherChoice?1:0;
+  return [...options].sort(([a,x],[b,y])=>last(a)-last(b) || x.label.localeCompare(y.label));
 }
 
 export function fieldMatch(row:Row|undefined, title:string, query:string) {

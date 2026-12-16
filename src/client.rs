@@ -15,6 +15,8 @@ pub struct LocalClient {
     base: Url,
     token: Option<String>,
     agent: bool,
+    // Checkout key of the hosting choice, used to say how to start the service.
+    host: Option<String>,
 }
 
 impl LocalClient {
@@ -27,10 +29,11 @@ impl LocalClient {
     /// clients start the MCP connection in another checkout of the repository.
     pub fn for_route(timeout: Duration, route: &str) -> Result<Self> {
         let token = std::env::var("CONTEXTURE_TOKEN").ok();
+        let host = route.split('/').find_map(|part| part.strip_prefix("local-").map(str::to_owned)).or_else(checkout_key);
         let raw = std::env::var("CONTEXTURE_URL")
             .ok()
             .or_else(|| route.split('/').find_map(|part| registered_origin(part.strip_prefix("local-")?)))
-            .or_else(checkout_origin)
+            .or_else(|| registered_origin(&checkout_key()?))
             .unwrap_or_else(|| "http://127.0.0.1:4780".into());
         let base = Url::parse(&raw).context("parse CONTEXTURE_URL")?;
         let loopback = match base.host() {
@@ -63,6 +66,7 @@ impl LocalClient {
             base,
             token,
             agent: true,
+            host,
         })
     }
 
@@ -89,7 +93,14 @@ impl LocalClient {
         let response = builder
             .send()
             .await
-            .context("contact the local Contexture service")?;
+            .map_err(|error| match error.is_connect() || error.is_timeout() {
+                true => anyhow!(
+                    "The Contexture service is not answering at {}. {}",
+                    self.base,
+                    start_hint(self.host.as_deref())
+                ),
+                false => anyhow!(error).context("contact the local Contexture service"),
+            })?;
         let status = response.status();
         if status.is_success() {
             return Ok(response.json().await?);
@@ -123,10 +134,24 @@ fn config_directory() -> Option<PathBuf> {
         .map(|dir| dir.join("contexture"))
 }
 
-fn checkout_origin() -> Option<String> {
+fn checkout_key() -> Option<String> {
     let cwd = std::env::current_dir().ok()?.canonicalize().ok()?;
     let root = cwd.ancestors().find(|p| p.join("contexture/manifest.json").is_file() && p.join(".git").exists())?;
-    registered_origin(&hash(root.as_os_str().as_encoded_bytes())[..24])
+    Some(hash(root.as_os_str().as_encoded_bytes())[..24].to_owned())
+}
+
+/// How to start the service, from the hosting choice saved by setup for this checkout.
+pub fn start_hint(key: Option<&str>) -> &'static str {
+    let mode = key
+        .filter(|k| k.len() == 24 && k.bytes().all(|b| b.is_ascii_hexdigit()))
+        .and_then(|k| fs::read(config_directory()?.join("hosting").join(format!("{k}.json"))).ok())
+        .and_then(|raw| serde_json::from_slice::<serde_json::Value>(&raw).ok())
+        .and_then(|v| v["mode"].as_str().map(str::to_owned));
+    match mode.as_deref() {
+        Some("docker") => "Start Docker, or run contexture.rebuild.sh --docker.",
+        Some("native") => "Run contexture.rebuild.sh --native.",
+        _ => "Run contexture.rebuild.sh --docker or --native from the Contexture checkout.",
+    }
 }
 
 fn registered_origin(key: &str) -> Option<String> {

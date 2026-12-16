@@ -21,7 +21,7 @@ import { Diagram } from './diagram-reader';
 import { Dialog } from './components';
 import { clearedSelection } from './routes';
 import { Art } from './atlas-art';
-import { Pin, type Card, type Controls, type Projection } from './atlas';
+import { cardTitle, Pin, type Card, type Controls, type Projection } from './atlas';
 
 interface Span {
   path: string;
@@ -247,7 +247,7 @@ function Trace({ route, navigate, detail, open, revision }: Controls & { detail:
   if (!selected)
     return (
       <div className="ax-notice">
-        {route.path ? 'The selected path is unavailable.' : 'No execution path has been traced for this record.'}
+        {route.path ? 'The selected path is unavailable.' : 'No code path has been traced for this record yet.'}
         {route.path && (
           <button className="ax-link" onClick={() => navigate({ path: undefined, step: undefined })}>
             Show available paths
@@ -386,7 +386,7 @@ function Trace({ route, navigate, detail, open, revision }: Controls & { detail:
             {step.rules.map((id) => (
               <button key={id} className="ax-link" onClick={() => open(id)}>
                 <Scale size={15} />
-                {detail.linked.find((x) => x.id === id)?.title || id}
+                {(() => { const linked = detail.linked.find((x) => x.id === id); return linked ? cardTitle(linked) : id; })()}
               </button>
             ))}
             {step.span !== null ? (
@@ -451,7 +451,8 @@ export function Detail({
   const ruleStep = boundary && selectedPath?.steps[boundary.step - 1];
   const rule = boundary && linked.find((r) => r.id === boundary.rule);
   const comparison = ruleStep?.span != null ? spans[ruleStep.span] : undefined;
-  const canEdit = [
+  // Generated records are edited at their source or described in the Product guide.
+  const canEdit = !card.generated && [
     'business-rule',
     'architecture-rule',
     'decision',
@@ -488,7 +489,7 @@ export function Detail({
           records.map((item) => (
             <button className="ax-related" key={item.id} onClick={() => open(item.id)}>
               <span>
-                <strong>{item.title}</strong>
+                <strong>{cardTitle(item)}</strong>
                 <small>{[item.key, item.owner, item.scope].filter(Boolean).join(' · ')}</small>
                 {item.summary && <span>{item.summary}</span>}
                 <ReleaseLabel releases={detail.releases} id={item.id}/>
@@ -574,7 +575,7 @@ export function Detail({
       <div className="page-heading ax-heading ax-detail-heading">
         <div>
           <h1>
-            {card.title} <Pin pinned={pinned} title={card.title} toggle={() => pin(card.id)} />
+            {cardTitle(card)} <Pin pinned={pinned} title={cardTitle(card)} toggle={() => pin(card.id)} />
           </h1>
           <p>{detail.summary}</p>
         </div>
@@ -683,12 +684,13 @@ export function Detail({
       )}
       {tab === 'overview' && (
         <div className="ax-pair">
+          {/* Empty panels stay hidden; the path notice above already says once that nothing is traced. */}
           <div className="ax-stack">
-            {panel('rules', 'Rules & decisions')}
+            {count('rules') > 0 && panel('rules', 'Rules & decisions')}
             {count('overview') > 0 && panel('overview', 'Where used')}
           </div>
           <div className="ax-stack">
-            {tests}
+            {totalOutcomes > 0 && tests}
             {count('implementation') > 0 && panel('implementation', 'Shared implementation')}
             {count('work') > 0 && panel('work', 'Work & notes')}
           </div>

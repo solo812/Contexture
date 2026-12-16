@@ -13,6 +13,8 @@ mod publication;
 mod model;
 #[path = "json/store.rs"]
 mod store;
+#[path = "json/search.rs"]
+mod search;
 mod workspace;
 
 use std::{collections::BTreeMap, net::SocketAddr, path::PathBuf, time::Duration};
@@ -250,10 +252,15 @@ async fn read(root: &std::path::Path, suffix: &str) -> Result<()> {
     output(&result)
 }
 
+macro_rules! refresh_scripts{($($name:literal),*)=>{&[$(($name,include_str!(concat!("../plugins/contexture/skills/contexture-maintain/scripts/",$name)))),*]}}
+const REFRESH_SCRIPTS:&[(&str,&str)]=refresh_scripts!("apply.mjs","reference.mjs","pages.mjs","pages/csharp.mjs","pages/aspnet.mjs","pages/web.mjs","pages/handlers.mjs","pages/text.mjs","pages/surface.mjs");
 fn assess(root:&std::path::Path,repo:Option<String>,product:Option<String>,roots:Vec<String>,staged:bool,working_tree:bool,quiet:bool)->Result<()>{
-    let script=include_str!("../plugins/contexture/skills/contexture-maintain/scripts/apply.mjs");
+    // The CLI carries the plugin's refresh scripts, so it works without an installed plugin.
+    let scripts=tempfile::tempdir()?;
+    std::fs::create_dir(scripts.path().join("pages"))?;
+    for (name,text) in REFRESH_SCRIPTS{std::fs::write(scripts.path().join(name),text)?;}
     let mut cmd=std::process::Command::new("node");
-    cmd.args(["--input-type=module","--eval",script,"--","apply.mjs","--root"]).arg(root);
+    cmd.arg(scripts.path().join("apply.mjs")).arg("--root").arg(root);
     if let Some(key)=repo{cmd.arg("--repo").arg(key);}
     if let Some(key)=product{cmd.arg("--product").arg(key);}
     for path in roots{cmd.arg("--include").arg(path);}
@@ -296,8 +303,20 @@ async fn main() -> Result<()> {
             assess(&workspace.root, Some(scope.repo), Some(scope.product), workspace.config.roots, false, false, false)
         }
         Command::Refresh { root, quiet } => {
-            let workspace = workspace::required(&root)?;
-            assess(&workspace.root, None, Some(workspace.scope().product), vec![], false, false, quiet)
+            let workspaces = Workspace::all(&root)?;
+            let mut failed = vec![];
+            for workspace in &workspaces {
+                let product = workspace.scope().product;
+                if !quiet && workspaces.len() > 1 {
+                    eprintln!("Refreshing {product}");
+                }
+                if let Err(error) = assess(&workspace.root, None, Some(product.clone()), vec![], false, false, quiet) {
+                    eprintln!("{product}: {error}");
+                    failed.push(product);
+                }
+            }
+            ensure!(failed.is_empty(), "Refresh failed for {}", failed.join(", "));
+            Ok(())
         }
         Command::Watch {
             root,
@@ -460,30 +479,32 @@ async fn main() -> Result<()> {
 }
 
 async fn watch(root: PathBuf, interval_seconds: u64) -> Result<()> {
-    let root = workspace::required(&root)?.root;
+    let root = Workspace::all(&root)?.first().map(|w| w.root.clone()).unwrap_or(root);
     let client = client()?;
-    let mut last = None;
-    let mut failed = false;
+    // Per product: the last inventory shown and whether a failure was reported.
+    let mut seen: BTreeMap<String, (Option<i64>, bool)> = BTreeMap::new();
     loop {
-        let workspace = workspace::required(&root)?;
-        let scope = workspace.scope();
-        let update = match assess(&root, None, Some(scope.product.clone()), vec![], false, false, true) {
-            Ok(()) => client.status(&scope).await,
-            Err(error) => Err(error),
-        };
-        match update {
-            Ok(status) => {
-                failed = false;
-                if last != Some(status.inventory_id) {
-                    output(&status)?;
-                    last = Some(status.inventory_id);
+        for workspace in Workspace::all(&root)? {
+            let scope = workspace.scope();
+            let update = match assess(&root, None, Some(scope.product.clone()), vec![], false, false, true) {
+                Ok(()) => client.status(&scope).await,
+                Err(error) => Err(error),
+            };
+            let (last, failed) = seen.entry(scope.product.clone()).or_default();
+            match update {
+                Ok(status) => {
+                    *failed = false;
+                    if *last != Some(status.inventory_id) {
+                        output(&json!({"product":scope.product,"status":status}))?;
+                        *last = Some(status.inventory_id);
+                    }
                 }
+                Err(error) if !*failed => {
+                    eprintln!("Contexture refresh of {} will retry: {error}", scope.product);
+                    *failed = true;
+                }
+                Err(_) => {}
             }
-            Err(error) if !failed => {
-                eprintln!("Contexture refresh will retry: {error}");
-                failed = true;
-            }
-            Err(_) => {}
         }
         tokio::select! {
             _ = tokio::time::sleep(Duration::from_secs(interval_seconds)) => {}

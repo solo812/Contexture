@@ -1,4 +1,5 @@
 mod atlas;
+mod usage;
 use std::{collections::HashMap, fs, net::SocketAddr, path::PathBuf, sync::Arc, time::Duration};
 
 use anyhow::{Context, Result, ensure};
@@ -22,6 +23,7 @@ use crate::{
 };
 
 type CatalogResponse = serde_json::Value;
+const USAGE_ROUTE: &str = "/api/v1/usage/{repo}/{worktree}/{product}";
 
 #[derive(Clone)]
 struct App {
@@ -114,6 +116,7 @@ pub async fn serve(bind: SocketAddr) -> Result<()> {
         .route(&format!("{workspace}/context/search"),get(handbook_search))
         .route(&format!("{workspace}/context/captures/{{digest}}"),get(captured_library))
         .route(&format!("{workspace}/context"), get(read_library))
+        .route(&format!("{workspace}/usage"), get(usage::list))
         .route_layer(middleware::from_fn_with_state(state.clone(), require_reader));
     let agents = Router::new()
         .route(
@@ -152,6 +155,9 @@ pub async fn serve(bind: SocketAddr) -> Result<()> {
     let router = Router::new()
         .route("/", get(portal_index))
         .route("/assets/{name}", get(portal_asset))
+        // Pages of the host application report usage here. No credential: the
+        // handler accepts only the origins in the product's inspector settings.
+        .route(USAGE_ROUTE, post(usage::receive))
         .route("/api/v1/customer/knowledge",post(customer_knowledge))
         .route("/api/v1/customer/knowledge/{key}",get(customer_record))
         .route("/api/v1/customer/knowledge/{key}/export",get(customer_export))
@@ -197,7 +203,10 @@ async fn local_response(req: Request, next: Next) -> Response {
     }
     // Direct links can originate in any application. Their subsequent API
     // requests must come from the portal itself, including on localhost.
-    if req.uri().path().starts_with("/api/") {
+    // The usage receiver checks the origin against the product's own settings.
+    if req.uri().path().starts_with("/api/") && !(req.method() == axum::http::Method::POST
+        && usage::scope_from(req.uri().path()).is_some())
+    {
         let headers = req.headers();
         let origin = format!("http://{}", headers[header::HOST].to_str().unwrap_or_default());
         if headers.get(header::ORIGIN).is_some_and(|v| v.as_bytes()!=origin.as_bytes())

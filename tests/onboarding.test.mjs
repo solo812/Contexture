@@ -92,7 +92,7 @@ function checkout(t) {
   return { root, git, cli, hook, file, write, read, serve, asOwner: { vars: { CONTEXTURE_TOKEN: owner } } };
 }
 
-test('attach previews the selected root without writes and refresh requires an explicit product in a monorepo', t => {
+test('attach previews the selected root without writes and refresh covers every product of a monorepo', t => {
   const { root, cli, read, hook, git, write } = checkout(t);
   assert.equal(hook('session-start', { CONTEXTURE_SESSION_HOOK: '1' }), '');
   const plan = cli([...attach, '--plan']);
@@ -106,7 +106,9 @@ test('attach previews the selected root without writes and refresh requires an e
   assert.equal(cli([...attach, '--plan']).writes_configuration_on_apply, false);
   cli(['apply', '--product', 'billing', '--include', 'billing']);
   assert.deepEqual(read('manifest').roots, { portal: ['api'], billing: ['billing'] });
-  cli(['refresh'], { error: /select a registered product with CONTEXTURE_PRODUCT/ });
+  // With no product named, refresh covers every registered product.
+  assert.equal(cli(['refresh', '--quiet']), undefined);
+  assert.deepEqual(read('products/billing/backend').map(f => f.path), ['billing/invoices.py']);
   cli(['status'], { vars: { CONTEXTURE_PRODUCT: 'unknown' }, error: /unknown product/ });
   const billing = read('products/billing/index');
   const portal = read('products/portal/index');

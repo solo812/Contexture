@@ -1,6 +1,6 @@
 import {accepts,fieldMatch,handbookFields,sortResults,type SearchIndex} from './search-fields';
 import {SearchControls} from './search-controls';
-import {FeatureRules, PathDirectory, RecordPath, RuleApplicability, RuleDecisions, type OpenRecord} from './handbook-paths';
+import {directoryOrders, FeatureRules, PathDirectory, RecordPath, RuleApplicability, RuleDecisions, type OpenRecord} from './handbook-paths';
 import {OperationRules} from './mapping-review';
 import {useHandbookRanking,type RankedMatch} from './handbook-search';
 import { Telemetry } from './telemetry';
@@ -16,18 +16,20 @@ import { ContextActions } from './context-actions';
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import {
   ArrowLeft, Eye, Info, Bot, Boxes, CalendarClock, ChevronRight, CircleDashed, ClipboardCopy, Compass, DraftingCompass,
-  FileText, GitFork, Lightbulb, Link2, ListTodo, Milestone, PenTool, Pencil, RefreshCw, Scale, Search, StickyNote, Tag, X,
+  FileText, GitFork, Lightbulb, Link2, ListTodo, Milestone, PenTool, Pencil, Plus, RefreshCw, Scale, Search, StickyNote, Tag, X,
 } from 'lucide-react';
-import { ApiError, errorText, formatDate, getJson, type Scope } from './api';
-import { workspaceName } from './catalog-model';
+import { ApiError, errorText, formatDate, getJson, refreshing, type Scope } from './api';
+import { productName } from './guide-model';
 import { Dialog, Empty, Failure, type Suggestion } from './components';
 import {
   applyFacets, buildIndex, canonicalText, defaultSection, facetsFor, fieldEntries, fieldRole,
   fieldValue, fieldsWithRole, groupByKind, isRule, kindName,
   searchRecords, searchSection, sectionFor, sectionOfKind, sections, statusOf,
-  taskContext, type ContextIndex, type ContextPayload, type ContextRecord, type Hit,
+  taskContext, type ContextIndex, type ContextPayload, type ContextRecord, type Hit, type Section,
 } from './context-model';
 import { clearedSelection, routeHash, type Navigate, type Route } from './routes';
+import { agentField, isDocumented, ownerText, ruleCode, type GuideStatus } from './guide-model';
+import { CoveragePage, DecisionNotices, FeatureFiles, RuleReference, traced, useGuideStatus } from './guide-views';
 import './handbook.css';
 
 const kindIcons: Record<string, typeof Compass> = {
@@ -43,6 +45,8 @@ function KindIcon({ kind, size = 18 }: {kind: string; size?: number}) {
 
 export interface ContextData {
   index?: ContextIndex;
+  /** The raw response, for the service's coverage and drift when it sends them with the records. */
+  payload?: ContextPayload;
   error: string;
   loading: boolean;
   reload: () => void;
@@ -73,7 +77,7 @@ export function useContextData(path: string | undefined, capture?:string): Conte
   }, [path, attempt]);
   const payload = loaded && loaded.path === path ? loaded.payload : undefined;
   const index = useMemo(() => payload && buildIndex(payload), [payload]);
-  return { index, error: path ? error : '', loading, reload: () => setAttempt(value => value + 1) };
+  return { index, payload, error: path ? error : '', loading, reload: () => setAttempt(value => value + 1) };
 }
 
 interface Location {
@@ -107,7 +111,24 @@ export function HandbookNav({ data, route, navigate, afterNavigate, authenticate
     navigate({ ...clearedSelection, view: 'guide', section });
     afterNavigate();
   };
-  const groups = [...new Set(sections.map(section => section.group))];
+  const index = data.index;
+  const countOf = (section: Section) => !index ? undefined : section.id === 'work'
+    ? ['todo','work','idea'].reduce((n,k)=>n+(index.byKind.get(k)?.length ?? 0),0)
+    : section.id === 'coverage' ? undefined : index.byKind.get(section.kind)?.length ?? 0;
+  // Sections this product has no records for wait behind one "Add more" entry, where an owner can still start them.
+  const empty = (section: Section) => Boolean(index) && (section.id === 'coverage'
+    ? !['feature','business-rule','screen'].some(kind => index!.byKind.has(kind)) : countOf(section) === 0);
+  const listedSections = sections.filter(section => !['in-flight','ideas'].includes(section.id));
+  const more = listedSections.filter(empty);
+  const groups = [...new Set(listedSections.filter(section => !empty(section)).map(section => section.group))];
+  const isCurrent = (section: Section) => current === section.id || section.id==='work' && ['in-flight','ideas'].includes(current);
+  const entry = (section: Section) => {
+    const count = countOf(section);
+    return <button type="button" key={section.id} aria-current={isCurrent(section) ? 'page' : undefined} onClick={() => go(section.id)}>
+      <KindIcon kind={section.kind} /><span>{section.label}</span>
+      {!!count && <span className="nav-count" aria-label={count + (count === 1 ? ' record' : ' records')}>{count}</span>}
+    </button>;
+  };
   return (
     <nav className="navigation hb-nav" aria-label="Product guide sections">
       <button type="button" aria-current={current === searchSection ? 'page' : undefined} onClick={() => go(searchSection)}>
@@ -119,15 +140,14 @@ export function HandbookNav({ data, route, navigate, afterNavigate, authenticate
       {groups.map(group => (
         <div key={group} role="group" aria-label={group} className="hb-nav-group">
           <span className="nav-group" aria-hidden="true">{group}</span>
-          {sections.filter(section => section.group === group && !['in-flight','ideas'].includes(section.id)).map(section => {
-            const count = section.id==='work' && data.index ? ['todo','work','idea'].reduce((n,k)=>n+(data.index!.byKind.get(k)?.length ?? 0),0) : data.index?.byKind.get(section.kind)?.length;
-            return <button type="button" key={section.id} aria-current={(current === section.id || section.id==='work' && ['in-flight','ideas'].includes(current)) ? 'page' : undefined} onClick={() => go(section.id)}>
-              <KindIcon kind={section.kind} /><span>{section.label}</span>
-              {count !== undefined && <span className="nav-count" aria-label={count + (count === 1 ? ' record' : ' records')}>{count}</span>}
-            </button>;
-          })}
+          {listedSections.filter(section => section.group === group && !empty(section)).map(entry)}
         </div>
       ))}
+      {authenticated && more.length > 0 && <details className="nav-more" open={more.some(isCurrent) || undefined}>
+        <summary><Plus size={18} aria-hidden="true" /><span>Add more</span></summary>
+        <p>Nothing recorded yet. Open one to add the first record.</p>
+        {more.map(entry)}
+      </details>}
     </nav>
   );
 }
@@ -218,7 +238,7 @@ function EditField({ initial, propose, record, field, path, close, saved, reload
       });
       saved(field);
     } catch (error) {
-      setFailure({ message: errorText(error), conflict: error instanceof ApiError && error.status === 409 });
+      setFailure({ message: errorText(error), conflict: error instanceof ApiError && error.status === 409 && !refreshing(error) });
       setBusy(false);
     }
   }
@@ -361,8 +381,9 @@ function priorityFields(record:ContextRecord){
   return (priorityOrder[record.kind] || []).filter(k=>record.fields[k]?.trim() && record.fields[k]!==record.summary);
 }
 function RecordPriority({record}:{record:ContextRecord}){
-  const fields=priorityFields(record);
-  return fields.length ? <dl className="hb-fields">{fields.map(k=><div key={k}><dt>{k}</dt><dd>{record.fields[k]}</dd></div>)}</dl> : null;
+  // A bare record ID, such as a rule's Scope, is shown as a link elsewhere on the page.
+  const fields=priorityFields(record).map(k=>[k,ownerText(record.fields[k])] as const).filter(([,value])=>value && !/^[a-z-]+:[a-z0-9-]+$/.test(value));
+  return fields.length ? <dl className="hb-fields">{fields.map(([k,value])=><div key={k}><dt>{k}</dt><dd>{value}</dd></div>)}</dl> : null;
 }
 function WorkbookEvidence({record}:{record:ContextRecord}) {
   const workbook=record.fields['Workbook source'];
@@ -377,7 +398,8 @@ function WorkbookEvidence({record}:{record:ContextRecord}) {
     {record.fields['Checkout rule wording'] && <details><summary>Compare checkout wording</summary><p>{record.fields['Checkout rule wording']}</p></details>}</section>;
 }
 
-function Dossier({ route, record, index, scope, navigate, back, backLabel, edit }: {
+function Dossier({ route, record, index, scope, navigate, back, backLabel, edit, guide }: {
+  guide: GuideStatus;
   record: ContextRecord;
   index: ContextIndex;
   scope: Scope;
@@ -425,7 +447,10 @@ function Dossier({ route, record, index, scope, navigate, back, backLabel, edit 
   const businessRule = record.kind === 'business-rule';
   const detailed = operation || feature;
   const Heading = (operation || feature || businessRule) && route.section!==searchSection ? 'h1' : 'h2';
-  const decision = businessRule ? record.fields.Requirement?.trim() || record.summary : '';
+  const flat = (text: string) => text.replace(/\s+/g, ' ').replace(/…$/, '').trim();
+  // A summary cut from the rule wording would repeat the wording shown in full below.
+  const decision = businessRule ? record.fields.Requirement?.trim() || (flat(canonicalText(record)).startsWith(flat(record.summary)) ? '' : record.summary) : '';
+  const isTraced = traced(index, record);
   const gaps = near.filter(item => item.kind === 'gap').sort((a,b)=>{
     const position=(id:string)=>record.links.indexOf(id)<0?Number.MAX_SAFE_INTEGER:record.links.indexOf(id);
     return position(a.id)-position(b.id);
@@ -455,11 +480,13 @@ function Dossier({ route, record, index, scope, navigate, back, backLabel, edit 
         <div className="hb-meta">
           <span className="hb-kind"><KindIcon kind={record.kind} size={15} />{operation ? record.fields['Business area'] || kindName(record.kind) : kindName(record.kind)}</span>
           {record.key && !(operation || feature || businessRule) && <code>{record.key}</code>}
+          {businessRule && ruleCode(record) && <small className="hb-rule-id" title="Rule ID">{ruleCode(record)}</small>}
+          {feature && !isDocumented(record) && <span className="hb-tag">Not documented yet</span>}
           {status && <span className="hb-tag">Recorded status: {status}</span>}
         </div>
         <Heading id="hb-record-title" ref={heading} tabIndex={-1}>{record.title || record.key}</Heading>
         {businessRule && decision && decision !== record.title && <p className="hb-rule-decision">{decision} {editButton('Requirement')}</p>}
-        {!operation && !businessRule && record.summary && record.summary !== record.title && record.summary !== wording && <p className="hb-summary">{record.summary}</p>}
+        {!operation && !businessRule && ownerText(record.summary) && record.summary !== record.title && record.summary !== wording && <p className="hb-summary">{ownerText(record.summary)}</p>}
         <div className="hb-lead-actions">{operation && <button className="text-button hb-brief" onClick={()=>void copy('Agent brief',taskContext(index,record,scope,link),'Agent brief copied.')}>Copy agent brief</button>}
         <details className="hb-record-actions"><summary>Share and manage</summary><div className="hb-actions">
           {edit && !edit.propose && ['operation','feature','business-rule'].includes(record.kind) && <Publication record={record} path={edit.path}/>}
@@ -480,16 +507,16 @@ function Dossier({ route, record, index, scope, navigate, back, backLabel, edit 
         <button aria-pressed={technical} onClick={()=>setTechnical(true)}>AI &amp; source data</button>
       </div>
       {!technical && <>
+      <DecisionNotices record={record} index={index} status={guide} open={open}/>
       {!detailed && !businessRule && <DocumentReader record={record} index={index} open={open}/>}
       {record.kind==='coverage' && <CaptureCoverage record={record} index={index} open={open}/>}
       {operation && <>
-        <section className="hb-block operation-outcome"><h3>Outcome</h3><p>{record.summary}</p>
-        {gaps.length>0 && <aside><h3>Known exceptions</h3><p>{record.fields.Consequence || ''} <button className="text-button" onClick={()=>open(gaps[0])}>{gaps[0].title}</button></p></aside>}
-        <small>{record.fields['Verification status'] || 'Runtime verification unknown'}</small></section>
+        <section className="hb-block operation-outcome"><h3>Outcome</h3><p>{ownerText(record.summary) || record.summary}</p>
+        {gaps.length>0 && <aside><h3>Known exceptions</h3><p>{ownerText(record.fields.Consequence || '')} <button className="text-button" onClick={()=>open(gaps[0])}>{gaps[0].title}</button></p></aside>}</section>
         <OperationRules record={record} index={index} open={openScoped} access={edit && !edit.propose ? edit : undefined}/>
-        <nav className="hb-actions" aria-label="Operation detail sections">{[['operation-steps','Steps'],['operation-flow','Flow'],['operation-code','Code evidence'],['operation-tests','Tests and gaps']].filter(([id])=>id!=='operation-steps' || record.fields['Business steps']).map(([id,label])=><button className="text-button" key={id} onClick={()=>{const target=document.getElementById(id);if(target instanceof HTMLDetailsElement)target.open=true;target?.scrollIntoView({block:'start'});target?.focus({preventScroll:true});}}>{label}</button>)}</nav>
+        <nav className="hb-actions" aria-label="Operation detail sections">{[['operation-steps','Steps'],['operation-flow','Flow'],['operation-code','Code evidence'],['operation-tests','Tests and gaps']].filter(([id])=>(id!=='operation-steps' || record.fields['Business steps']) && (id!=='operation-flow' || record.fields['Process flow']) && (!['operation-code','operation-tests'].includes(id) || isTraced)).map(([id,label])=><button className="text-button" key={id} onClick={()=>{const target=document.getElementById(id);if(target instanceof HTMLDetailsElement)target.open=true;target?.scrollIntoView({block:'start'});target?.focus({preventScroll:true});}}>{label}</button>)}</nav>
         {record.fields['Business steps'] && <section className="hb-block" id="operation-steps" tabIndex={-1}><h3>How it works</h3><ol>{record.fields['Business steps'].split('\n').map((step,i)=><li key={i}>{step}</li>)}</ol></section>}
-        {gaps.length>0 && <details className="hb-block"><summary>Exceptions and verification ({gaps.length})</summary><RecordLinks records={gaps} open={open} caption={g=>g.summary}/><p>{record.fields['Next verification']}</p></details>}
+        {gaps.length>0 && <details className="hb-block"><summary>Exceptions ({gaps.length})</summary><RecordLinks records={gaps} open={open} caption={g=>ownerText(g.summary)}/></details>}
       </>}
       {!operation && <RecordPriority record={record}/>}
       {todos.length > 0 && <section className="hb-block">
@@ -497,16 +524,18 @@ function Dossier({ route, record, index, scope, navigate, back, backLabel, edit 
         <RecordLinks records={todos} open={open} caption={item => item.fields.Status || item.summary}/>
       </section>}
       {feature && <FeatureRules record={record} index={index} route={route} open={openScoped}/>}
+      {businessRule && <RuleReference record={record} index={index} open={open}/>}
       {businessRule && <RuleDecisions record={record}/>}
       {businessRule && <RuleApplicability record={record} index={index} open={openScoped}/>}
-      {businessRule && <ReaderEvidence record={record} canonical={wording !== decision ? wording : undefined} editCanonical={canonicalField && editButton(canonicalField)}/>}
-      <WorkbookEvidence record={record}/>
+      {businessRule && isTraced && <ReaderEvidence record={record} notes={false}/>}
       {(detailed || businessRule) && <DocumentReader record={record} index={index} open={open}/>}
       {record.kind==='screen' && near.some(r=>r.kind==='operation' || r.kind==='business-rule') && <section className="hb-block"><h3>Applicable operations and rules</h3><RecordLinks records={near.filter(r=>r.kind==='operation' || r.kind==='business-rule')} open={open}/></section>}
       {['Process flow','Request and response'].map(name=>record.fields[name] && <details key={name} id={name==='Process flow'?'operation-flow':undefined} tabIndex={-1} className="hb-block"><summary>{diagramTitle(record,name)}</summary>{editButton(name)}<Diagram source={record.fields[name]} title={diagramTitle(record,name)+' · '+record.title} revision={index.capture || index.revision} links={diagramLinks(record,name,index,open)} /></details>)}
-      {operation && <section id="operation-code" tabIndex={-1} className="hb-block"><h3>Code evidence</h3><OperationEvidence record={record} gaps={gaps} capture={index.capture} worktree={scope.worktree}/></section>}
+      {operation && isTraced && <section id="operation-code" tabIndex={-1} className="hb-block"><h3>Code evidence</h3><OperationEvidence record={record} gaps={gaps} capture={index.capture} worktree={scope.worktree}/></section>}
       {['Requirement','Instruction','Decision'].filter(name=>record.fields[name] && record.fields[name]!==record.summary && !(businessRule && name==='Requirement')).map(name=><section className="hb-block" key={name}><h3>{name} {editButton(name)}</h3><p>{record.fields[name]}</p></section>)}
-      {(record.fields['Behavior scenarios'] || ['operation','feature','business-rule','architecture-rule','screen'].includes(record.kind)) && <div id="operation-tests" tabIndex={-1}><BehaviorInspector record={record} index={index} route={route} navigate={navigate}/></div>}
+      {isTraced && ['operation','feature','business-rule','architecture-rule','screen'].includes(record.kind) && <div id="operation-tests" tabIndex={-1}><BehaviorInspector record={record} index={index} route={route} navigate={navigate}/></div>}
+      {!isTraced && ['operation','feature','screen'].includes(record.kind) && <p className="hb-note hb-untraced">No code path has been traced for this {kindName(record.kind).toLowerCase()} yet.</p>}
+      {feature && <FeatureFiles record={record}/>}
       {record.kind==='architecture-rule' && !record.fields.Decision && <section className="hb-block"><h3>Decision</h3><p>{record.summary}</p><h3>Applies to</h3><p>{record.fields.Scope || record.fields['Canonical source'] || record.source}</p><h3>Consequence</h3><p>{record.fields.Consequence || record.fields['Why it matters'] || 'Consequence awaiting review'}</p></section>}
       {record.kind==='agent-rule' && <section className="hb-block"><h3>Instruction authority</h3><p>{record.fields.Authority || 'Authority awaiting review'}</p><p>{record.fields['Applies when'] || record.fields['Load timing'] || 'Trigger awaiting review'}</p></section>}
 
@@ -522,25 +551,27 @@ function Dossier({ route, record, index, scope, navigate, back, backLabel, edit 
         {rationale.map(([name, value]) => <div key={name} className="hb-rationale"><span>{name}</span><p><RichValue value={value} index={index} self={record} open={open} /></p></div>)}
       </section>}
 
-      {related.filter(g=>!( ['feature','screen','business-rule'].includes(record.kind) && ['operation','business-rule'].includes(g.kind))).map(group => (
+      {related.filter(g=>!( ['feature','screen','business-rule'].includes(record.kind) && ['operation','business-rule'].includes(g.kind)) && !(businessRule && g.kind==='screen')).map(group => (
         <section className="hb-block" key={group.kind} aria-label={group.label}>
           <h3>{group.label} <span className="hb-count">{group.records.length}</span></h3>
           {detailed && isRule(group.records[0]) ? <RuleEntries rules={group.records} open={open} /> : <RecordLinks records={group.records} open={open} />}
         </section>
       ))}
 
-      {!operation && gaps.length>0 && <section className="hb-block"><h3>Known gaps</h3><RecordLinks records={gaps} open={open} caption={gap=>gap.summary}/></section>}
+      {!operation && gaps.length>0 && <section className="hb-block"><h3>Known gaps</h3><RecordLinks records={gaps} open={open} caption={gap=>ownerText(gap.summary)}/></section>}
       {Object.entries(readerGroups).map(([heading,names])=>{
-        const fields=names.filter(k=>!priorityFields(record).includes(k) && record.fields[k]?.trim() && record.fields[k]!==record.summary && !(operation && ['Verification status','Observed behavior','Discrepancy'].includes(k)));
+        // Notes between documentation agents stay in the AI and source view.
+        const fields=names.map(k=>[k,ownerText(record.fields[k] ?? '')] as const).filter(([k,value])=>!agentField(k) && !guide.agentFields.includes(k) && !priorityFields(record).includes(k) && value && record.fields[k]!==record.summary && !(operation && ['Observed behavior','Discrepancy'].includes(k)));
         return fields.length>0 && <section key={heading} className="hb-block"><h3>{heading}</h3><dl className="hb-fields">
-          {fields.map(k=><div key={k}><dt>{k}{editButton(k)}</dt><dd><RichValue value={record.fields[k]} index={index} self={record} open={open}/></dd></div>)}</dl></section>;
+          {fields.map(([k,value])=><div key={k}><dt>{k}{editButton(k)}</dt><dd><RichValue value={value} index={index} self={record} open={open}/></dd></div>)}</dl></section>;
       })}
       {(record.kind==='screen' || operation) && <Telemetry id={record.id} path={edit?.path}/>}
       {editable.includes('Detail document') && <button className="button" onClick={()=>setEditing('Detail document')}>Edit or attach detail document</button>}
-      {!operation && !businessRule && <ReaderEvidence record={record}/>}
+      {!operation && !businessRule && isTraced && <ReaderEvidence record={record} notes={false}/>}
       </>}
       {technical && <>
       {edit && supportsMemory(record) && <button className="button" onClick={()=>navigate({...clearedSelection,view:'guide',section:'memory',id:record.id})}>Manage agent memory</button>}
+      <WorkbookEvidence record={record}/>
       <ReaderEvidence record={record} canonical={businessRule ? wording : undefined} editCanonical={businessRule && canonicalField && editButton(canonicalField)}/>
       <button className="button" onClick={()=>void copy('Record JSON',JSON.stringify(record,null,2),'Record JSON copied.')}>Copy full record JSON</button>
       <section className="hb-block" aria-labelledby="hb-fields">
@@ -638,8 +669,7 @@ function ResultList({ hits, selected, searching, showKind, pick }: {
               {showKind && <span className="type-icon hb-type"><KindIcon kind={record.kind} size={16} /></span>}
               <span className="hb-row-text">
                 <strong>{record.title || record.key}</strong>
-                {showKind && searching && <small>{record.summary}</small>}
-                {showKind && searching && (record.fields['Verification status'] || record.fields.Confidence) && <small>{record.fields['Verification status'] || record.fields.Confidence}</small>}
+                {showKind && searching && ownerText(record.summary) && <small>{ownerText(record.summary)}</small>}
                 <small>{[showKind ? kindName(record.kind) : '', record.kind==='operation' ? record.fields['Business area'] : '', searching && reason ? reason : statusOf(record)].filter(Boolean).join(' · ')}</small>
               </span>
               <ChevronRight size={15} aria-hidden="true" />
@@ -734,7 +764,7 @@ function AgentMemory({index,route,navigate,scope,path,owner,reload,loading,error
   }
   return <div className="content hb">
     <header className="page-heading catalog-heading">
-      <div><p className="catalog-crumb">{workspaceName(scope.product)} / Private product guide</p>
+      <div><p className="catalog-crumb">{productName(scope.product)} / Private product guide</p>
         <h1>Agent memory</h1>
         <p>Inspect the context agents receive with each record. Changes are saved in the product guide in Git. Keep credentials and personal data out.</p>
       </div>
@@ -804,6 +834,7 @@ export function Handbook({ data, route, navigate, scope, path, owner, scoped }: 
   scoped: boolean;
 }) {
   const { index, error, loading, reload } = data;
+  const guide = useGuideStatus(path, data.payload, route.capture);
   const where = locate(route, index);
   const section = sectionFor(where.section);
   const searching = where.section === searchSection;
@@ -849,9 +880,10 @@ export function Handbook({ data, route, navigate, scope, path, owner, scoped }: 
   const hits = searching && route.only ? matches.filter(hit => hit.record.kind === route.only) : matches;
   const title = searching ? 'Search' : section!.label;
   const groupAreas = section?.kind==='operation' && (route.sort==='area' || (!query && (!route.sort || route.sort==='rank')));
-  const product = workspaceName(scope.product);
+  const product = productName(scope.product);
   const asDocument = section?.id === 'start' && !where.record && !where.unknown;
-  const selected = where.record ?? (where.unknown || asDocument || searching || directoryKind || section?.kind==='operation' ? undefined : hits[0]?.record);
+  const coveragePage = section?.id === 'coverage' && !where.record && !where.unknown;
+  const selected = where.record ?? (where.unknown || asDocument || coveragePage || searching || directoryKind || section?.kind==='operation' ? undefined : hits[0]?.record);
   const taskDetail = where.record && ['operation','feature','business-rule'].includes(where.record.kind) && !searching;
   const areas = [...new Set((index.byKind.get('operation') ?? []).map(record => record.fields['Business area']).filter(Boolean))].sort();
   const directoryArea = route.facets?.['Business area'];
@@ -904,8 +936,9 @@ export function Handbook({ data, route, navigate, scope, path, owner, scoped }: 
           <option value="">All business areas</option>{areas.map(area=><option key={area}>{area}</option>)}
         </select></label>
         <div className="hb-directory-order" role="group" aria-label="Directory order">
-          <button className="button small" aria-pressed={!route.handbookOrder} onClick={()=>navigate({handbookOrder:undefined})}>By operation</button>
-          <button className="button small" aria-pressed={route.handbookOrder==='az'} onClick={()=>navigate({handbookOrder:'az'})}>A–Z</button>
+          {directoryOrders[directoryKind].map(([order,label],i)=><button key={order} className="button small"
+            aria-pressed={(route.handbookOrder ?? directoryOrders[directoryKind][0][0])===order}
+            onClick={()=>navigate({handbookOrder:i ? order : undefined})}>{label}</button>)}
         </div>
       </div>}
       {facets.length > 0 && <div className="hb-facets">
@@ -927,7 +960,7 @@ export function Handbook({ data, route, navigate, scope, path, owner, scoped }: 
   );
 
   const nothing = pool.length === 0
-    ? <Empty title={section?.id==='in-flight' ? 'No active plans for this worktree' : section ? 'No ' + title.toLowerCase() + ' in this context' : 'No records in this context'}><p>The context source holds no {section ? section.singular.toLowerCase() + ' ' : ''}records in this checkout. </p><p>{section?.about} {owner ? 'Use New record to add an entry.' : 'Scope: '+product+' · '+scope.worktree}</p></Empty>
+    ? <Empty title={section?.id==='in-flight' ? 'No active plans for this worktree' : section ? 'No ' + title.toLowerCase() + ' in this context' : 'No records in this context'}><p>The context source holds no {section ? section.singular.toLowerCase() + ' ' : ''}records in this checkout. </p><p>{section?.about} {owner ? 'Use New record to add an entry.' : 'Scope: '+product}</p></Empty>
     : <Empty title="No matching records"><p>This workspace has no recorded match for the current query and filters.</p>
       {query.trim().split(/\s+/).length>2 && <button type="button" className="button small" onClick={()=>navigate({query:query.trim().split(/\s+/).filter(word=>!['why','my','is','the','who','can','i','see','are','what','does'].includes(word.toLowerCase())).slice(0,2).join(' ') || undefined})}>Try a shorter query</button>}<button type="button" className="button small" onClick={clear}>Clear filters</button></Empty>;
 
@@ -949,7 +982,8 @@ export function Handbook({ data, route, navigate, scope, path, owner, scoped }: 
       {route.capture && <p className="feedback">Captured baseline · {index.revision} <button className="text-button" onClick={()=>navigate({capture:undefined})}>Open current version</button></p>}
       {where.unknown && <p className="feedback warning" role="status">The linked record is not in this context in this checkout. It may have been renamed or removed.</p>}
       {['work','in-flight','ideas'].includes(where.section) && <nav className="hb-reader-switch" aria-label="Work collections">{['work','in-flight','ideas'].map(id=>{const tab=sectionFor(id)!;return <button key={id} aria-pressed={id===where.section} onClick={()=>navigate({...clearedSelection,view:'guide',section:id})}>{tab.label} ({index.byKind.get(tab.kind)?.length || 0})</button>;})}</nav>}
-      {route.tab==='relationships' && selected ? <NeighborhoodPage record={selected} index={index} route={route} navigate={navigate}/> : asDocument ? <>
+      {route.tab==='relationships' && selected ? <NeighborhoodPage record={selected} index={index} route={route} navigate={navigate}/>
+        : coveragePage ? <CoveragePage index={index} status={guide} ledgers={pool} path={path} open={record=>navigate(openTarget(record))}/> : asDocument ? <>
         {(pool.length>1 || filtered) && toolbar}
         {hits.length ? <StartHere records={hits.map(hit => hit.record)} index={index} navigate={navigate} /> : nothing}
       </> : (
@@ -961,10 +995,10 @@ export function Handbook({ data, route, navigate, scope, path, owner, scoped }: 
               {section?.kind === 'todo' && hits.length ?
                 <TodoGroups index={index} hits={hits} selected={selected} searching={Boolean(query)} pick={pick}/> :
               directoryKind && !selected && pool.length ? <PathDirectory index={index} kind={directoryKind} records={directoryRecords}
-                area={directoryArea} order={route.handbookOrder} open={pick}/> : groupAreas && hits.length ? [...new Set(hits.map(h=>h.record.fields['Business area'] || 'Area awaiting review'))].sort().map(area=><section key={area} className="hb-area"><h2>{area}</h2><ResultList hits={hits.filter(h=>(h.record.fields['Business area'] || 'Area awaiting review')===area)} selected={selected} searching={Boolean(query)} showKind={false} pick={pick}/></section>) : hits.length ? <ResultList key={where.section} hits={hits} selected={selected} searching={Boolean(query)} showKind={searching} pick={pick} /> : nothing}
+                area={directoryArea} order={route.handbookOrder} filtered={filtered} open={pick}/> : groupAreas && hits.length ? [...new Set(hits.map(h=>h.record.fields['Business area'] || 'Area awaiting review'))].sort().map(area=><section key={area} className="hb-area"><h2>{area}</h2><ResultList hits={hits.filter(h=>(h.record.fields['Business area'] || 'Area awaiting review')===area)} selected={selected} searching={Boolean(query)} showKind={false} pick={pick}/></section>) : hits.length ? <ResultList key={where.section} hits={hits} selected={selected} searching={Boolean(query)} showKind={searching} pick={pick} /> : nothing}
             </section>
           </div>}
-          {selected && <Dossier route={route} key={selected.id} record={selected} index={index} scope={scope} navigate={navigate} back={back}
+          {selected && <Dossier guide={guide} route={route} key={selected.id} record={selected} index={index} scope={scope} navigate={navigate} back={back}
             backLabel={searching ? 'Search results' : 'All ' + title.toLowerCase()}
             edit={!scoped && !route.capture ? {path,reload,propose:!owner} : undefined} />}
         </div>

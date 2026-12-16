@@ -152,3 +152,5 @@
   .ax-impact b {font-size:11px}
   .ax-comparison span {min-width:0;flex-wrap:wrap}
 }
+.ax-undocumented {margin-top:16px}
+.ax-undocumented>summary {cursor:pointer;font-weight:600;color:var(--ink-2)}

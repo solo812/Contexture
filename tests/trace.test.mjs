@@ -171,10 +171,12 @@ test('no-argument documentation resolves the host, previews all products and res
   const [first,second]=start.products;
   assert.equal(first.work.traced,1);
   assert.equal(first.work.active,1);
-  assert.equal(first.next[0].id,'backend:fulfillment');
+  // Undocumented features and pages come first, then untraced work.
+  assert.match(first.next[0].id,/^(feature|screen):/);
+  assert.equal(first.next.find(n=>/^backend:/.test(n.id)).id,'backend:fulfillment');
   assert.deepEqual(first.leads.find(p=>p.path==='AGENTS.md').hints,['spreadsheet','wiki']);
-  assert.equal(second.next[0].id,'backend:people');
-  assert.equal(second.next[0].state,'review');
+  assert.equal(second.next.find(n=>/^backend:/.test(n.id)).id,'backend:people');
+  assert.equal(second.next.find(n=>/^backend:/.test(n.id)).state,'review');
   assert.deepEqual(second.next,preview.products[1].next);
   assert.deepEqual(run('show',{id:'backend:billing'}).task.claim,active);
   assert(documentFrom(root).products.every(p=>p.changed===0));
@@ -346,7 +348,7 @@ test('a staged inspector page tracks its own evidence without reading unstaged e
   git('add','contexture');
   assert(check(root).stale.some(e=>e.path===map&&e.route==='/pay'));
   return import('../plugins/contexture/skills/contexture-maintain/scripts/directory.mjs').then(({directory})=>{
-    const index=directory(root,{roots:{portal:['app']}},'portal');
+    const index=directory(root,{roots:{portal:['app']}},'portal',false,{evidence:true});
     screen.review.digest=index.items.find(item=>item.id==='screen:pay').review.fingerprint;
     write(map,JSON.stringify({routes:{'/pay':[screen]}}));
     git('add',map);

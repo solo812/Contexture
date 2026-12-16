@@ -3,7 +3,8 @@ import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {copyFileSync,existsSync,mkdirSync,mkdtempSync,readFileSync,realpathSync,rmSync,symlinkSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
-import {join,resolve} from 'node:path';
+import {createServer} from 'node:http';
+import {dirname,join,resolve} from 'node:path';
 import {pluginInfo,refreshInspector,stagePackage,validateHost,verifyMarketplaces} from '../tools/rebuild.mjs';
 
 const guide='contexture-developer-guide.md';
@@ -48,31 +49,28 @@ test('rejects a nested target, tracked runtime or redirected handbook',t=>{
   assert.throws(()=>validateHost(root),/No applied/);
 });
 
-test('a same-release inspector upgrade requires the exact reviewed host script and preserves the map',t=>{
+test('--inspector-only upgrades released host copies, keeps the map and stops at a host edit',t=>{
   const {root}=fixture(t),host=validateHost(root);
-  const dir=join(root,'contexture/inspector/portal');
+  const dir=join(root,'contexture/inspector/portal'),asset=name=>read('plugins/contexture/skills/setup/inspector/'+name);
   mkdirSync(dir,{recursive:true});
-  const script=join(dir,'contexture-blade.js'),map=join(dir,'inspector.json');
-  const config=JSON.stringify({repo:'demo',product:'portal',enabled:true,routes:{'/':[]}});
+  const script=join(dir,'contexture-blade.js'),map=join(dir,'inspector.json'),adapter=join(dir,'build.mjs');
+  const config=JSON.stringify({repo:'demo',product:'portal',enabled:true,routes:{}});
   writeFileSync(map,config);
-  writeFileSync(script,'customized');
-  writeFileSync(join(dir,'package.json'),read('plugins/contexture/.codex-plugin/plugin.json'));
-  const preview=refreshInspector(host,'portal',null,true);
-  assert.equal(read(script),'customized');
-  assert.throws(()=>refreshInspector(host,'portal','wrong',false),/digest/);
-  const adapter=join(dir,'build.mjs');
+  writeFileSync(join(dir,'package.json'),JSON.stringify({name:'contexture-inspector-portal',private:true,version:'0.14.1',type:'commonjs'}));
+  // The first commit holds the assets as released in 0.14.1.
+  const first=execFileSync('git',['rev-list','--max-parents=0','HEAD'],{encoding:'utf8'}).split('\n')[0];
+  writeFileSync(script,execFileSync('git',['show',first+':plugins/contexture/skills/setup/inspector/contexture-blade.js']));
   writeFileSync(adapter,'host adapter');
-  const both=refreshInspector(host,'portal',null,true,'preview');
-  assert.throws(()=>refreshInspector(host,'portal',preview.before,false,'wrong'),/BUILD_BASE/);
-  assert.equal(read(script),'customized');
-  refreshInspector(host,'portal',preview.before,false);
+  assert.throws(()=>refreshInspector(host,'portal',false),/build\.mjs was edited here[\s\S]*host adapter/);
+  const preview=refreshInspector(host,'portal',true,['build.mjs']);
+  assert.deepEqual([preview.dry,preview.replaced,preview.added],[true,['contexture-blade.js','build.mjs'],['contexture.css','contexture-inspect.svg']]);
   assert.equal(read(adapter),'host adapter');
-  refreshInspector(host,'portal',preview.after,false,both.build.before);
-  assert.equal(read(adapter),read('plugins/contexture/skills/setup/inspector/build.mjs'));
-  assert.equal(read(script),read('plugins/contexture/skills/setup/inspector/contexture-blade.js'));
+  refreshInspector(host,'portal',false,['build.mjs']);
+  for(const name of ['contexture-blade.js','build.mjs','contexture.css'])assert.equal(read(join(dir,name)),asset(name));
   assert.equal(read(map),config);
+  assert.equal(JSON.parse(read(join(dir,'package.json'))).version,JSON.parse(read('plugins/contexture/.codex-plugin/plugin.json')).version);
   writeFileSync(map,config.replace('true','false'));
-  assert.throws(()=>refreshInspector(host,'portal',preview.after,false),/enabled/);
+  assert.throws(()=>refreshInspector(host,'portal',false),/enabled/);
 });
 
 test('shipped skills need descriptions, examples and matching manifest versions',t=>{
@@ -124,6 +122,12 @@ test('shipped skills need descriptions, examples and matching manifest versions'
   rmSync(css);
   assert.throws(()=>pluginInfo(root,manual),/Incomplete plugin/);
   writeFileSync(css,read('tools/contexture.css'));
+  // Every shipped inspector asset is listed in releases.json for this version.
+  const blade=join(root,'skills/setup/inspector/contexture-blade.js');
+  const shipped=read(blade);
+  writeFileSync(blade,shipped+'\n// changed');
+  assert.throws(()=>pluginInfo(root,manual),/Add to skills\/setup\/inspector\/releases\.json under "assets": contexture-blade\.js → "[0-9a-f]{64}": \["\d+\.\d+\.\d+"\]/);
+  writeFileSync(blade,shipped);
   const runner=join(root,'skills/document-product/scripts/document-product.mjs');
   rmSync(runner);
   assert.throws(()=>pluginInfo(root,manual),/Incomplete plugin/);
@@ -356,4 +360,42 @@ test('setup inspects Docker without starting it and recommends an accessible por
   assert.equal(offline.docker.available,false);
   assert.equal(existsSync(plan.file),false);
   assert.equal(existsSync(join(root,'.contexture-runtime')),false);
+});
+
+test('setup finds the host Compose files and Docker scripts that could start Contexture',async t=>{
+  const {hostStartup,inspectHosting,placement}=await import('../tools/hosting.mjs');
+  const {root}=fixture(t);
+  for(const file of ['hosting/compose.yaml','docker-compose.dev.yml','ops/rebuild-docker.sh','ops/pruneDocker.sh',
+    'ops/contexture-docker.sh','contexture/inspector/compose.yaml','composer.json']){
+    mkdirSync(dirname(join(root,file)),{recursive:true});
+    writeFileSync(join(root,file),'fixture');
+  }
+  execFileSync('git',['add','-A'],{cwd:root});
+  writeFileSync(join(root,'compose.yaml'),'untracked');
+  const expected={compose:['docker-compose.dev.yml','hosting/compose.yaml'],scripts:['ops/rebuild-docker.sh']};
+  assert.deepEqual(hostStartup(root),expected);
+  const plan=placement(root,{XDG_CONFIG_HOME:join(root,'..','config-'+root.split('/').pop())});
+  const result=await inspectHosting(root,plan,()=>{throw Error('offline')},async()=>true);
+  assert.deepEqual(result.startup,expected);
+});
+
+test('Docker takes over the port of the native service it replaces',async t=>{
+  const {inspectHosting,placement,remember}=await import('../tools/hosting.mjs');
+  const {root}=fixture(t);
+  const server=createServer((_,response)=>response.writeHead(204).end());
+  await new Promise(done=>server.listen(0,'127.0.0.1',done));
+  t.after(()=>server.close());
+  const config=realpathSync(mkdtempSync(join(tmpdir(),'contexture-settings-')));
+  t.after(()=>rmSync(config,{force:true,recursive:true}));
+  const env={XDG_CONFIG_HOME:config,CONTEXTURE_PORT:String(server.address().port)};
+  remember(placement(root,env),'native');
+  const docker=([cmd])=>({context:'unix:///test.sock',ps:'',compose:'2.38',version:'28.1'}[cmd]);
+  const result=await inspectHosting(root,placement(root,env),docker,async port=>port!==server.address().port);
+  assert.equal(result.existing.mode,'native');
+  assert.equal(result.suggested.mode,'docker');
+  assert.equal(result.suggested.port,server.address().port);
+});
+
+test('Docker brings the portal back after a crash or restart',()=>{
+  assert.match(read('docker/compose.yaml'),/^    restart: unless-stopped$/m);
 });

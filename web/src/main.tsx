@@ -10,7 +10,8 @@ import {
   type Role, type Scope,
 } from './api';
 import { CatalogView, catalogView } from './catalog';
-import { recordId, singularKind, workspaceName } from './catalog-model';
+import { recordId, singularKind } from './catalog-model';
+import { checkoutShown, productName } from './guide-model';
 import { Brand, Empty, Failure, QuickSearch, TypeIcon } from './components';
 import { NewDraft, ReviewDraft, type DraftSeed } from './forms';
 import { Handbook, HandbookNav, handbookRecord, handbookSearch, handbookSuggestions, useContextData } from './handbook';
@@ -146,7 +147,9 @@ function Portal({ session }: { session: WorkspaceIndex }) {
   const [notice, setNotice] = useState('');
   const main = useRef<HTMLElement>(null);
   const scoped = session.role === 'reader' || session.role === 'reporter';
-  const landing = !window.location.hash && workspaces.length > 0;
+  // A bare address, or an explorer link without a product, starts at the product chooser.
+  const bareExplorer = route.view === 'atlas' && !route.scope && !route.capture;
+  const landing = (!window.location.hash || bareExplorer) && workspaces.length > 0;
   const current = route.scope ? workspaces.find(item => sameScope(item.scope, route.scope)) : landing ? undefined : workspaces[0];
   const handbook = Boolean(current?.has_context);
   const context = useContextData(route.view !== 'atlas' && handbook && current ? workspacePath(current.scope) : undefined,route.capture);
@@ -158,11 +161,13 @@ function Portal({ session }: { session: WorkspaceIndex }) {
     setRoute({ scope: current?.scope, ...changes }, replace);
   };
 
-  function openProduct(item: Inventory, replace = false) {
-    navigate({ ...clearedSelection, scope:item.scope, capture:undefined, view:'atlas', section:'operations' }, replace);
+  // Product guide is where an owner starts. Product explorer is the investigation view, one plainly named link away.
+  function openProduct(item: Inventory, replace = false, explorer = false) {
+    navigate({ ...clearedSelection, scope:item.scope, capture:undefined,
+      ...(explorer || !item.has_context ? { view:'atlas', section:'features' } : { view:'guide' }) }, replace);
   }
   useEffect(() => {
-    if (landing && workspaces.length === 1) openProduct(workspaces[0], true);
+    if (landing && workspaces.length === 1) openProduct(workspaces[0], true, bareExplorer);
   }, [landing, workspaces]);
 
   function focusPage() {
@@ -200,13 +205,22 @@ function Portal({ session }: { session: WorkspaceIndex }) {
     <header className="product-picker-header"><Brand /></header>
     <main className="product-picker-body"><div>
       <h1>Choose a product</h1>
-      <p>Open Product explorer for the checkout you’re working in.</p>
+      <p>{bareExplorer ? 'Choose the product to investigate.' : 'Open the product guide to read what the product does and the rules it follows.'}</p>
       <div className="product-choices">
-        {workspaces.map(item=><button type="button" key={workspacePath(item.scope)} onClick={()=>openProduct(item)}>
-          <span><strong>{workspaceName(item.scope.product)}</strong>
-            <small>{item.scope.repo} · {item.scope.worktree}</small></span>
-          <ArrowRight size={20} aria-hidden="true"/>
-        </button>)}
+        {workspaces.map(item=>{
+          const checkout=checkoutShown(item.scope,workspaces.map(other=>other.scope));
+          const where=[item.scope.repo!==item.scope.product ? item.scope.repo : '',checkout ? item.scope.worktree : ''].filter(Boolean).join(' · ');
+          return <div className="product-choice" key={workspacePath(item.scope)}>
+            <button type="button" title={item.scope.repo+' · '+item.scope.worktree} onClick={()=>openProduct(item,false,bareExplorer)}>
+              <span><strong>{productName(item.scope.product)}</strong>
+                {where && <small>{where}</small>}</span>
+              <ArrowRight size={20} aria-hidden="true"/>
+            </button>
+            {item.has_context && <button type="button" className="text-button" onClick={()=>openProduct(item,false,!bareExplorer)}>
+              {bareExplorer ? 'Open the product guide instead' : 'Investigate in Product explorer'}
+            </button>}
+          </div>;
+        })}
       </div>
     </div></main>
   </div>;
@@ -214,7 +228,7 @@ function Portal({ session }: { session: WorkspaceIndex }) {
   const workspace = { current, workspaces, choose, reload: reloadIndex, reloading, error };
   if (route.view === 'atlas') {
     // Atlas links always require a complete scope. Never select the first available product.
-    if (!route.scope || !current || route.capture) return <div className="content">
+    if (!current || route.capture) return <div className="content">
       <Empty title="This workspace or snapshot is unavailable">
         <p>Use the current product link from the product guide. Historical captures open in the product guide.</p>
         <button className="button" onClick={() => setRoute({ ...clearedSelection, view: 'guide' })}>Open product guide</button>

@@ -57,12 +57,14 @@ svg { flex: 0 0 auto; }
 }
 
 .product-choices {display:grid; gap:12px; margin:26px 0}
-.product-choices button {display:flex; align-items:center; justify-content:space-between; gap:16px; padding:18px 20px; background:white; color:var(--ink); text-align:left; border:1px solid #c8d4d7; border-radius:12px; cursor:pointer}
-.product-choices button:hover, .product-choices button:focus-visible {background:#f0faf7; border-color:var(--primary)}
+.product-choice {display:grid; gap:4px}
+.product-choice > .text-button {justify-self:end; font-size:13px}
+.product-choices button:not(.text-button) {display:flex; align-items:center; justify-content:space-between; gap:16px; padding:18px 20px; background:white; color:var(--ink); text-align:left; border:1px solid #c8d4d7; border-radius:12px; cursor:pointer}
+.product-choices button:not(.text-button):hover, .product-choices button:not(.text-button):focus-visible {background:#f0faf7; border-color:var(--primary)}
 .product-choices span {display:grid; gap:4px; min-width:0; overflow-wrap:anywhere}
 .product-choices strong {font-size:18px}
 .product-choices small {color:var(--ink-2); font-size:13px}
-.product-choices svg {color:var(--primary); flex:none}
+.product-choices button:not(.text-button) svg {color:var(--primary); flex:none}
 .product-picker { min-height: 100vh; }
 .product-picker-header { min-height: 70px; display: flex; align-items: center; padding: 0 36px; background: var(--chrome); color: #f7fbfd; }
 .product-picker-body { min-height: calc(100vh - 70px); display: grid; place-items: center; padding: 48px 22px; }
@@ -132,6 +134,14 @@ svg { flex: 0 0 auto; }
   gap: 10px;
 }
 .navigation button:hover { background: #1a262e; color: #fff; }
+/* Sections with no records wait behind one entry. */
+.nav-more { margin-top: 10px; display: grid; gap: 2px; }
+.nav-more > summary { display: flex; align-items: center; gap: 10px; padding: 9px 11px 9px 13px; border-radius: 6px; color: #c5cfd6; font-size: 13px; font-weight: 550; cursor: pointer; list-style: none; }
+.nav-more > summary::-webkit-details-marker { display: none; }
+.nav-more > summary:hover { background: #1a262e; color: #fff; }
+.nav-more > summary:focus-visible { outline-color: #67d5ca; }
+.nav-more > p { color: #9eaebc; font-size: 12px; padding: 2px 13px 4px; }
+.nav-more button { opacity: .85; }
 .navigation button[aria-current="page"] { background: #23343c; color: #fff; font-weight: 650; }
 .navigation button[aria-current="page"]::before {
   content: "";

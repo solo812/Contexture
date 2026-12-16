@@ -267,6 +267,7 @@ pub async fn capture(pool: &Store, scope: Scope, digest: String, owner: bool) ->
 
 pub async fn edit(pool: &Store, scope: Scope, input: Edit) -> Result<Value> {
     pool.with(&scope, |d| {
+        generated_rule(d.record(&input.id)?)?;
         if d.record(&input.id)?["kind"] == "business-rule" {
             return Err(Conflict(
                 "submit this rule as a proposal and explicitly confirm it in review",
@@ -313,7 +314,7 @@ fn apply_edit(d: &mut Data, input: Edit) -> Result<Value> {
     let mut raw = old.clone();
     let mut history = raw["history"].as_array().cloned().unwrap_or_default();
     let data = raw.as_object_mut().unwrap();
-    for name in ["history", "version", "evidence", "feature", "managed"] {
+    for name in ["history", "version", "evidence", "feature", "managed", "generated"] {
         data.remove(name);
     }
     if input.reason.trim().is_empty() || input.reason.len() > 6000 || input.value.len() > 65536 {
@@ -538,13 +539,18 @@ fn compact_brief(
                     ))
         })
         .collect();
+    // File lists stay short: the first few paths and how many there are.
+    let files: BTreeMap<&str, Value> = crate::search::PATH_FIELDS.iter().filter_map(|name| {
+        let paths: Vec<&str> = fields[*name].as_str()?.lines().map(str::trim).filter(|s| !s.is_empty()).collect();
+        (!paths.is_empty()).then(|| (*name, json!({"total":paths.len(),"paths":&paths[..paths.len().min(12)]})))
+    }).collect();
     let workbook: Option<Value> = fields["Workbook counts"]
         .as_str()
         .and_then(|s| serde_json::from_str(s).ok());
     json!({"id":record["id"],"scope":scope,"outcome":record["summary"],"agent_context":fields["Agent context"].as_str().filter(|s| !s.trim().is_empty()),
         "review_status":fields["Review status"],"workbook_status":fields["Workbook status"],"source_reconciliation":fields["Source reconciliation"],"requirement":fields["Requirement"],"decision":fields["Decision"],"instruction":fields["Instruction"],
         "revision":revision,"capture":capture,"governing_rules":rules,"rule_mapping_status":(record["kind"]=="operation").then_some(status),
-        "pending_candidate_count":pending,"applicable_instructions":guidance,"open_issues":issues,"consequence":fields["Consequence"],"verification":fields["Verification status"],
+        "pending_candidate_count":pending,"applicable_instructions":guidance,"open_issues":issues,"consequence":fields["Consequence"],"verification":fields["Verification status"],"product_differs":fields["Where the product differs"].as_str().filter(|s| !s.trim().is_empty()),"text":fields[record["summary_field"].as_str().unwrap_or("Description")].as_str().filter(|s| *s != record["summary"]),"files":files,
         "next_check":next,"workbook_counts":workbook,"workbook_source":fields["Workbook source"],
         "anchors":anchors,"excerpt_count":excerpts.len(),"matching_anchors":matches.len(),"next_offset":(matches.len().max(related.len())>offset+4).then_some(offset+4),
         "related":related.iter().skip(offset).take(4).map(|r| json!({"id":r["id"],"kind":r["kind"],"title":r["title"]})).collect::<Vec<_>>()})
@@ -847,43 +853,7 @@ pub async fn ranked(
         ))
     })
 }
-pub(crate) fn search(
-    records: &[Value],
-    query: &str,
-    kind: Option<&str>,
-    source: bool,
-    limit: usize,
-    offset: usize,
-) -> Vec<Value> {
-    let q = query.trim().to_lowercase();
-    let mut hits = vec![];
-    for r in records {
-        if kind.is_some_and(|k| r["kind"] != k) {
-            continue;
-        }
-        let title = r["title"].as_str().unwrap_or_default().to_lowercase();
-        let id = r["id"].as_str().unwrap_or_default().to_lowercase();
-        let mut text = format!("{title} {id} {}", r["summary"]).to_lowercase();
-        for (field, value) in r["fields"].as_object().into_iter().flatten() {
-            if source || field != "Source excerpts" {
-                text.push(' ');
-                text.push_str(&value.to_string().to_lowercase());
-            }
-        }
-        let rank = if title == q || id == q {
-            200
-        } else if title.contains(&q) {
-            150
-        } else if q.split_whitespace().all(|t| text.contains(t)) {
-            100
-        } else {
-            continue;
-        };
-        hits.push(json!({"id":r["id"],"title":r["title"],"business_area":r["fields"]["Business area"],"excerpt":r["summary"].as_str().unwrap_or_default().chars().take(250).collect::<String>(),"rank":rank,"reason":"Handbook match"}))
-    }
-    hits.sort_by_key(|h| std::cmp::Reverse(h["rank"].as_i64()));
-    hits.into_iter().skip(offset).take(limit).collect()
-}
+pub(crate) use crate::search::search;
 #[derive(Serialize, Deserialize)]
 #[serde(deny_unknown_fields)]
 pub struct Create {
@@ -1092,6 +1062,7 @@ pub async fn propose(pool: &Store, scope: Scope, input: Edit, author: &str) -> R
     pool.with(&scope,|d|{
         let record=d.record(&input.id)?;
         if author!="Owner" && !reader_allowed(record){return Err(Missing("record not found"))}
+        generated_rule(record)?;
         if record["version"]!=input.version{return Err(Conflict("stale record"))}
         if !can_edit(record, &input.field)||
         input.reason.trim().is_empty()||input.reason.len()>2000||input.value.len()>65536||
@@ -1203,7 +1174,7 @@ pub async fn review_mapping(pool: &Store, scope: Scope, input: RuleReview) -> Re
     let record=d.record(&input.id)?;
     let mut version=record["version"].as_i64().unwrap_or_default();
     let mut raw=record.clone();
-    for key in ["version","history","managed","evidence","feature"]{raw.as_object_mut().unwrap().remove(key);}
+    for key in ["version","history","managed","evidence","feature","generated"]{raw.as_object_mut().unwrap().remove(key);}
     if version != input.version {return Err(StoreError::Conflict("operation changed; review the current version"));}
     let record:Entry=serde_json::from_value(raw)?;
     if record.kind != "operation" {return Err(StoreError::Invalid("select an operation".into()));}
@@ -1262,4 +1233,18 @@ pub async fn review_mapping(pool: &Store, scope: Scope, input: RuleReview) -> Re
 
     Ok(json!({"id":input.id}))
     })
+}
+
+/// Fields only agents read: private memory, never product information.
+pub const AGENT_FIELDS: &[&str] = &["Agent context"];
+
+// A generated rule is read from its rule page; its wording is changed there.
+pub(crate) fn generated_rule(record: &Value) -> Result<()> {
+    if record["generated"] == true && record["kind"] == "business-rule" {
+        return Err(Invalid(format!(
+            "This rule's wording belongs to its rule page ({}). Change it there and refresh.",
+            record["fields"]["Canonical source"].as_str().unwrap_or("see the rule page")
+        )));
+    }
+    Ok(())
 }

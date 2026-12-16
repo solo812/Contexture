@@ -8,6 +8,7 @@ import {homedir} from 'node:os';
 import {dirname,join,resolve} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {setTimeout as wait} from 'node:timers/promises';
+import {missingReleases,upgrade} from '../plugins/contexture/skills/setup/scripts/upgrade.mjs';
 
 const app=realpathSync(fileURLToPath(new URL('../',import.meta.url)));
 const guide='contexture-developer-guide.md';
@@ -64,7 +65,7 @@ export function pluginInfo(source,manual){
     codex.interface?.defaultPrompt?.[0]==='$contexture:document-product','Missing setup or default documentation action');
   for(const required of [
     logo,
-    ...['analysis/package.json','analysis/package-lock.json','scripts/inspector.mjs','scripts/analyze.mjs','scripts/workflows.mjs','inspection.md',
+    ...['analysis/package.json','analysis/package-lock.json','scripts/inspector.mjs','scripts/upgrade.mjs','scripts/embed.mjs','scripts/verify.mjs','inspector/ContextureEmbedding.cs','inspector/releases.json','scripts/analyze.mjs','scripts/workflows.mjs','inspection.md',
       'inspector/contexture.css','inspector/contexture-blade.js','inspector/contexture-inspect.svg','inspector/build.mjs'].map(p=>'skills/setup/'+p),
     'skills/setup/scripts/hosting.mjs','skills/setup/agents/openai.yaml','skills/document-product/scripts/document-product.mjs','skills/document-product/agents/openai.yaml',
     'skills/deliver-redesign/agents/openai.yaml','skills/contexture/references/assessment.md',
@@ -72,6 +73,10 @@ export function pluginInfo(source,manual){
     ...['discover_product','markdown_handbook','workbook_evidence','workbook_tables','build_handbook','capture_coverage','operation_review','scheduled_jobs','product_diagrams'].map(s=>'skills/contexture/scripts/'+s+'.py'),'skills/contexture-maintain/tracing.md','hooks/session-start.sh','hooks/post-commit.sh','hooks/hooks.json','hooks/update.mjs','.mcp.json']){
     requireThat(list.includes(required),'Incomplete plugin, missing '+required);
   }
+  // An upgrade recognises an unedited host copy only by its listed digest.
+  const unlisted=missingReleases(source);
+  requireThat(!unlisted.length,'Add to skills/setup/inspector/releases.json under "assets": '+
+    unlisted.map(m=>m.file+' → "'+m.digest+'": ["'+m.version+'"]').join('; '));
   const hooks=json(join(source,'hooks/hooks.json')).hooks;
   requireThat(codex.skills==='./skills/'&&codex.hooks==='./hooks/hooks.json'&&codex.mcpServers==='./.mcp.json'&&
     json(join(source,'.mcp.json')).mcpServers?.contexture?.command&&
@@ -323,37 +328,17 @@ function swap(source,dest){
   };
 }
 
-// Explicit same-release inspector refresh. The client owns the map, build
-// adapter, style and local edits. Require the reviewed preimage before copying.
-export function refreshInspector({host,manifest},product,expected,dry,buildExpected){
+// Refresh the copied inspector assets in a host integration with the plugin's upgrade.
+// It keeps inspector.json and the build hook, and stops at any file the host edited
+// unless CONTEXTURE_INSPECTOR_ACCEPT names it after review.
+export function refreshInspector({host,manifest},product,dry,accept=[]){
   requireThat(manifest.products.includes(product),'Choose a registered CONTEXTURE_PRODUCT');
   const dir=join(host,'contexture','inspector',product);
-  const file=name=>{
-    const path=join(dir,name);
-    requireThat(realpathSync(path)===path&&lstatSync(path).isFile(),'Expected regular inspector files');
-    return path;
-  };
-  const config=json(file('inspector.json'));
+  const path=join(dir,'inspector.json');
+  requireThat(lstatSync(path,{throwIfNoEntry:false})?.isFile()&&realpathSync(path)===path,'Expected regular inspector files');
+  const config=json(path);
   requireThat(config.repo===manifest.repo&&config.product===product&&config.enabled===true,'Choose an enabled host inspector');
-  const source=join(app,'plugins/contexture');
-  requireThat(json(file('package.json')).version===json(join(source,'.codex-plugin/plugin.json')).version,
-    'Review the release upgrade with all inspector assets');
-  const hash=path=>createHash('sha256').update(readFileSync(path)).digest('hex');
-  function plan(name,digest,variable){
-    const target=file(name),asset=join(source,'skills/setup/inspector',name);
-    const before=hash(target),after=hash(asset);
-    if(!dry&&before!==after)requireThat(digest===before,'Review '+name+' and provide its '+variable+' digest');
-    return {target,asset,before,after};
-  }
-  const script=plan('contexture-blade.js',expected,'CONTEXTURE_INSPECTOR_BASE');
-  const build=buildExpected&&plan('build.mjs',buildExpected,'CONTEXTURE_INSPECTOR_BUILD_BASE');
-  for(const item of [script,build]){
-    if(dry||!item||item.before===item.after)continue;
-    requireThat(hash(item.target)===item.before,'Inspector changed during refresh');
-    installFile(item.asset,item.target);
-    requireThat(hash(item.target)===item.after,'Inspector differs after copy');
-  }
-  return {product,before:script.before,after:script.after,dry,...(build?{build:{before:build.before,after:build.after}}:{})};
+  return upgrade(dir,product,{accept,dry});
 }
 
 export async function rebuild(args){
@@ -387,7 +372,8 @@ export async function rebuild(args){
   console.log('Contexture '+info.version+' → '+host+' ('+manifest.products.join(', ')+')');
   if(args.includes('--inspector-only')){
     requireThat(args.every(a=>['--inspector-only','--dry-run'].includes(a)),'Use --inspector-only on its own or with --dry-run.');
-    console.log(refreshInspector({host,manifest},process.env.CONTEXTURE_PRODUCT,process.env.CONTEXTURE_INSPECTOR_BASE,dry,process.env.CONTEXTURE_INSPECTOR_BUILD_BASE));
+    const accept=(process.env.CONTEXTURE_INSPECTOR_ACCEPT||'').split(',').map(v=>v.trim()).filter(Boolean);
+    console.log(refreshInspector({host,manifest},process.env.CONTEXTURE_PRODUCT,dry,accept));
     return;
   }
   if(args.includes('--guide-only')){

@@ -42,6 +42,8 @@ struct Card<'a> {
     scope: String,
     rules: usize,
     components: usize,
+    #[serde(skip_serializing_if = "std::ops::Not::not")]
+    generated: bool,
     reason: String,
     expectation: Option<String>,
     requirement: Option<String>,
@@ -285,6 +287,38 @@ fn rank(r: &Value, q: &str) -> Option<(u8, &'static str)> {
         .then_some((8, "Similar spelling"))
 }
 
+// The portal, CLI and MCP share one ranking. The explorer adds aliases, partial
+// IDs and near spellings for records that ranking does not find.
+fn shared_ranking(rows: &BTreeMap<&str, &Value>, q: &str) -> BTreeMap<String, (u32, String)> {
+    if q.is_empty() {
+        return BTreeMap::new();
+    }
+    crate::search::search(rows.values().copied(), q, None, false, usize::MAX, 0)
+        .into_iter()
+        .filter_map(|hit| {
+            let weight = (11000 - hit["rank"].as_i64()?).max(0) as u32;
+            Some((hit["id"].as_str()?.to_owned(), (weight, hit["reason"].as_str()?.to_owned())))
+        })
+        .collect()
+}
+fn weight(shared: &BTreeMap<String, (u32, String)>, r: &Value, q: &str) -> Option<(u32, String)> {
+    if let Some(found) = shared.get(text(&r["id"])) {
+        return Some(found.clone());
+    }
+    rank(r, q).map(|(w, why)| {
+        let w = match w {
+            0 => 1000,
+            2 => 1500,
+            1 => 3000,
+            4 => 3500,
+            5 => 3600,
+            3 => 4000,
+            w => 11000 + u32::from(w),
+        };
+        (w, why.to_owned())
+    })
+}
+
 struct Index<'a> {
     rows: BTreeMap<&'a str, &'a Value>,
     edges: BTreeMap<&'a str, BTreeSet<&'a str>>,
@@ -373,6 +407,7 @@ impl<'a> Index<'a> {
             status: shorten(field(r, &["Review status", "Status", "Lifecycle"]), 70),
             rules: self.around(id).filter(|x| rule(text(&x["kind"]))).count(),
             components: self.around(id).filter(|x| part(text(&x["kind"]))).count(),
+            generated: r["generated"] == true,
             reason: reason.to_owned(),
             expectation,
             requirement,
@@ -786,6 +821,7 @@ fn project(d: &Data, input: &Query, owner: bool, criteria: &str) -> Result<Value
         result["parent"] = json!(ix.card(r, "", ""));
     }
     let query = input.q.trim().to_lowercase();
+    let shared = shared_ranking(&ix.rows, &query);
     // A feature search can begin with a rule key or a shared filename. Rank
     // each visible record once and expand only explicit one-hop mappings.
     let linked_matches: BTreeMap<_, _> =
@@ -808,7 +844,7 @@ fn project(d: &Data, input: &Query, owner: bool, criteria: &str) -> Result<Value
                     ) {
                         return None;
                     }
-                    rank(r, &query).map(|(weight, reason)| (id, (weight, reason)))
+                    weight(&shared, r, &query).map(|found| (id, found))
                 })
                 .collect()
         } else {
@@ -826,7 +862,7 @@ fn project(d: &Data, input: &Query, owner: bool, criteria: &str) -> Result<Value
         {
             continue;
         }
-        let direct = rank(r, &query).map(|(w, why)| (w, why.to_string()));
+        let direct = weight(&shared, r, &query);
         let indirect = ix
             .edges
             .get(id)
@@ -835,7 +871,7 @@ fn project(d: &Data, input: &Query, owner: bool, criteria: &str) -> Result<Value
             .filter_map(|key| {
                 linked_matches
                     .get(key)
-                    .map(|&(w, why)| (w + 1, format!("{} · {}", key, why)))
+                    .map(|(w, why)| (w + 1, format!("{} · {}", key, why)))
             })
             .min();
         let Some((weight, reason)) = direct.into_iter().chain(indirect).min_by_key(|(w, _)| *w)

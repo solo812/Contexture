@@ -64,11 +64,14 @@ test('Git application refreshes only staged source and detects drift',t=>{
   git('add','src/Features/Accounts/Profile.cs');
   assert(check(root).stale.length>0);
   assert.equal(apply({root}).changed,0);
-  assert.deepEqual(apply({root,staged:true}).review,['feature:accounts']);
+  // The feature comes from reference.json; no placeholder file is written or flagged.
+  assert.deepEqual(apply({root,staged:true}).review,[]);
   git('add','contexture');
   assert.equal(check(root).blocked,false);
   git('commit','-qm','second snapshot');
-  assert.equal(history(root,'portal','accounts').length,2);
+  const reference=JSON.parse(git('show','HEAD:contexture/products/portal/reference.json'));
+  assert.equal(reference.records.find(r=>r.id==='feature:accounts').fields.backend,'src/Features/Accounts/Profile.cs');
+  assert.deepEqual(history(root,'portal','accounts'),[]);
   assert.equal(apply({root}).changed,0);
 });
 
@@ -97,6 +100,8 @@ test('the API persists owner edits and requires a distinct, current rule proposa
   assert.equal((await request('/decide',acceptance)).state,'accepted');
   await request('/decide',{...acceptance,id:other.id},owner,409);
   await stop();
+  // The owner's description makes the feature documented, so coverage changes once.
+  apply({root});
   assert.equal(apply({root}).changed,0);
   const restart=await start(t,fixture);
   const book=await restart.request();
@@ -138,7 +143,9 @@ test('an imported baseline requires the owner to confirm the exact record',async
 test('brief lookups keep the reader outcome separate from technical guidance and source status',async t=>{
   const fixture=host(t);
   const path=join(fixture.root,'contexture/products/portal/features/accounts.json');
-  const record=JSON.parse(readFileSync(path));
+  const reference=JSON.parse(readFileSync(join(fixture.root,'contexture/products/portal/reference.json')));
+  const {generated,...record}=reference.records.find(r=>r.id==='feature:accounts');
+  mkdirSync(join(fixture.root,'contexture/products/portal/features'),{recursive:true});
   record.summary='Members can update their profiles.';
   Object.assign(record.fields,{'Agent context':'Check the profile write guard.','Review status':'Pending review',
     'Workbook status':'Proposed','Source reconciliation':'Check the changed rule.'});
@@ -462,4 +469,73 @@ test('P04 current tests and briefs combine scoped Studio criteria and authored o
   await request('/edit', { id: current.id, version: 1, field: 'Description', value: 'Changed case', reason: 'Fixture' });
   assert.equal((await tests({ id: feature, state: 'stale' })).applicable_recorded, 2);
   assert.deepEqual((await tests({ id: feature, capture })).cases, [scenarioSpec]);
+});
+
+test('the service carries the plugin version',()=>{
+  const cargo=readFileSync('Cargo.toml','utf8').match(/^version = "([^"]+)"/m)[1];
+  const lock=readFileSync('Cargo.lock','utf8').match(/name = "contexture"\nversion = "([^"]+)"/)[1];
+  for(const client of ['claude','codex']){
+    assert.equal(JSON.parse(readFileSync('plugins/contexture/.'+client+'-plugin/plugin.json','utf8')).version,cargo);
+  }
+  assert.equal(lock,cargo);
+});
+
+test('reference.json records merge at read time and are never written back',async t=>{
+  const fixture=host(t);
+  const {root,report}=fixture;
+  const dir=join(root,'contexture/products/portal');
+  const generated=(kind,key,title,summary,fields,links=[],editable=[])=>({id:kind+':'+key,kind,key,title,summary,
+    source:kind==='business-rule'?'Rule page':'Source map',row:0,links,fields:{Title:title,...fields},editable,
+    title_field:'Title',summary_field:kind==='business-rule'?'Canonical text':'Description',version:1,history:[],generated:true});
+  const rule=generated('business-rule','acc-001','Members see their own profile','Only members see their profile.',
+    {'Rule ID':'ACC-001','Canonical text':'Only members see their profile.','Canonical source':'docs/accounts.html#ACC-001',
+     'Implemented in':'src/Features/Accounts/Profile.cs'},['feature:accounts']);
+  const billing=generated('feature','billing','Billing','Not documented yet.',
+    {Description:'Not documented yet.','Documentation status':'Undocumented',frontend:'src/Features/Billing/Invoice.cshtml'},[],['Title','Description']);
+  const screen=generated('screen','profile','Profile page','Shows the member profile.',
+    {Description:'Shows the member profile.',Route:'/:tenant/Accounts/Profile?view=:tab',Files:'src/Features/Accounts/Profile.cshtml'},
+    ['feature:accounts','business-rule:acc-001']);
+  mkdirSync(join(dir,'business-rules'));
+  writeFileSync(join(dir,'business-rules/old.json'),JSON.stringify(entry('business-rule','old','Old wording','Members only.',[],
+    {'Rule ID':'ACC-002','Where the product differs':'The code also lets guests in.'})));
+  const coverage={features:{documented:1,undocumented:1},rules:{total:2,implemented:1,tested:0},screens:{total:1,described:1,withRules:1},undocumented:['feature:billing']};
+  const reference={format:'contexture-reference/1',repo:'example',product:'portal',pages:[],records:[billing,rule,screen],
+    links:{'business-rule:old':['feature:accounts']},
+    drift:[{id:'business-rule:old',rule:'ACC-002',source:'docs/accounts.html#ACC-002',text:'Members and guests.'}],coverage};
+  writeFileSync(join(dir,'reference.json'),JSON.stringify(reference));
+  const {request,base}=await start(t,fixture);
+  const book=await request();
+  assert.deepEqual(['business-rule:acc-001','feature:billing','screen:profile'].map(id=>book.records.some(r=>r.id===id)),[true,true,true]);
+  assert.ok(book.records.find(r=>r.id==='business-rule:old').links.includes('feature:accounts'));
+  const plan=await fetch(base+'/api/v1/workspaces/example/'+report.worktree+'/portal/plan',{headers:{Authorization:'Bearer '+owner}}).then(r=>r.json());
+  assert.deepEqual(plan.reference.coverage,coverage);
+  assert.equal(plan.reference.drift[0].title,'Old wording');
+  const search=q=>request('/search?q='+encodeURIComponent(q));
+  assert.equal((await search('ACC-001'))[0].reason,'Exact Rule ID');
+  assert.equal((await search('src/Features/Accounts/Profile.cs'))[0].id,'business-rule:acc-001');
+  assert.equal((await search('/acme/Accounts/Profile?view=info'))[0].id,'screen:profile');
+  assert.equal((await search('billing invoices')).at(-1).id,'feature:billing');
+  const differences=(await request('/cases')).differences;
+  assert.deepEqual(differences.map(d=>d.kind).sort(),['differs','drift']);
+  assert.match(differences.find(d=>d.kind==='differs').sentence,/guests/);
+  // A generated rule's wording belongs to its page.
+  const ruleEdit={id:rule.id,version:1,field:'Canonical text',value:'Changed.',reason:'Try'};
+  assert.match((await request('/proposals',ruleEdit,agent,422)).message,/docs\/accounts\.html#ACC-001/);
+  // Editing a generated feature makes an authored file without file lists.
+  assert.equal((await request('/edit',{id:billing.id,version:1,field:'Description',value:'Invoices for members.',reason:'Describe'})).version,2);
+  const written=JSON.parse(readFileSync(join(dir,'features/billing.json'),'utf8'));
+  assert.equal(written.generated,undefined);
+  assert.equal(written.fields.frontend,undefined);
+  assert.equal(written.fields.Description,'Invoices for members.');
+  const merged=(await request()).records.find(r=>r.id===billing.id);
+  assert.equal(merged.fields.frontend,billing.fields.frontend);
+  assert.equal(merged.version,2);
+  assert.throws(()=>readFileSync(join(dir,'screens/profile.json')));
+  assert.throws(()=>readFileSync(join(dir,'business-rules/acc-001.json')));
+  // Another edit of an authored record keeps read-time links out of its file.
+  assert.ok(!JSON.parse(readFileSync(join(dir,'business-rules/old.json'),'utf8')).links.includes('feature:accounts'));
+  writeFileSync(join(dir,'reference.json'),JSON.stringify({...reference,product:'other'}));
+  assert.match((await request('',undefined,owner,422)).message,/reference\.json cannot be used: it belongs to another/);
+  writeFileSync(join(dir,'reference.json'),'{"format":');
+  assert.match((await request('',undefined,owner,409)).message,/refresh is in progress/);
 });

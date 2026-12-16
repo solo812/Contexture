@@ -146,7 +146,7 @@ test('P02.1–4 bounded search, scope, caller expectations, cursor invalidation 
     const start = performance.now();
     const response = await run({ section: 'search', q: 'SV-011' });
     assert.equal(response.list.cards[0].id, 'business-rule:SV-011');
-    assert.equal(response.list.cards[0].reason, 'Exact ID');
+    assert.match(response.list.cards[0].reason, /^Exact/);
     times.push(Math.round(performance.now() - start));
     if (first) assert.deepEqual(response.list, first.list);
     first = response;

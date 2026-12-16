@@ -1,4 +1,6 @@
+import { useState } from 'react';
 import { ChevronRight } from 'lucide-react';
+import { isDocumented, listed, ruleCode } from './guide-model';
 import { governingRules, type ContextIndex, type ContextRecord } from './context-model';
 import type { Route } from './routes';
 
@@ -42,9 +44,9 @@ export function RecordPath({record, index, route, open}: {
 export function RuleApplicability({record, index, open}: {
   record: ContextRecord; index: ContextIndex; open: OpenRecord;
 }) {
+  // The rule's own feature and screens are listed with its wording; here it is the operations that apply it.
   const paths = rulePaths(index, record);
-  const shown = new Set(paths.map(path => path.feature));
-  const features = index.neighbors(record).filter(item => item.kind === 'feature' && !shown.has(item));
+  if (!paths.length) return null;
   return <section className="hb-block"><h3>Where this rule applies</h3>
     {paths.length > 0 && <ul className="hb-path-list">{paths.map(({operation, feature}) =>
       <li key={operation.id + (feature?.id ?? '')}>
@@ -52,9 +54,6 @@ export function RuleApplicability({record, index, open}: {
         {feature && <><ChevronRight size={14} aria-hidden="true"/>
           <button className="text-button" onClick={() => open(feature, operation)}>{feature.title}</button></>}
       </li>)}</ul>}
-    {features.length > 0 && <ul className="hb-path-list">{features.map(feature =>
-      <li key={feature.id}><button className="text-button" onClick={() => open(feature)}>{feature.title}</button></li>)}</ul>}
-    {!paths.length && <p className="hb-note">No business operation is linked to this rule.</p>}
   </section>;
 }
 
@@ -82,49 +81,99 @@ export function FeatureRules({record, index, route, open}: {
   </section>;
 }
 
-export function PathDirectory({index, records, kind, area, order, open}: {
+export type DirectoryOrder = 'az' | 'operation' | 'feature';
+export const directoryOrders: Record<'feature' | 'business-rule', [DirectoryOrder, string][]> = {
+  feature: [['az', 'A–Z'], ['operation', 'By operation']],
+  'business-rule': [['feature', 'By feature'], ['operation', 'By operation'], ['az', 'A–Z']],
+};
+const pageSize = 150;
+
+/** Features and rules for an owner: documented ones first, undocumented ones in one counted group. Stays light at about 900 rules. */
+export function PathDirectory({index, records, kind, area, order, filtered, open}: {
   index: ContextIndex; records: ContextRecord[]; kind: 'feature' | 'business-rule';
-  area?: string; order?: 'az'; open: OpenRecord;
+  area?: string; order?: DirectoryOrder; filtered: boolean; open: OpenRecord;
 }) {
+  const [limit, setLimit] = useState(pageSize);
   const features = kind === 'feature';
-  const matches = new Set(records);
-  const placed = new Set<ContextRecord>();
+  const mode = order ?? directoryOrders[kind][0][0];
   const operations = [...(index.byKind.get('operation') ?? [])]
     .sort((a,b) => areaOf(a).localeCompare(areaOf(b)) || byTitle(a,b));
-  const groups = operations.map(operation => {
+  const inArea = area ? new Set(operations.filter(operation => areaOf(operation) === area).flatMap(operation =>
+    governingRules(index, operation).flatMap(({feature, rules}) => [...(feature ? [feature] : []), ...rules]))) : undefined;
+  const matches = new Set(records.filter(record => !inArea || inArea.has(record)));
+  const documented = features ? [...matches].filter(isDocumented).sort(byTitle) : [...matches].sort(byTitle);
+  const undocumented = features ? [...matches].filter(record => !isDocumented(record)).sort(byTitle) : [];
+  const shown = new Set(documented);
+  const placed = new Set<ContextRecord>();
+  const groups = mode !== 'operation' ? [] : operations.filter(operation => !area || areaOf(operation) === area).map(operation => {
     const branches = governingRules(index, operation).flatMap(({feature, rules}) => {
-      const visible = rules.filter(rule => matches.has(rule)).sort(byTitle);
-      if (features ? !feature || !matches.has(feature) : !visible.length) return [];
+      const visible = rules.filter(rule => shown.has(rule)).sort(byTitle);
+      if (features ? !feature || !shown.has(feature) : !visible.length) return [];
       if (features && feature) placed.add(feature);
       else visible.forEach(rule => placed.add(rule));
       return [{feature, rules: visible}];
     });
     return {operation, branches};
   }).filter(group => group.branches.length);
-  const visible = groups.filter(group => !area || areaOf(group.operation) === area);
-  const unplaced = area ? [] : records.filter(record => !placed.has(record)).sort(byTitle);
-  const flat = [...new Set([...visible.flatMap(({branches}) => branches.flatMap(({feature, rules}) =>
-    features && feature ? [feature] : rules)), ...unplaced])].sort(byTitle);
-  const row = (record: ContextRecord, operation?: ContextRecord, feature?: ContextRecord) =>
-    <li key={record.id} className="hb-directory-row">
+  const unplaced = documented.filter(record => !placed.has(record));
+  const row = (record: ContextRecord, operation?: ContextRecord, feature?: ContextRecord) => {
+    const near = index.neighbors(record);
+    const rules = features ? near.filter(item => item.kind === 'business-rule').length : 0;
+    const tests = features ? listed(record.fields.tests).length : 0;
+    const code = features ? '' : ruleCode(record);
+    return <li key={record.id} className="hb-directory-row">
       <button className="text-button" onClick={() => open(record, operation, feature)}>{record.title}</button>
-      {record.summary && record.summary !== record.title && <p>{record.summary}</p>}
+      {code && <small className="hb-rule-id">{code}</small>}
+      {features && isDocumented(record) && <small className="hb-directory-stats">{rules} {rules === 1 ? 'rule' : 'rules'} · {tests} {tests === 1 ? 'test' : 'tests'}</small>}
+      {isDocumented(record) && record.summary && record.summary !== record.title && <p>{record.summary}</p>}
     </li>;
+  };
+  const byFeature = () => {
+    const sets = new Map<string, {feature?: ContextRecord; rules: ContextRecord[]}>();
+    for (const rule of documented) {
+      const near = index.neighbors(rule).filter(item => item.kind === 'feature');
+      const feature = index.byId.get(rule.fields.Scope) ?? near.find(isDocumented) ?? near[0];
+      const key = feature?.id ?? '';
+      if (!sets.has(key)) sets.set(key, {feature, rules: []});
+      sets.get(key)!.rules.push(rule);
+    }
+    const list = [...sets.values()].sort((a, b) => Number(!a.feature) - Number(!b.feature) || (a.feature && b.feature ? byTitle(a.feature, b.feature) : 0));
+    const expanded = filtered || list.length <= 3;
+    return list.map(({feature, rules}) => <details key={feature?.id ?? 'none'} className="panel hb-directory-operation hb-directory-group" open={expanded || undefined}>
+      <summary><h2>{feature ? feature.title : 'Without a feature'}</h2><span className="hb-count">{rules.length}</span></summary>
+      {feature && <button className="text-button hb-directory-open" onClick={() => open(feature)}>Open feature</button>}
+      <ul className="hb-directory-items">{rules.map(rule => row(rule, undefined, feature))}</ul>
+    </details>);
+  };
+  const total = (index.byKind.get(kind) ?? []).length;
   return <>
-    <p className="results-count" aria-live="polite">{flat.length} of {index.byKind.get(kind)?.length ?? 0} {features ? 'features' : 'business rules'}</p>
-    {!flat.length ? <p>No records match these filters.</p> : order === 'az' ? <ul className="hb-directory-items">{flat.map(record => row(record))}</ul> : <>
-      {visible.map(({operation, branches}) => <section className="panel hb-directory-operation" key={operation.id}>
-        <p className="hb-directory-area">{areaOf(operation)}</p>
-        <h2><button className="text-button" onClick={() => open(operation)}>{operation.title}</button></h2>
-        {features ? <ul className="hb-directory-items">{branches.map(({feature}) => row(feature!, operation))}</ul> :
-          branches.map(({feature, rules}) => <section className="hb-directory-branch" key={feature?.id ?? 'direct'}>
-            <h3>{feature ? <button className="text-button" onClick={() => open(feature, operation)}>{feature.title}</button> : 'Rules linked directly to this operation'}</h3>
-            <ul className="hb-directory-items">{rules.map(rule => row(rule, operation, feature))}</ul>
-          </section>)}
-      </section>)}
-      {unplaced.length > 0 && <section className="panel hb-directory-operation">
-        <h2>Without a linked operation</h2><ul className="hb-directory-items">{unplaced.map(record => row(record))}</ul>
-      </section>}
+    <p className="results-count" aria-live="polite">{documented.length + undocumented.length} of {total} {features ? 'features' : 'business rules'}</p>
+    {!documented.length && !undocumented.length ? <p>No records match these filters.</p> : <>
+      {mode === 'az' && documented.length > 0 && <>
+        <ul className="hb-directory-items panel hb-directory-list">{documented.slice(0, limit).map(record => row(record))}</ul>
+        {documented.length > limit && <button type="button" className="button small hb-more" onClick={() => setLimit(limit + pageSize)}>
+          Show {Math.min(pageSize, documented.length - limit)} more of {documented.length}</button>}
+      </>}
+      {mode === 'feature' && byFeature()}
+      {mode === 'operation' && <>
+        {groups.map(({operation, branches}) => <section className="panel hb-directory-operation" key={operation.id}>
+          <p className="hb-directory-area">{areaOf(operation)}</p>
+          <h2><button className="text-button" onClick={() => open(operation)}>{operation.title}</button></h2>
+          {features ? <ul className="hb-directory-items">{branches.map(({feature}) => row(feature!, operation))}</ul> :
+            branches.map(({feature, rules}) => <section className="hb-directory-branch" key={feature?.id ?? 'direct'}>
+              <h3>{feature ? <button className="text-button" onClick={() => open(feature, operation)}>{feature.title}</button> : 'Rules linked directly to this operation'}</h3>
+              <ul className="hb-directory-items">{rules.map(rule => row(rule, operation, feature))}</ul>
+            </section>)}
+        </section>)}
+        {!area && unplaced.length > 0 && <section className="panel hb-directory-operation">
+          <h2>Without a linked operation</h2><ul className="hb-directory-items">{unplaced.map(record => row(record))}</ul>
+        </section>}
+      </>}
+      {undocumented.length > 0 && <details className="panel hb-directory-operation hb-directory-group hb-undocumented">
+        <summary><h2>Not documented yet</h2><span className="hb-count">{undocumented.length}</span></summary>
+        <p className="hb-note">These parts of the code have no rule page yet, so nothing here describes what they do.</p>
+        <ul className="hb-directory-items">{undocumented.map(record => row(record))}</ul>
+      </details>}
     </>}
   </>;
 }

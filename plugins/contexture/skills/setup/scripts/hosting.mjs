@@ -48,6 +48,19 @@ export function describe(host,plan,mode){
   console.log('Runtime '+join(host,'.contexture-runtime')+'\nHandbook '+join(host,'contexture')+'\nPrivate state '+plan.state);
 }
 
+// Read-only. List what already starts the host application so setup can offer to
+// start Contexture from there. Tracked files only, never Contexture's own.
+export function hostStartup(host){
+  const files=execFileSync('git',['ls-files','-z'],{cwd:host,encoding:'utf8',maxBuffer:64*1024*1024}).split('\0')
+    .filter(file=>file&&!/(^|\/)(contexture[^/]*|node_modules)(\/|$)/i.test(file));
+  const named=(pattern,skip)=>files.filter(file=>{
+    const name=file.slice(file.lastIndexOf('/')+1);
+    return pattern.test(name)&&!skip?.test(name);
+  }).slice(0,20);
+  return {compose:named(/^(docker-)?compose([.-][\w.-]+)?\.ya?ml$/i),
+    scripts:named(/(docker|compose).*\.(sh|ps1|cmd|bat)$/i,/prune|clean|down|stop|remove/i)};
+}
+
 export async function askPlacement(host){
   if(!process.stdin.isTTY)throw Error('Use an interactive terminal for --setup or choose --docker or --native explicitly.');
   const rl=createInterface({input:process.stdin,output:process.stdout});
@@ -57,12 +70,16 @@ export async function askPlacement(host){
     const {docker,existing,freePort,suggested}=await inspectHosting(host,current);
     console.log(docker.available?'Docker '+docker.engine+' and Compose '+docker.compose+' available.':docker.reason);
     if(existing)console.log('Existing '+existing.mode+' installation on '+existing.port+'. Confirming replaces its managed bundle.');
+    const startup=hostStartup(host);
+    if(docker.available&&startup.compose.length)console.log('Host Compose files: '+startup.compose.join(', '));
+    if(docker.available&&startup.scripts.length)console.log('Host Docker scripts: '+startup.scripts.join(', ')+
+      '. One of these can start Contexture too. Add a call to contexture.rebuild.sh --docker after the host stack.');
     console.log('Suggested '+suggested.mode+' portal '+suggested.portal+' and API '+suggested.api);
     const mode=await ask('Hosting (docker/native)',suggested.mode);
     if(!['docker','native'].includes(mode))throw Error('Choose docker or native.');
     if(mode==='docker'&&!docker.available)throw Error(docker.reason);
     const project=mode==='docker'?await ask('Dedicated Compose project',current.project):current.project;
-    const port=await ask('Local portal and API port',String(existing?.ready && existing.mode===mode?existing.port:freePort));
+    const port=await ask('Local portal and API port',String(keepsPort(existing,mode)?existing.port:freePort));
     const state=await ask('Private state directory',current.state);
     const plan=placement(host,{...process.env,CONTEXTURE_COMPOSE_PROJECT:project,CONTEXTURE_PORT:port,CONTEXTURE_STATE_DIR:state});
     if(!(existing?.ready&&existing.port===plan.port)&&!await portAvailable(plan.port))throw Error('That port is already in use.');
@@ -97,6 +114,10 @@ export function portAvailable(port){
   });
 }
 
+// The installer stops a native service before starting its replacement, so Docker
+// can take over the same port and existing links keep working.
+const keepsPort=(existing,mode)=>!!existing?.ready&&(existing.mode===mode||existing.mode==='native');
+
 export async function inspectHosting(host,plan=placement(host),run=runDocker,free=portAvailable){
   const receipt=join(host,'.contexture-runtime','bundle','receipt.json');
   const mode=plan.prior.mode||(existsSync(receipt)?JSON.parse(readFileSync(receipt,'utf8')).mode:undefined);
@@ -120,9 +141,9 @@ export async function inspectHosting(host,plan=placement(host),run=runDocker,fre
     if(await free(port))break;
   }
   const suggestedMode=docker.available?'docker':'native';
-  const recommendedPort=ready&&mode===suggestedMode?plan.port:port;
+  const recommendedPort=keepsPort({mode,ready},suggestedMode)?plan.port:port;
   const portal='http://127.0.0.1:'+recommendedPort;
-  return {host,docker,existing:mode?{mode,port:plan.port,ready}:null,freePort:port,
+  return {host,docker,startup:hostStartup(host),existing:mode?{mode,port:plan.port,ready}:null,freePort:port,
     suggested:{mode:suggestedMode,project:docker.available?plan.project:undefined,port:recommendedPort,
       portal:portal+'/',api:portal+'/api/v1',state:plan.state,handbook:join(host,'contexture'),
       runtime:join(host,'.contexture-runtime')}};

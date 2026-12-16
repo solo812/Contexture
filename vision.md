@@ -129,25 +129,25 @@ State on 15 December 2026, checked against the two FD products on the local stac
 | Capability | State |
 |---|---|
 | Git-backed JSON records, versions, history, conflict checks | **Works** |
-| Portal: guide, explorer, record pages, links between records | **Works**, with thin content |
+| Portal: guide, explorer, record pages, links between records | **Works** |
 | Operations with linked rules and named gaps | **Partial.** 25 for FD Maintain, 11 for FD Command |
-| Features described with their rules | **Built, empty.** 148 of 149 features are placeholders |
-| Business rules | **Partial.** 34 of about 890 rules in the two workbooks |
+| Features described with their rules | **Works** where a rule page exists: 71 in FD Maintain, 38 in FD Command. The rest are listed as not documented |
+| Business rules | **Works.** Every rule on a rule page, read in place: 827 and 331 |
 | Architecture rules, agent rules, gaps, tags, notes, jobs, documents, Start here | **Built, empty** |
-| Blade on FD Command | **Partial.** Useful on 18 mapped routes |
-| Blade on FD Maintain | **Partial.** Some controls on 9 routes. No page has an overview |
-| Blade by tab, view or step | **Partial.** Follows visible controls only. The tab in the address is ignored |
-| Tests linked to rules, with run results | **Built, empty.** The blade lists written checks on some controls |
-| Code paths and diagrams per operation | **Built, empty** for both FD products |
-| Search by ID and phrase, small typos | **Partial.** Full questions and unmapped Rule IDs return nothing |
-| Agent plugin: hooks, lookup, MCP, to-do capture | **Works** while the portal runs. Briefs for most features are empty |
-| Review inbox, cases, proposals, release evidence | **Works in the Fieldwork sample.** Not used on FD yet |
+| Blade on FD Command | **Works.** 212 pages are mapped. 41 have their own description |
+| Blade on FD Maintain | **Works.** 254 pages and tabs are mapped. 63 have their own description. One connection covers every page of the portal |
+| Blade by tab, view or step | **Works** for tabs named in the address. Wizard steps follow visible controls |
+| Tests linked to rules, with run results | **Partial.** Linked where a test names the rule ID. No run results yet |
+| Code paths and diagrams per operation | **Partial.** Implementing files are linked. No path is traced end to end |
+| Search by ID and phrase, small typos | **Works** for rule IDs, plain questions, page addresses and file paths |
+| Agent plugin: hooks, lookup, MCP, to-do capture | **Works.** One lookup answers what governs a page or file |
+| Review inbox, cases, proposals, release evidence | **Partial.** FD disagreements reach the inbox by themselves. The rest is proven only in the Fieldwork sample |
 | Background agent tasks | **Built**, off by default |
 | Customer-safe publication | **Built** for local use. Hosted delivery is planned |
 | Workbook import with nothing lost | **Partial.** A comparison tool exists. No import has been done |
 | Browser extension, editor links, hosted multi-user access | **Planned** |
 
-The software is far ahead of its content. That is the main fact to plan around. See [issues.md](issues.md).
+Rules, features and pages now come from the host itself. Page descriptions, traced code paths and test results are what is thin. See [issues.md](issues.md).
 
 ## Use cases
 

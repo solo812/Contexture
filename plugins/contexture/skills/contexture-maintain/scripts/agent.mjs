@@ -5,8 +5,10 @@ import {homedir} from 'node:os';
 import {dirname,join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {parseArgs} from 'node:util';
-import {apply,digestOf,read,save} from './apply.mjs';
-import {changes,directory,guideKinds,localJson,lookup} from './directory.mjs';
+import {apply,digestOf,read,save,workspacePortal} from './apply.mjs';
+import {changes,directory,governs,guideKinds,localJson,lookup} from './directory.mjs';
+import {hostStartup,setupStatus} from '../../setup/scripts/hosting.mjs';
+import {line,missed,notice} from './usage.mjs';
 
 const script=fileURLToPath(import.meta.url);
 const key=/^[a-z0-9][a-z0-9-]{0,63}$/;
@@ -33,7 +35,7 @@ function instructions(manifest){
   const lines=['Use Contexture as the coding context directory for this checkout. Respect AGENTS.md and the owner’s decisions.',
     ...scopes,
     'Before coding, identify the intended change and affected callers, including shared code across products. Follow required host guidance. Load only relevant records.',
-    'Use node "'+script+'" lookup --product PRODUCT --query "subject" then --id ID as needed. Use get_product_context for linked evidence or local guidePath if MCP fails.',
+    'Use node "'+script+'" lookup --product PRODUCT --query "plain question" then --id ID as needed, or --path FILE_OR_/ROUTE for what governs a file or page. Use get_product_context for linked evidence or local guidePath if MCP fails.',
     'When asking whether to implement a specific feature or change now, mention “no” saves it for later and “drop it” discards it. '+defer+
     ' Run node "'+script+'" todo --product PRODUCT --feature feature:KEY --title "short public label" --summary "proposed change" once per item. Optionally add --id operation:KEY or --id screen:KEY. Use the existing parent feature. Clarify ambiguous scope, omit sensitive details and return the saved link and any blade issue.',
     'After edits include additions, removals and unmapped behavior. '+assess+maintain];
@@ -91,7 +93,10 @@ function privateDir(root,create=false){
 }
 function hook(root,manifest,event){
   const name=event.hook_event_name;
-  if(name==='SessionStart')return context(name,instructions(manifest));
+  if(name==='SessionStart'){
+    const found=notice(root,manifest.repo,manifest.products);
+    return context(name,instructions(manifest)+(found?'\n'+found:''));
+  }
   ensure(typeof event.session_id==='string'&&event.session_id.length,'Missing session id');
   const key=digestOf(event.session_id),turn=key.slice(0,24);
   const file=join(privateDir(root,true),key+'.json');
@@ -127,7 +132,7 @@ function hook(root,manifest,event){
 async function main(){
   const {positionals:[action],values}=parseArgs({allowPositionals:true,options:{
     feature:{type:'string'},title:{type:'string'},summary:{type:'string'},
-    product:{type:'string'},query:{type:'string'},kind:{type:'string'},id:{type:'string'},offset:{type:'string'},when:{type:'string'},turn:{type:'string'}}});
+    product:{type:'string'},query:{type:'string'},kind:{type:'string'},id:{type:'string'},path:{type:'string'},offset:{type:'string'},when:{type:'string'},turn:{type:'string'},missed:{type:'boolean'}}});
   const isHook=action==='hook';
   const event=isHook?JSON.parse(readFileSync(0,'utf8')):{};
   let root;
@@ -163,19 +168,56 @@ async function main(){
     return {results:rows.slice(offset,offset+8),...(rows.length>offset+8?{next_offset:offset+8}:{})};
   }
   ensure(action==='lookup'||action==='todo','Choose lookup, todo, impact, enable or disable');
-  ensure(manifest.products.includes(product),'Select a registered --product');
+  // A plain lookup may search every product; everything else names one.
+  if(action==='lookup'&&!product&&!when&&!values.path&&!values.missed&&manifest.products.length>1)return lookupAll(root,manifest,values,offset);
+  values.product=product??(manifest.products.length===1?manifest.products[0]:undefined);
+  ensure(manifest.products.includes(values.product),'Select a registered --product');
   if(action==='todo'){
     ensure(digestOf(config)===digestOf(read(path)),'Expected the enabled host scope');
     const {defer}=await import('./todo.mjs');
     return defer(root,manifest,values);
   }
+  if(values.missed){
+    const items=missed(root,manifest.repo,values.product);
+    return {product:values.product,total:items.length,missed:items.slice(offset,offset+20).map(item=>({...item,summary:line(item)})),
+      ...(items.length>offset+20?{next_offset:offset+20}:{})};
+  }
   ensure(!kind||kind==='rule'||guideKinds.includes(kind),'Unknown directory kind');
   if(when){
     const guidance=manifest.agent.when||{};
     ensure(Object.hasOwn(guidance,when),'Use a known trigger: '+Object.keys(guidance).join(', '));
-    return {product,workbook:manifest.agent.workbooks?.[product],sharedWorkbook:manifest.agent.workbooks?.[manifest.agent.shared],when,read:[...new Set([guidance['Every request'],guidance[when]].filter(Boolean))]};
+    return {product:values.product,workbook:manifest.agent.workbooks?.[values.product],sharedWorkbook:manifest.agent.workbooks?.[manifest.agent.shared],when,read:[...new Set([guidance['Every request'],guidance[when]].filter(Boolean))]};
   }
-  return lookup(directory(root,manifest,product),{...values,offset});
+  const detail=!!(values.id||values.path);
+  const index=directory(root,manifest,values.product,false,{evidence:detail});
+  const result=values.path?governs(root,index,values.path):lookup(index,{...values,offset});
+  if(!index.reference)result.note='No generated reference yet. Run the plugin\'s apply.mjs for this product to add rule pages, features and screens.';
+  if(detail){const service=await serviceHint(root,manifest.repo,values.product);if(service)result.service=service}
+  return result;
+}
+function lookupAll(root,manifest,values,offset){
+  const results=[];
+  for(const product of manifest.products){
+    const index=directory(root,manifest,product);
+    results.push(...lookup(index,{...values,offset:0,limit:offset+8}).results.map((entry,rank)=>({...entry,product,rank})));
+  }
+  results.sort((a,b)=>a.rank-b.rank||(a.product<b.product?-1:1));
+  const page=results.slice(offset,offset+8).map(({rank,...entry})=>entry);
+  return {products:manifest.products,results:page,...(results.length>offset+8?{next_offset:offset+8}:{})};
+}
+// Portal links need the local service. When it is down, say how to start it in the
+// hosting mode the owner chose during setup.
+async function serviceHint(root,repo,product){
+  const {setupRequired,mode}=setupStatus(root,repo);
+  if(setupRequired||mode==='offline')return;
+  const {portal}=workspacePortal(root,repo,product,{});
+  const health=new URL('/health/ready',portal).href;
+  if(await fetch(health,{signal:AbortSignal.timeout(800)}).then(r=>r.ok,()=>false))return;
+  if(mode==='docker'){
+    const scripts=hostStartup(root).scripts;
+    return 'The local Contexture service is not running. Start it with '+(scripts.length?scripts[0]+' (the host\'s Docker script)':'contexture.rebuild.sh --docker')+'.';
+  }
+  return 'The local Contexture service is not running. Start it with contexture.rebuild.sh --native.';
 }
 try{
   const result=await main();

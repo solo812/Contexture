@@ -173,7 +173,7 @@ test(
     await page.getByRole('heading', { name: 'Choose a product' }).waitFor();
     await page.getByRole('button', { name: /Billing.*fieldwork/i }).click();
     await page.getByRole('combobox', { name: 'Workspace' }).waitFor();
-    assert.match(page.url(), /#atlas.*product=billing.*section=operations/);
+    assert.match(page.url(), /#guide.*product=billing/);
     for (const [key, p] of Object.entries(products)) {
       await page.goto(app + '/' + key);
       await page.waitForSelector('[data-contexture-blade]', { state: 'attached' });

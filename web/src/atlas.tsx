@@ -23,7 +23,9 @@ import {
   X,
 } from 'lucide-react';
 import { ApiError, errorText, getJson, type Role, type Scope } from './api';
-import { workspaceName } from './catalog-model';
+import { isDocumented, listed, plainTitle, productName, roleNames } from './guide-model';
+import { useContextData } from './handbook';
+import type { ContextIndex, ContextRecord } from './context-model';
 import { Failure } from './components';
 import { clearedSelection, routeHash, type Route, type Navigate } from './routes';
 import { WorkspaceShell, type WorkspaceControls } from './workspace-shell';
@@ -47,6 +49,7 @@ export interface Card {
   scope: string;
   components: number;
   rules: number;
+  generated?: boolean;
   expectation?: string;
   requirement?: string;
 }
@@ -76,6 +79,17 @@ export interface Projection {
   parent?: Card;
 }
 export type Controls = { route: Route; navigate: Navigate };
+/** Rule titles are read without their codes. */
+export function cardTitle(card: Pick<Card, 'kind' | 'title'>): string {
+  return card.kind.endsWith('-rule') ? plainTitle(card.title) : card.title;
+}
+const documentedCard = (card: Card) => card.kind !== 'feature' || isDocumented({ summary: card.summary, fields: {} });
+// Sections that hold records of these kinds. Empty ones wait behind "Add more".
+const sectionKinds: Record<string, string[]> = {
+  shared: ['component', 'symbol', 'shared-code'],
+  work: ['todo', 'work', 'idea', 'note', 'gap', 'design'],
+  guides: ['document'],
+};
 type Connection = { path: string; };
 type SavedView = Pick<Route, 'section' | 'query' | 'facets' | 'cursor'> & { scroll: number };
 type Preferences = { pins: string[]; saved?: SavedView };
@@ -249,7 +263,7 @@ function GlobalSearch({ path, navigate }: Connection & { navigate: Navigate }) {
               onMouseDown={(e) => e.preventDefault()}
               onClick={() => open(item.id)}
             >
-              {item.title}
+              {cardTitle(item)}
               <small>
                 {item.key} · {item.reason}
               </small>
@@ -359,16 +373,28 @@ export function Atlas({
   const go = (section: string) => {
     navigate({ ...clearedSelection, section });
   };
+  const [totals, setTotals] = useState<Record<string, number>>();
+  useEffect(() => { if (data?.list) setTotals(data.list.totals); }, [data]);
+  const emptySection = (id: string) => id === 'pins' ? !!preferences && !preferences.pins.length
+    : !!totals && !!sectionKinds[id] && !sectionKinds[id].some(kind => totals[kind]);
+  const entry = ([id, label, Icon]: (typeof navigation)[number]) => (
+    <button key={id} onClick={() => go(id)} aria-current={section === id ? 'page' : undefined}>
+      <Icon size={18} aria-hidden="true" />
+      <span>{label}</span>
+      {id === 'pins' && !!preferences?.pins.length && <span className="nav-count">{preferences.pins.length}</span>}
+    </button>
+  );
+  const allowed = navigation.filter(([id]) => id !== 'tasks' || canUseAgent);
+  const more = allowed.filter(([id]) => emptySection(id));
   const sidebar = (
     <nav className="navigation" aria-label="Product sections">
       <span className="nav-group">Product explorer</span>
-      {navigation.filter(([id]) => id !== 'tasks' || canUseAgent).map(([id, label, Icon]) => (
-        <button key={id} onClick={() => go(id)} aria-current={section === id ? 'page' : undefined}>
-          <Icon size={18} aria-hidden="true" />
-          <span>{label}</span>
-          {id === 'pins' && !!preferences?.pins.length && <span className="nav-count">{preferences.pins.length}</span>}
-        </button>
-      ))}
+      {allowed.filter(([id]) => !emptySection(id)).map(entry)}
+      {more.length > 0 && <details className="nav-more" open={more.some(([id]) => id === section) || undefined}>
+        <summary><Plus size={18} aria-hidden="true" /><span>Add more</span></summary>
+        <p>Nothing recorded yet.</p>
+        {more.map(entry)}
+      </details>}
       {preferences?.saved && (
         <button
           onClick={() => {
@@ -399,7 +425,7 @@ export function Atlas({
     >
       <div className="content atlas-content">
         <p className="catalog-crumb">
-          {workspaceName(route.scope!.product)} / Product explorer / <button className="ax-link" onClick={() => go(section)}>{title}</button>
+          {productName(route.scope!.product)} / Product explorer / <button className="ax-link" onClick={() => go(section)}>{title}</button>
           {data?.detail?.card.area && ' / ' + data.detail.card.area}
         </p>
         {notice && (
@@ -428,7 +454,7 @@ export function Atlas({
           <Detail {...{ data, route, navigate, pin, owner, retry }} pinned={preferences.pins.includes(route.id!)} />
         ) : data.list ? (
           <Directory
-            {...{ data, route, title, preferences, pin, owner, retry }}
+            {...{ data, route, title, preferences, pin, owner, retry, path }}
             navigate={(changes, replace) => {
               if (changes.id) lastResult.current.set(key, changes.id);
               navigate(changes, replace);
@@ -477,7 +503,9 @@ function Directory({
   reset,
   owner,
   retry,
+  path,
 }: Controls & {
+  path: string;
   data: Projection;
   title: string;
   preferences: Preferences;
@@ -502,10 +530,13 @@ function Directory({
   const component = selected.component;
   const features = (route.section || 'features') === 'features';
   const directory = features && !component;
+  // The unfiltered feature explorer lists every feature at once: documented ones first, the rest in one collapsed group.
+  const whole = directory && !route.query && !Object.keys(selected).length;
+  const context = useContextData(whole ? path : undefined);
   const showFilter = filters ?? Object.keys(selected).some((key) => !['area', 'linked'].includes(key));
   const choices = Object.entries({
     area: 'Business area',
-    actor: 'Actor',
+    actor: 'Role',
     component: 'Shared code',
     expectation: 'Expected result',
     risk: 'Risk',
@@ -605,13 +636,22 @@ function Directory({
                 <select value={selected[id] || ''} onChange={(e) => setFacet(id, e.target.value)}>
                   <option value="">All</option>
                   {selected[id] && !facets[id]?.some((f) => f.value === selected[id]) && (
-                    <option value={selected[id]}>{selected[id]}</option>
+                    <option value={selected[id]}>{facetLabel(id, selected[id])}</option>
                   )}
-                  {facets[id]?.map((f) => (
+                  {(id === 'actor' ? facets[id]?.filter((f) => roleNames(f.value).length) : facets[id])?.map((f) => (
                     <option key={f.value} value={f.value}>
-                      {f.label} ({f.count})
+                      {facetLabel(id, f.label)} ({f.count})
                     </option>
                   ))}
+                  {id === 'actor' && facets[id]?.some((f) => !roleNames(f.value).length) && (
+                    <optgroup label="Other">
+                      {facets[id].filter((f) => !roleNames(f.value).length).map((f) => (
+                        <option key={f.value} value={f.value} title={f.value}>
+                          {facetLabel(id, f.label)} ({f.count})
+                        </option>
+                      ))}
+                    </optgroup>
+                  )}
                 </select>
               </label>
             ) : null
@@ -627,7 +667,7 @@ function Directory({
         )}
         {Object.entries(selected).map(([k, v]) => (
           <button key={k} className="ax-chip" aria-label={'Clear ' + k + ' filter ' + v} onClick={() => setFacet(k)}>
-            {facets[k]?.find((f) => f.value === v)?.label || v}
+            {facetLabel(k, facets[k]?.find((f) => f.value === v)?.label || v)}
             <X size={14} />
           </button>
         ))}
@@ -662,16 +702,16 @@ function Directory({
           <h2 aria-live="polite">
             {selected.area || 'All areas'} <span className="ax-pill">{count(total)}</span>
           </h2>
-          <div className="ax-card">
+          {whole ? <FeatureList index={context.index} error={context.error} open={(id) => navigate({ id })} /> : <div className="ax-card">
             {cards.length ? (
               <>
-                {cards.map((item) => (
+                {[...cards].sort((a, b) => Number(!documentedCard(a)) - Number(!documentedCard(b))).map((item) => (
                   <div className="ax-row" key={item.id}>
                     <button className="ax-result" data-atlas-id={item.id} onClick={() => navigate({ id: item.id })}>
                       <span className="ax-icon">{item.kind === 'feature' ? <Boxes size={18} /> : <Layers size={17} />}</span>
                       <span>
-                        <strong>{item.title}</strong>
-                        <small>{[item.key, item.area, item.actor, item.reason].filter(Boolean).join(' · ')}</small>
+                        <strong>{cardTitle(item)}</strong>
+                        <small>{[item.key, item.area, facetLabel('actor', item.actor), item.reason].filter(Boolean).join(' · ')}</small>
                         {item.release && <span className="ax-expected">{item.release}</span>}
                         {item.expectation && (
                           <span className="ax-expected">
@@ -685,12 +725,12 @@ function Directory({
                           {item.rules} rules · {item.components} shared
                         </small>
                       )}
-                      {(item.risk || item.status) && (
+                      {!documentedCard(item) ? <span className="ax-pill">Not documented yet</span> : (item.risk || item.status) && (
                         <span className={'ax-pill' + (item.risk ? ' ax-warn' : '')}>{item.risk || item.status}</span>
                       )}
                       <ChevronRight size={16} />
                     </button>
-                    <Pin pinned={preferences.pins.includes(item.id)} title={item.title} toggle={() => pin(item.id)} />
+                    <Pin pinned={preferences.pins.includes(item.id)} title={cardTitle(item)} toggle={() => pin(item.id)} />
                   </div>
                 ))}
                 <div className="ax-pager">
@@ -726,7 +766,7 @@ function Directory({
                 </button>
               </div>
             )}
-          </div>
+          </div>}
         </div>
       </div>
       <footer className="ax-footer">
@@ -743,6 +783,48 @@ function Directory({
           </button>
         )}
       </footer>
+    </>
+  );
+}
+
+/** Role values are often sentences. Show their short names; the full value stays in the tooltip. */
+function facetLabel(name: string, value: string): string {
+  if (name !== 'actor' || !value) return value;
+  const names = roleNames(value);
+  return names.length ? names.join(', ') : value.length > 60 ? value.slice(0, 59) + '…' : value;
+}
+
+function FeatureList({ index, error, open }: { index?: ContextIndex; error: string; open: (id: string) => void }) {
+  if (!index) return <div className="ax-card ax-pad" role="status">{error || 'Loading features…'}</div>;
+  const all = [...(index.byKind.get('feature') ?? [])].sort((a, b) => a.title.localeCompare(b.title));
+  const documented = all.filter(isDocumented);
+  const undocumented = all.filter((feature) => !isDocumented(feature));
+  const row = (feature: ContextRecord) => {
+    const rules = index.neighbors(feature).filter((item) => item.kind === 'business-rule').length;
+    const tests = listed(feature.fields.tests).length;
+    return (
+      <div className="ax-row" key={feature.id}>
+        <button className="ax-result" data-atlas-id={feature.id} onClick={() => open(feature.id)}>
+          <span className="ax-icon"><Boxes size={18} /></span>
+          <span>
+            <strong>{feature.title}</strong>
+            {isDocumented(feature) && feature.summary && <span className="ax-expected">{feature.summary}</span>}
+          </span>
+          {isDocumented(feature) && <small className="ax-stats">{rules} {rules === 1 ? 'rule' : 'rules'} · {tests} {tests === 1 ? 'test' : 'tests'}</small>}
+          <ChevronRight size={16} />
+        </button>
+      </div>
+    );
+  };
+  return (
+    <>
+      <div className="ax-card">{documented.length ? documented.map(row) : <p className="ax-pad">No feature has a rule page yet.</p>}</div>
+      {undocumented.length > 0 && (
+        <details className="ax-card ax-undocumented">
+          <summary className="ax-pad">Not documented yet <span className="ax-pill">{undocumented.length}</span></summary>
+          {undocumented.map(row)}
+        </details>
+      )}
     </>
   );
 }

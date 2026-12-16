@@ -4,7 +4,7 @@ const {execFileSync} = require('node:child_process');
 const fs = require('node:fs');
 const path = require('node:path');
 const os = require('node:os');
-const blade = require('../tools/contexture-blade.js');
+const blade = require('../plugins/contexture/skills/setup/inspector/contexture-blade.js');
 const config = blade.normalizeConfig({
   portal: 'http://localhost:4780', repo:'air', product:'air', worktree:'main',
   origins: ['http://localhost:3000'],
@@ -84,4 +84,64 @@ test('P06.2 boundary evaluation stays local, actor-specific and cent-exact',()=>
   assert.throws(()=>blade.normalizeEntry({...item,boundary:{...item.boundary,approved:'() => true'}}));
   const url=blade.reportUrl(config,item);
   assert.equal(url,'http://localhost:4780/#atlas?repo=air&worktree=main&product=air&section=cases&id=feature%3Aamount&path=amount');
+});
+
+test('tabs, query conditions and record numbers pick the most specific page', () => {
+  const routes = {
+    '/:tenant/Customers/Details/:id?': [{id:'screen:details', kind:'screen'}, {id:'feature:save', kind:'feature', placement:'save'}],
+    '/:tenant/Customers/Details/:id??view=air-testing': [{id:'screen:air', kind:'screen'}],
+    '/:tenant/Customers/Details/:id??view=:any&mode=edit': [{id:'screen:edit', kind:'screen'}],
+    '/:tenant/Reports': [{id:'screen:reports', kind:'screen'}]
+  };
+  const pick = (path, ignoreCase=false) => {
+    const match = blade.matchRoute(routes, path, ignoreCase);
+    return [match.patterns.length, match.entries.map(e=>e.id)];
+  };
+  assert.deepEqual(pick('/acme/Customers/Details/604?view=air-testing'), [1, ['screen:air','feature:save']]);
+  assert.deepEqual(pick('/acme/Customers/Details?view=air-testing#top'), [1, ['screen:air','feature:save']]);
+  assert.deepEqual(pick('/acme/Customers/Details/604?view=contacts'), [1, ['screen:details','feature:save']]);
+  assert.deepEqual(pick('/acme/Customers/Details/604?view=contacts&mode=edit'), [1, ['screen:edit','feature:save']]);
+  assert.deepEqual(pick('/acme/customers/details/604?VIEW=Air-Testing', true), [1, ['screen:air','feature:save']]);
+  assert.deepEqual(pick('/acme/customers/details/604?view=air-testing'), [0, []]);
+  // A record route that leaves out the trailing record number still matches.
+  assert.deepEqual(pick('/acme/Reports/42'), [1, ['screen:reports']]);
+  assert.deepEqual(pick('/acme/Reports/1b4e28ba-2fa1-11d2-883f-0016d3cca427'), [1, ['screen:reports']]);
+  assert.deepEqual(pick('/acme/Reports/edit'), [0, []]);
+  assert.throws(() => blade.parseRoute('/a/:id?/b'), /last segment/);
+  assert.throws(() => blade.parseRoute('/a?view=two words'), /invalid query condition/);
+  assert.deepEqual(blade.parseRoute('/a/:id??view=x&tab=:t').conditions, [['view','x'],['tab',null]]);
+});
+test('only true ties are conflicts', () => {
+  const ties = blade.conflicts({'/a/:x':[], '/:y/b':[], '/c/:id?':[], '/c':[], '/d?view=:a':[], '/d?mode=:b':[],
+    '/d?view=x':[], '/items/:a':[], '/items/:b':[]}, false);
+  assert.deepEqual(ties, [['/c/:id?','/c'], ['/d?view=:a','/d?mode=:b'], ['/items/:a','/items/:b']]);
+  assert.deepEqual(blade.conflicts({'/A/:id':[], '/a/:n':[]}, false), []);
+  assert.deepEqual(blade.conflicts({'/A/:id':[], '/a/:n':[]}, true), [['/A/:id','/a/:n']]);
+});
+test('records published once fill route entries, and a hand-written entry wins', () => {
+  const records = {
+    'screen:orders': {kind:'screen', title:'Orders', note:'Review orders.', rules:['business-rule:limit'], features:['feature:orders']},
+    'feature:orders': {kind:'feature', title:'Orders', rules:['business-rule:limit','business-rule:other']},
+    'business-rule:limit': {kind:'business-rule', title:'Order limit', rule:'ORD-1', note:'At most ten.', flag:'differs', detail:'The code allows eleven.'},
+    'business-rule:other': {kind:'business-rule', title:'Other', rule:'ORD-2'}
+  };
+  const options = {...config.scope, portal:config.portal, origins:['http://localhost:3000'], records,
+    routes:{'/orders':[{id:'screen:orders'}, {id:'business-rule:limit', placement:'save', title:'Hand title'}]}};
+  const normalized = blade.normalizeConfig(options);
+  const [screen, rule] = normalized.routes['/orders'];
+  assert.deepEqual([screen.kind, screen.section, screen.title, screen.note], ['screen','screens','Orders','Review orders.']);
+  assert.deepEqual([rule.title, rule.note], ['Hand title','At most ten.']);
+  assert.equal(normalized.records['business-rule:limit'].flag, 'differs');
+  assert.throws(() => blade.normalizeConfig({...options, records:{'x:y':{kind:'Bad Kind'}}}), /valid kind/);
+  // data-ctx-record selects only records related to this page.
+  const chosen = id => blade.recordSelection(normalized, 'http://localhost:3000', '/orders', id)?.map(e=>e.id);
+  assert.deepEqual(chosen('business-rule:other'), ['business-rule:other']);
+  assert.deepEqual(chosen('screen:orders'), ['screen:orders','business-rule:limit']);
+  assert.deepEqual(chosen('business-rule:unknown'), []);
+});
+test('a bad allowed address names the setting and the value, never a credential', () => {
+  assert.throws(() => blade.portalOrigin('https://example.org', 'origins'),
+    /the origins setting has "https:\/\/example.org", which must be a local \(loopback\) address/);
+  assert.throws(() => blade.portalOrigin('http://user:pw@localhost:1', 'origins'), e => !/pw/.test(e.message) && /credentials/.test(e.message));
+  assert.throws(() => blade.normalizeConfig({...config.scope, portal:'nope', origins:[]}), /the portal setting has "nope"/);
 });

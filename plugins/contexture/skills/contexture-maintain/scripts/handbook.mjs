@@ -6,7 +6,7 @@ import {join} from 'node:path';
 import {parseArgs,isDeepStrictEqual} from 'node:util';
 import {pathToFileURL} from 'node:url';
 
-import {inventory,discover,groups,buildWork} from './apply.mjs';
+import {buildWork,generate,snapshot as source} from './apply.mjs';
 import {reviewPages} from '../../setup/scripts/workflows.mjs';
 
 const digest = data => createHash('sha256').update(data).digest('hex');
@@ -70,11 +70,16 @@ function snapshot(repo,rev) {
   requireValue(format==='contexture/1' && Array.isArray(products) && products.length &&
     products.every(p=>typeof p==='string' && slug.test(p)) && new Set(products).size===products.length,
     'Expected contexture/1 and distinct product keys.');
+  // Generated records in reference.json are valid link targets for written records.
+  const generated=new Map(products.map(p=>{
+    const path='contexture/products/'+p+'/reference.json';
+    return [p,new Set(names.includes(path)?read(path).records?.map(r=>r.id)||[]:[])];
+  }));
   for (const path of names) {
     // Inspector assets are not product records. Review the scoped map below
     // using the same staged snapshot as the rest of the product guide.
     if (path===manifest||path.startsWith('contexture/inspector/')) continue;
-    const index=path.match(/^contexture\/products\/([a-z0-9-]+)\/(frontend|backend|tests|documentation|catalog|trace-work|index)\.json$/);
+    const index=path.match(/^contexture\/products\/([a-z0-9-]+)\/(frontend|backend|tests|documentation|catalog|trace-work|index|reference)\.json$/);
     if(index && products.includes(index[1])){read(path);continue}
     const match=recordPath.exec(path);
     requireValue(match && products.includes(match[1]) && match[3],'Unsupported record path or product.');
@@ -85,7 +90,7 @@ function snapshot(repo,rev) {
       requireValue(record.id===native+':'+id && record.key===id && record.kind===native &&
         record.title?.trim() && Array.isArray(record.links) && record.links.every(link=>{
           const [type,key]=link.split(':');
-          return names.includes('contexture/products/'+product+'/'+type+'s/'+key+'.json');
+          return generated.get(product).has(link)||names.includes('contexture/products/'+product+'/'+type+'s/'+key+'.json');
         }),'Invalid record or missing link in '+path);
       if(kind==='business-rules')requireValue(record.summary?.trim(),'Missing rule wording');
       records.set(path,record);
@@ -102,6 +107,7 @@ function snapshot(repo,rev) {
 }
 
 export function check(root) {
+  root=realpathSync(root);
   const repo=git(root);
   const before=snapshot(repo,repo.head), after=snapshot(repo,'');
   const stale=[], confirmations=[], features=[];
@@ -116,12 +122,21 @@ export function check(root) {
   if(config.roots)for(const product of config.products){
     const roots=config.roots[product];
     requireValue(Array.isArray(roots)&&roots.length&&roots.every(r=>r==='.'||/^[a-zA-Z0-9_-]+(?:\/[a-zA-Z0-9_-]+)*$/.test(r)),'Invalid roots');
-    const layers=inventory(root,repo.head,roots,true);
+    const {layers,scan,providers}=source(root,{revision:repo.head,roots,staged:true});
+    // The staged reference must be what a staged refresh would write.
+    const built=generate(root,{repo:config.repo,product,roots,manifest:config,layers,scan});
+    const referencePath='contexture/products/'+product+'/reference.json';
+    if(tracked.has(referencePath)){
+      // A portal edit turns a generated record into a written one. The next refresh drops the
+      // generated copy, so that alone does not block a commit.
+      const source=({pages,records,drift})=>({pages,drift,records:records.filter(r=>!tracked.has('contexture/products/'+product+'/'+r.kind+'s/'+r.key+'.json'))});
+      if(!isDeepStrictEqual(source(parse(repo.blob('',referencePath))),source(built.reference)))stale.push({path:referencePath,reason:'reference changed'});
+    }
     const workPath='contexture/products/'+product+'/trace-work.json';
     if(tracked.has(workPath)){
       const previous=parse(repo.blob('',workPath));
-      const expected=buildWork(config.repo,product,layers,discover(root,repo.head,true,false,layers),
-        groups(layers),previous,key=>after.get('contexture/products/'+product+'/operations/'+key+'.json'));
+      const expected=buildWork(config.repo,product,layers,providers,
+        built.groups,previous,key=>after.get('contexture/products/'+product+'/operations/'+key+'.json'));
       if(!isDeepStrictEqual(previous,expected))stale.push({path:workPath,reason:'tracing inputs changed'});
     }else if(repo.text('ls-tree','--name-only',repo.head,'--',workPath)){
       stale.push({path:workPath,reason:'tracing index removed'});

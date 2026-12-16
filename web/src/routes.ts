@@ -38,7 +38,7 @@ export interface Route {
   only?: string;
   handbookOperation?: string;
   handbookFeature?: string;
-  handbookOrder?: 'az';
+  handbookOrder?: 'az' | 'operation' | 'feature';
   capture?:string;
   sourceSearch?:boolean;
   facets?: Record<string, string>;
@@ -104,7 +104,7 @@ function sessionRoute(): Route {
     id: query.get('id') ?? undefined,
     handbookOperation: query.get('op') ?? undefined,
     handbookFeature: query.get('feature') ?? undefined,
-    handbookOrder: query.get('order') === 'az' ? 'az' : undefined,
+    handbookOrder: (['az','operation','feature'] as const).find(order => order === query.get('order')),
     sourceSearch:query.get('source')==='1',
     capture: query.get('capture') ?? undefined,
     only: query.get('only') ?? undefined,

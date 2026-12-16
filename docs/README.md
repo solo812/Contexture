@@ -25,6 +25,7 @@ Read the [Dispatch and Billing handbooks](../examples/monorepo/contexture/), the
 ## Design and planned work
 
 - [Vision](../vision.md) says what Contexture is for, who it serves and what is settled. [Issues](../issues.md) lists every known gap and to-do.
+- [Usage coverage](usage-coverage.md) is how real use of the application finds what the crawler missed.
 - [Phases and delivery ledger](../contexture_redesign.md#delivery-ledger) · [Acceptance catalog](acceptance-catalog.md) · [Verification plan](verification-plan.md)
 - Replacing the FD workbook: [parity matrix](workbook-parity-matrix.md) and [migration and cutover](workbook-migration-plan.md)
 

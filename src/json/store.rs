@@ -52,6 +52,73 @@ pub struct Store {
     state: PathBuf,
     worktree: String,
     lock: Arc<Mutex<()>>,
+    references: Arc<Mutex<BTreeMap<PathBuf, (std::time::SystemTime, u64, Arc<Reference>)>>>,
+}
+
+/// The refresh's generated `reference.json`, parsed once per file change.
+/// Its records are merged at read time and never written back.
+#[derive(Default)]
+pub struct Reference {
+    pub records: BTreeMap<String, Value>,
+    links: BTreeMap<String, Vec<String>>,
+    pub drift: Vec<Value>,
+    pub coverage: Value,
+    /// What a browser can reach: server actions, named controls, scripts and page links.
+    pub surface: Value,
+}
+
+/// What a read-time merge added to one record, so a write restores the file form.
+#[derive(Default)]
+struct Overlay {
+    links: Vec<String>,
+    fields: BTreeMap<String, Option<Value>>,
+}
+
+// File lists that always come from the generated record.
+fn source_fields(kind: &str) -> &'static [&'static str] {
+    match kind {
+        "feature" => &["frontend", "backend", "tests", "documentation"],
+        "screen" => &["Files"],
+        _ => &[],
+    }
+}
+
+fn parse_reference(value: Value, scope: &Scope) -> std::result::Result<Reference, String> {
+    if value["format"] != "contexture-reference/1" {
+        return Err("it is not a contexture-reference/1 file".into());
+    }
+    if value["repo"] != scope.repo.as_str() || value["product"] != scope.product.as_str() {
+        return Err("it belongs to another repository or product".into());
+    }
+    let mut records = BTreeMap::new();
+    for record in value["records"].as_array().ok_or("records must be a list")? {
+        let id = record["id"].as_str().ok_or("a record has no id")?;
+        let kind = record["kind"].as_str().unwrap_or_default();
+        if format!("{kind}:{}", record["key"].as_str().unwrap_or_default()) != id
+            || record_path(id).is_err()
+            || record["generated"] != true
+            || !record["version"].as_i64().is_some_and(|v| v > 0)
+            || !record["fields"].is_object()
+            || !record["editable"].is_array()
+            || !record["links"].is_array()
+            || !record["title"].is_string()
+        {
+            return Err(format!("record {id} is not a valid generated record"));
+        }
+        if records.insert(id.to_owned(), record.clone()).is_some() {
+            return Err(format!("record {id} appears twice"));
+        }
+    }
+    let links = match &value["links"] {
+        Value::Null => BTreeMap::new(),
+        raw => serde_json::from_value(raw.clone()).map_err(|_| "links must map record IDs to lists")?,
+    };
+    let drift = match &value["drift"] {
+        Value::Null => vec![],
+        Value::Array(rows) => rows.clone(),
+        _ => return Err("drift must be a list".into()),
+    };
+    Ok(Reference { records, links, drift, coverage: value["coverage"].clone(), surface: value["surface"].clone() })
 }
 #[derive(Deserialize)]
 struct Manifest {
@@ -60,7 +127,7 @@ struct Manifest {
     products: Vec<String>,
 }
 
-fn read(path: &Path) -> Result<Value> {
+pub(crate) fn read(path: &Path) -> Result<Value> {
     if !fs::symlink_metadata(path)?.is_file() {
         return Err(Invalid("expected regular file".into()));
     }
@@ -75,13 +142,13 @@ fn directory(path: &Path) -> Result<()> {
     }
     Ok(())
 }
-fn ensure_dir(path: &Path) -> Result<()> {
+pub(crate) fn ensure_dir(path: &Path) -> Result<()> {
     if !path.try_exists()? {
         fs::create_dir(path)?;
     }
     directory(path)
 }
-fn replace(path: &Path, value: &Value) -> Result<()> {
+pub(crate) fn replace(path: &Path, value: &Value) -> Result<()> {
     let parent = path.parent().unwrap();
     let mut file = tempfile::NamedTempFile::new_in(parent)?;
     serde_json::to_writer_pretty(&mut file, value)?;
@@ -119,8 +186,51 @@ pub struct Data {
     pub inventory: Inventory,
     pub layers: BTreeMap<String, String>,
     pub status: Status,
+    pub reference: Option<Arc<Reference>>,
+    overlays: BTreeMap<String, Overlay>,
 }
 impl Data {
+    // The file form of a record: generated records stay out unless edited,
+    // and read-time additions are removed before anything is written.
+    fn file_form(&self, id: &str, v: &Value) -> Result<Option<Value>> {
+        if v["generated"] == true {
+            let original = self.reference.as_ref().and_then(|r| r.records.get(id));
+            if original == Some(v) {
+                return Ok(None);
+            }
+            crate::library::generated_rule(v)?;
+        }
+        let mut out = v.clone();
+        if v["generated"] == true {
+            // Someone described it. It becomes an ordinary record without the generated status.
+            let related = v["links"].as_array().into_iter().flatten().filter_map(Value::as_str).collect::<Vec<_>>();
+            out["source"] = json!("Repository");
+            out["fields"]["Related records"] = json!(related.join("\n"));
+            if let Some(editable) = out["editable"].as_array_mut() {
+                editable.push(json!("Related records"));
+            }
+            if let Some(object) = out.as_object_mut() {
+                object.remove("generated");
+                if let Some(fields) = object.get_mut("fields").and_then(Value::as_object_mut) {
+                    fields.remove("Documentation status");
+                }
+            }
+        }
+        if let Some(overlay) = self.overlays.get(id) {
+            if let Some(links) = out["links"].as_array_mut() {
+                links.retain(|l| !overlay.links.iter().any(|x| l == x));
+            }
+            if let Some(fields) = out["fields"].as_object_mut() {
+                for (name, original) in &overlay.fields {
+                    match original {
+                        Some(value) => fields.insert(name.clone(), value.clone()),
+                        None => fields.remove(name),
+                    };
+                }
+            }
+        }
+        Ok(Some(out))
+    }
     pub fn decision(
         &mut self,
         id: &str,
@@ -208,9 +318,12 @@ impl Data {
         book["capture"] = json!(self.capture_id(&book, true));
         book
     }
-    fn files(&self) -> Result<BTreeMap<String, &Value>> {
+    fn files(&self) -> Result<BTreeMap<String, Value>> {
         let mut out = BTreeMap::new();
         for (id, v) in &self.records {
+            let Some(v) = self.file_form(id, v)? else {
+                continue;
+            };
             if v["id"] != *id
                 || format!(
                     "{}:{}",
@@ -227,9 +340,9 @@ impl Data {
             }
             out.insert(record_path(id)?, v);
         }
-        out.insert("index.json".into(), &self.meta);
-        out.insert("catalog.json".into(), &self.catalog);
-        out.insert("private.json".into(), &self.private);
+        out.insert("index.json".into(), self.meta.clone());
+        out.insert("catalog.json".into(), self.catalog.clone());
+        out.insert("private.json".into(), self.private.clone());
         Ok(out)
     }
 }
@@ -264,6 +377,7 @@ impl Store {
             state,
             worktree,
             lock: Default::default(),
+            references: Default::default(),
         };
         store.scopes()?;
         Ok(store)
@@ -314,25 +428,28 @@ impl Store {
             apply(&dir, &private, read(&journal)?)?;
             fs::remove_file(&journal)?;
         }
-        let mut data = load(&dir, &private, scope)?;
-        let before = data
-            .files()?
-            .into_iter()
-            .map(|(name, v)| (name, v.clone()))
-            .collect::<BTreeMap<_, _>>();
+        // A refresh rewrites the indexes and reference.json one file at a time.
+        // Wait briefly for it to finish instead of reading half of it.
+        let mut attempt = 0;
+        let mut data = loop {
+            match load(self, &dir, &private, scope) {
+                Err(Conflict(REFRESHING)) if attempt < 20 => {
+                    attempt += 1;
+                    std::thread::sleep(std::time::Duration::from_millis(150));
+                }
+                other => break other?,
+            }
+        };
+        let before = data.files()?;
         let result = action(&mut data)?;
+        let after = data.files()?;
         // Only owner-authorized library actions can mutate a rule. A receipt in
         // private state binds the exact prior and accepted JSON to this inventory.
-        let mut reviewed = Vec::new();
-        for (id, row) in &data.records {
-            if row["kind"] != "business-rule" {
-                continue;
-            }
-            let path = record_path(id)?;
-            if before.get(&path) != Some(row) {
-                reviewed.push((id.clone(), path, row.clone()));
-            }
-        }
+        let reviewed = after
+            .iter()
+            .filter(|(path, row)| row["kind"] == "business-rule" && before.get(*path) != Some(*row))
+            .map(|(path, row)| (row["id"].as_str().unwrap_or_default().to_owned(), path.clone(), row.clone()))
+            .collect::<Vec<_>>();
         for (id, path, row) in reviewed {
             data.decision(&id, before.get(&path), &row, "Owner review")?;
         }
@@ -340,10 +457,10 @@ impl Store {
         // imports, recovery and external refreshes cannot dispatch tasks.
         let wake = !data.suppress_triggers
             && before["index.json"]["import"] == data.meta["import"]
-            && crate::tasks::changes(&mut data, &before)?;
+            && crate::tasks::changes(&mut data, &before, &after)?;
         let mut changes = vec![];
         for (name, next) in data.files()? {
-            if before.get(&name) != Some(next) {
+            if before.get(&name) != Some(&next) {
                 changes.push(json!({"path":name,"old":before.get(&name),"new":next}));
             }
         }
@@ -371,6 +488,31 @@ impl Store {
             };
             crate::tasks::index(d, index, owner, &dir)
         })
+    }
+
+    /// The product's private state folder. Its name is a hash, never request text.
+    pub fn private_dir(&self, scope: &Scope) -> PathBuf {
+        self.state.join(hash(scope.route()))
+    }
+
+    /// The host's inspector settings for an attached product, if it has any.
+    pub fn inspector_path(&self, scope: &Scope) -> Result<PathBuf> {
+        let product = self.scopes()?.into_iter().find(|s| s == scope)
+            .ok_or(Missing("workspace is not attached"))?.product;
+        Ok(self.data.join("inspector").join(product).join("inspector.json"))
+    }
+
+    /// Run `action` on the private folder under the product's lock file only.
+    /// The guide is not loaded, so a refresh or a broken guide does not block it.
+    pub fn with_private<T>(&self, scope: &Scope, action: impl FnOnce(&Path) -> Result<T>) -> Result<T> {
+        if !self.scopes()?.contains(scope) {
+            return Err(Missing("workspace is not attached"));
+        }
+        let private = self.private_dir(scope);
+        ensure_dir(&private)?;
+        let lock = File::options().create(true).truncate(false).write(true).open(private.join("lock"))?;
+        lock.lock()?;
+        action(&private)
     }
 }
 
@@ -413,7 +555,7 @@ fn apply(dir: &Path, private: &Path, writes: Value) -> Result<()> {
     Ok(())
 }
 
-fn load(dir: &Path, private: &Path, scope: &Scope) -> Result<Data> {
+fn load(store: &Store, dir: &Path, private: &Path, scope: &Scope) -> Result<Data> {
     let meta = read(&dir.join("index.json"))?;
     let mut files = vec![];
     let mut layers = BTreeMap::new();
@@ -431,7 +573,7 @@ fn load(dir: &Path, private: &Path, scope: &Scope) -> Result<Data> {
     if let Some(expected) = meta["fingerprint"].as_str() {
         let actual = hash(format!("{{{}}}", encoded.join(",")));
         if actual != expected {
-            return Err(Conflict("source indexes changed, finish the Git refresh"));
+            return Err(Conflict(REFRESHING));
         }
     }
     files.sort_by(|a, b| a.path.cmp(&b.path));
@@ -479,6 +621,8 @@ fn load(dir: &Path, private: &Path, scope: &Scope) -> Result<Data> {
             }
         }
     }
+    let reference = store.reference(dir, scope)?;
+    let overlays = reference.as_deref().map(|r| merge(&mut records, r)).unwrap_or_default();
     let status = Status {
         scope: scope.clone(),
         inventory_id,
@@ -504,7 +648,90 @@ fn load(dir: &Path, private: &Path, scope: &Scope) -> Result<Data> {
         inventory,
         layers,
         status,
+        reference,
+        overlays,
     })
+}
+
+pub const REFRESHING: &str = "A Contexture refresh is in progress. Try again in a moment.";
+
+impl Store {
+    // Parse reference.json once per change. The modified time and size are read
+    // on every request, so a refresh is seen at once.
+    fn reference(&self, dir: &Path, scope: &Scope) -> Result<Option<Arc<Reference>>> {
+        let path = dir.join("reference.json");
+        let Ok(meta) = fs::symlink_metadata(&path) else {
+            return Ok(None);
+        };
+        let stamp = (meta.modified()?, meta.len());
+        let mut cache = self.references.lock().map_err(|_| Conflict("restart the service"))?;
+        if let Some((modified, len, parsed)) = cache.get(&path)
+            && (*modified, *len) == stamp
+        {
+            return Ok(Some(parsed.clone()));
+        }
+        let problem = |detail: String| {
+            Invalid(format!(
+                "contexture/products/{}/reference.json cannot be used: {detail}. Run contexture refresh to rebuild it.",
+                scope.product
+            ))
+        };
+        let value = match read(&path) {
+            Ok(value) => value,
+            // A half-written file during a refresh.
+            Err(Serialization(_)) => return Err(Conflict(REFRESHING)),
+            Err(error) => return Err(problem(error.to_string())),
+        };
+        let parsed = Arc::new(parse_reference(value, scope).map_err(problem)?);
+        cache.insert(path, (stamp.0, stamp.1, parsed.clone()));
+        Ok(Some(parsed))
+    }
+}
+
+// Authored records win. Generated ones fill the rest; their file lists and links
+// still apply to an authored record with the same ID.
+fn merge(records: &mut BTreeMap<String, Value>, reference: &Reference) -> BTreeMap<String, Overlay> {
+    let mut overlays: BTreeMap<String, Overlay> = BTreeMap::new();
+    let add_links = |record: &mut Value, extra: &[Value], overlay: &mut Overlay| {
+        if let Some(links) = record["links"].as_array_mut() {
+            for link in extra {
+                if !links.contains(link) {
+                    links.push(link.clone());
+                    overlay.links.extend(link.as_str().map(str::to_owned));
+                }
+            }
+        }
+    };
+    for (id, generated) in &reference.records {
+        let fields = source_fields(generated["kind"].as_str().unwrap_or_default());
+        let Some(authored) = records.get_mut(id) else {
+            records.insert(id.clone(), generated.clone());
+            overlays.insert(id.clone(), Overlay {
+                links: generated["links"].as_array().into_iter().flatten()
+                    .filter_map(|l| l.as_str().map(str::to_owned)).collect(),
+                fields: fields.iter().filter(|f| generated["fields"].get(**f).is_some())
+                    .map(|f| (f.to_string(), None)).collect(),
+            });
+            continue;
+        };
+        let overlay = overlays.entry(id.clone()).or_default();
+        add_links(authored, generated["links"].as_array().map(Vec::as_slice).unwrap_or_default(), overlay);
+        for name in fields {
+            if let Some(value) = generated["fields"].get(*name)
+                && let Some(target) = authored["fields"].as_object_mut()
+            {
+                let previous = target.insert(name.to_string(), value.clone());
+                overlay.fields.insert(name.to_string(), previous);
+            }
+        }
+    }
+    for (id, extra) in &reference.links {
+        if let Some(authored) = records.get_mut(id).filter(|r| r["generated"] != true) {
+            let extra = extra.iter().map(|l| json!(l)).collect::<Vec<_>>();
+            add_links(authored, &extra, overlays.entry(id.clone()).or_default());
+        }
+    }
+    overlays
 }
 pub async fn workspaces(pool: &Store) -> Result<Vec<Status>> {
     pool.scopes()?
@@ -536,7 +763,17 @@ pub async fn plan(pool: &Store, scope: Scope) -> Result<Plan> {
         }
         let dir = pool.data.join("products").join(&scope.product);
         let queue = dir.join("trace-work.json");
-        let mut plan = json!({"inventory":d.status,"prompts":d.inventory.suggestions(&counts)});
+        let mut plan = json!({"inventory":d.status,"prompts":d.inventory.suggestions(&counts),
+            "agent_fields":crate::library::AGENT_FIELDS});
+        if let Some(reference) = &d.reference {
+            let drift = reference.drift.iter().map(|row| {
+                let mut row = row.clone();
+                row["title"] = d.records.get(row["id"].as_str().unwrap_or_default())
+                    .map(|r| r["title"].clone()).unwrap_or(Value::Null);
+                row
+            }).collect::<Vec<_>>();
+            plan["reference"] = json!({"coverage":reference.coverage,"drift":drift});
+        }
         if queue.try_exists()? {
             let mut work = read(&queue)?;
             if work["format"] != "contexture-traces/1" || work["repo"] != scope.repo || work["product"] != scope.product {

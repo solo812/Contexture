@@ -128,6 +128,29 @@ impl Workspace {
         Ok(None)
     }
 
+    /// Every registered product of the nearest checkout, or only CONTEXTURE_PRODUCT when set.
+    pub fn all(start: &Path) -> Result<Vec<Self>> {
+        if std::env::var_os("CONTEXTURE_PRODUCT").is_some() {
+            return Ok(vec![required(start)?]);
+        }
+        let directory = start.canonicalize().context("resolve the selected folder")?;
+        let root = directory
+            .ancestors()
+            .find(|r| r.join("contexture/manifest.json").is_file())
+            .ok_or_else(|| anyhow!("folder is not configured; run contexture attach --plan to start"))?
+            .to_owned();
+        let path = root.join("contexture/manifest.json");
+        let manifest: serde_json::Value = serde_json::from_slice(&read_bounded(&path, 65536)?)?;
+        let products: Vec<String> = serde_json::from_value(manifest["products"].clone())?;
+        products
+            .iter()
+            .map(|product| {
+                let config = load_config(&root, Some(product))?.ok_or_else(|| anyhow!("missing product guide"))?;
+                Ok(Self { root: root.clone(), config, needs_config: false })
+            })
+            .collect()
+    }
+
     pub fn scope(&self) -> Scope {
         let directory_hash = hash(self.root.as_os_str().as_encoded_bytes());
         Scope {

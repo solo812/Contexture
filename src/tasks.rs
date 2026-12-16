@@ -639,7 +639,11 @@ pub fn change(pool: &Store, s: &Scope, cmd: Command) -> Result<Value> {
 
 // Called only inside the store lock. A change to Git alone never grants
 // authority to run an agent. A disabled binding must not block authoring.
-pub fn changes(d: &mut Data, before: &BTreeMap<String, Value>) -> Result<bool> {
+pub fn changes(
+    d: &mut Data,
+    before: &BTreeMap<String, Value>,
+    after: &BTreeMap<String, Value>,
+) -> Result<bool> {
     if d.private["tasks"]["trigger"].is_null() {
         return Ok(false);
     }
@@ -648,22 +652,21 @@ pub fn changes(d: &mut Data, before: &BTreeMap<String, Value>) -> Result<bool> {
         return Ok(false);
     };
     let mut changed = false;
-    for (id, row) in &d.records {
-        let kind = row["kind"].as_str().unwrap_or_default();
+    // Compare file forms: generated records and read-time links are not edits.
+    for (path, row) in after {
+        let (Some(id), Some(kind)) = (row["id"].as_str(), row["kind"].as_str()) else {
+            continue;
+        };
         if !t.kinds.iter().any(|k| k == kind) {
             continue;
         }
-        let old = before.get(&format!(
-            "{}s/{}.json",
-            kind,
-            row["key"].as_str().unwrap_or_default()
-        ));
+        let old = before.get(path);
         if old == Some(row) {
             continue;
         }
         let event = if !studio::active(row) {
             "deleted"
-        } else if old.is_none() {
+        } else if old.is_none() && !d.reference.as_ref().is_some_and(|r| r.records.contains_key(id)) {
             "added"
         } else {
             "edited"
@@ -673,7 +676,7 @@ pub fn changes(d: &mut Data, before: &BTreeMap<String, Value>) -> Result<bool> {
         }
         changed = true;
         let mut request = t.request.clone();
-        request.target = Some(id.clone());
+        request.target = Some(id.to_owned());
         if b.jobs.iter().filter(|j| pending(j)).count() >= MAX_PENDING
             || validate(d, &request).is_err()
         {

@@ -1,5 +1,6 @@
 import { oneEdit, normalize } from './catalog-model';
 import type { Scope } from './api';
+import { recordTitle } from './guide-model';
 
 export interface ContextEdit {
   field: string;
@@ -23,6 +24,8 @@ export interface ContextRecord {
   version?: number;
   editable?: string[];
   history?: ContextEdit[];
+  /** Written by the refresh from the rule pages and source map. The wording is kept in the repository, not here. */
+  generated?: boolean;
 }
 
 export interface ContextPayload {
@@ -43,7 +46,7 @@ export interface Section {
 
 export const sections: Section[] = [
   { id: 'start', kind: 'start', label: 'Start here', singular: 'Guidance', group: 'Product guide', about: 'How this workspace is organised, what takes precedence and where to look first.' },
-  { id: 'coverage', kind: 'coverage', label: 'Capture coverage', singular: 'Discovery ledger', group: 'Product guide', about: 'Reconcile the source revision with the records in this capture.' },
+  { id: 'coverage', kind: 'coverage', label: 'Coverage', singular: 'Discovery ledger', group: 'Product guide', about: 'How much of the product is documented: features, rules with code and tests, and screens.' },
   { id: 'operations', kind: 'operation', label: 'Business Operations', singular: 'Business operation', group: 'Product guide', about: 'What the product does, with the features involved and the rules that govern each operation.' },
   { id: 'screens', kind: 'screen', label: 'Screens and placements', singular: 'Screen', group: 'Product guide', about: 'Entry routes, placed components and the actions they start.' },
   { id: 'features', kind: 'feature', label: 'Features', singular: 'Feature', group: 'Product guide', about: 'Browse product capabilities by business operation or find a feature by name or ID.' },
@@ -100,7 +103,11 @@ interface SearchText {
 }
 
 export function buildIndex(payload: ContextPayload): ContextIndex {
-  const records = payload.records;
+  // Rule titles are read without their codes everywhere. The Rule ID stays in its own field.
+  const records = payload.records.map(record => {
+    const title = recordTitle(record);
+    return title === record.title ? record : { ...record, title };
+  });
   const byId = new Map(records.map(record => [record.id, record]));
   const byKind = new Map<string, ContextRecord[]>();
   const byKey = new Map<string, ContextRecord[]>();

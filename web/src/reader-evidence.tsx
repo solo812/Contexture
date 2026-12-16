@@ -3,6 +3,7 @@ import { useState, type ReactNode } from 'react';
 import { SourceReader,type EvidenceChoice } from './source-reader';
 import { formatDate } from './api';
 import type { ContextRecord } from './context-model';
+import { listed } from './guide-model';
 
 export interface Excerpt {
   kind: string;
@@ -32,7 +33,8 @@ export function excerpts(record: ContextRecord): Excerpt[] {
   } catch { return []; }
 }
 
-export function ReaderEvidence({record, canonical, editCanonical}: {record: ContextRecord; canonical?: string; editCanonical?: ReactNode}) {
+/** Traced evidence for a record. Notes between agents, such as what is still unverified, show only when notes is on. */
+export function ReaderEvidence({record, canonical, editCanonical, notes = true}: {record: ContextRecord; canonical?: string; editCanonical?: ReactNode; notes?: boolean}) {
   const [active, setActive] = useState<Excerpt>();
   const evidence = excerpts(record);
   const tests = evidence.filter(e => e.kind === 'test');
@@ -42,10 +44,10 @@ export function ReaderEvidence({record, canonical, editCanonical}: {record: Cont
   const url = fields['Canonical updated link'];
   const location = (e: Excerpt) => <button className="text-button" onClick={()=>setActive(e)}>{e.kind === 'test' ? 'View test source' : e.path + ' · ' + e.start + '–' + (e.end ?? e.start + e.code.split('\n').length - 1)}</button>;
   return <>
-    {(record.kind.endsWith('-rule') || tests.length > 0) && <section className="hb-block"><h3>What the tests check</h3>
+    {(tests.length > 0 || record.kind.endsWith('-rule') && !listed(fields.Tests).length) && <section className="hb-block"><h3>What the tests check</h3>
       {tests.length ? <><ul>{tests.map((e,i) => <li key={i}>{e.outcome || e.title || 'Assertion awaiting review'}<br/>{location(e)}</li>)}</ul><small>Written assertions · run evidence unavailable</small></>
       : <p>No individual test is linked to this record.</p>}</section>}
-    {fields['Coverage gap'] && <section className="hb-block"><h3>Still unverified</h3><p>{fields['Coverage gap']}</p></section>}
+    {notes && fields['Coverage gap'] && <section className="hb-block"><h3>Still unverified</h3><p>{fields['Coverage gap']}</p></section>}
     {(canonical || sources.length > 0) && <details className="hb-block"><summary>{record.kind === 'business-rule' ? 'Enforcement and source' : 'Source evidence'} ({sources.length})</summary>
       {canonical && <><blockquote className="hb-wording">{canonical}</blockquote>{editCanonical}</>}
       {sources.length > 0 && <ul>{sources.map((e,i)=><li key={i}>{e.symbol || e.role} {location(e)}</li>)}</ul>}</details>}

@@ -1,7 +1,7 @@
 import { useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from 'react';
 import { ArrowRight, BookOpen, ChevronDown, FolderOpen, Layers3, Menu, PanelLeft, RefreshCw, X } from 'lucide-react';
 import { workspacePath, type Inventory } from './api';
-import { workspaceName } from './catalog-model';
+import { checkoutShown, productName } from './guide-model';
 import { Brand, Failure, StatePill } from './components';
 import { clearedSelection, type Navigate, type Route } from './routes';
 
@@ -20,13 +20,13 @@ function WorkspacePicker({ current, workspaces, choose, reload, reloading }: Wor
       <FolderOpen size={19} aria-hidden="true" />
       <div className="workspace-select">
         <select aria-label="Workspace" value={current ? workspacePath(current.scope) : ''}
+          title={current ? [current.scope.repo, current.scope.worktree].join(' · ') : undefined}
           onChange={event => choose(event.target.value)} disabled={workspaces.length === 0}>
           {!current && <option value="">{workspaces.length ? 'Choose workspace' : 'No attached workspaces'}</option>}
           {workspaces.map(({ scope }) => {
-            const showWorktree = workspaces.some(({ scope: other }) =>
-              other.product === scope.product && other.repo === scope.repo && other.worktree !== scope.worktree);
+            const showWorktree = checkoutShown(scope, workspaces.map(item => item.scope));
             return <option key={workspacePath(scope)} value={workspacePath(scope)}>
-              {workspaceName(scope.product)}{scope.product !== scope.repo ? ' · ' + scope.repo : ''}{showWorktree ? ' · ' + scope.worktree : ''}
+              {productName(scope.product)}{scope.product !== scope.repo ? ' · ' + scope.repo : ''}{showWorktree ? ' · ' + scope.worktree : ''}
             </option>;
           })}
         </select>
@@ -105,7 +105,8 @@ export function WorkspaceShell({ workspace, route, navigate, main, navigation, s
   const section = explorer || route.section === 'operations' ? 'operations' : 'features';
   const SwitchIcon = explorer ? BookOpen : Layers3;
   const status = explorer ? 'Local product explorer' : current?.has_context ? 'Local product guide' : 'Local workspace';
-  const detail = explorer || contextLoaded ? current?.scope.worktree
+  const checkout = current && checkoutShown(current.scope, workspace.workspaces.map(item => item.scope)) ? current.scope.worktree : '';
+  const detail = explorer || contextLoaded ? checkout
     : current?.has_context ? 'context not loaded' : 'inventory #' + current?.inventory_id;
   function switchView() {
     window.scrollTo(0, 0);
@@ -129,7 +130,7 @@ export function WorkspaceShell({ workspace, route, navigate, main, navigation, s
         {navigation}
         <div className="sidebar-status">
           <span><i />{status}</span>
-          {current && <small>{current.scope.repo} · {detail}</small>}
+          {current && <small title={current.scope.repo + ' · ' + current.scope.worktree}>{[current.scope.repo, detail].filter(Boolean).join(' · ')}</small>}
         </div>
       </Sidebar>
       <div className="workspace-main">

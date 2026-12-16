@@ -1,6 +1,7 @@
 import {useEffect, useRef, useState, type ReactNode} from 'react';
 import {AlertTriangle, ArrowRight, Check, ChevronLeft, ChevronRight, Clipboard, GitPullRequest, Inbox, RefreshCw, ShieldCheck} from 'lucide-react';
 import {getJson, errorText, type Role} from './api';
+import {plainTitle} from './guide-model';
 import type {Projection} from './atlas';
 import {clearedSelection, type Route, type Navigate} from './routes';
 import './cases.css';
@@ -41,7 +42,11 @@ interface Data {
   case?:Incident; record?:Card; linked:Card[]; linked_total:number; paths:string[]; options:Card[]; evidence:Outcome[];
   policy?:Card; work?:Card; inventory:string; features:string[]; investigation:Investigation; effects?:Record<string,string>; callers:Record<string,Callers>;
   changed:string[]; stale:string[]; approved:boolean; can_verify:boolean; drafts?:Draft[]; matches?:Match[];
+  /** Rules whose product or rule page disagrees with them. Sent by newer services; older ones omit it. */
+  differences?:Difference[];
 }
+interface Difference { id:string; kind:'differs'|'drift'; record:string; title:string; rule?:string; source?:string; updated_at?:string;
+  sentence:string; page_text?:string; record_text?:string }
 type Action = {action:string; [key:string]:unknown};
 type Send = (change:Action, credential?:string, match?:CaseRef)=>Promise<boolean>;
 type Go = (section:string, id?:string, edge?:string, only?:string,path?:string,step?:number)=>void;
@@ -123,6 +128,7 @@ function CasePage({path,route,navigate}:Props) {
           <p className="cs-muted">{data.record?'Reports and decisions linked to this record.':'Start with a disagreement. Compare the policy, observed behavior and test evidence.'}</p>
           {data.record?<Report data={data} record={data.record} send={send} placement={route.path??''} go={go}/>:
             <div className="cs-row">{data.reporting&&button('Choose a record to report',()=>go('features'),true)}{button('Review test coverage',()=>go('coverage'))}</div>}
+          <Differences items={data.differences??[]} go={go}/>
           <InboxList data={data} go={go} offset={offset} page={step=>navigate({step})}/>
         </>}
     </fieldset>}
@@ -202,6 +208,23 @@ function ContextFacts({info,initial}:{info:Investigation;initial:string}){
     {hold&&<span className="cs-attention"><b>On hold</b> {hold}</span>}
     {release&&<span className={release.action==='accept'?'':'cs-attention'}><b>Release</b> {release.effect} · {release.revision.slice(0,12)}</span>}
   </span>;
+}
+
+/** Disagreements between a rule, the product and its rule page come first: each needs an owner decision. */
+function Differences({items,go}:{items:Difference[];go:Go}) {
+  if(!items.length)return null;
+  return <section className="cs-box cs-group" aria-label="Needs a decision">
+    <div className="cs-head"><AlertTriangle size={16}/><strong>Needs a decision</strong><small>{items.length} {items.length===1?'rule':'rules'}</small></div>
+    {items.map(item=><div key={item.id} className="cs-item">
+      <span><strong>{item.kind==='drift'?'Rule page wording has changed':'Product and rule disagree'} · {plainTitle(item.title||item.record)}</strong>
+        <span className="cs-context"><span>{item.sentence}</span></span>
+        {item.kind==='drift'&&item.page_text&&<details><summary>Compare wording</summary>
+          <p><b>Rule page</b> {item.page_text}</p>{item.record_text&&<p><b>This rule</b> {item.record_text}</p>}</details>}
+        <small>{[item.rule,item.source,item.updated_at&&date(item.updated_at)].filter(Boolean).join(' · ')}</small>
+      </span>
+      {button('Open rule',()=>go('rules',item.record))}
+    </div>)}
+  </section>;
 }
 
 function InboxList({data,go,offset,page}:{data:Data;go:Go;offset:number;page:(step:number)=>void}) {

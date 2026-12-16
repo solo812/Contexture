@@ -1,7 +1,7 @@
 {
   "name": "contexture",
   "displayName": "Contexture",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "icon": "./assets/contexture.png",
   "description": "Better Context Management for Humans and Agents",
   "author": {

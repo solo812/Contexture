@@ -120,6 +120,21 @@ jobs:
         env:
           GH_TOKEN: ${{ github.token }}
         run: node distribution/published.mjs
+      - name: Submit the tested npm candidate
+        env:
+          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
+        run: |
+          archive="target/release-assets/$CLI_ARCHIVE"
+          if [[ -n "$NODE_AUTH_TOKEN" ]]; then
+            npm stage publish "$archive" --access public --tag candidate --provenance
+            echo "::notice::Approve $CLI_PACKAGE@$CLI_VERSION in npm Staged Packages within one hour."
+            echo "Approve [$CLI_PACKAGE@$CLI_VERSION](https://www.npmjs.com/settings/solo812/staged-packages) within one hour." >> "$GITHUB_STEP_SUMMARY"
+          else
+            npm publish "$archive" --access public --tag candidate --provenance
+          fi
+      - name: Verify approved npm tarball before promoting images
+        timeout-minutes: 65
+        run: node distribution/await-npm.mjs "target/release-assets/$CLI_ARCHIVE"
       - name: Publish versioned GHCR images
         env:
           GH_TOKEN: ${{ github.token }}
@@ -131,10 +146,6 @@ jobs:
             docker buildx imagetools inspect "$REGISTRY-$image:$VERSION" --raw |
               jq -e '[.manifests[].platform | select(.os == "linux") | .architecture] | contains(["amd64","arm64"])'
           done
-      - name: Publish npm candidate
-        env:
-          NODE_AUTH_TOKEN: ${{ secrets.NPM_TOKEN }}
-        run: npm publish "target/release-assets/$CLI_ARCHIVE" --access public --tag candidate --provenance
       - name: Create GitHub release and promote GHCR images
         env:
           GH_TOKEN: ${{ github.token }}

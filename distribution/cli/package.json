@@ -1,6 +1,6 @@
 {
   "name": "@solo812/contexture",
-  "version": "1.1.0",
+  "version": "1.2.0",
   "description": "Install and manage a local Contexture deployment",
   "license": "SEE LICENSE IN LICENSE",
   "repository": "github:solo812/Contexture",

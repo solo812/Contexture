@@ -1,6 +1,10 @@
 # Changelog
 
-## 1.1 (unreleased)
+## 1.2
+
+- Stage the first npm publication for owner approval. Check the published package integrity before promoting Docker images and the GitHub release.
+
+## 1.1 (images only)
 
 - Use generic owner labels in workbook imports and documentation. Existing named reviewer columns remain protected. The JSON format is unchanged.
 - Run automated checks only for pull requests and pushes to `main`.

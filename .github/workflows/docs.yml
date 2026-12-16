@@ -35,7 +35,7 @@ jobs:
           node distribution/version.mjs --write
           node distribution/package.mjs --check
       - run: npm ci --ignore-scripts --prefix web
-      - run: node --test tests/documentation.test.mjs tests/rebuild.test.mjs tests/project.test.mjs tests/release-tag.test.mjs tests/version.test.mjs tests/plugin-update.test.mjs tests/agent-hooks.test.mjs tests/trace.test.mjs tests/legacy-migration.test.mjs tests/legacy-cli.test.mjs
+      - run: node --test tests/documentation.test.mjs tests/rebuild.test.mjs tests/project.test.mjs tests/release-tag.test.mjs tests/version.test.mjs tests/await-npm.test.mjs tests/plugin-update.test.mjs tests/agent-hooks.test.mjs tests/trace.test.mjs tests/legacy-migration.test.mjs tests/legacy-cli.test.mjs
       - run: npm run build --prefix web
 
   rust:

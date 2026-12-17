@@ -1,0 +1,28 @@
+{
+  "id": "feature:distribution",
+  "kind": "feature",
+  "key": "distribution",
+  "title": "Installation and migrations",
+  "summary": "Package compatible release metadata and connect the CLI to a local service. Preserve guide data and recovery snapshots.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:delivery",
+    "feature:integration"
+  ],
+  "fields": {
+    "Title": "Installation and migrations",
+    "Description": "Package compatible release metadata and connect the CLI to a local service. Preserve guide data and recovery snapshots.",
+    "Related records": "feature:delivery\nfeature:integration",
+    "Business area": "Source organization"
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": []
+}

@@ -1,0 +1,32 @@
+{
+  "id": "decision:identity",
+  "kind": "decision",
+  "key": "identity",
+  "title": "Name the reviewer and the trust boundary",
+  "summary": "Require a display name, note and owner credential when configured. Record server time and identity mode. A local browser is the fallback on tokenless workstations.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:protection",
+    "business-rule:human-review"
+  ],
+  "fields": {
+    "Title": "Name the reviewer and the trust boundary",
+    "Description": "Require a display name, note and owner credential when configured. Record server time and identity mode. A local browser is the fallback on tokenless workstations.",
+    "Related records": "feature:protection\nbusiness-rule:human-review",
+    "Date": "2026-12-16",
+    "Business area": "Rule protection",
+    "Status": "Proposed for owner review",
+    "Rationale": "The name is self-reported. Independent accounts, signatures and segregation of duties belong in an authenticated deployment.",
+    "Release": "1.4"
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": []
+}

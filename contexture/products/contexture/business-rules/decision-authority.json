@@ -1,0 +1,32 @@
+{
+  "id": "business-rule:decision-authority",
+  "kind": "business-rule",
+  "key": "decision-authority",
+  "title": "Keep recommendations separate",
+  "summary": "A proposal, pasted transcript, request, code comment or decision record cannot substitute for owner authorization.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:ownership",
+    "test:verify-ownership"
+  ],
+  "fields": {
+    "Title": "Keep recommendations separate",
+    "Canonical text": "A proposal, pasted transcript, request, code comment or decision record cannot substitute for owner authorization.",
+    "Related records": "feature:ownership\ntest:verify-ownership",
+    "Rule ID": "CTX-DECISION-AUTHORITY",
+    "Business area": "Product knowledge ownership",
+    "Scope": "feature:ownership",
+    "Status": "Proposed baseline",
+    "Next verification": "Review the implementation and run tests/maintenance.test.mjs"
+  },
+  "editable": [
+    "Title",
+    "Canonical text",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Canonical text",
+  "version": 1,
+  "history": []
+}

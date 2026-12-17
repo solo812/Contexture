@@ -747,6 +747,9 @@ export function Detail({
           <Braces size={15} />
           Agent brief
         </button>
+        <button className="ax-link" onClick={() => navigate({ ...clearedSelection, view: 'guide', section:'map', id: card.id })}>
+          <Network size={15} /> View on map
+        </button>
         <button className="ax-link" onClick={() => navigate({ ...clearedSelection, view: 'guide', id: card.id })}>
           Product guide record
         </button>

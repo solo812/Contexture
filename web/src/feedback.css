@@ -1,0 +1,35 @@
+.fb-inbox{margin:22px auto;max-width:980px;width:100%;color:var(--ink);overflow-wrap:anywhere}
+.fb-inline{padding:18px 0;border-top:1px solid var(--border);scroll-margin-top:80px}
+.fb-inbox :is(.fb-top,.fb-tools,.fb-foot,summary,button){display:flex;align-items:center;gap:10px}
+.fb-inbox .fb-top :is(h1,h3){margin:0 auto 0 0}
+.fb-inbox button{background:white;border:1px solid var(--border);color:var(--ink-2);border-radius:9px;padding:8px 11px;font:inherit;font-weight:600;cursor:pointer}
+.fb-inbox button:hover{background:var(--primary-tint)}
+.fb-inbox .fb-foot button{background:var(--primary);color:white}
+.fb-inbox .fb-tools{margin:18px 0}
+.fb-inbox .fb-tools select{width:auto}
+.fb-inbox :is(input,textarea,select){display:block;width:100%;min-width:0;background:white;color:var(--ink);font:inherit;font-weight:400;border:1px solid var(--border);border-radius:8px;padding:9px;box-sizing:border-box}
+.fb-inbox form{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));background:var(--canvas);border-radius:12px;padding:15px;gap:12px;margin:14px 0}
+.fb-inbox label{font-size:14px;font-weight:600;line-height:1.8}
+.fb-inbox .fb-wide{grid-column:1/-1}
+.fb-inbox .fb-foot{justify-content:space-between;flex-wrap:wrap}
+.fb-inbox small{display:block;color:var(--ink-2);font-weight:400;line-height:1.6}
+.fb-inbox details{border-bottom:1px solid var(--border);padding:8px 0}
+.fb-inbox summary{cursor:pointer;padding:10px 2px;list-style:none;line-height:1.5}
+.fb-inbox summary span:nth-child(2){flex:1}
+.fb-inbox .fb-marker{color:var(--primary);background:var(--primary-tint);padding:3px 7px;border-radius:6px;font-size:12px;font-weight:600}
+.fb-inbox .fb-marker:is([data-priority=high],[data-priority=urgent]){background:#ffeae4;color:#9c3f24}
+.fb-inbox article{border-left:2px solid var(--primary-tint);padding-left:16px;margin:14px 8px}
+.fb-inbox article p{white-space:pre-wrap;margin:5px 0}
+.fb-inbox [role=alert]{color:#9c331c}
+@media(max-width:720px){.fb-inbox form{grid-template-columns:1fr}.fb-inbox .fb-tools{flex-wrap:wrap}.fb-inbox summary{font-size:13px;gap:5px}.fb-inbox .fb-top{flex-wrap:wrap}}
+
+.fb-inbox .fb-links{display:flex;align-items:center;flex-wrap:wrap;gap:12px;font-size:13px}
+.fb-inbox .fb-links code{color:var(--ink-2);overflow-wrap:anywhere}
+.fb-inbox .fb-top{margin-bottom:12px}
+.fb-inbox [role=status]{color:var(--primary)}
+.fb-inbox .fb-tools input{flex:1}
+.fb-inbox button:disabled{cursor:wait}
+.fb-inbox details[open] summary svg:last-child{transform:rotate(180deg)}
+.fb-inbox summary span:nth-child(2){min-width:0}
+.fb-inbox article strong{font-size:13px;color:var(--primary)}
+@media(max-width:720px){.fb-inbox .fb-tools input{flex-basis:100%}.fb-inbox .fb-tools select{flex:1}.fb-inbox .fb-top{gap:7px}}

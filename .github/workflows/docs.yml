@@ -32,10 +32,14 @@ jobs:
           if [[ "$BASE_SHA" == 'HEAD^' ]] && ! git rev-parse --verify -q HEAD^ >/dev/null; then
             unset BASE_SHA
           fi
-          node distribution/version.mjs --write
+          node distribution/version.mjs --check
+          node tools/self.mjs check
+          if [[ -n "$BASE_SHA" ]] && git rev-parse --verify -q "$BASE_SHA^{commit}" >/dev/null; then
+            node plugins/contexture/skills/contexture-maintain/scripts/audit.mjs --base "$BASE_SHA"
+          fi
           node distribution/package.mjs --check
       - run: npm ci --ignore-scripts --prefix web
-      - run: node --test tests/documentation.test.mjs tests/rebuild.test.mjs tests/project.test.mjs tests/release-tag.test.mjs tests/version.test.mjs tests/await-npm.test.mjs tests/plugin-update.test.mjs tests/agent-hooks.test.mjs tests/trace.test.mjs tests/legacy-migration.test.mjs tests/legacy-cli.test.mjs
+      - run: node --test tests/documentation.test.mjs tests/rebuild.test.mjs tests/project.test.mjs tests/release-tag.test.mjs tests/version.test.mjs tests/await-npm.test.mjs tests/plugin-update.test.mjs tests/agent-hooks.test.mjs tests/test-explanations.test.mjs tests/trace.test.mjs tests/legacy-migration.test.mjs tests/legacy-cli.test.mjs
       - run: npm run build --prefix web
 
   rust:
@@ -45,6 +49,18 @@ jobs:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
           persist-credentials: false
-      - run: node distribution/version.mjs --write
+      - uses: actions/setup-node@249970729cb0ef3589644e2896645e5dc5ba9c38 # v6
+        with:
+          node-version: 22
+          package-manager-cache: false
+      - run: node distribution/version.mjs --check
       - run: rustup toolchain install 1.92.0 --profile minimal --no-self-update
       - run: cargo +1.92.0 test --locked
+      - run: cargo +1.92.0 build --locked
+      - run: npm ci --ignore-scripts --prefix web && npm run build --prefix web
+      - name: Exercise the running consumers and review portal
+        run: |
+          npm install --prefix "$RUNNER_TEMP/consumer" --ignore-scripts playwright-core@1.56.1
+          export CONTEXTURE_PLAYWRIGHT_MODULE="$RUNNER_TEMP/consumer/node_modules/playwright-core/index.mjs"
+          export CONTEXTURE_CHROMIUM="$(command -v google-chrome)"
+          node --test tests/real-estate.test.mjs tests/feedback.test.mjs tests/consumer-journey.test.mjs tests/json-workspace.test.mjs

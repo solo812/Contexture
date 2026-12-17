@@ -1,0 +1,31 @@
+{
+  "id": "feature:ownership",
+  "kind": "feature",
+  "key": "ownership",
+  "title": "Product knowledge ownership",
+  "summary": "Keep approved facts separate from source observations, reports, local receipts and implementation decisions.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "business-rule:decision-authority",
+    "business-rule:private-extension",
+    "test:verify-ownership"
+  ],
+  "fields": {
+    "Title": "Product knowledge ownership",
+    "Description": "Keep approved facts separate from source observations, reports, local receipts and implementation decisions.",
+    "Related records": "business-rule:decision-authority\nbusiness-rule:private-extension\ntest:verify-ownership",
+    "Business area": "Product knowledge ownership",
+    "Implemented in": "src/json/store.rs",
+    "Tests": "tests/maintenance.test.mjs"
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": []
+}

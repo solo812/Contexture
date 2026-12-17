@@ -1,0 +1,35 @@
+{
+  "id": "decision:stakeholder",
+  "kind": "decision",
+  "key": "stakeholder",
+  "title": "Verify how a stakeholder finds and protects a rule",
+  "summary": "Use full questions and visible answers in both Harbor apps. Favor matching rule wording and rationale on behavior questions. Label source analysis separately. Offer evidence-based file choices with no first-use selection. Verify approval and denied removal in temporary workspaces.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:navigation",
+    "feature:protection",
+    "feature:examples",
+    "business-rule:human-review",
+    "test:verify-stakeholder"
+  ],
+  "fields": {
+    "Title": "Verify how a stakeholder finds and protects a rule",
+    "Description": "Use full questions and visible answers in both Harbor apps. Favor matching rule wording and rationale on behavior questions. Label source analysis separately. Offer evidence-based file choices with no first-use selection. Verify approval and denied removal in temporary workspaces.",
+    "Related records": "feature:navigation\nfeature:protection\nfeature:examples\nbusiness-rule:human-review\ntest:verify-stakeholder",
+    "Date": "2026-12-17",
+    "Business area": "Consumer verification",
+    "Status": "Proposed for owner review",
+    "Rationale": "A matching file or test title can leave a stakeholder without an answer. Reading the rule and trying the workflow exposes that gap. Explicit file selection and a second owner step avoid granting permission through discovery.",
+    "Release": "1.4"
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": []
+}

@@ -284,7 +284,12 @@ pub async fn edit(pool: &Store, scope: Scope, input: Edit) -> Result<Value> {
 }
 // Agent memory is an optional field on product records. It cannot replace
 // a source-owned title or requirement.
-fn can_edit(record: &Value, field: &str) -> bool {
+pub(crate) fn protected(record: &Value) -> bool {
+    record["kind"] == "business-rule"
+        && record["fields"]["Protected paths"].as_str().is_some_and(|paths| !paths.trim().is_empty())
+}
+
+pub(crate) fn can_edit(record: &Value, field: &str) -> bool {
     if record["fields"].get("Studio schema").is_some() {
         return false;
     }
@@ -605,7 +610,7 @@ fn studio_outcomes(d: &Data, request: &Lookup) -> Vec<Value> {
             && row["id"]
                 .as_str()
                 .and_then(|id| d.records.get(id))
-                .is_some_and(|test| test["fields"]["Criteria"].is_string())
+                .is_some_and(|test| test["fields"]["Criteria"].is_string() || test["generated"] == true && test["fields"]["Test analysis"].is_string())
             && [("status", &request.state), ("level", &request.level)]
                 .iter()
                 .all(|(k, v)| {
@@ -702,7 +707,11 @@ pub async fn lookup(pool: &Store, scope: Scope, request: Lookup) -> Result<Value
         for mut row in outcomes {
             let id = row["id"].as_str().unwrap_or_default().to_owned();
             let criterion = row["criterion"].as_str().unwrap_or_default().to_owned();
-            row["source"] = json!("studio");
+            row["source"] = if row["criterion"] == "source" && row["status"] == "unverified" {
+                json!("source-analysis")
+            } else {
+                json!("studio")
+            };
             row["state"] = row["status"].clone();
             cases.insert((id, criterion), row);
         }
@@ -1063,6 +1072,9 @@ pub async fn propose(pool: &Store, scope: Scope, input: Edit, author: &str) -> R
         let record=d.record(&input.id)?;
         if author!="Owner" && !reader_allowed(record){return Err(Missing("record not found"))}
         generated_rule(record)?;
+        if protected(record) || input.field == "Protected paths" {
+            return Err(Conflict("open protected rule review to change this rule"))
+        }
         if record["version"]!=input.version{return Err(Conflict("stale record"))}
         if !can_edit(record, &input.field)||
         input.reason.trim().is_empty()||input.reason.len()>2000||input.value.len()>65536||

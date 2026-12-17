@@ -20,11 +20,10 @@
 
   const scriptUrl = root.document?.currentScript?.src;
   const CSS = `
-    :host{all:initial;color-scheme:light dark}
-    button,aside{position:fixed;z-index:2147483000;font:14px/1.5 system-ui,sans-serif;
+    :host{all:initial;color-scheme:light}
+    button,aside{position:fixed;z-index:2147483000;font:14px/1.55 system-ui,sans-serif;
       color:var(--ink);background:var(--paper);box-sizing:border-box;
-      --paper:#fff;--ink:#192e34;--muted:#536772;--edge:#d9e4e3;--accent:#066c65;--wash:#f1f7f6}
-    @media(prefers-color-scheme:dark){button,aside{--paper:#172529;--ink:#f1f6f6;--muted:#adc2c6;--edge:#385054;--accent:#7ee3d6;--wash:#20363b}}
+      --paper:#fff;--ink:#18283a;--muted:#536478;--edge:#dfe5ec;--accent:#076c66;--wash:#f5f8fb}
     [hidden]{display:none!important}
     button{cursor:pointer;border:0;padding:0}
     .request{position:static;background:var(--accent);color:var(--paper);border-radius:7px;padding:7px 12px;margin:8px 0;font-weight:600}
@@ -38,35 +37,54 @@
     .dock button{position:static;white-space:nowrap;display:flex;align-items:center;gap:6px;background:#075e59;color:white;
       padding:4px;height:32px;font-size:13px;font-weight:600;border-radius:9px}
     .dock img{width:22px;height:22px;pointer-events:none}
-    .dock{background:#122d30}
+    .dock{background:white;box-shadow:0 0 0 1px #d1dee5,0 2px 6px #16335512,0 8px 22px #16335517;border-radius:10px}
     .hover-switch{display:flex;align-items:center;gap:8px;height:32px;padding:0 6px;
-      color:white;font:600 13px/1.5 system-ui,sans-serif;cursor:pointer}
+      color:#355267;font:600 13px/1.5 system-ui,sans-serif;cursor:pointer}
     .hover-switch input{appearance:none;box-sizing:border-box;margin:0;width:36px;height:20px;
       border:1px solid #adc2c6;border-radius:20px;background:#52646b;cursor:pointer}
     .hover-switch input::before{content:"";display:block;width:14px;height:14px;margin:2px;
       border-radius:50%;background:white}
-    .hover-switch input:checked{background:#72e2cf;border-color:#72e2cf}
-    .hover-switch input:checked::before{transform:translateX(16px);background:#103835}
+    .hover-switch input:checked{background:#076c66;border-color:#076c66}
+    .hover-switch input:checked::before{transform:translateX(16px);background:white}
     .hover-switch input:focus-visible{outline:3px solid #eb9f21;outline-offset:2px}
     @media(forced-colors:active){.hover-switch input{appearance:auto}.hover-switch input::before{display:none}}
     .dock .page{touch-action:none;cursor:grab}
     .dock .page:active{cursor:grabbing}
     .component{position:static;text-align:left;display:block;color:var(--accent);padding:6px 0;font-weight:600}
-    aside{inset:10px 10px 10px auto;width:min(390px,calc(100vw - 20px));border:1px solid var(--edge);
-      border-radius:16px;box-shadow:0 10px 45px #0b232f30;display:flex;flex-direction:column;overflow:hidden}
-    header,footer{padding:15px 19px;display:flex;align-items:center;gap:10px}
-    header{border-bottom:1px solid var(--edge);font-weight:650}
-    header img{width:25px;height:25px}
-    .close{position:static;margin-left:auto;font-size:22px;width:32px;border-radius:8px}
-    footer{border-top:1px solid var(--edge)}
-    .body{overflow:auto;overscroll-behavior:contain;padding:18px 20px;flex:1;overflow-wrap:anywhere}
+    aside{inset:10px 10px 10px auto;width:min(432px,calc(100vw - 20px));border:1px solid var(--edge);
+      border-radius:20px;box-shadow:0 4px 10px #123c4714,0 16px 70px #123c4733;display:flex;flex-direction:column;overflow:hidden}
+    header,footer{padding:14px 20px;display:flex;align-items:center;gap:10px}
+    header{border-bottom:1px solid var(--edge);font-weight:660;font-size:17px;letter-spacing:-.5px;background:linear-gradient(115deg,#f2faf9,#fff)}
+    header img{width:29px;height:29px}
+    header span{font-size:11px;font-weight:600;letter-spacing:.1px;padding:2px 7px;border-radius:5px;background:#e1f5ef;color:var(--accent)}
+    .close{position:static;margin-left:auto;font-size:22px;width:32px;height:32px;line-height:1;border-radius:9px;color:var(--muted);background:#eef3f6}
+    .close:hover{color:var(--ink);background:#dde8ee}
+    footer{border-top:1px solid var(--edge);background:#fcfdfe}
+    footer a{font-size:12px}
+    .feedback-link{color:white;background:var(--accent);padding:8px 11px;border-radius:8px;text-decoration:none;font-size:13px}
+    .feedback-link:hover,.request:hover{background:#075b55}
+    .body{overflow:auto;overscroll-behavior:contain;padding:21px 23px;flex:1;overflow-wrap:anywhere}
     h1,h2,p{margin:0 0 8px}
-    h1{font-size:21px;line-height:1.25;letter-spacing:-.45px}
+    h1{font-size:23px;line-height:1.22;letter-spacing:-.62px;margin-bottom:12px}
     h2,summary{font-size:14px;font-weight:650}
     .label{color:var(--accent);font-size:11px;font-weight:700;text-transform:uppercase;letter-spacing:1.15px;margin-bottom:7px}
-    details{border-top:1px solid var(--edge);margin-top:12px;padding-top:12px}
-    summary{cursor:pointer;padding:3px 0}
+    details{border:1px solid var(--edge);border-radius:12px;margin:10px 0;background:var(--paper);padding:0 13px}
+    details[open]{padding-bottom:10px}
+    summary{cursor:pointer;padding:11px 0;list-style:none;display:flex;align-items:center;gap:8px;letter-spacing:-.1px}
+    summary::-webkit-details-marker{display:none}
+    summary::after{content:'';flex:none;margin:0 5px 2px auto;border:solid var(--muted);border-width:0 1.5px 1.5px 0;width:6px;height:6px;transform:rotate(45deg)}
+    details[open]>summary::after{transform:rotate(225deg);margin-bottom:-3px}
+    summary:hover{color:var(--accent)}
+    details details{background:var(--wash);border:0}
+    details:has(>label) label{display:block;font-size:13px;font-weight:600}
+    textarea,select{font-size:14px;font-weight:400}
+    .request-links{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:6px 0}
+    .request-links button{color:var(--accent);background:#e5f4f1;font-size:13px}
     article{margin:12px 0}
+    article+article{border-top:1px solid var(--edge);padding-top:14px}
+    .rule-filter{position:sticky;top:0;z-index:1;background:var(--paper);padding:4px 0;display:grid;gap:4px}
+    .rule-filter input{background:#f7f9fb;padding:8px 10px;font:inherit;color:var(--ink);border:1px solid var(--edge);border-radius:8px;min-width:0}
+    .rule-filter input:focus-visible{outline:2px solid var(--accent)}
     .small{color:var(--muted);font-size:12px}
     a{color:var(--accent);font-weight:600;font-size:13px;text-underline-offset:3px}
     ol{padding:0;list-style:none;counter-reset:steps}
@@ -79,19 +97,18 @@
     .mark.warn{background:#a64008;box-shadow:0 0 0 3px #ffce9c}
     .boundary{border-radius:9px;padding:12px;background:var(--wash);margin:12px 0}
     .boundary.warn{background:#fff4e6;color:#873809}
-    .tabs{display:flex;flex-wrap:wrap;gap:4px;margin:12px 0;border-bottom:1px solid var(--edge)}
-    .tabs button{position:static;padding:7px 8px;font:inherit;color:inherit;background:none}
-    .tabs button[aria-pressed=true]{color:var(--accent);box-shadow:inset 0 -2px}
+    .tabs{display:flex;flex-wrap:wrap;gap:4px;margin:12px 0;padding:4px;border-radius:10px;background:var(--wash)}
+    .tabs button{position:static;padding:6px 10px;font-weight:600;font-size:13px;color:var(--muted);background:none;border-radius:7px}
+    .tabs button[aria-pressed=true]{color:var(--accent);background:white;box-shadow:0 1px 4px #123c471c}
     footer{flex-wrap:wrap;justify-content:space-between}
-    footer .request{color:white;background:#bb3811;text-decoration:none}
+    footer .request{color:#8a4509;background:#fff2df;text-decoration:none;font-size:12px;margin:0}
     .rid{color:var(--muted);font-size:11px;font-weight:500;letter-spacing:.3px;margin-left:6px;white-space:nowrap}
     .badge{display:inline-block;margin:0 0 5px;padding:1px 7px;border-radius:5px;font-size:11px;font-weight:700;background:#fff4e6;color:#873809}
-    @media(prefers-color-scheme:dark){.badge,.boundary.warn{background:#4a2a10;color:#ffce9c}}
     .feature{color:var(--muted);font-size:13px;margin:0 0 10px}
     .feature a{font-size:13px}
     details.differs{border:0;margin:6px 0;padding:0}
     details.differs summary{font-size:12px;color:var(--muted)}
-    @media(max-width:500px){aside{inset:0;width:100%;border-radius:0}.body{padding:15px}footer,header{padding:10px 15px}}
+    @media(max-width:500px){aside[aria-label]{inset:0;width:100%;border-radius:0}.body{padding:15px}footer,header{padding:10px 15px}}
   `;
 
   function isLoopbackHost(host) {
@@ -845,7 +862,7 @@
     panel.setAttribute('aria-label','Contexture');
     close.textContent = '×';
     picker.append(mark());
-    header.append(mark(),'Contexture',close);
+    header.append(mark(),'Contexture',el('span','','Inspector'),close);
     panel.append(header,body,footer);
     shadow.append(outline,picker,panel);
     panel.hidden = picker.hidden = true;
@@ -878,7 +895,7 @@
       reason.append(input);
       const copy = button('request','Copy change request');
       copy.textContent = 'Copy change request';
-      const status = el('div','small','Paste into Claude or Codex with /contexture change. Omit private data.');
+      const status = el('div','small','The form opens in the guide. Copy your text first to paste there or into Claude or Codex with /contexture change. Omit private data.');
       status.setAttribute('role','status');
       copy.onclick = async () => {
         if (!input.value.trim()) { input.focus(); return; }
@@ -892,7 +909,18 @@
           status.textContent = 'Clipboard unavailable. Open the product guide to propose your change.';
         }
       };
-      details.append(label,reason,copy,status);
+      // Keep host text and credentials out of portal URLs. Start the discussion in the authenticated guide.
+      const chosenLink = link(editable[0],'Open request form ↗');
+      chosenLink.className = 'feedback-link';
+      const updateLink = () => {
+        const chosen = editable.find(e => e.id === select.value) || editable[0];
+        chosenLink.href = recordUrl(config,chosen) + '&feedback=1';
+      };
+      select.onchange = updateLink;
+      updateLink();
+      const actions = el('div','request-links');
+      actions.append(chosenLink, copy);
+      details.append(label,reason,actions,status);
     }
     function comparison(entries,node) {
       const rule=entries.find(e=>e.boundary)?.boundary;
@@ -1048,6 +1076,30 @@
       article.append(link(rule,'Review rule in product guide ↗'));
       return article;
     }
+    // Search only the approved text already in this drawer. No host DOM, context API or storage.
+    function filterRules(group) {
+      const entries = [...group.querySelectorAll(':scope > article')];
+      if (entries.length < 7) return;
+      const wrapper = el('div','rule-filter');
+      const field = el('input');
+      field.type = 'search';
+      field.placeholder = 'Find a rule by ID or wording';
+      field.setAttribute('aria-label',field.placeholder);
+      const count = el('small','small');
+      count.setAttribute('role','status');
+      field.oninput = () => {
+        const terms = field.value.trim().toLowerCase().split(/\s+/);
+        let visible = 0;
+        for (const article of entries) {
+          const text = article.textContent.toLowerCase();
+          article.hidden = !terms.every(term => text.includes(term));
+          if (!article.hidden) visible++;
+        }
+        count.textContent = field.value.trim() ? visible + ' of ' + entries.length + ' rules' : '';
+      };
+      wrapper.append(field,count);
+      group.insertBefore(wrapper,entries[0]);
+    }
     // A page lists each rule once: its own rules first, then the rest of each feature.
     function businessRules(entries,components=[],scope=null) {
       const rules = new Map();
@@ -1099,10 +1151,12 @@
       for (const {rule,labels} of sortRules([...rules.values()])) {
         if (!linked.has(rule.id)) decisions.append(ruleArticle(rule,[...labels]));
       }
+      if (decisions) filterRules(decisions);
       groups.forEach(({feature,id,rest},index)=>{
         const more = group('Also applies: '+(feature.title || id)+' · '+rest.length);
         more.open = !decisions && index === 0;
         for (const {rule} of sortRules(rest.map(rule=>({rule:ruleInfo(recordEntry(rule))})))) more.append(ruleArticle(rule));
+        filterRules(more);
       });
       if (!decisions) body.append(el('p','small','No rules are tied to this page itself yet.'));
       return ids;
@@ -1179,6 +1233,12 @@
     }
     function setFooter(entry) {
       footer.replaceChildren(entry ? link(entry,'Open in product guide ↗') : link(null,'Open product guide ↗'));
+      if (entry) {
+        const feedback = link(entry,'New request ↗');
+        feedback.href = recordUrl(config,entry) + '&feedback=1';
+        feedback.className = 'feedback-link';
+        footer.prepend(feedback);
+      }
       if (config.workspace === 'unknown')
         footer.append(el('p','small','The product guide does not know this checkout yet, so its links may open an empty workspace. Open this checkout in Contexture first.'));
     }

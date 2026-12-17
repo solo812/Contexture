@@ -1,0 +1,32 @@
+{
+  "id": "decision:threads",
+  "kind": "decision",
+  "key": "threads",
+  "title": "Give every request a conversation",
+  "summary": "Use questions, enhancements and must-change requests, four priorities and owner-managed completion. Support agent replies and preserve stale drafts.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:requests",
+    "business-rule:workspace-privacy"
+  ],
+  "fields": {
+    "Title": "Give every request a conversation",
+    "Description": "Use questions, enhancements and must-change requests, four priorities and owner-managed completion. Support agent replies and preserve stale drafts.",
+    "Related records": "feature:requests\nbusiness-rule:workspace-privacy",
+    "Date": "2026-12-16",
+    "Business area": "Stakeholder requests",
+    "Status": "Proposed for owner review",
+    "Rationale": "Capturing context at the point of use lets a reviewer clarify the outcome without editing the underlying decision.",
+    "Release": "1.4"
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": []
+}

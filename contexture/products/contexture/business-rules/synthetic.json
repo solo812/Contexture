@@ -1,0 +1,32 @@
+{
+  "id": "business-rule:synthetic",
+  "kind": "business-rule",
+  "key": "synthetic",
+  "title": "Demonstrate with synthetic data",
+  "summary": "Examples must isolate their Git state, use synthetic records, and demonstrate actual behavior without production credentials.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:examples",
+    "test:verify-examples"
+  ],
+  "fields": {
+    "Title": "Demonstrate with synthetic data",
+    "Canonical text": "Examples must isolate their Git state, use synthetic records, and demonstrate actual behavior without production credentials.",
+    "Related records": "feature:examples\ntest:verify-examples",
+    "Rule ID": "CTX-SYNTHETIC",
+    "Business area": "Consumer verification",
+    "Scope": "feature:examples",
+    "Status": "Proposed baseline",
+    "Next verification": "Review the implementation and run tests/real-estate.test.mjs"
+  },
+  "editable": [
+    "Title",
+    "Canonical text",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Canonical text",
+  "version": 1,
+  "history": []
+}

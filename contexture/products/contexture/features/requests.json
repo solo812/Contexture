@@ -1,0 +1,30 @@
+{
+  "id": "feature:requests",
+  "kind": "feature",
+  "key": "requests",
+  "title": "Stakeholder requests",
+  "summary": "Discuss a question, enhancement or required change in the context of one shared record.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "business-rule:workspace-privacy",
+    "test:verify-requests"
+  ],
+  "fields": {
+    "Title": "Stakeholder requests",
+    "Description": "Discuss a question, enhancement or required change in the context of one shared record.",
+    "Related records": "business-rule:workspace-privacy\ntest:verify-requests",
+    "Business area": "Stakeholder requests",
+    "Implemented in": "src/api/feedback.rs",
+    "Tests": "tests/feedback.test.mjs"
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": []
+}

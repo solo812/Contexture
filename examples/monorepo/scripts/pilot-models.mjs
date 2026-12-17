@@ -10,6 +10,7 @@ import { tmpdir } from 'node:os';
 import { dirname, join, resolve, isAbsolute } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { setTimeout as wait } from 'node:timers/promises';
+import { replayMetadata } from './pilot-cli.mjs';
 import { consumeVisit } from '../apps/dispatch/Features/Visits/api/worker.mjs';
 import { sendReceipt } from '../apps/billing/Features/Receipts/api/send.mjs';
 
@@ -186,7 +187,11 @@ async function run(replay) {
     const full = await records();
     const related = supplied(brief);
     if (replay) {
-      assert.equal(replay.briefDigest, brief.digest, 'Fieldwork brief changed');
+      if (brief.digest !== replay.briefDigest) {
+        assert.equal(replay.briefDigest, replayMetadata.archived, 'Unexpected archived Fieldwork digest');
+        assert.equal(brief.digest, replayMetadata.current, 'Fieldwork brief changed');
+        console.error('Offline replay · checking both bounded prompt hashes across the recorded metadata change');
+      }
       assert.deepEqual(replay.fullRecordIds, ids);
     }
     assert.ok(

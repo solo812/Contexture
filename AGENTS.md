@@ -12,3 +12,10 @@
 
 - After each change to the Contexture plugin, reload it in the authorized consuming checkout. With the local watcher enabled, verify the new installed build matches the current source. If it is stopped or behind, run `CONTEXTURE_HOST_ROOT=/absolute/host ./contexture.rebuild.sh --codex-only` and verify the installed version, enabled status and skill files before handoff. Use the host's heavy-command lock where required. Keep the generated guide in sync as described above.
 - Do not launch documentation, write product records or change a decision merely to test installation. Verify the installed entry point from the host with `--inspect` and exercise the write path in a fixture.
+
+## Work on Contexture through its own guide
+
+- Start with `node tools/self.mjs lookup "topic"` or `node tools/self.mjs record business-rule:human-review`. Read the linked records, applicable source and tests. The guide under `contexture/` is this software's own product data. `node tools/self.mjs decisions` prints implementation decisions awaiting owner review.
+- Check paths with `node tools/self.mjs guard path/to/file` before edits. Stop for human review on a match. Keep decisions separate from approval. Use installed client hooks for pre-edit checks and the staged check in the developer guide when a candidate exists.
+- Maintain the affected authored records, then run `node tools/self.mjs refresh` and `node tools/self.mjs check`. Use `node distribution/version.mjs --write` for version changes. Re-run the consuming examples for affected behavior.
+- If available, read local project roles and coordination guidance in `~/.config/contexture/contributors/contexture/.agent-personas/README.md` or the ignored `.agent-personas/README.md`. Keep personal role definitions outside version control.

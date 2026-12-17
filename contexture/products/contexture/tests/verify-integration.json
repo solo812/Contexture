@@ -1,0 +1,35 @@
+{
+  "id": "test:verify-integration",
+  "kind": "test",
+  "key": "verify-integration",
+  "title": "Verify coding clients",
+  "summary": "The client receives a structured denial before execution.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:integration",
+    "business-rule:pre-edit"
+  ],
+  "fields": {
+    "Title": "Verify coding clients",
+    "Description": "The client receives a structured denial before execution.",
+    "Related records": "feature:integration\nbusiness-rule:pre-edit",
+    "Business area": "Coding clients",
+    "Implemented in": "plugins/contexture/skills/contexture-maintain/scripts/agent.mjs",
+    "Tests": "tests/agent-hooks.test.mjs",
+    "Verification": "node --test tests/agent-hooks.test.mjs",
+    "Execution": "See the verification report for observed runs.",
+    "Given": "An enabled Git checkout contains mapped files.",
+    "When": "An edit or opaque shell command reaches a pre-tool hook.",
+    "Criteria": "[{\"key\":\"integration\",\"rule\":\"business-rule:pre-edit\",\"setup\":\"An enabled Git checkout contains mapped files.\",\"level\":\"Integration\",\"then\":\"The client receives a structured denial before execution.\",\"path\":\"tests/agent-hooks.test.mjs\",\"line\":366,\"end\":366,\"assertion\":\"assert.equal(r.hookSpecificOutput.permissionDecision,'deny');\"}]"
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": []
+}

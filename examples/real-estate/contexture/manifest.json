@@ -1,0 +1,17 @@
+{
+  "format": "contexture/1",
+  "schemaVersion": "1.4",
+  "repo": "harbor",
+  "products": ["node", "python"],
+  "roots": {
+    "node": ["apps/node", "shared"],
+    "python": ["apps/python", "shared"]
+  },
+  "agent": {
+    "enabled": true,
+    "when": {
+      "Every request": "Read AGENTS.md and select one implementation.",
+      "Planning or coding": "Look up the target rule, impacted paths and linked tests before editing."
+    }
+  }
+}

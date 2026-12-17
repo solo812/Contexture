@@ -1,0 +1,35 @@
+{
+  "id": "test:verify-requests",
+  "kind": "test",
+  "key": "verify-requests",
+  "title": "Verify stakeholder requests",
+  "summary": "Billing receives no dispatch conversation.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:requests",
+    "business-rule:workspace-privacy"
+  ],
+  "fields": {
+    "Title": "Verify stakeholder requests",
+    "Description": "Billing receives no dispatch conversation.",
+    "Related records": "feature:requests\nbusiness-rule:workspace-privacy",
+    "Business area": "Stakeholder requests",
+    "Implemented in": "src/api/feedback.rs",
+    "Tests": "tests/feedback.test.mjs",
+    "Verification": "node --test tests/feedback.test.mjs",
+    "Execution": "See the verification report for observed runs.",
+    "Given": "A request exists only on the dispatch product.",
+    "When": "An agent lists conversations under billing.",
+    "Criteria": "[{\"key\":\"requests\",\"rule\":\"business-rule:workspace-privacy\",\"setup\":\"A request exists only on the dispatch product.\",\"level\":\"Integration\",\"then\":\"Billing receives no dispatch conversation.\",\"path\":\"tests/feedback.test.mjs\",\"line\":120,\"end\":120,\"assertion\":\"assert.deepEqual((await api('agent',null,200,'/feedback','billing')).threads,[]);\"}]"
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": []
+}

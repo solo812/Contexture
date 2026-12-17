@@ -19,6 +19,7 @@ import { QueueView, RecordsView } from './knowledge';
 import { PlanView, SetupInstructions } from './plan';
 import { clearedSelection, openRecord, useRoute, type Navigate, type View } from './routes';
 import { WorkspaceShell } from './workspace-shell';
+import '@fontsource-variable/inter';
 import './style.css';
 import './catalog.css';
 const Atlas = lazy(() => import('./atlas').then(({ Atlas }) => ({ default: Atlas })));
@@ -164,7 +165,7 @@ function Portal({ session }: { session: WorkspaceIndex }) {
   // Product guide is where an owner starts. Product explorer is the investigation view, one plainly named link away.
   function openProduct(item: Inventory, replace = false, explorer = false) {
     navigate({ ...clearedSelection, scope:item.scope, capture:undefined,
-      ...(explorer || !item.has_context ? { view:'atlas', section:'features' } : { view:'guide' }) }, replace);
+      ...(explorer || !item.has_context ? { view:'atlas', section:'features' } : { view:'guide', section:'map' }) }, replace);
   }
   useEffect(() => {
     if (landing && workspaces.length === 1) openProduct(workspaces[0], true, bareExplorer);

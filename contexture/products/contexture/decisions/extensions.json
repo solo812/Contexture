@@ -1,0 +1,33 @@
+{
+  "id": "decision:extensions",
+  "kind": "decision",
+  "key": "extensions",
+  "title": "Start with local declarative extensions",
+  "summary": "Require an explicit review and a pinned digest for each report. Limit the companion to read-only projections.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:ownership",
+    "business-rule:decision-authority",
+    "business-rule:private-extension"
+  ],
+  "fields": {
+    "Title": "Start with local declarative extensions",
+    "Description": "Require an explicit review and a pinned digest for each report. Limit the companion to read-only projections.",
+    "Related records": "feature:ownership\nbusiness-rule:decision-authority\nbusiness-rule:private-extension",
+    "Date": "2026-12-16",
+    "Business area": "Product knowledge ownership",
+    "Status": "Proposed for owner review",
+    "Rationale": "A local catalog provides a testable marketplace boundary. Remote distribution, billing, signatures and arbitrary third-party execution are outside this version.",
+    "Release": "1.4"
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": []
+}

@@ -1,0 +1,35 @@
+{
+  "id": "test:verify-delivery",
+  "kind": "test",
+  "key": "verify-delivery",
+  "title": "Verify distribution and upgrade",
+  "summary": "Each source-owned manifest adopts the new schema version.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:delivery",
+    "business-rule:model-version"
+  ],
+  "fields": {
+    "Title": "Verify distribution and upgrade",
+    "Description": "Each source-owned manifest adopts the new schema version.",
+    "Related records": "feature:delivery\nbusiness-rule:model-version",
+    "Business area": "Distribution and upgrade",
+    "Implemented in": "distribution/version.mjs",
+    "Tests": "tests/version.test.mjs",
+    "Verification": "node --test tests/version.test.mjs",
+    "Execution": "See the verification report for observed runs.",
+    "Given": "A disposable release fixture includes this guide and both example manifests.",
+    "When": "The release version increases by one minor version.",
+    "Criteria": "[{\"key\":\"delivery\",\"rule\":\"business-rule:model-version\",\"setup\":\"A disposable release fixture includes this guide and both example manifests.\",\"level\":\"Integration\",\"then\":\"Each source-owned manifest adopts the new schema version.\",\"path\":\"tests/version.test.mjs\",\"line\":33,\"end\":33,\"assertion\":\"assert.equal(json(name+'/manifest.json').schemaVersion,next);\"}]"
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": []
+}

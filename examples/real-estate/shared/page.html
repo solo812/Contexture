@@ -1,0 +1,18 @@
+<!doctype html>
+<html lang="en"><head>
+  <meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <link rel="icon" href="data:,"><title>Harbor · Homes for sale</title><link rel="stylesheet" href="/shared/market.css">
+</head><body>
+<header>
+  <a class="logo" href="/" aria-label="Harbor home"><svg width="34" height="34" viewBox="0 0 34 34" fill="none" aria-hidden="true"><path d="M2 16 17 3l15 13v14H21V19h-8v11H2z" fill="currentColor"/><path d="m3 5 7 6" stroke="currentColor" stroke-width="4"/></svg> Harbor</a>
+  <nav aria-label="Browse homes">
+    <a href="/">Buy</a><a href="/?open=1" data-ctx-placement="open">Open houses</a>
+    <a href="/?saved=1" data-ctx-placement="saved">Saved <span id="saved-count">0</span></a>
+    <a class="guide" href="{{guide}}" target="_blank" rel="noopener">Guide ↗</a>
+  </nav>
+</header>
+<main id="market" data-app="{{app}}">{{content}}</main>
+<footer><b>Harbor · {{app}}</b><span>Synthetic listings &amp; illustrative photos · Market date June 12, 2026 · No live reservations</span></footer>
+<script type="module" src="/shared/market.mjs"></script>
+<script src="{{inspector}}" defer></script>
+</body></html>

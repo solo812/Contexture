@@ -1,0 +1,30 @@
+{
+  "id": "decision:ci",
+  "kind": "decision",
+  "key": "ci",
+  "title": "Check the real consumer journey",
+  "summary": "Run native app, server, hook and browser integration tests in CI. Use Docker Compose locally to verify portability, MCP and matching HTTP contracts.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:examples"
+  ],
+  "fields": {
+    "Title": "Check the real consumer journey",
+    "Description": "Run native app, server, hook and browser integration tests in CI. Use Docker Compose locally to verify portability, MCP and matching HTTP contracts.",
+    "Related records": "feature:examples",
+    "Status": "Proposed for owner review",
+    "Date": "2026-12-16",
+    "Rationale": "A source-only suite cannot reveal an unregistered inspector, an unusable link, or an evidence update that breaks the staged check.",
+    "Release": "1.4"
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": []
+}

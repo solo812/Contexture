@@ -1,0 +1,32 @@
+{
+  "id": "decision:demo",
+  "kind": "decision",
+  "key": "demo",
+  "title": "Share one market across two architectures",
+  "summary": "Use a Node client-rendered product and a Python server-rendered product with 100 fictional listings, reused synthetic photos and shared HTTP checks.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:examples",
+    "business-rule:synthetic"
+  ],
+  "fields": {
+    "Title": "Share one market across two architectures",
+    "Description": "Use a Node client-rendered product and a Python server-rendered product with 100 fictional listings, reused synthetic photos and shared HTTP checks.",
+    "Related records": "feature:examples\nbusiness-rule:synthetic",
+    "Date": "2026-12-16",
+    "Business area": "Consumer verification",
+    "Status": "Proposed for owner review",
+    "Rationale": "Distinct implementations allow the same policy outcomes and agent lookup to be compared. Simulated history remains identified as simulation.",
+    "Release": "1.4"
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": []
+}

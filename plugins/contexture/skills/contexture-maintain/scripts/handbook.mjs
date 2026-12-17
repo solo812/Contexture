@@ -1,12 +1,11 @@
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {existsSync,readFileSync,realpathSync} from 'node:fs';
-import {homedir} from 'node:os';
-import {join} from 'node:path';
 import {parseArgs,isDeepStrictEqual} from 'node:util';
 import {pathToFileURL} from 'node:url';
 
 import {buildWork,generate,snapshot as source} from './apply.mjs';
+import {privateReviews,stagedProtection} from './protection.mjs';
 import {reviewPages} from '../../setup/scripts/workflows.mjs';
 
 const digest = data => createHash('sha256').update(data).digest('hex');
@@ -113,10 +112,6 @@ export function check(root) {
   const stale=[], confirmations=[], features=[];
   const config=parse(repo.blob('',manifest));
   const staged=new Map(),reviews=new Map();
-  const worktree='local-'+digest(realpathSync(root)).slice(0,24);
-  const configRoot=join(process.env.XDG_CONFIG_HOME||join(homedir(),'.config'),'contexture');
-  const hosting=join(configRoot,'hosting',worktree.slice(6)+'.json');
-  const state=process.env.CONTEXTURE_STATE_DIR||(existsSync(hosting)&&parse(readFileSync(hosting)).state)||join(configRoot,'state');
   const tracked=new Set(repo.text('ls-files','-z','--','contexture/products').split('\0'));
   const maps=new Set(repo.text('ls-files','-z','--','contexture/inspector').split('\0'));
   if(config.roots)for(const product of config.products){
@@ -149,17 +144,15 @@ export function check(root) {
       }
     }
     staged.set(product,new Map(files.map(f=>[f.path,f.digest])));
-    const scope='/api/v1/workspaces/'+config.repo+'/'+worktree+'/'+product;
     const inventoryDigest=digest(JSON.stringify({files}));
-    try{
-      const decisions=parse(readFileSync(join(state,digest(scope),'private.json'))).decisions;
-      reviews.set(product,{decisions,inventoryDigest});
-    }catch(error){if(error.code!=='ENOENT')throw error;}
+    const {decisions,protections}=privateReviews(root,config.repo,product);
+    reviews.set(product,{decisions,protections,inventoryDigest});
     for(const [key,files] of Object.entries(layers)){
       const path='contexture/products/'+product+'/'+key+'.json';
       if(!isDeepStrictEqual(files,parse(repo.blob('',path))))stale.push({path,reason:'inventory changed'});
     }
   }
+  const protection=stagedProtection(repo,before,after,reviews);
   for (const path of new Set([...before.keys(),...after.keys()])) {
     const old=before.get(path)??null, next=after.get(path)??null;
     const product=path.split('/')[2];
@@ -170,8 +163,12 @@ export function check(root) {
       if(!sha||sha!==e.sha256)stale.push({path,source:e.path,reason:sha?'changed':'missing'});
     }
     if(isDeepStrictEqual(old,next))continue;
+    // A reviewed evidence SHA refresh leaves the business decision intact.
+    // Its exact new digest was checked against the index above.
+    if(old?.evidence&&next?.evidence&&isDeepStrictEqual(old,{...next,evidence:next.evidence.map((e,i)=>
+      ({...e,sha256:old.evidence[i]?.sha256}))}) && old.evidence.every(e=>e.sha256===digest(repo.blob(repo.head,e.path))))continue;
     if(path.includes('/features/'))features.push(path);
-    if(!path.includes('/business-rules/'))continue;
+    if(!path.includes('/business-rules/')||protection.approved.has(path))continue;
     const review=reviews.get(product);
     const stored=review?.decisions?.[next?.id];
     requireValue(stored===undefined||Array.isArray(stored),'Invalid rule decision list');
@@ -186,7 +183,8 @@ export function check(root) {
     const change={base:repo.head,path,before:old,after:next};
     confirmations.push({...change,decisionKey:digest(JSON.stringify(change))});
   }
-  return {base:repo.head,features,stale,confirmations,blocked:!!(stale.length||confirmations.length)};
+  return {base:repo.head,features,stale,confirmations,protection:protection.blocked,
+    blocked:!!(stale.length||confirmations.length||protection.blocked.length)};
 }
 
 export function history(root,product,id) {

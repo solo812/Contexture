@@ -93,6 +93,16 @@ Tout se rédige et se gère directement dans le produit. Aucun code requis.
 
 Contexture est **local-first** et fonctionne avec **n’importe quelle stack** : l’inspecteur est du JavaScript simple sur du HTML, ne se charge que dans les builds de développement et n’est jamais livré en production. Votre application fonctionne exactement de la même façon quand Contexture est arrêté.
 
+## Règles protégées dans Harbor
+
+L’agent s’arrête avant de modifier un fichier protégé. Comparez les versions et examinez les conséquences avant d’approuver ou de refuser la modification. [Harbor · Docker Compose](../../examples/real-estate/README.md)
+
+<a href="../../assets/screenshots/harbor-map.png"><img alt="Carte du produit" src="../../assets/screenshots/harbor-map.png" width="350"></a>
+<a href="../../assets/screenshots/harbor-review.png"><img alt="Examen de la règle" src="../../assets/screenshots/harbor-review.png" width="350"></a>
+
+<a href="../../assets/screenshots/harbor-blade.png"><img alt="Inspecteur" src="../../assets/screenshots/harbor-blade.png" width="350"></a>
+<a href="../../assets/screenshots/harbor-generated.png"><img alt="Tests" src="../../assets/screenshots/harbor-generated.png" width="350"></a>
+
 ## Exemple : l’application Contoso Real Estate avec Contexture
 
 Dans cet exemple fictif, un acheteur veut visiter une maison demain à 10 h. Il est 10 h aujourd’hui. **Pourquoi l’agent ne peut-il pas réserver ce créneau ?**

@@ -89,9 +89,40 @@ All of these are authored and managed right in the product. No code required.
 2. **Document.** Ask your agent to document an action, a screen or a whole area. It traces the UI to the backend, finds the tests and proposes records. You review them before anything is written.
 3. **Commit.** Records are JSON under `contexture/` in your repository, so knowledge is reviewed, versioned and branched with the code it describes. No secrets or customer data go in.
 4. **Use it everywhere.** Turn on hints in your development build, browse the portal, and let every agent session pull a scoped brief over MCP.
-5. **Keep it alive.** As the product changes, agents update only the records their diff touched. Disagreements between the app and the guide go to review, and a person decides. **Agents can never approve a business rule.**
+5. **Keep it alive.** As the product changes, agents update only the records their diff touched. Disagreements between the app and the guide go to review, and a person decides. **An agent role cannot approve a protected rule.**
 
 Contexture is **local-first** and works with **any stack**: the inspector is plain JavaScript over HTML, loads only in development builds and never ships to production. Your app works exactly the same with Contexture stopped.
+
+## Protect a decision before code changes
+
+Mark a written business rule as **Protected** and choose the files that enforce it. In an enabled checkout, a supported edit to those paths stops and returns a review link. Open it to compare the exact wording, reason, implications, affected records and tests. Ask the agent for changes or revise the proposal yourself. The same link follows the discussion through each revision. A human uses **Approve change** or **Deny change** and records their name and reason. The decision time, previous value and accepted text travel in the rule history.
+
+The product map groups real connections by business area. From the development inspector, **New request** opens a private thread for a question, enhancement or required change. Agents can reply. Owners prioritize and close the work. Open **Tests** to see what each recognized case checks, where an assertion can fail and which results remain unverified.
+
+| [Product map](assets/screenshots/harbor-map.png) | [Rule review](assets/screenshots/harbor-review.png) |
+| --- | --- |
+| ![Harbor business areas and links](assets/screenshots/harbor-map.png) | ![Proposed change from 24 to 12 hours with a highlighted comparison](assets/screenshots/harbor-review.png) |
+| [Inspector in a running app](assets/screenshots/harbor-blade.png) | [Test explanation](assets/screenshots/harbor-generated.png) |
+| ![Live listing search with rule filter](assets/screenshots/harbor-blade.png) | ![Source checks and limits on a showing test](assets/screenshots/harbor-generated.png) |
+
+**Where protection applies.** Enable the local agent integration and the client's hooks. Map every relevant writer, including shared services. A separate editor, an unsupported tool or an unmapped caller can bypass a local hook. Use the [staged and release checks](contexture-developer-guide.md#verify-the-implementation-and-release) plus independent merge review. Local reviewer names are self-reported. Keep owner credentials out of agent sessions.
+
+## Run Harbor in Docker
+
+[Harbor](examples/real-estate/README.md) ships the same fictional market as a Node client-rendered app and a Python server-rendered app. Each product includes 100 listings, 34 open houses, 10 authored features, 100 rules and three protected decisions with simulated histories. The development inspector, Codex and Claude launchers and MCP bridge point to a disposable Git workspace.
+
+From the software checkout, use Node 22.14+, Git and Docker Compose v2. Run preparation once.
+
+```sh
+cd examples/real-estate
+node scripts/prepare.mjs
+docker compose --env-file .lab/compose.env up --build --wait
+node scripts/verify.mjs
+```
+
+Open [Node](http://127.0.0.1:24980/), [Python](http://127.0.0.1:24981/) and the [portal](http://127.0.0.1:24982/). Try 23 and 24 hours of showing notice. Follow the [browser verification report](docs/verification-1.4.md) to reproduce the full review and see an unapproved follow-up commit fail. The [Fieldwork monorepo](examples/monorepo/README.md) exercises shared services across product boundaries. The [evaluation guide](docs/evaluation.md) covers source authority, retiring a route, privacy, backup, recovery and gradual adoption.
+
+To open a demonstration review directly from the same directory, run `node scripts/agent.mjs protect node --input "$PWD/notice-proposal.json"` on a fresh lab. The resulting link opens a pending proposal for the Node product. The original rule stays in place until a human decides.
 
 ## Sample Contoso Real Estate application using Contexture
 
@@ -193,6 +224,10 @@ before writing anything.
 Review the records, commit `contexture/`, and your teammates get the same guide with the same command.
 
 [Full setup guide](docs/get-started/README.md) · [Install without npm](docs/manual-install.md) · [Start, stop and upgrade](docs/operations.md) · [Try the Fieldwork demo](examples/monorepo/README.md#run-the-whole-example) · [Developer guide](contexture-developer-guide.md)
+
+## Contexture documents itself
+
+Run `node tools/self.mjs lookup "human review"`, `node tools/self.mjs decisions` or `node tools/self.mjs check` in this checkout. The [headless guide](contexture/products/contexture/) links rules, features, test cases and [implementation decisions for owner review](docs/decisions-1.4.md).
 
 ## Contributing
 

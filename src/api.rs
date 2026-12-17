@@ -1,5 +1,7 @@
 mod atlas;
+mod protection;
 mod usage;
+mod feedback;
 use std::{collections::HashMap, fs, net::SocketAddr, path::PathBuf, sync::Arc, time::Duration};
 
 use anyhow::{Context, Result, ensure};
@@ -119,6 +121,8 @@ pub async fn serve(bind: SocketAddr) -> Result<()> {
         .route(&format!("{workspace}/usage"), get(usage::list))
         .route_layer(middleware::from_fn_with_state(state.clone(), require_reader));
     let agents = Router::new()
+        .route(&format!("{workspace}/context/protection"), get(protection::list).post(protection::propose))
+        .route(&format!("{workspace}/context/feedback"), get(feedback::list).post(feedback::write))
         .route(
             &format!("{workspace}/context/proposals"),
             get(context_proposals).post(propose_context),
@@ -135,6 +139,7 @@ pub async fn serve(bind: SocketAddr) -> Result<()> {
         .route(&format!("{workspace}/catalog"), get(get_catalog))
         .route_layer(middleware::from_fn_with_state(state.clone(), require_agent));
     let owners = Router::new()
+        .route(&format!("{workspace}/context/protection/decide"), post(protection::decide))
         .route(&format!("{workspace}/context/publication"),get(publication_policy).post(approve_publication))
         .route(workspace, post(attach))
         .route(&format!("{workspace}/context/decide"), post(decide_context))

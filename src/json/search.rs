@@ -14,7 +14,7 @@ const STOP: &[&str] = &[
 ];
 // Fields that list repository paths, one per line ("path" or "path · test name").
 pub(crate) const PATH_FIELDS: &[&str] = &[
-    "Files", "Template", "frontend", "backend", "tests", "documentation", "Implemented in", "Tests",
+    "Files", "Template", "frontend", "backend", "tests", "documentation", "Implemented in", "Tests", "Protected paths",
 ];
 
 /// Light plural and ending tolerance: "tests", "testing" and "tested" all read "test".
@@ -253,6 +253,13 @@ pub(crate) fn search<'a>(
     if terms.is_empty() {
         terms = words(&q).map(|w| (stem(w), w)).collect();
     }
+    // A question about behavior is usually answered by the policy itself.
+    // Require evidence in the actual wording. An owner, path or test caption
+    // alone must not beat a result that directly addresses the question.
+    let asks = q.ends_with('?') || (q.contains(' ') && matches!(words(&q).next(),
+        Some("can" | "could" | "does" | "do" | "how" | "what" | "when" | "where" | "which" | "who" | "why")));
+    let question = !path_like && asks && !terms.iter().any(|(term, _)|
+        matches!(term.as_str(), "test" | "assert" | "evidenc" | "proof" | "fail" | "code" | "file" | "screen" | "page" | "decision"));
     let mut matched: Vec<(usize, Vec<(usize, u8)>, f64)> = vec![];
     let mut frequency = vec![0usize; terms.len()];
     for (i, r) in candidates.iter().enumerate() {
@@ -275,7 +282,11 @@ pub(crate) fn search<'a>(
             continue;
         }
         let title_words = stems(&title);
-        let summary = stems(r["summary"].as_str().unwrap_or_default());
+        let wording = r["summary"].as_str().unwrap_or_default();
+        let summary = match r["fields"]["Rationale"].as_str() {
+            Some(why) if question && r["kind"] == "business-rule" => stems(&format!("{wording} {why}")),
+            _ => stems(wording),
+        };
         // People say "tab" or "page" for a screen, whose own text rarely does.
         let mut body = match (r["kind"].as_str(), r["fields"]["Route"].as_str()) {
             (Some("screen"), Some(route)) if route.contains('=') => "page screen tab".to_owned(),
@@ -315,6 +326,11 @@ pub(crate) fn search<'a>(
         let score: f64 = hits.iter().map(|(t, place)| {
             (1.0 + (total / frequency[*t] as f64).ln()) * f64::from(*place)
         }).sum();
+        let content_hits = hits.iter().filter(|(_, place)| *place >= 2).count();
+        let policy_bonus = if question && candidates[i]["kind"] == "business-rule" && content_hits >= 2 {
+            // Reward each matched policy term by one title hit, ignoring metadata.
+            content_hits as f64 * 120.0
+        } else { 0.0 };
         let names = |filter: &dyn Fn(u8) -> bool| hits.iter().filter(|(_, p)| filter(*p))
             .map(|(t, _)| terms[*t].1).collect::<Vec<_>>().join(", ");
         let (in_title, elsewhere) = (names(&|p| p == 3), names(&|p| p < 3));
@@ -324,7 +340,7 @@ pub(crate) fn search<'a>(
             _ => format!("Text has {elsewhere}"),
         };
         let reason = format!("{reason} ({} of {} words)", hits.len(), terms.len());
-        found.insert(i, (1000 + ((score * 40.0 + share * 200.0) as i64).min(5900), reason));
+        found.insert(i, (1000 + ((score * 40.0 + share * 200.0 + policy_bonus) as i64).min(5900), reason));
     }
     let mut hits = found.into_iter().map(|(i, (mut rank, reason))| {
         let r = candidates[i];
@@ -368,6 +384,20 @@ mod tests {
     fn record(id: &str, title: &str, summary: &str, fields: Value) -> Value {
         json!({"id":id,"kind":id.split(':').next().unwrap(),"key":id.split(':').nth(1).unwrap(),
             "title":title,"summary":summary,"fields":fields})
+    }
+
+    #[test]
+    fn questions_favor_policy_wording_over_a_similarly_named_check() {
+        let rows = vec![
+            record("test:cancel", "Cancel a booking in advance", "Exercise the cancellation service.", json!({})),
+            record("business-rule:notice", "Notice", "Cancel a booking at least two days in advance.", json!({})),
+            record("business-rule:meta", "Other", "", json!({"Tests":"Cancel a booking in advance"})),
+        ];
+        let first = |q| search(&rows, q, None, false, 1, 0)[0]["id"].clone();
+        assert_eq!(first("Can I cancel a booking in advance?"), "business-rule:notice");
+        assert_eq!(first("Can I cancel a booking in advance"), "business-rule:notice");
+        assert_eq!(first("Which test checks cancel booking in advance?"), "test:cancel");
+        assert_eq!(first("Cancel a booking in advance"), "test:cancel");
     }
 
     #[test]

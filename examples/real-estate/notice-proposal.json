@@ -1,0 +1,9 @@
+{
+  "id": "business-rule:tour-01",
+  "version": 2,
+  "revision": 0,
+  "field": "Canonical text",
+  "value": "Accept private showing requests with at least 12 hours of notice, including exactly 12 hours.",
+  "reason": "Demonstration only. Let a buyer request an evening showing on the same morning. The showing desk needs to decide whether 12 hours gives staff enough preparation time.",
+  "implications": "Today the form and booking API accept exactly 24 hours and refuse 23. The proposed rule would allow requests from 12 through 23 hours. Update the form guidance and API together. Test 11 hours, exactly 12, 23 and 24. Revisit TOUR-02, which currently asserts that 23 hours is too early. Preserve the refusal for unknown listings and keep the legacy route available. This review concerns the Node product. Review the Python implementation independently before changing it."
+}

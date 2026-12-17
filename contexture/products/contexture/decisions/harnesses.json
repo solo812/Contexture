@@ -1,0 +1,32 @@
+{
+  "id": "decision:harnesses",
+  "kind": "decision",
+  "key": "harnesses",
+  "title": "Adapt each client",
+  "summary": "Use native pre-tool denials for Claude and Codex and a separate Gemini BeforeTool registration. Require local scope opt-in.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:integration",
+    "business-rule:pre-edit"
+  ],
+  "fields": {
+    "Title": "Adapt each client",
+    "Description": "Use native pre-tool denials for Claude and Codex and a separate Gemini BeforeTool registration. Require local scope opt-in.",
+    "Related records": "feature:integration\nbusiness-rule:pre-edit",
+    "Date": "2026-12-16",
+    "Business area": "Coding clients",
+    "Status": "Proposed for owner review",
+    "Rationale": "The event and response formats differ. A client unable to ask interactively must deny until the portal decision is available.",
+    "Release": "1.4"
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": []
+}

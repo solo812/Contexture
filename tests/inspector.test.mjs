@@ -283,6 +283,11 @@ test('Vite serves the opted-in app, places the icon and omits production assets'
   await overview.click();
   await page.getByRole('heading',{name:'Home'}).waitFor();
   await page.getByText('On this page · 3').waitFor();
+  assert.match(await page.getByRole('link',{name:/New request/}).getAttribute('href'),/#guide\?.*feedback=1$/);
+  if(process.env.CONTEXTURE_SCREENSHOT_DIR) {
+    mkdirSync(process.env.CONTEXTURE_SCREENSHOT_DIR,{recursive:true});
+    await page.screenshot({path:join(process.env.CONTEXTURE_SCREENSHOT_DIR,'inspector.png')});
+  }
   await page.getByText('To-dos · 1').waitFor();
   const receipt=page.getByRole('link',{name:/Offer printable receipts/});
   assert.equal(await receipt.count(),1);
@@ -726,6 +731,9 @@ test('page view: purpose, own and feature rules, tabs follow the address, record
   await page.getByText('Request a change').click();
   await select.selectOption('business-rule:ord-2');
   await page.locator('aside textarea').fill('Allow drafts to be copied.');
+  const formUrl=await page.getByRole('link',{name:/Open request form/}).getAttribute('href');
+  assert.match(formUrl,/id=business-rule%3Aord-2.*feedback=1$/);
+  assert.doesNotMatch(formUrl,/drafts/);
   await page.getByRole('button',{name:'Copy change request'}).click();
   await page.getByText(/Copied\./).waitFor();
   const copied=JSON.parse(await page.evaluate(()=>window.copied));

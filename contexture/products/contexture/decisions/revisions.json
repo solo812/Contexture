@@ -1,0 +1,32 @@
+{
+  "id": "decision:revisions",
+  "kind": "decision",
+  "key": "revisions",
+  "title": "Keep an evolving review",
+  "summary": "Maintain a private revision timeline at a stable rule link, with exact old and proposed values, reason, consequences and linked callers.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:protection",
+    "business-rule:human-review"
+  ],
+  "fields": {
+    "Title": "Keep an evolving review",
+    "Description": "Maintain a private revision timeline at a stable rule link, with exact old and proposed values, reason, consequences and linked callers.",
+    "Related records": "feature:protection\nbusiness-rule:human-review",
+    "Date": "2026-12-16",
+    "Business area": "Rule protection",
+    "Status": "Proposed for owner review",
+    "Rationale": "Clarification must invalidate old consent. A changed neighbor or inventory makes a pending decision stale.",
+    "Release": "1.4"
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": []
+}

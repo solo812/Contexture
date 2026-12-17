@@ -139,8 +139,8 @@ export function CoveragePage({ index, status, open, ledgers, path }: { index: Co
   return <div className="hb-coverage">
     <div className="metrics hb-coverage-metrics">
       <Meter label="Features documented" part={features.documented} whole={features.documented + features.undocumented} />
-      <Meter label="Rules with implementing code" part={rules.implemented} whole={rules.total} />
-      <Meter label="Rules with tests" part={rules.tested} whole={rules.total} />
+      <Meter label="Rules linked to code" part={rules.implemented} whole={rules.total} />
+      <Meter label="Rules linked to tests" part={rules.tested} whole={rules.total} />
       <Meter label="Screens described" part={screens.described} whole={screens.total} />
       <Meter label="Screens with rules" part={screens.withRules} whole={screens.total} />
     </div>

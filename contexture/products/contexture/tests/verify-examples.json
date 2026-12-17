@@ -1,0 +1,35 @@
+{
+  "id": "test:verify-examples",
+  "kind": "test",
+  "key": "verify-examples",
+  "title": "Verify consumer verification",
+  "summary": "The application tests leave the fixture Git tree clean.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:examples",
+    "business-rule:synthetic"
+  ],
+  "fields": {
+    "Title": "Verify consumer verification",
+    "Description": "The application tests leave the fixture Git tree clean.",
+    "Related records": "feature:examples\nbusiness-rule:synthetic",
+    "Business area": "Consumer verification",
+    "Implemented in": "examples/real-estate/scripts/prepare.mjs",
+    "Tests": "tests/real-estate.test.mjs",
+    "Verification": "node --test tests/real-estate.test.mjs",
+    "Execution": "See the verification report for observed runs.",
+    "Given": "The verifier checks both synthetic market implementations.",
+    "When": "The test compares the disposable checkout with its baseline.",
+    "Criteria": "[{\"key\":\"examples\",\"rule\":\"business-rule:synthetic\",\"setup\":\"The verifier checks both synthetic market implementations.\",\"level\":\"Integration\",\"then\":\"The application tests leave the fixture Git tree clean.\",\"path\":\"tests/real-estate.test.mjs\",\"line\":74,\"end\":74,\"assertion\":\"assert.deepEqual(execFileSync('git',['status','--porcelain'],{cwd:host,env,encoding:'utf8'}),'');\"}]"
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": []
+}

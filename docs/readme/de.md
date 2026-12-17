@@ -93,6 +93,16 @@ All das wird direkt im Produkt erstellt und verwaltet. Ganz ohne Code.
 
 Contexture arbeitet **lokal** und mit **jedem Stack**: Der Inspektor ist reines JavaScript über HTML, wird nur in Entwicklungs-Builds geladen und landet nie in der Produktion. Ohne laufendes Contexture funktioniert deine App genau wie zuvor.
 
+## Geschützte Regeln in Harbor
+
+Bei Änderungen an geschützten Dateien hält der Agent an. Prüfen Sie den Vergleich und die Folgen, bevor Sie die Änderung genehmigen oder ablehnen. [Harbor · Docker Compose](../../examples/real-estate/README.md)
+
+<a href="../../assets/screenshots/harbor-map.png"><img alt="Produktkarte" src="../../assets/screenshots/harbor-map.png" width="350"></a>
+<a href="../../assets/screenshots/harbor-review.png"><img alt="Regelprüfung" src="../../assets/screenshots/harbor-review.png" width="350"></a>
+
+<a href="../../assets/screenshots/harbor-blade.png"><img alt="Inspektor" src="../../assets/screenshots/harbor-blade.png" width="350"></a>
+<a href="../../assets/screenshots/harbor-generated.png"><img alt="Testfälle" src="../../assets/screenshots/harbor-generated.png" width="350"></a>
+
 ## Beispielanwendung Contoso Real Estate mit Contexture
 
 In diesem fiktiven Beispiel möchte ein Käufer morgen um 10 Uhr ein Haus besichtigen. Jetzt ist es heute 10 Uhr. **Warum kann der Makler diesen Termin nicht buchen?**

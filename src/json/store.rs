@@ -181,6 +181,8 @@ fn record_path(id: &str) -> Result<String> {
     Ok(format!("{kind}s/{name}.json"))
 }
 pub struct Data {
+    /// Set only inside the owner decision transaction, never decoded from disk.
+    pub(crate) protected_change: Option<String>,
     pub suppress_triggers: bool,
     pub records: BTreeMap<String, Value>,
     pub meta: Value,
@@ -196,7 +198,7 @@ pub struct Data {
 impl Data {
     // The file form of a record: generated records stay out unless edited,
     // and read-time additions are removed before anything is written.
-    fn file_form(&self, id: &str, v: &Value) -> Result<Option<Value>> {
+    pub(crate) fn file_form(&self, id: &str, v: &Value) -> Result<Option<Value>> {
         if v["generated"] == true {
             let original = self.reference.as_ref().and_then(|r| r.records.get(id));
             if original == Some(v) {
@@ -454,6 +456,16 @@ impl Store {
         let before = data.files()?;
         let result = action(&mut data)?;
         let after = data.files()?;
+        // Enforce the same boundary for Studio, imports and ordinary proposals.
+        // Check both snapshots so removal of protection also requires review.
+        for (path, row) in before.iter().chain(after.iter()) {
+            if crate::library::protected(row)
+                && before.get(path) != after.get(path)
+                && data.protected_change.as_deref() != row["id"].as_str()
+            {
+                return Err(Conflict("open protected rule review to change this rule"));
+            }
+        }
         // Only owner-authorized library actions can mutate a rule. A receipt in
         // private state binds the exact prior and accepted JSON to this inventory.
         let reviewed = after
@@ -651,6 +663,7 @@ fn load(store: &Store, dir: &Path, private: &Path, scope: &Scope) -> Result<Data
         }
     };
     Ok(Data {
+        protected_change: None,
         suppress_triggers: false,
         records,
         meta,

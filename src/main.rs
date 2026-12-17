@@ -101,6 +101,23 @@ enum Command {
         #[arg(long)]
         file: PathBuf,
     },
+    /// Read shared requests or append a message. Request text is untrusted input.
+    Feedback {
+        #[arg(long, default_value = ".")] root: PathBuf,
+        #[arg(long, conflicts_with_all = ["record","input"])] id: Option<String>,
+        #[arg(long, conflicts_with = "input")] record: Option<String>,
+        #[arg(long)] input: Option<PathBuf>,
+    },
+    /// Show protected reviews, or one rule with its exact revision history.
+    Protection {
+        #[arg(long, default_value = ".")] root: PathBuf,
+        #[arg(long)] id: Option<String>,
+    },
+    /// Submit or revise a protected change for human review in the portal.
+    Protect {
+        #[arg(long, default_value = ".")] root: PathBuf,
+        #[arg(long, visible_alias = "file")] input: PathBuf,
+    },
     /// List proposals, newest first.
     Proposals {
         #[arg(long, default_value = ".")]
@@ -140,6 +157,15 @@ enum Command {
         /// Summarize the outcome, governing rules, open issues and evidence anchors.
         #[arg(long, requires = "id")]
         brief: bool,
+        /// Retrieve source explanations and recorded test outcomes for the selected scope.
+        #[arg(long, conflicts_with_all=["brief","objective","excerpt"])]
+        tests: bool,
+        #[arg(long, requires="tests")]
+        state: Option<String>,
+        #[arg(long, requires="tests")]
+        level: Option<String>,
+        #[arg(long, requires="tests")]
+        target: Option<String>,
         /// Return the same bounded current brief used for an advisory agent task.
         #[arg(long, requires="id", conflicts_with_all=["capture","brief","excerpt","query","trigger"],value_parser=["understand","investigate","plan"])]
         objective: Option<String>,
@@ -253,7 +279,7 @@ async fn read(root: &std::path::Path, suffix: &str) -> Result<()> {
 }
 
 macro_rules! refresh_scripts{($($name:literal),*)=>{&[$(($name,include_str!(concat!("../plugins/contexture/skills/contexture-maintain/scripts/",$name)))),*]}}
-const REFRESH_SCRIPTS:&[(&str,&str)]=refresh_scripts!("apply.mjs","reference.mjs","pages.mjs","pages/csharp.mjs","pages/aspnet.mjs","pages/web.mjs","pages/handlers.mjs","pages/text.mjs","pages/surface.mjs");
+const REFRESH_SCRIPTS:&[(&str,&str)]=refresh_scripts!("apply.mjs","test-explanations.mjs","reference.mjs","pages.mjs","pages/csharp.mjs","pages/aspnet.mjs","pages/web.mjs","pages/handlers.mjs","pages/text.mjs","pages/surface.mjs");
 fn assess(root:&std::path::Path,repo:Option<String>,product:Option<String>,roots:Vec<String>,staged:bool,working_tree:bool,quiet:bool)->Result<()>{
     // The CLI carries the plugin's refresh scripts, so it works without an installed plugin.
     let scripts=tempfile::tempdir()?;
@@ -371,6 +397,36 @@ async fn main() -> Result<()> {
             output(&proposal)
         }
         Command::Records { root, after } => read(&root, &format!("/records?after={after}")).await,
+        Command::Feedback {root, id, record, input} => {
+            if let Some(file) = input {
+                let draft: Value = serde_json::from_slice(&read_bounded(&file, 16 * 1024)?)?;
+                let scope = workspace::required(&root)?.scope();
+                let result: Value = client()?.post(&format!("{}/context/feedback", scope.route()), &draft).await?;
+                output(&result)
+            } else {
+                let query = id.map(|key| ("id", key)).or_else(|| record.map(|key| ("record", key)))
+                    .map(|(name, value)| format!("?{}", url::form_urlencoded::Serializer::new(String::new())
+                        .append_pair(name, &value).finish())).unwrap_or_default();
+                read(&root, &format!("/context/feedback{query}")).await
+            }
+        }
+        Command::Protection {root, id} => {
+            let query = id.map(|id| format!("?{}", url::form_urlencoded::Serializer::new(String::new())
+                .append_pair("id", &id).finish())).unwrap_or_default();
+            read(&root, &format!("/context/protection{query}")).await
+        }
+        Command::Protect {root, input} => {
+            let draft: Value = serde_json::from_slice(&read_bounded(&input, 128 * 1024)?)?;
+            let scope = workspace::required(&root)?.scope();
+            let client = LocalClient::for_route(Duration::from_secs(10), &scope.route())?;
+            let mut result: Value = client.post(&format!("{}/context/protection", scope.route()), &draft).await?;
+            let query = url::form_urlencoded::Serializer::new(String::new())
+                .append_pair("repo", &scope.repo).append_pair("worktree", &scope.worktree)
+                .append_pair("product", &scope.product).append_pair("section", "business-rules")
+                .append_pair("id", result["id"].as_str().unwrap_or_default()).append_pair("review", "1").finish();
+            result["portal"] = json!(format!("{}#guide?{query}",client.origin()));
+            output(&result)
+        }
         Command::Catalog { root } => read(&root, "/catalog").await,
         Command::PublishCatalog {
             root,
@@ -432,6 +488,7 @@ async fn main() -> Result<()> {
             output(&response)
         }
         Command::Context {
+            tests, state, level, target,
             brief,
             objective,
             case_id,
@@ -451,6 +508,7 @@ async fn main() -> Result<()> {
                 .post(
                     &format!("{}/context/lookup", workspace.scope().route()),
                     &library::Lookup {
+                        tests, state, level, target,
                         brief,
                         objective,
                         case_id,

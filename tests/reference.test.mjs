@@ -299,3 +299,15 @@ test('the reference carries the crawled surface after coverage, and only when th
   assert.deepEqual(reference.surface, surface);
   assert.equal(build({repo: 'demo', product: 'shop', roots: ['app'], layers, scan, screens: [...screens]}).reference.surface, undefined);
 });
+
+test('coverage includes written rules without a rule page and separates linked tests from execution', () => {
+  const scan=scanner();
+  scan.visit('app/service.js','backend',Buffer.from('service();'));
+  const {reference}=build({repo:'demo',product:'service',roots:['app'],scan,
+    layers:{backend:[{path:'app/service.js'}],tests:[],documentation:[],frontend:[]},
+    authored:[
+      {id:'business-rule:written',kind:'business-rule',fields:{'Protected paths':'app/service.js'},links:[]},
+      {id:'test:written',kind:'test',links:['business-rule:written'],fields:{Criteria:'[{"key":"notice"}]'}}
+    ]});
+  assert.deepEqual(reference.coverage.rules,{total:1,implemented:1,tested:1,standalone:1});
+});

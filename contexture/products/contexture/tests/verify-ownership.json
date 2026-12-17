@@ -1,0 +1,35 @@
+{
+  "id": "test:verify-ownership",
+  "kind": "test",
+  "key": "verify-ownership",
+  "title": "Verify product knowledge ownership",
+  "summary": "It returns a hold for the unconfirmed rule change.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:ownership",
+    "business-rule:decision-authority"
+  ],
+  "fields": {
+    "Title": "Verify product knowledge ownership",
+    "Description": "It returns a hold for the unconfirmed rule change.",
+    "Related records": "feature:ownership\nbusiness-rule:decision-authority",
+    "Business area": "Product knowledge ownership",
+    "Implemented in": "src/json/store.rs",
+    "Tests": "tests/maintenance.test.mjs",
+    "Verification": "node --test tests/maintenance.test.mjs",
+    "Execution": "See the verification report for observed runs.",
+    "Given": "A tracked rule has a different staged value.",
+    "When": "The staged handbook checker compares it with the previous version.",
+    "Criteria": "[{\"key\":\"ownership\",\"rule\":\"business-rule:decision-authority\",\"setup\":\"A tracked rule has a different staged value.\",\"level\":\"Integration\",\"then\":\"It returns a hold for the unconfirmed rule change.\",\"path\":\"tests/maintenance.test.mjs\",\"line\":43,\"end\":43,\"assertion\":\"assert.equal(changed.blocked,true);\"}]"
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": []
+}

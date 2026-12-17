@@ -12,7 +12,7 @@ export function localJson(root,path){
   return read(file);
 }
 
-export const guideKinds=['feature','operation','screen','business-rule','architecture-rule','agent-rule','job','document'];
+export const guideKinds=['feature','operation','screen','business-rule','architecture-rule','agent-rule','job','document','test','decision','todo'];
 
 function* guideRecords(root,product){
   for(const kind of guideKinds){

@@ -1,0 +1,33 @@
+{
+  "id": "business-rule:human-review",
+  "kind": "business-rule",
+  "key": "human-review",
+  "title": "Humans decide protected changes",
+  "summary": "Require a fresh decision on the exact rule, impact and base before editing its mapped code. Revisions supersede pending proposals. A denial never unlocks a file.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:protection",
+    "test:verify-protection"
+  ],
+  "fields": {
+    "Title": "Humans decide protected changes",
+    "Canonical text": "Require a fresh decision on the exact rule, impact and base before editing its mapped code. Revisions supersede pending proposals. A denial never unlocks a file.",
+    "Related records": "feature:protection\ntest:verify-protection",
+    "Rule ID": "CTX-HUMAN-REVIEW",
+    "Business area": "Rule protection",
+    "Scope": "feature:protection",
+    "Status": "Proposed baseline",
+    "Protected paths": "src/api/protection.rs",
+    "Next verification": "Review the implementation and run tests/json-workspace.test.mjs"
+  },
+  "editable": [
+    "Title",
+    "Canonical text",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Canonical text",
+  "version": 1,
+  "history": []
+}

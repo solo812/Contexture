@@ -1,5 +1,13 @@
 # Changelog
 
+## 1.4 (unreleased)
+
+- Protect critical rules before mapped edits. Compare revisions in the portal, require a human decision, retain approval history and check staged changes and releases.
+- Browse a light product map, inspect linked rules in running apps and discuss requests with priority, replies and owner completion.
+- Explain supported test declarations and assertions separately from runner observations.
+- Run Harbor on Node and Python, with 100 synthetic listings per product, an isolated guide, agent launchers and browser verification.
+- Maintain this project through its own headless guide. The model remains backward-compatible at the record level. Use the 1.4 migration and matching clients before relying on protection.
+
 ## 1.3
 
 - Publish the CLI and promote its npm tag directly from GitHub Actions with trusted publishing. The data format is unchanged.

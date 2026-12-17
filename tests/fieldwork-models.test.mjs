@@ -99,7 +99,7 @@ test('the six stored CLI answers match their digests and preserve measured diffe
 });
 
 test(
-  'the current service reproduces all six prompts and scores with provider access disabled',
+  'the service verifies all six offline prompts and scores, including the pinned brief metadata change',
   { skip: !process.env.CONTEXTURE_TEST_BIN },
   () => {
     const output = execFileSync(process.execPath, [script, '--verify'], { encoding: 'utf8', timeout: 60000 });

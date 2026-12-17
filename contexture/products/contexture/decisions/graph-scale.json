@@ -1,0 +1,30 @@
+{
+  "id": "decision:graph-scale",
+  "kind": "decision",
+  "key": "graph-scale",
+  "title": "Bound large maps",
+  "summary": "Render up to 220 dots in 40 groups, provide a complete searchable directory and show provenance for source analysis and authored tests.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:navigation"
+  ],
+  "fields": {
+    "Title": "Bound large maps",
+    "Description": "Render up to 220 dots in 40 groups, provide a complete searchable directory and show provenance for source analysis and authored tests.",
+    "Related records": "feature:navigation",
+    "Status": "Proposed for owner review",
+    "Date": "2026-12-16",
+    "Rationale": "A bounded visible diagram keeps dense guides usable. Directory access is needed when a dot cannot be shown.",
+    "Release": "1.4"
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": []
+}

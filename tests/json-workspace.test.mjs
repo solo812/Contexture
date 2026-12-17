@@ -10,6 +10,7 @@ import {once} from 'node:events';
 import {setTimeout as delay} from 'node:timers/promises';
 import {apply,entry} from '../plugins/contexture/skills/contexture-maintain/scripts/apply.mjs';
 import {check,history} from '../plugins/contexture/skills/contexture-maintain/scripts/handbook.mjs';
+import {guard} from '../plugins/contexture/skills/contexture-maintain/scripts/protection.mjs';
 
 const binary=resolve(process.env.CONTEXTURE_TEST_BIN||'target/debug/contexture');
 const owner=randomBytes(32).toString('hex'),agent=randomBytes(32).toString('hex');
@@ -55,6 +56,130 @@ async function start(t,{root,tmp,report},extraEnv={}){
   };
   return {request,stop,base};
 }
+
+test('protected authority survives revision, denial, indirect writes and a fresh staged inventory',async t=>{
+  const fixture=host(t);
+  const {root,git,tmp,report}=fixture;
+  const id='business-rule:authority',field='Canonical text',source='src/Features/Accounts/Profile.cs';
+  const product='contexture/products/portal';
+  const rule=product+'/business-rules/authority.json';
+  const feature=product+'/features/authority.json';
+  const current=path=>JSON.parse(readFileSync(join(root,path)));
+  const save=(path,row)=>writeFileSync(join(root,path),JSON.stringify(row));
+  mkdirSync(join(root,product,'business-rules'));
+  mkdirSync(join(root,product,'features'));
+  save(feature,entry('feature','authority','Profile recovery','Read reviewed profiles.',[id]));
+  save(rule,entry('business-rule','authority','Authority','Only reviewed profiles are authoritative.',
+    ['feature:accounts'],{'Protected paths':source}));
+  git('add','contexture');git('commit','-qm','synthetic protected starting point');
+  const state=process.env.CONTEXTURE_STATE_DIR;
+  process.env.CONTEXTURE_STATE_DIR=join(tmp,'private');
+  t.after(()=>{if(state===undefined)delete process.env.CONTEXTURE_STATE_DIR;else process.env.CONTEXTURE_STATE_DIR=state});
+  const {request,base}=await start(t,fixture);
+  const details=()=>request('/protection?id='+encodeURIComponent(id));
+  const draft={id,version:1,revision:0,field,value:current(rule).summary,reason:'Fix the profile display.',
+    implications:'Keep incoming profiles separate. Run the recovery regression.'};
+  const decision={accept:true,reviewer:'Synthetic reviewer',note:'Checked recovery behavior.'};
+  assert.equal((await details()).credential_required,true);
+  assert.deepEqual((await details()).related.map(r=>r.id),['feature:accounts','feature:authority']);
+  assert.equal(guard(root,[source])[0].state,'required');
+  assert.equal(guard(root,['src/Features'])[0].id,id);
+  if(['darwin','win32'].includes(process.platform))assert.equal(guard(root,[source.toLowerCase()])[0].id,id);
+  assert.equal(guard(root,null)[0].id,id);
+  assert.deepEqual(guard(root,['src/Features/Accounts/Profile.test.js']),[]);
+  const original=current(rule);
+  save(rule,{...original,fields:{...original.fields,'Protected paths':''}});
+  assert.equal(guard(root,[source])[0].id,id);
+  git('add',rule);
+  assert.equal(check(root).protection[0].id,id);
+  save(rule,original);git('add',rule);
+  const {revision,implications,...ordinary}=draft;
+  await request('/proposals',ordinary,agent,409);
+  await request('/protection',{...draft,field:'Protected paths',value:'../private.txt'},agent,422);
+  const one=await request('/protection',draft,agent);
+  const approve={...one,...decision};
+  await request('/protection/decide',approve,agent,403);
+  const endpoint=base+'/api/v1/workspaces/example/'+report.worktree+'/portal/context/protection/decide';
+  assert.equal((await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(approve)})).status,403);
+  await request('/protection',draft,agent,409);
+  const two=await request('/protection',{...draft,revision:1,implications:'Include the legacy profile route.'},agent);
+  await request('/protection/decide',approve,owner,409);
+  await request('/protection/decide',{...two,...decision,accept:false});
+  assert.equal(guard(root,[source])[0].state,'denied');
+  assert.equal(current(rule).version,1);
+  const three=await request('/protection',{...draft,revision:2},agent);
+  save(feature,{...current(feature),summary:'Keep recovery API online too.'});
+  assert.equal((await details()).revisions[0].stale,true);
+  await request('/protection/decide',{...three,...decision},owner,409);
+  const file=join(tmp,'proposal.json');
+  writeFileSync(file,JSON.stringify({...draft,revision:3}));
+  const cli=(...args)=>JSON.parse(execFileSync(binary,args,{cwd:root,
+    env:{...process.env,CONTEXTURE_TOKEN:agent,CONTEXTURE_URL:base}}));
+  const {portal,...four}=cli('protect','--input',file);
+  assert.match(portal,/section=business-rules&id=business-rule%3Aauthority&review=1/);
+  assert.equal(cli('protection','--id',id).revisions[0].revision,4);
+  assert.equal((await request('/protection',undefined,agent)).reviews[0].state,'pending');
+  writeFileSync(join(root,source),'// bypass attempt');git('add',source);
+  assert.equal(check(root).protection[0].state,'pending');
+  git('restore','--staged','--worktree',source);
+  await request('/protection/decide',{...four,...decision});
+  await request('/protection/decide',{...four,...decision},owner,409);
+  assert.deepEqual((await details()).revisions.map(r=>r.state),['approved','superseded','denied','superseded']);
+  assert.equal(current(rule).history[0].actor,decision.reviewer);
+  assert.equal(current(rule).summary,original.summary);
+  assert.deepEqual(guard(root,[source]),[]);
+  assert.equal(guard(root,[rule])[0].state,'review-only');
+  const recovered=current(feature);
+  save(feature,{...recovered,summary:'Recovery retired.'});
+  assert.equal(guard(root,[source])[0].state,'stale');
+  save(feature,recovered);
+  writeFileSync(join(root,source),'// reviewed implementation');git('add',source,rule,feature);
+  apply({root,staged:true});git('add','contexture');
+  const checked=check(root);
+  assert.equal(checked.blocked,false,JSON.stringify(checked));
+  git('commit','-qm','reviewed synthetic implementation');
+  assert.equal(guard(root,[source])[0].state,'stale');
+  const five=await request('/protection',{...draft,version:2,revision:4,value:'Reviewed profiles remain the sole authority.'},agent);
+  await request('/protection/decide',{...five,...decision});
+  assert.equal(current(rule).summary,'Reviewed profiles remain the sole authority.');
+  assert.deepEqual(guard(root,[source]),[]);
+  const six=await request('/protection',{...draft,version:3,revision:5,field:'Protected paths',value:''},agent);
+  await request('/protection/decide',{...six,...decision});
+  assert.equal(guard(root,[source])[0].state,'stale');
+  git('add',rule);
+  assert.equal(check(root).blocked,false);
+});
+
+test('local browser approval coordinates two linked rules on the same protected file',async t=>{
+  const fixture=host(t);
+  const {root,git,tmp,report}=fixture;
+  const source='src/Features/Accounts/Profile.cs',dir=join(root,'contexture/products/portal/business-rules');
+  mkdirSync(dir);
+  const rule=(key,other)=>writeFileSync(join(dir,key+'.json'),JSON.stringify(
+    entry('business-rule',key,key,'Keep the API active.',['business-rule:'+other],{'Protected paths':source})));
+  rule('route','api');rule('api','route');
+  git('add','contexture');git('commit','-qm','synthetic linked protection');
+  const state=process.env.CONTEXTURE_STATE_DIR;
+  process.env.CONTEXTURE_STATE_DIR=join(tmp,'private');
+  t.after(()=>{if(state===undefined)delete process.env.CONTEXTURE_STATE_DIR;else process.env.CONTEXTURE_STATE_DIR=state});
+  const {request,base}=await start(t,fixture,{CONTEXTURE_OWNER_TOKEN:''});
+  const endpoint=base+'/api/v1/workspaces/example/'+report.worktree+'/portal/context/protection/decide';
+  for(const key of ['route','api']){
+    const approval=await request('/protection',{id:'business-rule:'+key,field:'Canonical text',value:'Keep the API active.',
+      version:1,revision:0,reason:'Hide the navigation link only.',implications:'Test the direct route and API.'},agent);
+    const body=JSON.stringify({...approval,accept:true,reviewer:'Synthetic reviewer',note:'Checked both entry points.'});
+    const headers={'Content-Type':'application/json'};
+    assert.equal((await fetch(endpoint,{method:'POST',headers,body})).status,403);
+    headers.Origin=base;
+    headers['Sec-Fetch-Site']='same-origin';
+    assert.equal((await fetch(endpoint,{method:'POST',headers,body})).status,200);
+    assert.equal(guard(root,[source]).length,key==='route'?1:0);
+  }
+  assert.deepEqual(guard(root,[source]),[]);
+  writeFileSync(join(root,source),'// hide navigation only');git('add',source);
+  apply({root,staged:true});git('add','contexture');
+  assert.equal(check(root).blocked,false);
+});
 
 test('Git application refreshes only staged source and detects drift',t=>{
   const {root,git}=host(t);
@@ -538,4 +663,108 @@ test('reference.json records merge at read time and are never written back',asyn
   assert.match((await request('',undefined,owner,422)).message,/reference\.json cannot be used: it belongs to another/);
   writeFileSync(join(dir,'reference.json'),'{"format":');
   assert.match((await request('',undefined,owner,409)).message,/refresh is in progress/);
+});
+
+test('product map to protected review, revision, denial and exact browser approval', {skip:!process.env.CONTEXTURE_PLAYWRIGHT_MODULE},async t=>{
+  const {chromium}=await import(process.env.CONTEXTURE_PLAYWRIGHT_MODULE);
+  const fixture=host(t);
+  writeFileSync(join(fixture.root,'src/Features/Accounts/Profile.test.js'),`test('public display hides private notes', () => {
+    assert.equal(profile.visible, true);
+    assert.equal(profile.showNotes, false);
+  });`);
+  apply({root:fixture.root,workingTree:true});
+  const dir=join(fixture.root,'contexture/products/portal');
+  const save=(folder,row)=>{
+    mkdirSync(join(dir,folder),{recursive:true});
+    writeFileSync(join(dir,folder,row.key+'.json'),JSON.stringify(row));
+  };
+  const id='business-rule:notice';
+  const original='Buyers must give at least 24 hours of notice to schedule a visit.';
+  const value=original.replace('24','12');
+  save('business-rules',entry('business-rule','notice','Minimum notice for a showing',original,
+    ['feature:visits'],{'Protected paths':'src/Features/Accounts/Profile.cs'}));
+  for(const [key,area,title] of [['visits','Showings','Schedule a visit'],['listings','Search','Find a property']]){
+    save('features',entry('feature',key,title,'A buyer can '+title.toLowerCase()+'.',['operation:'+key]));
+    save('operations',entry('operation',key,title,'Compare properties and choose a visit.',[id],{'Business area':area}));
+  }
+  const {base,request}=await start(t,fixture);
+  const draft={id,version:1,revision:0,field:'Canonical text',value,reason:'Allow more same-day visits.',
+    implications:'Check both booking and rescheduling. Keep existing appointments.'};
+  await request('/protection',draft,agent);
+  const browser=await chromium.launch({executablePath:process.env.CONTEXTURE_CHROMIUM,headless:true});
+  t.after(()=>browser.close());
+  const page=await browser.newPage({viewport:{width:1440,height:900}});
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  page.setDefaultTimeout(5000);
+  const click=name=>page.getByRole('button',{name,exact:true}).click();
+  const capture=async file=>{
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+    if(process.env.CONTEXTURE_SCREENSHOT_DIR) {
+      mkdirSync(process.env.CONTEXTURE_SCREENSHOT_DIR,{recursive:true});
+      await page.screenshot({path:join(process.env.CONTEXTURE_SCREENSHOT_DIR,file+'.png')});
+    }
+  };
+  const go=async(section,extras={})=>page.goto(base+'/#guide?'+new URLSearchParams({
+    repo:'example',worktree:fixture.report.worktree,product:'portal',section,...extras,
+  }));
+  await go('map');
+  await page.locator('.map-lines path').first().waitFor();
+  assert(await page.locator('.map-arc').count()>=2);
+  await capture('map');
+  await page.getByLabel('Find a record on the map').fill('Minimum notice');
+  await page.getByRole('button',{name:/Minimum notice/}).click();
+  await click('Open record');
+  await click('Protected · Review changes');
+  assert.match(page.url(),/review=1/);
+  await page.reload();
+  await page.getByText('Allow more same-day visits.').waitFor();
+  assert.equal(await page.locator('.pr-compare del').textContent(),'24');
+  assert.equal(await page.locator('.pr-compare ins').textContent(),'12');
+  await capture('review');
+  await click('Revise proposal');
+  const effects=page.getByRole('textbox',{name:'Implications and checks'});
+  assert.equal(await effects.inputValue(),draft.implications);
+  await effects.fill('Also check the exact 12-hour boundary.');
+  await click('Submit for review');
+  await page.getByText('Revision 2',{exact:true}).waitFor();
+  await page.getByText('Superseded').waitFor();
+  const decide=async accept=>{
+    await click(accept?'Approve change':'Deny change');
+    await page.getByLabel('Your name').fill('Fixture reviewer');
+    await page.getByLabel('Decision note').fill('Synthetic decision for this revision.');
+    await page.getByLabel('Owner token').fill(owner);
+    await click(accept?'Confirm approval':'Confirm denial');
+    await page.getByText((accept?'Approved':'Denied')+' by Fixture reviewer').first().waitFor();
+  };
+  await decide(false);
+  assert.equal((await request('/protection?id='+id)).revisions[0].state,'denied');
+  await request('/protection',{...draft,revision:2},agent);
+  await page.setViewportSize({width:390,height:844});
+  await go('reviews');
+  await page.getByRole('button',{name:/Minimum notice.*Needs review/}).click();
+  await page.getByText('Revision 3',{exact:true}).waitFor();
+  await capture('review-mobile');
+  await decide(true);
+  await click('Open rule');
+  await page.getByText(value,{exact:true}).first().waitFor();
+  await go('map');
+  await page.locator('.map-lines path').first().waitFor();
+  await capture('map-mobile');
+  await go('tests');
+  await page.locator('.hb-rows').getByRole('button',{name:/public display/}).click();
+  const explanation=page.getByRole('region',{name:'Test explanation'});
+  await explanation.getByText('Static source review').waitFor();
+  assert.equal(await explanation.locator('li').count(),2);
+  await explanation.getByText('Line 2').waitFor();
+  await explanation.getByText('Line 3').waitFor();
+  await explanation.getByText('Failure means').waitFor();
+  await explanation.getByText('Limits').waitFor();
+  await explanation.getByText('Execution').waitFor();
+  await capture('test-mobile');
+  await page.setViewportSize({width:1440,height:900});
+  await capture('test');
+
+  assert.deepEqual(errors,[]);
+  assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0);
 });

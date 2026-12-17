@@ -1,0 +1,32 @@
+{
+  "id": "decision:authority",
+  "kind": "decision",
+  "key": "authority",
+  "title": "Exercise authority and retirement separately",
+  "summary": "Separate incoming feed values from reviewed listing data. Keep the hidden legacy route and API alive until a destructive change receives separate review.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:examples",
+    "business-rule:synthetic"
+  ],
+  "fields": {
+    "Title": "Exercise authority and retirement separately",
+    "Description": "Separate incoming feed values from reviewed listing data. Keep the hidden legacy route and API alive until a destructive change receives separate review.",
+    "Related records": "feature:examples\nbusiness-rule:synthetic",
+    "Date": "2026-12-16",
+    "Business area": "Consumer verification",
+    "Status": "Proposed for owner review",
+    "Rationale": "These failure patterns test institutional memory without reproducing private operational data.",
+    "Release": "1.4"
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": []
+}

@@ -1,0 +1,30 @@
+{
+  "id": "decision:operator",
+  "kind": "decision",
+  "key": "operator",
+  "title": "Respect existing installations",
+  "summary": "Reload the local client, compare its installed files and synchronize the generated manual. Exercise the new server only on isolated synthetic workspaces.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:delivery"
+  ],
+  "fields": {
+    "Title": "Respect existing installations",
+    "Description": "Reload the local client, compare its installed files and synchronize the generated manual. Exercise the new server only on isolated synthetic workspaces.",
+    "Related records": "feature:delivery",
+    "Status": "Proposed for owner review",
+    "Date": "2026-12-16",
+    "Rationale": "A client update cannot authorize a schema migration, a new account, a change in hosting or an owner decision for an existing product.",
+    "Release": "1.4"
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": []
+}

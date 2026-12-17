@@ -1,0 +1,32 @@
+{
+  "id": "business-rule:private-extension",
+  "kind": "business-rule",
+  "key": "private-extension",
+  "title": "Keep extension access explicit",
+  "summary": "The open product runs by itself. Extensions have no implicit entitlement to private state, source text or decision authority.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:ownership",
+    "test:verify-ownership"
+  ],
+  "fields": {
+    "Title": "Keep extension access explicit",
+    "Canonical text": "The open product runs by itself. Extensions have no implicit entitlement to private state, source text or decision authority.",
+    "Related records": "feature:ownership\ntest:verify-ownership",
+    "Rule ID": "CTX-PRIVATE-EXTENSION",
+    "Business area": "Product knowledge ownership",
+    "Scope": "feature:ownership",
+    "Status": "Proposed baseline",
+    "Next verification": "Review the implementation and run tests/maintenance.test.mjs"
+  },
+  "editable": [
+    "Title",
+    "Canonical text",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Canonical text",
+  "version": 1,
+  "history": []
+}

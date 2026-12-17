@@ -1,0 +1,30 @@
+{
+  "id": "feature:integration",
+  "kind": "feature",
+  "key": "integration",
+  "title": "Coding clients",
+  "summary": "Load scoped rules for coding work. Deny unsupported edits in protected workspaces and report skipped checks.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "business-rule:pre-edit",
+    "test:verify-integration"
+  ],
+  "fields": {
+    "Title": "Coding clients",
+    "Description": "Load scoped rules for coding work. Deny unsupported edits in protected workspaces and report skipped checks.",
+    "Related records": "business-rule:pre-edit\ntest:verify-integration",
+    "Business area": "Coding clients",
+    "Implemented in": "plugins/contexture/skills/contexture-maintain/scripts/agent.mjs",
+    "Tests": "tests/agent-hooks.test.mjs"
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": []
+}

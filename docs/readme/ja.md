@@ -93,6 +93,16 @@ Contexture は **Git 上にひとつの共有製品ガイド**を生成し、維
 
 Contexture は**ローカルファースト**で、**どんな技術スタックでも**動作します。インスペクターは HTML 上で動くプレーンな JavaScript で、開発ビルドでのみ読み込まれ、本番環境には含まれません。Contexture を停止しても、アプリはまったく同じように動きます。
 
+## Harbor の保護されたルール
+
+保護されたファイルの編集前にエージェントが停止します。変更前後のルールと影響を確認してから、変更を承認または却下してください。 [Harbor · Docker Compose](../../examples/real-estate/README.md)
+
+<a href="../../assets/screenshots/harbor-map.png"><img alt="製品マップ" src="../../assets/screenshots/harbor-map.png" width="350"></a>
+<a href="../../assets/screenshots/harbor-review.png"><img alt="ルールの確認" src="../../assets/screenshots/harbor-review.png" width="350"></a>
+
+<a href="../../assets/screenshots/harbor-blade.png"><img alt="インスペクター" src="../../assets/screenshots/harbor-blade.png" width="350"></a>
+<a href="../../assets/screenshots/harbor-generated.png"><img alt="テスト" src="../../assets/screenshots/harbor-generated.png" width="350"></a>
+
 ## Contexture を使ったサンプル: Contoso Real Estate
 
 この架空の例では、購入希望者が明日の午前 10 時に物件を内覧したいと考えています。今は今日の午前 10 時です。**なぜエージェントはその時間を予約できないのでしょうか？**

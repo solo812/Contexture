@@ -1,0 +1,30 @@
+{
+  "id": "feature:delivery",
+  "kind": "feature",
+  "key": "delivery",
+  "title": "Distribution and upgrade",
+  "summary": "Keep software, inspector, project guides and migration profiles compatible across upgrades.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "business-rule:model-version",
+    "test:verify-delivery"
+  ],
+  "fields": {
+    "Title": "Distribution and upgrade",
+    "Description": "Keep software, inspector, project guides and migration profiles compatible across upgrades.",
+    "Related records": "business-rule:model-version\ntest:verify-delivery",
+    "Business area": "Distribution and upgrade",
+    "Implemented in": "distribution/version.mjs",
+    "Tests": "tests/version.test.mjs"
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": []
+}

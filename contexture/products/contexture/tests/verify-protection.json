@@ -1,0 +1,35 @@
+{
+  "id": "test:verify-protection",
+  "kind": "test",
+  "key": "verify-protection",
+  "title": "Verify rule protection",
+  "summary": "The guard returns denied and the write remains blocked.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:protection",
+    "business-rule:human-review"
+  ],
+  "fields": {
+    "Title": "Verify rule protection",
+    "Description": "The guard returns denied and the write remains blocked.",
+    "Related records": "feature:protection\nbusiness-rule:human-review",
+    "Business area": "Rule protection",
+    "Implemented in": "src/api/protection.rs",
+    "Tests": "tests/json-workspace.test.mjs",
+    "Verification": "node --test tests/json-workspace.test.mjs",
+    "Execution": "See the verification report for observed runs.",
+    "Given": "A mapped rule has been denied in the portal.",
+    "When": "The client attempts another write to its source.",
+    "Criteria": "[{\"key\":\"protection\",\"rule\":\"business-rule:human-review\",\"setup\":\"A mapped rule has been denied in the portal.\",\"level\":\"Integration\",\"then\":\"The guard returns denied and the write remains blocked.\",\"path\":\"tests/json-workspace.test.mjs\",\"line\":108,\"end\":108,\"assertion\":\"assert.equal(guard(root,[source])[0].state,'denied');\"}]"
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": []
+}

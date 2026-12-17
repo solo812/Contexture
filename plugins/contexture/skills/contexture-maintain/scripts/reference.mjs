@@ -2,6 +2,7 @@
 // from what the host already has. The refresh writes reference.json; every reader merges
 // it with the records people wrote. apply.mjs imports this module,
 // so it must not import apply.mjs.
+import {explainTests} from './test-explanations.mjs';
 import {createHash} from 'node:crypto';
 import {lstatSync,readdirSync,readFileSync,realpathSync} from 'node:fs';
 import {basename,join} from 'node:path';
@@ -496,6 +497,44 @@ export function build({repo,product,roots,layers,scan,rules:ruleDirs,authored=[]
     records.push(record('business-rule',keyOf(rule.id),rule.title,short(rule.text),'Rule page',[feature],fields,'Canonical text'));
   }
 
+  // Count standalone written rules alongside rule pages, once per identity.
+  // A pointer is traceability only. Never promote a link to a verified outcome.
+  const pageRules=new Set([...ruleFeature.keys()].map(k=>k.toUpperCase()));
+  const linkedTests=new Set(authored.filter(r=>r.kind==='test'&&r.fields?.Criteria).flatMap(t=>t.links||[]));
+  let standalone=0;
+  for(const r of authored){
+    if(r.kind!=='business-rule'||pageRules.has(String(r.fields?.['Rule ID']).trim().toUpperCase()))continue;
+    standalone++;
+    total++;
+    const sourcePaths=[r.fields?.['Implemented in'],r.fields?.['Protected paths']]
+      .flatMap(raw=>String(raw||'').split('\n')).concat((r.evidence||[]).map(e=>e.path));
+    if(sourcePaths.some(path=>['frontend','backend'].includes(layerOf.get(path))))implemented++;
+    if(linkedTests.has(r.id)||String(r.fields?.Tests||'').split('\n')
+      .some(row=>layerOf.get(row.split(' · ')[0])==='tests'))tested++;
+  }
+
+  // Static explanations are leads. A cited rule, test name or assertion never creates a runner receipt.
+  const ruleByKey=new Map([...authored,...records].filter(r=>r.kind==='business-rule')
+    .map(r=>[String(r.fields?.['Rule ID']||r.key).toUpperCase(),r.id]));
+  for(const {path} of layers.tests||[]){
+    const text=scan.contents.get(path)?.toString('utf8');
+    if(!text)continue;
+    const cases=explainTests(path,text);
+    if(!cases.length){
+      warnings.push(path+' has no recognized test declarations. Inspect the runner or document cases manually.');
+      continue;
+    }
+    for(const item of cases){
+      const feature='feature:'+owner.get(path);
+      const ids=[...(scan.citations.get(path)||[])].filter(([,names])=>names.has(item.title))
+        .map(([code])=>ruleByKey.get(code)).filter(Boolean);
+      const fields={Title:item.title,Description:item.summary,Scope:feature,...item.fields};
+      const test=record('test',item.key,item.title,item.summary,'Test source',unique([feature,...ids]),fields,'Description');
+      test.editable=[];
+      records.push(test);
+    }
+  }
+
   // Screens: one per page and per tab or view, unless a person already described it.
   const used=new Set(records.map(r=>r.id));
   const screenRecords=[];
@@ -579,7 +618,7 @@ export function build({repo,product,roots,layers,scan,rules:ruleDirs,authored=[]
   const allScreens=[...screenRecords,...authoredScreens];
   const coverage={
     features:{documented:generatedFeatures.length-undocumented.length+authoredFeatures,undocumented:undocumented.length},
-    rules:{total,implemented,tested},
+    rules:{total,implemented,tested,...(standalone?{standalone}:{})},
     screens:{total:allScreens.length,described:screenRecords.filter(r=>r.fields['Documentation status']==='Described').length+
       authoredScreens.filter(r=>String(r.fields?.Description??r.summary??'').trim()).length,
       withRules:allScreens.filter(r=>(r.links||[]).some(l=>l.startsWith('business-rule:'))||
@@ -671,6 +710,7 @@ export function describeCoverage(reference,product=reference?.product){
   const pct=(n,d)=>d?Math.round(100*n/d)+'%':'0%';
   const lines=[product+':',
     '- Features: '+features.documented+' of '+(features.documented+features.undocumented)+' documented ('+pct(features.documented,features.documented+features.undocumented)+').',
+    rules.standalone?'- Rules: '+rules.total+' in the guide, '+rules.implemented+' linked to code, '+rules.tested+' linked to tests. Verify outcomes separately.':
     '- Rules: '+rules.total+' on rule pages; '+rules.implemented+' cited in code ('+pct(rules.implemented,rules.total)+'), '+rules.tested+' cited in tests ('+pct(rules.tested,rules.total)+').',
     '- Screens: '+screens.total+' found, '+screens.described+' described, '+screens.withRules+' tied to rules.'];
   if(reference.drift.length)lines.push('- Wording: '+reference.drift.length+' saved rules differ from their rule page.');

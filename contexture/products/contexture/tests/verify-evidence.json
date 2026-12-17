@@ -1,0 +1,35 @@
+{
+  "id": "test:verify-evidence",
+  "kind": "test",
+  "key": "verify-evidence",
+  "title": "Verify test explanations",
+  "summary": "The explanation explicitly says no run was recorded.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:evidence",
+    "business-rule:test-evidence"
+  ],
+  "fields": {
+    "Title": "Verify test explanations",
+    "Description": "The explanation explicitly says no run was recorded.",
+    "Related records": "feature:evidence\nbusiness-rule:test-evidence",
+    "Business area": "Test explanations",
+    "Implemented in": "src/studio/evidence.rs",
+    "Tests": "tests/test-explanations.test.mjs",
+    "Verification": "node --test tests/test-explanations.test.mjs",
+    "Execution": "See the verification report for observed runs.",
+    "Given": "An indexed assertion cites a business rule.",
+    "When": "The source scanner builds its explanation.",
+    "Criteria": "[{\"key\":\"evidence\",\"rule\":\"business-rule:test-evidence\",\"setup\":\"An indexed assertion cites a business rule.\",\"level\":\"Unit\",\"then\":\"The explanation explicitly says no run was recorded.\",\"path\":\"tests/test-explanations.test.mjs\",\"line\":55,\"end\":55,\"assertion\":\"assert.match(t.fields.Execution,/No run/);\"}]"
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": []
+}

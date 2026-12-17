@@ -1,0 +1,33 @@
+{
+  "id": "decision:self",
+  "kind": "decision",
+  "key": "self",
+  "title": "Use the product headlessly",
+  "summary": "Use native Git guide records and the same reader and checks inside Contexture. Keep local contributor roles outside Git.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:ownership",
+    "business-rule:decision-authority",
+    "business-rule:private-extension"
+  ],
+  "fields": {
+    "Title": "Use the product headlessly",
+    "Description": "Use native Git guide records and the same reader and checks inside Contexture. Keep local contributor roles outside Git.",
+    "Related records": "feature:ownership\nbusiness-rule:decision-authority\nbusiness-rule:private-extension",
+    "Date": "2026-12-16",
+    "Business area": "Product knowledge ownership",
+    "Status": "Proposed for owner review",
+    "Rationale": "Future sessions can retrieve decisions without a browser and detect stale source inventories.",
+    "Release": "1.4"
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": []
+}

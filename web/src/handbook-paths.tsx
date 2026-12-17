@@ -1,5 +1,6 @@
 import { useState } from 'react';
-import { ChevronRight } from 'lucide-react';
+import { isProtected } from './protection';
+import { ChevronRight, ShieldCheck } from 'lucide-react';
 import { isDocumented, listed, ruleCode } from './guide-model';
 import { governingRules, type ContextIndex, type ContextRecord } from './context-model';
 import type { Route } from './routes';
@@ -123,6 +124,7 @@ export function PathDirectory({index, records, kind, area, order, filtered, open
     const code = features ? '' : ruleCode(record);
     return <li key={record.id} className="hb-directory-row">
       <button className="text-button" onClick={() => open(record, operation, feature)}>{record.title}</button>
+      {isProtected(record) && <span className="pr-label"><ShieldCheck size={13}/>Protected</span>}
       {code && <small className="hb-rule-id">{code}</small>}
       {features && isDocumented(record) && <small className="hb-directory-stats">{rules} {rules === 1 ? 'rule' : 'rules'} · {tests} {tests === 1 ? 'test' : 'tests'}</small>}
       {isDocumented(record) && record.summary && record.summary !== record.title && <p>{record.summary}</p>}

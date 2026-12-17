@@ -1,0 +1,32 @@
+{
+  "id": "decision:grants",
+  "kind": "decision",
+  "key": "grants",
+  "title": "Limit the edit window",
+  "summary": "Allow mapped work until the reviewed base changes or 24 hours elapse. A mapping change by itself grants no code edit.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:protection",
+    "business-rule:human-review"
+  ],
+  "fields": {
+    "Title": "Limit the edit window",
+    "Description": "Allow mapped work until the reviewed base changes or 24 hours elapse. A mapping change by itself grants no code edit.",
+    "Related records": "feature:protection\nbusiness-rule:human-review",
+    "Date": "2026-12-16",
+    "Business area": "Rule protection",
+    "Status": "Proposed for owner review",
+    "Rationale": "A bounded implementation window accommodates repeated edits and expires. The reviewer approves the proposed behavior. Independent review of the resulting diff is still needed.",
+    "Release": "1.4"
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": []
+}

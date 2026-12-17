@@ -12,10 +12,13 @@ import { CaptureCoverage } from './capture-coverage';
 import { BehaviorInspector } from './behavior-inspector';
 import { ReaderEvidence, OperationEvidence, shortCommit } from './reader-evidence';
 import { ContextNeighborhood, NeighborhoodPage } from './context-neighborhood';
+import { ProductMap } from './product-map';
+import { isProtected, ProtectionList, reviewTarget, RuleReview } from './protection';
+import { Feedback } from './feedback';
 import { ContextActions } from './context-actions';
 import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import {
-  ArrowLeft, Eye, Info, Bot, Boxes, CalendarClock, ChevronRight, CircleDashed, ClipboardCopy, Compass, DraftingCompass,
+  ArrowLeft, Eye, FileCheck2, FlaskConical, MessagesSquare, Network, ShieldCheck, AppWindow, ChartNoAxesCombined, Info, Bot, Boxes, CalendarClock, ChevronRight, CircleDashed, ClipboardCopy, Compass, DraftingCompass,
   FileText, GitFork, Lightbulb, Link2, ListTodo, Milestone, PenTool, Pencil, Plus, RefreshCw, Scale, Search, StickyNote, Tag, X,
 } from 'lucide-react';
 import { ApiError, errorText, formatDate, getJson, refreshing, type Scope } from './api';
@@ -23,7 +26,7 @@ import { productName } from './guide-model';
 import { Dialog, Empty, Failure, type Suggestion } from './components';
 import {
   applyFacets, buildIndex, canonicalText, defaultSection, facetsFor, fieldEntries, fieldRole,
-  fieldValue, fieldsWithRole, groupByKind, isRule, kindName,
+  fieldValue, fieldsWithRole, groupByKind, isRule, kindName, recordKind,
   searchRecords, searchSection, sectionFor, sectionOfKind, sections, statusOf,
   taskContext, type ContextIndex, type ContextPayload, type ContextRecord, type Hit, type Section,
 } from './context-model';
@@ -33,7 +36,7 @@ import { CoveragePage, DecisionNotices, FeatureFiles, RuleReference, traced, use
 import './handbook.css';
 
 const kindIcons: Record<string, typeof Compass> = {
-  start: Compass, operation: GitFork, feature: Boxes, 'business-rule': Scale, 'architecture-rule': DraftingCompass,
+  decision: FileCheck2, test: FlaskConical, screen: AppWindow, coverage: ChartNoAxesCombined, start: Compass, operation: GitFork, feature: Boxes, 'business-rule': Scale, 'architecture-rule': DraftingCompass,
   todo: ListTodo, idea: Lightbulb, gap: CircleDashed, tag: Tag, note: StickyNote, work: Milestone, design: PenTool,
   'agent-rule': Bot, job: CalendarClock, document: FileText,
 };
@@ -89,7 +92,7 @@ interface Location {
 
 function locate(route: Route, index?: ContextIndex): Location {
   const record = route.id ? index?.byId.get(route.id) : undefined;
-  const named = route.section === 'memory' || route.section === searchSection || sectionFor(route.section) ? route.section : undefined;
+  const named = ['memory','map','feedback','reviews'].includes(route.section ?? '') || route.section === searchSection || sectionFor(route.section) ? route.section : undefined;
   const section = named ?? (record ? sectionOfKind(record.kind)?.id ?? searchSection : defaultSection);
   return { section, record, unknown: Boolean(index && !record && route.id) };
 }
@@ -119,21 +122,32 @@ export function HandbookNav({ data, route, navigate, afterNavigate, authenticate
   const empty = (section: Section) => Boolean(index) && (section.id === 'coverage'
     ? !['feature','business-rule','screen'].some(kind => index!.byKind.has(kind)) : countOf(section) === 0);
   const listedSections = sections.filter(section => !['in-flight','ideas'].includes(section.id));
-  const more = listedSections.filter(empty);
+  const more = listedSections.filter(section => !['test','decision'].includes(section.kind) && empty(section));
   const groups = [...new Set(listedSections.filter(section => !empty(section)).map(section => section.group))];
   const isCurrent = (section: Section) => current === section.id || section.id==='work' && ['in-flight','ideas'].includes(current);
   const entry = (section: Section) => {
     const count = countOf(section);
-    return <button type="button" key={section.id} aria-current={isCurrent(section) ? 'page' : undefined} onClick={() => go(section.id)}>
+    return <button type="button" key={section.id} aria-current={!route.review && isCurrent(section) ? 'page' : undefined} onClick={() => go(section.id)}>
       <KindIcon kind={section.kind} /><span>{section.label}</span>
       {!!count && <span className="nav-count" aria-label={count + (count === 1 ? ' record' : ' records')}>{count}</span>}
     </button>;
   };
   return (
     <nav className="navigation hb-nav" aria-label="Product guide sections">
+      <button type="button" aria-current={current === 'map' ? 'page' : undefined} onClick={() => go('map')}>
+        <Network size={18} aria-hidden="true"/><span>Product map</span>
+      </button>
       <button type="button" aria-current={current === searchSection ? 'page' : undefined} onClick={() => go(searchSection)}>
         <Search size={18} aria-hidden="true" /><span>Search</span>
       </button>
+      {authenticated && !route.capture && <>
+        <button type="button" aria-current={current === 'reviews' || route.review ? 'page' : undefined} onClick={() => go('reviews')}>
+          <ShieldCheck size={18} aria-hidden="true"/><span>Rule reviews</span>
+        </button>
+        <button type="button" aria-current={current === 'feedback' ? 'page' : undefined} onClick={() => go('feedback')}>
+          <MessagesSquare size={18} aria-hidden="true"/><span>Requests</span>
+        </button>
+      </>}
       {authenticated && <button type="button" aria-current={current === 'memory' ? 'page' : undefined} onClick={()=>go('memory')}>
         <Bot size={18} aria-hidden="true"/><span>Agent memory</span>
       </button>}
@@ -168,7 +182,9 @@ export function handbookSuggestions(index: ContextIndex | undefined, query: stri
   return results.map(({record,reason}) => ({
     id: record.id,
     title: record.title || record.key,
-    caption: [kindName(record.kind), reason].filter(Boolean).join(' · '),
+    caption: [recordKind(record), isProtected(record) ? 'Protected' : '',
+      ownerText((record.kind==='business-rule' && record.fields['Canonical text']?.trim()) || record.summary || '').slice(0,250)
+      || reason].filter(Boolean).join(' · '),
     icon: <span className="type-icon hb-type"><KindIcon kind={record.kind} /></span>,
   }));
 }
@@ -285,7 +301,7 @@ function RecordLinks({ records, open, caption }: {
             <button type="button" onClick={() => open(record)}>
               <span className="hb-links-text">
                 <strong>{record.title || record.key}</strong>
-                <small>{[record.key, caption?.(record) ?? statusOf(record)].filter(Boolean).join(' · ')}</small>
+                <small>{[record.kind==='test' ? recordKind(record) : record.key, caption?.(record) ?? statusOf(record)].filter(Boolean).join(' · ')}</small>
               </span>
               <ChevronRight size={15} aria-hidden="true" />
             </button>
@@ -369,6 +385,7 @@ const priorityOrder:Record<string,string[]>={
   feature:['Availability','Configuration','Release verification','Audience'],
   screen:['Route','Placement','Audience','State'],
   'business-rule':['Applies when','Scope','Exception'],
+  decision:['Previous','Decision','Owner','Status'],
   'architecture-rule':['Scope','Consequence','Owner'],
   'agent-rule':['Applies when','Authority','Applies to','Load timing'],
   job:['Trigger','Environment','What it starts','Schedule','Timezone','Enabled','Last run'],
@@ -396,6 +413,45 @@ function WorkbookEvidence({record}:{record:ContextRecord}) {
     {record.fields['Workbook wording'] && record.fields['Workbook wording'] !== record.summary &&
       <details><summary>Read full workbook wording</summary><p>{record.fields['Workbook wording']}</p></details>}
     {record.fields['Checkout rule wording'] && <details><summary>Compare checkout wording</summary><p>{record.fields['Checkout rule wording']}</p></details>}</section>;
+}
+
+function TestExplanation({fields}: {fields:ContextRecord['fields']}) {
+  if (fields.Criteria && !fields['Test analysis']) {
+    type Criterion = {then:string; level?:string; path?:string; line?:number; assertion?:string};
+    let rows:Criterion[] = [];
+    try {
+      const parsed = JSON.parse(fields.Criteria);
+      if (Array.isArray(parsed)) rows = parsed.filter(r => typeof r?.then==='string' &&
+        ['level','path','assertion'].every(k => r[k]===undefined || typeof r[k]==='string') &&
+        (r.line===undefined || Number.isInteger(r.line)));
+    } catch { /* Report unreadable criteria in the reader. */ }
+    return <section className="hb-block hb-test" aria-label="Test explanation">
+      <h3><FlaskConical size={18}/>What this test checks</h3>
+      <dl><div><dt>Given</dt><dd>{fields.Given}</dd></div><div><dt>When</dt><dd>{fields.When}</dd></div></dl>
+      <h4>Expected outcomes</h4>
+      {rows.length ? <ul>{rows.map((r,i)=><li key={i}>
+        {r.level && <span>{r.level}</span>}{r.then}
+        {r.path && <div><code>{r.path}{r.line ? ' · Line '+r.line : ''}</code></div>}
+        {r.assertion && <details><summary>Source assertion</summary><code>{r.assertion}</code></details>}
+      </li>)}</ul> : <p className="feedback warning">No readable outcomes. Check the test source.</p>}
+      <dl><div><dt>Execution</dt><dd>{fields.Execution || 'See Test coverage in Product explorer for run evidence.'}</dd></div></dl>
+    </section>;
+  }
+  const [scenario,...inputs] = (fields.Scenario ?? '').split('\n');
+  const assertions = fields['Expected outcomes']?.split('\n').filter(Boolean) ?? [];
+  return <section className="hb-block hb-test" aria-label="Test explanation">
+    <h3><FlaskConical size={18}/>What this test checks</h3>
+    <p>{scenario}</p>
+    {!!inputs.length && <div className="hb-test-inputs"><h4>Inputs</h4>{inputs.map((input,i) => <p key={i}>{input}</p>)}</div>}
+    <div className="hb-test-source"><code>{fields['Source location']}</code><small>Static source review</small></div>
+    <h4>Expected outcomes</h4>
+    <ul>{assertions.map((check, i) => {
+      const [,line,outcome] = /^Line (\d+) · (.+)$/.exec(check) ?? [];
+      return <li key={i}>{line && <span>Line {line}</span>}{outcome || check}</li>;
+    })}</ul>
+    <dl>{['Failure means','Limits','Execution'].map(field =>
+      <div key={field}><dt>{field}</dt><dd>{fields[field]}</dd></div>)}</dl>
+  </section>;
 }
 
 function Dossier({ route, record, index, scope, navigate, back, backLabel, edit, guide }: {
@@ -428,7 +484,14 @@ function Dossier({ route, record, index, scope, navigate, back, backLabel, edit,
     // On narrow screens the list is hidden while a record is open, so move focus to the record.
     const list = element.parentElement?.querySelector<HTMLElement>('.hb-list-pane');
     if (!list || list.offsetParent === null) heading.current?.focus({ preventScroll: true });
-    if (element.getBoundingClientRect().top < 0) element.scrollIntoView();
+    else {
+      const selected = list.querySelector<HTMLElement>('.hb-rows [aria-current=true]');
+      if (selected) {
+        const delta = selected.getBoundingClientRect().top - list.getBoundingClientRect().top;
+        if (delta < 0 || delta + selected.offsetHeight > list.clientHeight) list.scrollTop += delta - 12;
+      }
+    }
+    if (!route.feedback && element.getBoundingClientRect().top < 0) element.scrollIntoView();
   }, [record.id]);
 
   const link = new URL(routeHash({ ...route, view: 'guide', scope, section: sectionOfKind(record.kind)?.id ?? searchSection, id: record.id }), window.location.href).href;
@@ -442,6 +505,7 @@ function Dossier({ route, record, index, scope, navigate, back, backLabel, edit,
   }
 
   const near = index.neighbors(record);
+  const analyzedTest = record.kind === 'test' && (record.fields['Test analysis'] === 'Static source review' || !!record.fields.Criteria);
   const operation = record.kind === 'operation';
   const feature = record.kind === 'feature';
   const businessRule = record.kind === 'business-rule';
@@ -459,7 +523,7 @@ function Dossier({ route, record, index, scope, navigate, back, backLabel, edit,
   const related = groupByKind(near.filter(item => item.kind !== 'gap' && !(feature && item.kind === 'todo') && !(operation && (isRule(item) || item.kind === 'feature')) && !(businessRule && ['operation','feature'].includes(item.kind))));
   const wording = canonicalText(record);
   const rationale = fieldsWithRole(record, 'rationale');
-  const editable = edit && typeof record.version === 'number' ? (record.editable ?? []).filter(f=>!['Candidate decisions','Rule mapping status'].includes(f)) : [];
+  const editable = edit && !isProtected(record) && typeof record.version === 'number' ? (record.editable ?? []).filter(f=>!['Candidate decisions','Rule mapping status'].includes(f)) : [];
   const entries = fieldEntries(record);
   const extra = editable.filter(name => !Object.hasOwn(record.fields ?? {}, name));
   const visible = [...entries, ...extra.map(name => [name, fieldValue(record, name)] as [string, string])]
@@ -479,15 +543,24 @@ function Dossier({ route, record, index, scope, navigate, back, backLabel, edit,
       <header className="hb-dossier-head">
         <div className="hb-meta">
           <span className="hb-kind"><KindIcon kind={record.kind} size={15} />{operation ? record.fields['Business area'] || kindName(record.kind) : kindName(record.kind)}</span>
-          {record.key && !(operation || feature || businessRule) && <code>{record.key}</code>}
+          {record.key && !(operation || feature || businessRule || analyzedTest) && <code>{record.key}</code>}
           {businessRule && ruleCode(record) && <small className="hb-rule-id" title="Rule ID">{ruleCode(record)}</small>}
           {feature && !isDocumented(record) && <span className="hb-tag">Not documented yet</span>}
           {status && <span className="hb-tag">Recorded status: {status}</span>}
         </div>
         <Heading id="hb-record-title" ref={heading} tabIndex={-1}>{record.title || record.key}</Heading>
         {businessRule && decision && decision !== record.title && <p className="hb-rule-decision">{decision} {editButton('Requirement')}</p>}
-        {!operation && !businessRule && ownerText(record.summary) && record.summary !== record.title && record.summary !== wording && <p className="hb-summary">{ownerText(record.summary)}</p>}
-        <div className="hb-lead-actions">{operation && <button className="text-button hb-brief" onClick={()=>void copy('Agent brief',taskContext(index,record,scope,link),'Agent brief copied.')}>Copy agent brief</button>}
+        {!operation && !businessRule && !analyzedTest && ownerText(record.summary) && record.summary !== record.title && record.summary !== wording && <p className="hb-summary">{ownerText(record.summary)}</p>}
+        <div className="hb-lead-actions">
+          {businessRule && edit && !record.generated && typeof record.version==='number' && <button className="button small pr-entry" onClick={() => navigate(reviewTarget(record.id))}>
+            <ShieldCheck size={15}/>{isProtected(record) ? 'Protected · Review changes' : 'Protect rule'}
+          </button>}
+          <button className="text-button hb-map-link" onClick={()=>navigate({...clearedSelection,view:'guide',section:'map',id:record.id})}><Network size={14}/>View on map</button>
+          {edit && <button className="text-button hb-map-link" onClick={() => {
+            if (route.feedback) root.current?.querySelector('.fb-inbox')?.scrollIntoView({block:'center'});
+            else navigate({id:record.id, feedback:true});
+          }}><MessagesSquare size={14}/>Requests</button>}
+          {operation && <button className="text-button hb-brief" onClick={()=>void copy('Agent brief',taskContext(index,record,scope,link),'Agent brief copied.')}>Copy agent brief</button>}
         <details className="hb-record-actions"><summary>Share and manage</summary><div className="hb-actions">
           {edit && !edit.propose && ['operation','feature','business-rule'].includes(record.kind) && <Publication record={record} path={edit.path}/>}
           {editable.includes('Related records') && <button className="button" onClick={()=>setEditing('Related records')}>Edit links and tags</button>}
@@ -507,6 +580,7 @@ function Dossier({ route, record, index, scope, navigate, back, backLabel, edit,
         <button aria-pressed={technical} onClick={()=>setTechnical(true)}>AI &amp; source data</button>
       </div>
       {!technical && <>
+      {analyzedTest && <TestExplanation fields={record.fields}/>}
       <DecisionNotices record={record} index={index} status={guide} open={open}/>
       {!detailed && !businessRule && <DocumentReader record={record} index={index} open={open}/>}
       {record.kind==='coverage' && <CaptureCoverage record={record} index={index} open={open}/>}
@@ -597,10 +671,11 @@ function Dossier({ route, record, index, scope, navigate, back, backLabel, edit,
           {typeof record.version === 'number' && <div><dt>Version</dt><dd>{record.version}</dd></div>}
 
         </dl>
-        <History record={record} restore={edit && !edit.propose ? (field,value)=>{setEditing(field);setRestoring(value);} : undefined} />
+        <History record={record} restore={edit && !edit.propose && !isProtected(record) ? (field,value)=>{setEditing(field);setRestoring(value);} : undefined} />
       </section>
 
       </>}
+      {edit && <Feedback path={edit.path} record={record.id} autoOpen={route.feedback}/>}
       {manual && <Dialog title={manual.title} close={() => setManual(undefined)} busy={false}>
         <div className="dialog-body">
           <p className="muted">The browser blocked copying. Select the text below and copy it.</p>
@@ -670,7 +745,7 @@ function ResultList({ hits, selected, searching, showKind, pick }: {
               <span className="hb-row-text">
                 <strong>{record.title || record.key}</strong>
                 {showKind && searching && ownerText(record.summary) && <small>{ownerText(record.summary)}</small>}
-                <small>{[showKind ? kindName(record.kind) : '', record.kind==='operation' ? record.fields['Business area'] : '', searching && reason ? reason : statusOf(record)].filter(Boolean).join(' · ')}</small>
+                <small>{[showKind ? kindName(record.kind) : '', record.kind==='test' ? [recordKind(record),record.fields['Source location']].filter(Boolean).join(' · ') : record.kind==='operation' ? ownerText(record.summary) || record.fields['Business area'] : '', searching && reason ? reason : statusOf(record)].filter(Boolean).join(' · ')}</small>
               </span>
               <ChevronRight size={15} aria-hidden="true" />
             </button>
@@ -755,7 +830,7 @@ function AgentMemory({index,route,navigate,scope,path,owner,reload,loading,error
     [r.id,r.title,r.fields[memoryField]].join(' ').toLowerCase().includes(term.trim().toLowerCase()))
     .sort((a,b)=>Number(hasMemory(b))-Number(hasMemory(a)) || a.title.localeCompare(b.title));
   const selected = route.id ? matches.find(r=>r.id===route.id) : matches[0];
-  const canWrite = !route.capture && !!selected && supportsMemory(selected) && typeof selected.version==='number';
+  const canWrite = !route.capture && !!selected && !isProtected(selected) && supportsMemory(selected) && typeof selected.version==='number';
   const value = selected?.fields[memoryField] || '';
   const history = selected?.history?.filter(e=>e.field===memoryField) || [];
   function select(id?:string) {
@@ -872,6 +947,21 @@ export function Handbook({ data, route, navigate, scope, path, owner, scoped }: 
     </div>
   );
 
+  const product = productName(scope.product);
+  if (where.section==='map') return <ProductMap index={index} product={product} route={route}
+    navigate={navigate} loading={loading} error={error} reload={reload} open={record => navigate(openTarget(record))}/>;
+  if (['reviews','feedback'].includes(where.section) || route.review) {
+    if (scoped || route.capture || !route.scope) return <div className="content"><Empty title="This view needs a current workspace">
+      <p>Open the live guide for a specific workspace with agent or owner access.</p>
+    </Empty></div>;
+    if (where.section==='feedback') return <div className="content hb"><Feedback path={path}/></div>;
+    if (where.section==='reviews') return <ProtectionList path={path} index={index} navigate={navigate} product={product}/>;
+    if (where.record?.kind!=='business-rule' || where.record.generated) return <div className="content"><Empty title="Rule unavailable">
+      <p>Choose a written business rule in this workspace to review its protection.</p>
+    </Empty></div>;
+    return <RuleReview key={where.record.id} index={index} path={path} record={where.record} route={route} navigate={navigate}
+      owner={owner} product={product} reload={reload} error={error}/>;
+  }
   if (where.section==='memory' && scoped) return <div className="content"><p>Agent memory requires agent or owner access.</p></div>;
   if (where.section==='memory') return <AgentMemory key={route.capture || 'current'} index={index} route={route}
     navigate={navigate} scope={scope} path={path} owner={owner} reload={reload} loading={loading} error={error}/>;
@@ -880,11 +970,11 @@ export function Handbook({ data, route, navigate, scope, path, owner, scoped }: 
   const hits = searching && route.only ? matches.filter(hit => hit.record.kind === route.only) : matches;
   const title = searching ? 'Search' : section!.label;
   const groupAreas = section?.kind==='operation' && (route.sort==='area' || (!query && (!route.sort || route.sort==='rank')));
-  const product = productName(scope.product);
   const asDocument = section?.id === 'start' && !where.record && !where.unknown;
   const coveragePage = section?.id === 'coverage' && !where.record && !where.unknown;
   const selected = where.record ?? (where.unknown || asDocument || coveragePage || searching || directoryKind || section?.kind==='operation' ? undefined : hits[0]?.record);
   const taskDetail = where.record && ['operation','feature','business-rule'].includes(where.record.kind) && !searching;
+  const isTestDirectory = section?.kind==='test';
   const areas = [...new Set((index.byKind.get('operation') ?? []).map(record => record.fields['Business area']).filter(Boolean))].sort();
   const directoryArea = route.facets?.['Business area'];
   const filtered = Boolean(query || route.only || Object.keys(route.criteria ?? {}).length || (section && Object.keys(route.facets ?? {}).length));
@@ -893,10 +983,10 @@ export function Handbook({ data, route, navigate, scope, path, owner, scoped }: 
       navigate(openTarget(record, operation, feature));
       return;
     }
-    navigate({view:'guide', section:where.section, id:record.id, node:undefined, tab:undefined, path:undefined, step:undefined,
+    navigate({view:'guide', section:where.section, id:record.id, feedback:undefined, node:undefined, tab:undefined, path:undefined, step:undefined,
       handbookOperation:operation?.id, handbookFeature:feature?.id});
   };
-  const back = () => navigate({ view: 'guide', section: where.section, id: undefined, node: undefined, tab: undefined, path: undefined, step: undefined, handbookOperation: undefined, handbookFeature: undefined });
+  const back = () => navigate({ view: 'guide', section: where.section, id: undefined, feedback:undefined, node: undefined, tab: undefined, path: undefined, step: undefined, handbookOperation: undefined, handbookFeature: undefined });
   const setFacet = (field: string, value: string) => {
     const next = { ...route.facets };
     if (value) next[field] = value; else delete next[field];
@@ -966,7 +1056,7 @@ export function Handbook({ data, route, navigate, scope, path, owner, scoped }: 
 
   return (
     <div className="content hb">
-      <header className={'page-heading catalog-heading'+(taskDetail ? ' hb-compact-heading' : '')}>
+      <header className={'page-heading catalog-heading hb-directory-heading'+(taskDetail ? ' hb-compact-heading' : '')}>
         <div>
           <p className="catalog-crumb">{product} / Product guide / {title}</p>
           <h1>{title}</h1>
@@ -974,8 +1064,8 @@ export function Handbook({ data, route, navigate, scope, path, owner, scoped }: 
         </div>
         <div className="page-actions">
           <HandbookExport index={index} scope={scope}/>
-          <ContextActions index={index} path={path} owner={owner && !route.capture} reload={reload} navigate={navigate} selected={selected?.id} defaultKind={section?.kind} />
-          <button type="button" className="button" disabled={loading} onClick={reload}><RefreshCw size={16} aria-hidden="true" />{loading ? 'Reloading…' : 'Reload'}</button>
+          {!isTestDirectory && <ContextActions index={index} path={path} owner={owner && !route.capture} reload={reload} navigate={navigate} selected={selected?.id} defaultKind={section?.kind} />}
+          <button type="button" className="icon-button" aria-label={loading ? 'Reloading…' : 'Reload'} title="Reload" disabled={loading} onClick={reload}><RefreshCw size={16} aria-hidden="true" /></button>
         </div>
       </header>
       {error && <Failure message={error} />}

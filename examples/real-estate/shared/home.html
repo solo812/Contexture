@@ -1,0 +1,30 @@
+<div class="crumbs"><a href="/">← All homes</a> &nbsp; / &nbsp; {{district}} &nbsp; / &nbsp; {{id}}</div>
+<section class="home" data-id="{{id}}">
+ <div class="gallery" data-ctx-placement="gallery">
+  <img id="hero" src="{{photo}}" alt="Exterior at {{address}}">
+  <div class="thumbs">
+    <button type="button" aria-label="Exterior"><img src="{{photo}}" alt="Exterior at {{address}}"></button>
+    <button type="button" aria-label="Kitchen"><img src="{{kitchen}}" alt="Kitchen at {{address}}"></button>
+    <button type="button" aria-label="Living room"><img src="{{living}}" alt="Living room at {{address}}"></button>
+  </div>
+ </div>
+ <div class="description" data-ctx-placement="listing">
+  <span class="eyebrow">{{district}} · {{age}}</span>
+  <h1>{{address}}</h1>
+  <div class="split"><strong>{{price}}</strong><button type="button" class="heart" aria-pressed="false" data-save="{{id}}" data-ctx-placement="saved" aria-label="Save {{address}}">♡</button></div>
+  <p class="facts"><b>{{beds}}</b> beds &nbsp; · &nbsp; <b>{{baths}}</b> baths &nbsp; · &nbsp; <b>{{area}}</b> sq ft</p>
+  <p>{{description}}</p>
+  <dl><div><dt>Style</dt><dd>{{type}}</dd></div><div><dt>Built</dt><dd>{{year}}</dd></div><div><dt>Parking spaces</dt><dd>{{parking}}</dd></div></dl>
+  <p class="open" data-ctx-placement="open">{{openDetails}}</p>
+  <form id="tour" data-id="{{id}}">
+    <label>Request a private tour<select name="hours">
+      <option value="24">Sat, June 13 · 10 am (24 h)</option>
+      <option value="23">Sat, June 13 · 9 am (23 h)</option>
+      <option value="48">Sun, June 14 · 10 am (48 h)</option>
+      <option value="72">Mon, June 15 · 10 am (72 h)</option>
+    </select></label>
+    <button type="submit" data-ctx-placement="tour">Schedule a showing</button>
+    <output role="status">Please give at least 24 hours’ notice. Demo times in UTC.</output>
+  </form>
+ </div>
+</section>

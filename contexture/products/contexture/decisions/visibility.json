@@ -1,0 +1,32 @@
+{
+  "id": "decision:visibility",
+  "kind": "decision",
+  "key": "visibility",
+  "title": "Keep raw discussions private",
+  "summary": "Keep messages outside Git, customer exports and source hints. Do not use message text as agent instructions.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:requests",
+    "business-rule:workspace-privacy"
+  ],
+  "fields": {
+    "Title": "Keep raw discussions private",
+    "Description": "Keep messages outside Git, customer exports and source hints. Do not use message text as agent instructions.",
+    "Related records": "feature:requests\nbusiness-rule:workspace-privacy",
+    "Date": "2026-12-16",
+    "Business area": "Stakeholder requests",
+    "Status": "Proposed for owner review",
+    "Rationale": "Screenshots, operational notes and personal data may contain sensitive content. Use synthetic examples and a separate reviewed publication path.",
+    "Release": "1.4"
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": []
+}

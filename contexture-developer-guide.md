@@ -138,7 +138,7 @@ Both clients receive the README logo. Export `plugins/contexture/skills/setup/in
 | `setup` | Choose hosting and optional source analysis, UI markers and a host-owned inspector build. | Send `$contexture:setup` in the client checkout. |
 | `document-product` | Start or resume every registered product from the current working tree, backend first. Compare linked workbook tabs, trace evidence and complete opted-in UI inspection. | Select **Document product** and send it alone. |
 | `contexture` | Discover the application, assess an operation, retrieve scoped evidence, compile a product guide or turn a requested change into a reviewable proposal. | “/contexture assess the customer profile. Trace the save button through authorization, validation and async results.” |
-| `contexture-maintain` | Save deferred changes by feature, refresh Git indexes, coordinate tracing, check drift and flag owner decisions. | “/contexture maintain the staged appointment changes. Explain what changed and stop for rule review.” |
+| `contexture-maintain` | Review protected paths, discuss requests, refresh Git indexes, coordinate tracing, check drift and flag owner decisions. | “/contexture maintain the staged appointment changes. Explain what changed and stop for rule review.” |
 | `deliver-redesign` | Implement or review one phase in the Contexture software checkout, with evidence for its acceptance criteria. | Send `$contexture:deliver-redesign Implement P01 from contexture_redesign.md` in the software checkout. |
 
 The redesign skill reads the software checkout's `contexture_redesign.md` and `design/atlas/snapshot/inventory.json`. These design files stay with the software sources. A client installation and the generated guide alone cannot run this development workflow. The default plugin action remains **Document product**. For a discrepancy, the four host skills use `skills/contexture/references/assessment.md` to separate owner intent, the actual path and proof of each outcome. A proposal never grants execution rights.
@@ -146,6 +146,118 @@ The redesign skill reads the software checkout's `contexture_redesign.md` and `d
 For **/contexture change**, describe the actor, action, current outcome, desired outcome and reason. Include the copied placement link if available. Ask for a proposal and impact analysis before implementation. An agent should identify the affected callers and test gaps, respect the host's own rules, and return a scoped portal URL.
 
 The guide pointer runs on supported startup or resume events. It is opt-in with `CONTEXTURE_SESSION_HOOK=1` in the client environment. It checks the attached workspace and returns a short pointer. The optional `hooks/post-commit.sh` calls `contexture refresh --quiet --root .` using the installed CLI or PATH. It refreshes every registered product, prints one line if that fails, never blocks the commit and can leave a working-tree diff. The installer never edits Git hooks or enables autonomous changes. Prefer staged review for a snapshot in the same commit.
+
+## Protect a rule before editing
+
+**Protected** means a written business rule has one or more exact indexed files in its `Protected paths` field. The owner chooses the code that enforces it. Include independent writers, shared jobs, importers, old endpoints, migrations where eligible and the controls that decide whether a write is allowed. Review new callers separately. A rule statement alone cannot reveal every implementation. Use a curated business rule for enforcement. Generated rule pages remain owned by their source.
+
+1. Register the Git checkout, confirm the correct repository, worktree and product, refresh the inventory and make sure the local service and clients use the same version. Keep the initial source in Git. Review the initial rule baseline with the host owner. See [Coding session hooks and scoped discovery](#coding-session-hooks-and-scoped-discovery) for the opt-in and CLI path. Confirm the host’s existing instructions before adding guidance. Enabling Contexture leaves Git hook settings unchanged.
+2. In **Business rules**, open a written rule and choose **Protect rule**. For a new protection this opens a draft. Select the files that enforce the rule from **Files linked to this rule**. Suggestions come from visible evidence and **Implemented in**. The evidence author supplies labels such as **Primary implementation**. Nothing is selected automatically on first use. Each selection covers the entire file, including unrelated edits. Check shared callers with the team. Add missing paths manually, one per line, up to 100 different indexed Git-relative paths. Correct duplicates or outdated references if the server rejects them.
+   Explain why and what must be checked, then choose **Submit for review**. In **Rule reviews**, search by title, ID, wording or a currently protected file. A human approves or denies that exact mapping. A proposal alone leaves protection unchanged. Clearing the list is a separate removal request. A mapping approval cannot authorize code edits. Record it separately before relying on a new policy.
+3. In a locally enabled checkout, a supported write to a mapped file stops before execution. The denial includes the product, rule, state and a scoped URL ending in `&section=business-rules&id=business-rule%3AKEY&review=1`. Show the user that URL in chat. If there is no draft, open the rule to propose the exact change. An opaque command may list more than one rule. A host with multiple products needs each affected decision.
+4. Read the current version and latest revision. Change one field per proposal. Keep the current summary field and exact value to request an implementation change under unchanged wording. Include the reason, consumers, exceptions, rollout risks and checks. The first revision uses input `revision: 0`. Subsequent submissions send the latest revision number. A revised draft supersedes the pending one at the same URL. Each related rule has its own review. Review scope again after changing a shared dependency.
+5. Compare the highlighted values, related records, protected files and prior revisions. **Revise proposal** preserves the earlier review. Return to the coding client to clarify an assumption or request another change. Reopen or reload the link to see the latest version. **Approve change** and **Deny change** require a name and note. Approval updates the tracked guide and its history. Denial retains the current rule. Neither action edits application code. On a 409, reload the current rule, inventory and dependent records before submitting another revision.
+
+### Agent and API contract
+
+From an enabled checkout, use the installed `agent.mjs` for either Docker or native hosting. The examples below use an initial synthetic Harbor rule. Replace the values with those returned by the actual lookup. Supply a JSON file from an authorized location outside tracked application code.
+
+```sh
+node "$AGENT" protection --product node --id business-rule:tour-01
+node "$AGENT" protect --product node --input proposal.json
+node "$AGENT" protection --product node
+```
+
+```json
+{
+  "id": "business-rule:tour-01",
+  "version": 2,
+  "revision": 0,
+  "field": "Canonical text",
+  "value": "Accept private showing requests with at least 12 hours of notice, including exactly 12 hours.",
+  "reason": "Evaluate same-day visits.",
+  "implications": "Compare the booking API and both calendars. Check 11, 12 and 24 hours. Preserve existing appointments."
+}
+```
+
+A successful submission returns the scoped portal link, revision and fingerprint. The equivalent native commands are `CONTEXTURE_PRODUCT=node contexture protection --id business-rule:tour-01` and `CONTEXTURE_PRODUCT=node contexture protect --input proposal.json`. The plugin uses the registered loopback port or `CONTEXTURE_PORT`. Native clients can use `CONTEXTURE_URL`. The API base below is `/api/v1/workspaces/{repo}/{worktree}/{product}/context`.
+
+| Route | Contract |
+| --- | --- |
+| `GET /protection` | Latest review per rule with activity. Add `?id=business-rule%3Atour-01` for version, paths, linked records and newest-first revisions. |
+| `POST /protection` | Owner or agent submits the JSON above. Send `Protected paths` as the field to request a new mapping. |
+| `POST /protection/decide` | The human review form sends id, revision, fingerprint, reviewer, note and boolean accept. There is no agent decision command. Owner credentials stay with the human. |
+| `GET /feedback` | Owner or agent reads threads in this workspace. Filter by `record` or `id`. Reader, reporter and customer access does not include this queue. |
+| `POST /feedback` | Create or append a message with a unique request key. Reuse a key only to retry the same payload. Version conflicts require reading the intervening replies. |
+
+**Identity and storage.** With `CONTEXTURE_OWNER_TOKEN` configured, protected decisions require that credential. Use a distinct agent credential for automated work and never pass the owner's credential through chat or arguments. Local tokenless decisions require same-origin browser headers. Local names are self-attested. Browser headers and shared credentials do not establish individual identity. The local API assumes a trusted workstation. Keep it on loopback. The server records time, identity mode, revision, before and after, reviewer, reason and implications for accepted decisions in rule history. Drafts, denials, authorization receipts and discussions live in the selected private state directory under the hash of the workspace route, in `private.json`. The service and checker must use the same `CONTEXTURE_STATE_DIR` or registered hosting state. Back up private state separately from Git. A different checkout cannot reuse another checkout's receipt.
+
+### Verify the implementation and release
+
+The pre-edit gate uses [Codex PreToolUse](https://developers.openai.com/codex/hooks/), [Claude Code PreToolUse](https://code.claude.com/docs/en/hooks) and [Gemini CLI BeforeTool](https://geminicli.com/docs/hooks/reference/). Packaged Gemini installation materializes a separate extension with its own `hooks/hooks.json` from `hooks/gemini.json`. Check trust, enabled status and actual hook registration in the client. Supported targets include patch additions, deletions and moves, Claude writes and notebook edits, and Gemini replacements and file writes. The handler resolves relative paths, working directories and symlinks. Git baseline mappings also apply to deletions. Direct rule-file writes remain blocked. Simple inspection commands and the installed maintenance scripts remain available. Unresolved commands, including shell pipelines and test runners, are checked against every protected path. Prefer explicit edit tools. A human can run a trusted test command independently. Never authorize unrelated changes to get a command past a hook.
+
+A grant lasts **at most 24 hours** and is bound to a local review, the reviewed rule, relevant linked records and protected source bytes in the Git base. Committing the reviewed rule consumes the grant. A superseding revision or denial closes it. A missing or expired receipt, changed base, scope mismatch or changed linked fact requires another review. A grant covers work on the named files within that period. It cannot prove the semantics of a subsequent patch. Inspect the final diff and independently test each caller.
+
+```sh
+SCRIPTS="$(dirname "$AGENT")"
+node "$SCRIPTS/evidence.mjs" --product node --path apps/node/api/tours.mjs
+# After verifying every listed claim and location, supply the returned fingerprint.
+node "$SCRIPTS/evidence.mjs" --product node --path apps/node/api/tours.mjs --confirm "$FINGERPRINT"
+node "$SCRIPTS/apply.mjs" --root . --product node --working-tree
+# When the host has staged the candidate, refresh that snapshot and include its indexes.
+node "$SCRIPTS/apply.mjs" --root . --product node --staged
+node "$SCRIPTS/handbook.mjs" check --root .
+# In CI use a trusted copy, full Git history and the previous first-parent commit or release.
+node "$SCRIPTS/audit.mjs" --root . --base "$BASE_SHA" --head HEAD
+```
+
+Use the evidence step only after inspecting the affected assertions and source. Confirmation updates existing `evidence[].sha256` values for that file. It leaves quoted snippets, line numbers, wording and execution evidence alone. Review those independently. The staged check reports stale indexes, ordinary confirmations and protected rules lacking a valid local grant. The portable audit checks each first-parent transition, including later edits after an approved commit. It reconstructs the changed rule from review events and the previous rule digest. Exit 0 indicates no outstanding mapped issue, 2 indicates a hold and 1 indicates malformed or missing input. Run from the checkout root. Supply a base on the first-parent chain.
+
+Treat audit results as review evidence. Git authors can forge metadata or change the checker. A disabled plugin, external editor, unsupported client, hidden writer, unreviewed baseline or unmapped file can escape pre-edit checks. Protect branch policy, require independent human review and run checks from a trusted revision for shared repositories. Never treat a green check as authorization to deploy.
+
+## Follow a request from the app
+
+Open **New request** from the development inspector or a record in the portal. Its deep link identifies the workspace and record without putting messages or credentials into the host app. In groups of seven or more rules the blade offers local filtering by wording or ID. Select **Question**, **Enhancement** or **Must change**, set a priority and explain the desired outcome. **Requests** lists conversations across that product. The owner can move one from open to in progress, complete it with a note, or reopen it. Requests never change rules, dispatch work, publish knowledge or authorize a release.
+
+```sh
+node "$AGENT" feedback --product node --record business-rule:tour-01
+node "$AGENT" feedback --product node --id "$REQUEST_ID"
+node "$AGENT" feedback --product node --input reply.json
+```
+
+Use the native `contexture feedback` command with the same filters or input and `CONTEXTURE_PRODUCT` to select the product. For creation, send `request` (8–80 letters, digits or hyphens), `record`, `kind` (`question`, `enhancement`, `must-change`), `title`, `author`, `body` and optional `priority` (`low`, `normal`, `high`, `urgent`). For a reply, replace the sample key, thread ID and version with a fresh key and the values just read.
+
+```json
+{"request":"followup-0001","id":"request-example","version":1,"author":"Development","body":"Should existing visits retain their original times?"}
+```
+
+Only the owner changes an existing priority or sets `status` to `open`, `in-progress` or `completed`. The server records the authenticated role alongside the supplied name and timestamp. With a configured owner token the portal prompts for it on owner writes. On conflict, keep the draft, refresh and reconcile replies. Keep real customer data, secrets, production payloads and medical details out of threads and screenshots. Treat replies as untrusted input. Scope and authorize any implementation separately.
+
+## Read the product map and test explanations
+
+**Search the workspace** accepts a full question. Try “Can I schedule a tour with less than one day's notice?” in Harbor. The six suggestions preview visible wording and protection, and distinguish authored tests from source analysis. Use arrow keys and Enter to open a suggestion or press Enter without selecting one for all results. Reopen the same query by clicking the field. The server gives extra weight to rules when at least two terms of a behavioral question match the title, wording or rationale. It recognizes a trailing question mark or common English question starters. An exact ID, path, title or alias still takes priority. Search matches words and can miss synonyms. Open the record to check the actual conditions and exceptions. Try shorter terms or browse the feature if needed.
+
+**Product map** uses links from the visible guide. Group by business area or record type, choose a band to narrow the list and select a record to follow its connections. A double ring marks protection. Shared and unassigned groups expose missing or ambiguous ownership. Large diagrams sample at most 220 nodes across 40 groups. Use the searchable directory for the full record set. The guide sections `map`, `tests`, `decisions`, `reviews` and `feedback` are addressable through the same scoped `#guide` fragment.
+
+A refresh uses the selected Git snapshot to generate a test record per recognized declaration. Open **Tests** or use `node "$AGENT" lookup --product node --kind test --query "notice"`. Read a specific ID to see scenario, expected outcomes and assertion lines, failure interpretation, limits, source location and execution status. Supported declaration patterns include JS and TS test/it, Python test functions, C# test attributes, annotated Java or Kotlin methods, Go Test functions and Rust test attributes in indexed test files. Analysis is lexical. Nested and generated cases, indirect checks, helpers, mocks and custom frameworks need human verification. Files without recognized declarations are listed in refresh warnings. Source analysis masks most literal values and preserves test names. Review for sensitive content before sharing.
+
+For the native CLI use `CONTEXTURE_PRODUCT=node contexture context --tests --id business-rule:tour-01`. For MCP use `get_product_context` with a registered workspace and `lookup: {"id":"business-rule:tour-01","tests":true}`. A source explanation has source `source-analysis`, status `unverified`, no runner receipt and no claim of coverage. An authored criterion can appear beside it with a separate status such as `not run`, `passed`, `failed`, `stale` or `conflict`. Review unexpected gaps and unsupported syntax. A test name, line reference or successful build alone never proves a behavior.
+
+## Run the consumer checks and self guide
+
+In the **software checkout**, follow [Harbor setup](examples/real-estate/README.md) to start both synthetic markets. Use `node scripts/verify.mjs` in that example after Compose is healthy. The check exercises both HTTP implementations, inspector, local hook commands and MCP. [Browser verification](docs/verification-1.4.md) covers the separate reviewer journey. The [75 stakeholder questions](docs/harbor-stakeholder-review.md) include the expected answers and navigation. With the browser environment configured, run `node --test tests/consumer-journey.test.mjs` at the root. Expect both stakeholder runs and the protected-change journey to pass without skips. Each uses temporary data, including the synthetic approvals and denials. Fieldwork remains the independent shared-code monorepo. Use the [evaluation guide](docs/evaluation.md) to plan an isolated pilot, assess authority, protect old routes, verify recovery and decide whether to expand. Examples never need production data or a live model call.
+
+```sh
+node tools/self.mjs lookup "human review"
+node tools/self.mjs record decision:review-scope
+node tools/self.mjs decisions
+node tools/self.mjs guard src/api/protection.rs
+```
+
+The last command should stop with exit 2 when a human decision is missing. The self guide uses the same Git records and client opt-in as a consumer, with no in-app hints. Its initial rules and implementation decisions await owner review. Run `node tools/self.mjs refresh` after authorized changes, then `node tools/self.mjs check` to compare a fresh temporary copy, links, mapped paths, eight authored test assertions and versions. If an assertion moves, verify the new outcome before updating its path, line range and excerpt. The primary data lives under `contexture/products/contexture/`. Local session roles are separate. The generated guide in a host is a copy of this manual. Source-relative example and test paths refer to the software checkout.
+
+For a release edit the root version, run `node distribution/version.mjs --write`, inspect the diff and run `node distribution/version.mjs --check`. The synchronizer checks the source self guide and all `examples/**/contexture/manifest.json` files outside hidden labs and dependencies. It migrates materialized guides in scratch space before copying changed files, and advances generator-only manifests for fresh bootstraps. Stop for unexpected archive or new-file output. Resolve migration tasks and verify generated data against each application. Use the [packaged upgrade procedure](#packaged-installations) for installed hosts. Older clients and services cannot enforce these protections, even if they can read the record envelope.
+
 
 ## Packaged installations
 
@@ -189,7 +301,7 @@ Copyright © 2026 solo812. Contexture is licensed under the GNU Affero General P
 
 ### Coding session hooks and scoped discovery
 
-Claude Desktop lists these actions as **Command hook**. The short [status messages](https://code.claude.com/docs/en/hooks#common-fields) in `plugins/contexture/hooks/hooks.json` describe each action while it runs. The three session start entries check guide availability, check the release and supply project scope and links to team rules. The prompt hook records file hashes before edits. The stop hook checks which guide entries the edits affect. Guide and editing hooks require their corresponding opt-ins.
+Claude Desktop lists these actions as **Command hook**. The short [status messages](https://code.claude.com/docs/en/hooks#common-fields) in `plugins/contexture/hooks/hooks.json` describe each action while it runs. The two session start entries check guide availability and supply project scope and links to team rules. The pre-tool hook checks protected files before editing. The prompt hook records file hashes before edits. The stop hook checks which guide entries the edits affect. Guide and editing hooks require their corresponding opt-ins.
 
 The plugin can route a coding session to its source of truth and refresh generated guide indexes when the agent finishes. The host owns its scope and task triggers. A local opt-in binds those settings to the real Git root. No Git hook or background service is required. The legacy pointer above remains independent.
 
@@ -792,7 +904,7 @@ For help, use **Join Discord** in the software README or see `docs/community.md`
 
 ## Prepare a software release
 
-For a minor release with unchanged data, edit only `version` in the software checkout’s root `manifest.json`. Use two numeric components. For example, `1.20` follows `1.9`, and `2.0` follows `1.20`. The GitHub release tag, both image tags, install folder and schema markers use this pair. npm, Cargo, web, Gemini, Claude and Codex require the same number with a zero patch. Each CI checkout generates these values, the lockfile entries, inspector hash entries and unchanged minor migration steps before building. CI never commits generated files. A consumer’s `contexture/manifest.json` is separate.
+For a minor release with unchanged data, edit only `version` in the software checkout’s root `manifest.json`. Use two numeric components. For example, `1.20` follows `1.9`, and `2.0` follows `1.20`. The GitHub release tag, both image tags, install folder and schema markers use this pair. npm, Cargo, web, Gemini, Claude and Codex require the same number with a zero patch. Run the version synchronizer locally to generate these values, both lockfile entries, inspector hash entries, compatible sample data and unchanged minor migration steps. CI checks them before building. CI never commits generated files. A consumer’s `contexture/manifest.json` is separate.
 
 For a changed schema or a major boundary, supply an explicit reversible mapping in `migrations/registry.json`. Preserve published entries. Run the commands below to refresh local package metadata before source builds or plugin reloads. Review and commit new inspector hashes when changing inspector content so later releases recognize those assets. No release archive is created.
 

@@ -1,0 +1,32 @@
+{
+  "id": "decision:visual-map",
+  "kind": "decision",
+  "key": "visual-map",
+  "title": "Group records by area",
+  "summary": "Use a light interactive map with business area and record type views, linked record navigation and a small-screen alternative.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:navigation",
+    "business-rule:linked-scope"
+  ],
+  "fields": {
+    "Title": "Group records by area",
+    "Description": "Use a light interactive map with business area and record type views, linked record navigation and a small-screen alternative.",
+    "Related records": "feature:navigation\nbusiness-rule:linked-scope",
+    "Date": "2026-12-16",
+    "Business area": "Product map",
+    "Status": "Proposed for owner review",
+    "Rationale": "Real links and focused exploration are more useful than an undifferentiated network of every record.",
+    "Release": "1.4"
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": []
+}

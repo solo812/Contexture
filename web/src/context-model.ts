@@ -24,6 +24,7 @@ export interface ContextRecord {
   version?: number;
   editable?: string[];
   history?: ContextEdit[];
+  evidence?: { path?: string; role?: string }[];
   /** Written by the refresh from the rule pages and source map. The wording is kept in the repository, not here. */
   generated?: boolean;
 }
@@ -50,7 +51,9 @@ export const sections: Section[] = [
   { id: 'operations', kind: 'operation', label: 'Business Operations', singular: 'Business operation', group: 'Product guide', about: 'What the product does, with the features involved and the rules that govern each operation.' },
   { id: 'screens', kind: 'screen', label: 'Screens and placements', singular: 'Screen', group: 'Product guide', about: 'Entry routes, placed components and the actions they start.' },
   { id: 'features', kind: 'feature', label: 'Features', singular: 'Feature', group: 'Product guide', about: 'Browse product capabilities by business operation or find a feature by name or ID.' },
+  { id: 'tests', kind: 'test', label: 'Tests', singular: 'Test', group: 'Product guide', about: 'Read what each test checks, where it can fail and what still needs verification.' },
   { id: 'business-rules', kind: 'business-rule', label: 'Business rules', singular: 'Business rule', group: 'Rules', about: 'Find the decisions that govern a business operation and the features they apply to.' },
+  { id: 'decisions', kind: 'decision', label: 'Decisions', singular: 'Decision', group: 'Rules', about: 'Understand what changed, who owns the decision and which records it affects.' },
   { id: 'architecture-rules', kind: 'architecture-rule', label: 'Architecture rules', singular: 'Architecture rule', group: 'Rules', about: 'Engineering constraints and design rules, kept separate from business logic.' },
   { id: 'agent-rules', kind: 'agent-rule', label: 'Agent rules', singular: 'Agent rule', group: 'Rules', about: 'Operating guidance for agents, by trigger and scope.' },
   { id: 'work', kind: 'todo', label: 'Work', singular: 'To-do', group: 'Work', about: 'To-dos by feature, including deferred changes, bugs and questions.' },
@@ -80,6 +83,10 @@ export function sectionOfKind(kind: string): Section | undefined {
 
 export function kindName(kind: string): string {
   return sectionByKind.get(kind)?.singular ?? kind.replace(/-/g, ' ').replace(/^./, letter => letter.toUpperCase());
+}
+
+export function recordKind(record: Pick<ContextRecord, 'kind'|'generated'>) {
+  return record.kind==='test' && record.generated ? 'Source analysis' : kindName(record.kind);
 }
 
 export interface ContextIndex {
@@ -239,7 +246,7 @@ export interface KindGroup {
   records: ContextRecord[];
 }
 
-const kindOrder = ['operation', 'feature', 'business-rule', 'architecture-rule', 'gap', 'todo', 'work', 'idea', 'note', 'design', 'agent-rule', 'tag', 'job', 'document', 'start'];
+const kindOrder = ['operation', 'feature', 'business-rule', 'test', 'architecture-rule', 'gap', 'todo', 'work', 'idea', 'note', 'design', 'agent-rule', 'tag', 'job', 'document', 'start'];
 
 export function groupByKind(records: ContextRecord[]): KindGroup[] {
   const groups = new Map<string, ContextRecord[]>();

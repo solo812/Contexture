@@ -1,0 +1,202 @@
+[
+  {
+    "path": "tests/agent-hooks.test.mjs",
+    "digest": "f310e5b3ccab7b99c2ad0236c573815fc847314ce03fbe0a85e5a376317599e0"
+  },
+  {
+    "path": "tests/await-npm.test.mjs",
+    "digest": "657069498ec3b61f1640c2ca8cd72606797257a1ac48bc294f0d62fc6246e6ef"
+  },
+  {
+    "path": "tests/cases-smoke.mjs",
+    "digest": "3d6125df8ac44e1d2614541c88a4bfef159354f9c5b8ac8902fcbbe60a9428ac"
+  },
+  {
+    "path": "tests/cases.test.mjs",
+    "digest": "574d13fa7a4aef3ef2e3fe2f3903a5adccf74ba61363526f0d4b1a7f3b656a9e"
+  },
+  {
+    "path": "tests/consumer-journey.test.mjs",
+    "digest": "91cd504d1322167484dd0c073a72e71c113d7e43cbb97d2b781e50714da7c729"
+  },
+  {
+    "path": "tests/context_site_test.py",
+    "digest": "303eeac4d01d802c9e0acdbe4749baf4954c1d90046f466450fe03cf8dc21854"
+  },
+  {
+    "path": "tests/documentation.test.mjs",
+    "digest": "5957029794721739d21c206f5dabcf109aad7a1d42f99d71ea9f3903f53c5fcd"
+  },
+  {
+    "path": "tests/explorer-fixture.mjs",
+    "digest": "4ab372133d63a70a8a889f0c3a6644e118d92a3d9d92bba7c21f7f4cacde47fb"
+  },
+  {
+    "path": "tests/explorer.test.mjs",
+    "digest": "f585f1e91c3015003d7e10b64f9119bb88c7782c9dac7480c2a77c0884302ec1"
+  },
+  {
+    "path": "tests/feedback.test.mjs",
+    "digest": "a14eaca1e81a58372540cdd25701fe0ceaf18475351bf433ec5e30a6e149751a"
+  },
+  {
+    "path": "tests/fieldwork-models.test.mjs",
+    "digest": "242cf23110f451a21e13326c7ae41ce24ab342e74c2b2793622ee373816c5cee"
+  },
+  {
+    "path": "tests/fieldwork-workflows.mjs",
+    "digest": "a4b956779026cdad5e56e915acc6feac542974c0decc4612cb9070e518f5ae37"
+  },
+  {
+    "path": "tests/fixtures/inspector-0.14.1/contexture-blade.js",
+    "digest": "ed9e1dd90a080732e057053f5f81c312eedd0638421952011fdefb5ac94666d8"
+  },
+  {
+    "path": "tests/fixtures/inspector/index.html",
+    "digest": "afcc4160e4dcf05907c2b0ad317d0075d5ba6d6f0c1a84e307ca13088f31c1c1"
+  },
+  {
+    "path": "tests/fixtures/owner-model.mjs",
+    "digest": "cbbe60eeebf151ec6f466341bea3ff9c6b31103d8f2123d3928bafc0beec8e19"
+  },
+  {
+    "path": "tests/handbook_review_smoke.py",
+    "digest": "5666db1c0072d270fedbbe857c4c6d1ca440dbf29467b082814254383e39528f"
+  },
+  {
+    "path": "tests/handbook_review_test.py",
+    "digest": "e7b76359f03a053781141f23e758854084446f9b176826d8cbd1aa129cb7765a"
+  },
+  {
+    "path": "tests/harbor-stakeholder.mjs",
+    "digest": "d92446c2557461309cbf3b7e775d721b28abe077f6e1c9a6bb3476d7d64ddf74"
+  },
+  {
+    "path": "tests/inspector.test.mjs",
+    "digest": "164dd98928252d1fe87a3049cae3e34b2c68cffbb301c3883abc0d78630044fa"
+  },
+  {
+    "path": "tests/json-workspace.test.mjs",
+    "digest": "dbe7f62ca493f03343707d33ba0d66b8d776f60fc86e4643da20c1d3c721383f"
+  },
+  {
+    "path": "tests/legacy-cli.test.mjs",
+    "digest": "6c09c3ec93f61321e89f95866c66a27bbe09aaf7b8b492386e03fe01f3c92530"
+  },
+  {
+    "path": "tests/legacy-migration.test.mjs",
+    "digest": "0d6b41c212d2b59ff2e4222c52bfff29da60ba0d40ecbb321077f10b0250bc23"
+  },
+  {
+    "path": "tests/maintenance.test.mjs",
+    "digest": "db795165adc9230da995e8dc233956c89317af974998bac70e222e83aad46352"
+  },
+  {
+    "path": "tests/monorepo.test.mjs",
+    "digest": "f5d42fa79b0bb7edc17ee26dce253a794e54eb90a24259331e3c3e29cb113f63"
+  },
+  {
+    "path": "tests/onboarding.test.mjs",
+    "digest": "8fe3463c948819607416b755ad8aee0fea8a163f4ac3a6785e094eabb61c4315"
+  },
+  {
+    "path": "tests/operation_capture_test.py",
+    "digest": "4be44ffa06baa33c07ed65684c3437a50c6b25ea07ab596808a5313b8cb24ba7"
+  },
+  {
+    "path": "tests/pages.test.mjs",
+    "digest": "dd59ea5a25ba462022c275c9cd3dcc78765d083527f70a5a4b15f6568ddebb54"
+  },
+  {
+    "path": "tests/pilot-scale.mjs",
+    "digest": "208203b9381f35dca125bc0b927e44cff7a04ad939c887716cc4f109e0e2109e"
+  },
+  {
+    "path": "tests/pilot.test.mjs",
+    "digest": "ee1887829ed7fefba510d29f0994d7f92222c97a1756277cfc9a53f39a6f3151"
+  },
+  {
+    "path": "tests/placement.test.cjs",
+    "digest": "01358e72a76c2df72497a0b5b97e3f7015d721c7c94394b5daaaeadc943961d2"
+  },
+  {
+    "path": "tests/plugin-update.test.mjs",
+    "digest": "00ea7218a6b5f0ef9a7fce5115ae38477b6d259fd655d53fb2b7a199b124f2cf"
+  },
+  {
+    "path": "tests/portal_smoke.mjs",
+    "digest": "95fddf3e908d4065d373738a1d0aaf8954f8c12c2ce060af62c15ce6232d147f"
+  },
+  {
+    "path": "tests/project.test.mjs",
+    "digest": "0fabf7e20481559bea4d3f66721e9ab8dc14010f906e3dfcd6ff2deb645c4d88"
+  },
+  {
+    "path": "tests/reader_smoke.mjs",
+    "digest": "f48140b78e5969954457b58d58b3b427e66f5a27873ed5224bb0d8fb8f328a9f"
+  },
+  {
+    "path": "tests/real-estate.test.mjs",
+    "digest": "4451aa5a8ccdbe625c93c8f13f62f7b15c31b8cb71f5d466901ea1493463c731"
+  },
+  {
+    "path": "tests/rebuild.test.mjs",
+    "digest": "1f9bb00d066bd80e019b530dd6fe6dc56bc93b283cc3611d48c562263ff6ae62"
+  },
+  {
+    "path": "tests/reference.test.mjs",
+    "digest": "777cff2840e4dbefaceaa246578174bb4eaedd8ec85e958c134ba9130240e489"
+  },
+  {
+    "path": "tests/release-tag.test.mjs",
+    "digest": "40b8737c9f714a549b80b4b03384d781bd3a249d2a940df561f88d842b0ccccc"
+  },
+  {
+    "path": "tests/search_smoke.mjs",
+    "digest": "4481497596c819f122c5e441bdfc29ce949bb6408dbc78e187736e080bc0e716"
+  },
+  {
+    "path": "tests/studio.test.mjs",
+    "digest": "5c61f07ce5aae5f6b6222a5e2665af1bf7b77ef786ff78aa43d267633f84fcd4"
+  },
+  {
+    "path": "tests/studio_smoke.mjs",
+    "digest": "e542b1b3ee28397b058bad6ad4f2eacd509f9e34617c683f5c8c6fe590786d32"
+  },
+  {
+    "path": "tests/tasks.test.mjs",
+    "digest": "e67c8252d58babd18ff910bc1c1eb61607ce8ff4364a3108d245d13466e11c5d"
+  },
+  {
+    "path": "tests/test-explanations.test.mjs",
+    "digest": "40ef8a8b754f3e1bec26a0b49782f530a82dc5ac4fded0e241691b7a75ffaa94"
+  },
+  {
+    "path": "tests/trace.test.mjs",
+    "digest": "5df2839997859479e0b12f6ebd317477b082765af1f76fa61fa9c15c96a89ff0"
+  },
+  {
+    "path": "tests/usage-loop.test.mjs",
+    "digest": "32468e2637713935ca41fa18c9de1ba0acab91c8831fb9bb38a5400e57e6e6a3"
+  },
+  {
+    "path": "tests/usage-page.test.mjs",
+    "digest": "b2dc87b47863fc176aa38aa048059bd95b13c9b60566220466b52759dbd08b47"
+  },
+  {
+    "path": "tests/usage.test.mjs",
+    "digest": "fa347194d8234b426e02f015a7a31fd3aa23bf6d3ccc5d296e24f26e770edff5"
+  },
+  {
+    "path": "tests/version.test.mjs",
+    "digest": "7f1ce9825c088de704ff055033ddbb8ec05e63dea4bca1e60346e65f340f3b8a"
+  },
+  {
+    "path": "tests/workbook_release_test.py",
+    "digest": "c5e1fbe06ce67cdefe1175c90916206493bd4a162c1cd2ac98476145577d1463"
+  },
+  {
+    "path": "web/src/guide-model.test.mjs",
+    "digest": "699838bdc763ed9622022f6b183a929dedc98fe65a69cfd9aaf42d1d859eac81"
+  }
+]

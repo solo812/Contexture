@@ -174,6 +174,15 @@ pub(super) fn runs<'a>(d: &'a Data, test: &Value) -> Vec<&'a Value> {
 }
 
 pub(super) fn outcomes(d: &Data, test: &Value) -> Vec<Value> {
+    if test["generated"] == true && test["fields"]["Test analysis"].is_string() {
+        let f = &test["fields"];
+        return vec![json!({
+            "id":test["id"], "title":test["title"], "criterion":"source", "level":"Unknown",
+            "then":test["summary"], "status":"unverified", "mapped":false,
+            "scenario":f["Scenario"], "expectations":f["Expected outcomes"], "location":f["Source location"],
+            "failure":f["Failure means"], "limits":f["Limits"], "execution":f["Execution"]
+        })];
+    }
     let proof = basis(d, test);
     // Only receipts with a verifiable observation time can establish a result.
     let reports: Vec<_> = runs(d, test)
@@ -240,7 +249,7 @@ pub(super) fn scoped_outcomes(d: &Data, test: &Value, target: Option<&Value>) ->
             // An observed case without a specific binding isn't a pass for
             // every rule or every feature reachable through those rules.
             item["mapped"] = json!(false);
-            if item["status"] != "stale" {
+            if item["status"] != "stale" && item["status"] != "unverified" {
                 item["status"] = json!("missing");
             }
             item["last_failure"] = Value::Null;

@@ -1,0 +1,32 @@
+{
+  "id": "decision:inspector",
+  "kind": "decision",
+  "key": "inspector",
+  "title": "Link the development inspector to requests",
+  "summary": "Launch a scoped portal conversation from a development screen. Keep the agent and owner credentials out of the browser integration.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:navigation",
+    "business-rule:linked-scope"
+  ],
+  "fields": {
+    "Title": "Link the development inspector to requests",
+    "Description": "Launch a scoped portal conversation from a development screen. Keep the agent and owner credentials out of the browser integration.",
+    "Related records": "feature:navigation\nbusiness-rule:linked-scope",
+    "Date": "2026-12-16",
+    "Business area": "Product map",
+    "Status": "Proposed for owner review",
+    "Rationale": "A local development link works across stacks and avoids embedding discussion content in host code.",
+    "Release": "1.4"
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": []
+}

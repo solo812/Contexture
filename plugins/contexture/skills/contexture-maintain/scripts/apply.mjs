@@ -11,9 +11,9 @@ import * as reference from './reference.mjs';
 export const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const requireThat=(ok,why)=>{if(!ok)throw Error(why)};
 const slug=/^[a-z0-9][a-z0-9-]{0,63}$/;
-const skip=/(^|\/)(\.|vendor\/|third-party\/|contexture\/|node_modules\/|env\/|bin\/|obj\/|dist\/|target\/|coverage\/|generated\/|build\/|wwwroot\/lib\/|migrations\/)|secret|credential|keyvault|\.min\.|\.generated\.|\.g\.cs$|[\\:\x00-\x1f]/i;
+const skip=/(^|\/)(\.|vendor\/|third-party\/|(?<!^plugins\/)contexture\/|node_modules\/|env\/|bin\/|obj\/|dist\/|target\/|coverage\/|generated\/|build\/|wwwroot\/lib\/|migrations\/)|secret|credential|keyvault|\.min\.|\.generated\.|\.g\.cs$|[\\:\x00-\x1f]/i;
 const extensions=/\.(cshtml|razor|cs|[mc]?jsx?|tsx?|css|scss|html?|vue|svelte|py|java|go|rb|rs|php|kt|sql|mdx?|adoc|rst)$/i;
-const classify=path=> /(^|\/)(tests?|specs?|e2e|__tests__)(\/|\.)|\.(spec|test)\.|tests\.cs$/i.test(path)?'tests':
+const classify=path=> /(^|\/)(tests?|specs?|e2e|__tests__)(\/|\.)|\.(spec|test)\.|tests?\.(cs|java|kt)$|(^|\/)test_[^/]+\.py$|_test\.(py|go)$/i.test(path)?'tests':
   /(^|\/)docs\/|\.(mdx?|adoc|rst)$/i.test(path)?'documentation':
   /\.(cshtml|razor|css|scss|html?|vue|svelte|jsx|tsx)$/i.test(path)||/(^|\/)(client|frontend|wwwroot|views|js|ui|components)\//i.test(path)?'frontend':
   /\.[mc]?[jt]s$/i.test(path)&&!/(^|\/)(api|server|backend)\//i.test(path)?'frontend':'backend';

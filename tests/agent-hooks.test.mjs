@@ -345,3 +345,42 @@ test('removing a watched page alerts only for that mapping even without a source
   assert.match(stop.reason,/\/order.*mapping removed/);
   assert.doesNotMatch(stop.reason,/desk/);
 });
+
+test('Claude, Codex and Gemini block mapped edits before writes and give the human a scoped review link',t=>{
+  const {root,source,manifest,write,agent,event,env}=fixture(t);
+  const file='contexture/products/shop/business-rules/notice.json';
+  write(file,{id:'business-rule:notice',kind:'business-rule',links:[],fields:{'Protected paths':source}});
+  env.CONTEXTURE_PORT='24982';
+  const edit=(tool_name,tool_input)=>event('PreToolUse',{tool_name,tool_input});
+  assert.equal(edit('Edit',{file_path:join(root,source)}),null);
+  agent('enable');
+  for(const [tool,input] of [
+    ['Edit',{file_path:join(root,source)}],['Write',{file_path:'../'+source}],
+    ['apply_patch',{command:'*** Begin Patch\n*** Update File: shared.js\n*** Move to: Features/Orders/Pay.cs\n*** End Patch'}],
+    ['apply_patch',{command:'*** Begin Patch\n*** Delete File: Features/Orders/Pay.cs\n*** End Patch'}],
+    ['Write',{file_path:join(root,file)}],
+    ['Bash',{command:'echo update > '+source}],['Bash',{command:'node tool.mjs'}],
+    ['Bash',{command:'cat file && rm '+source}]
+  ]){
+    const r=edit(tool,input);
+    assert.equal(r.hookSpecificOutput.permissionDecision,'deny');
+    const url=new URL(r.systemMessage.match(/http:\/\/\S+/)[0]);
+    assert.equal(url.port,'24982');
+    const params=new URLSearchParams(url.hash.split('?')[1]);
+    assert.equal(params.get('review'),'1');
+    assert.equal(params.get('product'),'shop');
+    assert.equal(params.get('id'),'business-rule:notice');
+  }
+  assert.equal(edit('Bash',{command:'git status --short'}),null);
+  assert.equal(edit('Write',{file_path:'another.js'}),null);
+  const gemini=JSON.parse(readFileSync(join(plugin,'hooks/gemini.json'))).hooks.BeforeTool[0];
+  for(const tool_name of ['replace','write_file','run_shell_command']){
+    assert.match(tool_name,new RegExp(gemini.matcher));
+    const result=JSON.parse(execFileSync('sh',['-c',gemini.hooks[0].command.replace('$'+'{extensionPath}',plugin)],
+      {cwd:root,env,input:JSON.stringify({hook_event_name:'BeforeTool',cwd:root,tool_name,tool_input:{file_path:source,command:'rm '+source}})}));
+    assert.equal(result.decision,'deny');
+    assert.match(result.reason,/business-rule%3Anotice/);
+  }
+  write('contexture/manifest.json',{...manifest,repo:'changed'});
+  assert.equal(edit('Edit',{file_path:source}).hookSpecificOutput.permissionDecision,'deny');
+});

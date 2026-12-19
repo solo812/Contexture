@@ -120,7 +120,7 @@ fn parse_reference(value: Value, scope: &Scope) -> std::result::Result<Reference
     };
     Ok(Reference { records, links, drift, coverage: value["coverage"].clone(), surface: value["surface"].clone() })
 }
-const RELEASE: &str = concat!(env!("CARGO_PKG_VERSION_MAJOR"), ".", env!("CARGO_PKG_VERSION_MINOR"));
+pub(crate) const RELEASE: &str = concat!(env!("CARGO_PKG_VERSION_MAJOR"), ".", env!("CARGO_PKG_VERSION_MINOR"));
 
 #[derive(Deserialize)]
 struct Manifest {

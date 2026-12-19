@@ -1,7 +1,11 @@
 [
   {
     "path": "src/api.rs",
-    "digest": "c9c05a6208cf08e5634c8b1c7ae0bebb42118cbb17d9d62612e78c71510a1745"
+    "digest": "f8e89c68debc220f81a21b01f93cf34ce18fc927389b85f1026437a6c7b76172"
+  },
+  {
+    "path": "src/api/approvers.rs",
+    "digest": "7ee10f63e27ea4e37a0fe9a74d7279e091822cf558fa8b039f2ffe3467b939aa"
   },
   {
     "path": "src/api/atlas.rs",
@@ -13,7 +17,11 @@
   },
   {
     "path": "src/api/protection.rs",
-    "digest": "e48d17e6ca9be2c3e47c8041138754cfda2c13c4e29094d999af0329eaee6f6e"
+    "digest": "f1a40c04da77d4e614310f1101cf8185d950c8a606ca9f832e39163eadde4cfe"
+  },
+  {
+    "path": "src/api/rule_lock.rs",
+    "digest": "0c38e14318838f4d354018079f72d71cea243fc884fba2dec143f2d2e864ca36"
   },
   {
     "path": "src/api/usage.rs",
@@ -37,7 +45,7 @@
   },
   {
     "path": "src/json/library.rs",
-    "digest": "02e94ab1d7c5ce0545bba5d7a41b04a5ad27b26f5c462e66b4df1eabaad94907"
+    "digest": "38a4490cb6b457a985411fbe8b7e9cb27ff313dd9762eb99da2d0a4b09d410fc"
   },
   {
     "path": "src/json/publication.rs",
@@ -49,11 +57,11 @@
   },
   {
     "path": "src/json/store.rs",
-    "digest": "f91f0fc0eab0a9c508cf3eee4c9207d7167d5307e3dcf60236482defe6944ec1"
+    "digest": "43111b7a242f5a465f6612a7a8849bfc1412c1bda6bc349991abfd91cdd47ee3"
   },
   {
     "path": "src/main.rs",
-    "digest": "4f484415e82a011f2a4a0992604549e9e27b8d2591b1ffcafae4ef8cd1397486"
+    "digest": "136a0666e1a499f8f3ed9f6e9ea8e2517ec3a0e5447658bd3a0566483017fa6f"
   },
   {
     "path": "src/mcp.rs",

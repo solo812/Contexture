@@ -1066,6 +1066,10 @@ After deployment, open **All guides**, switch versions and test **Edit this page
 
 ## Prepare a software release
 
+Use `contexture --version` or `contexture -V` to see the release of the CLI you are running. Both the native binary and the npm CLI print `contexture 1.4` for this release. These commands work outside a Git checkout and read no application data. Use `npx @solo812/contexture status` in the application checkout to check its installed release.
+
+After a native build, compare `target/debug/contexture --version` and `node distribution/cli/cli.mjs --version` with the root manifest. A package version of `1.4.0` corresponds to release `1.4`. If the two commands disagree, check the package metadata with `node distribution/version.mjs --check`, then rebuild the binary.
+
 For a minor release with unchanged data, edit only `version` in the software checkout’s root `manifest.json`. Use two numeric components. For example, `1.20` follows `1.9`, and `2.0` follows `1.20`. The GitHub release tag, both image tags, install folder and schema markers use this pair. npm, Cargo, web, Gemini, Claude and Codex require the same number with a zero patch. Run the version synchronizer locally to generate these values, both lockfile entries, inspector hash entries, compatible sample data and unchanged minor migration steps. CI checks them before building. CI never commits generated files. A consumer’s `contexture/manifest.json` is separate.
 
 For a changed schema or a major boundary, supply an explicit reversible mapping in `migrations/registry.json`. Preserve published entries. Run the commands below to refresh local package metadata before source builds or plugin reloads. Review and commit new inspector hashes when changing inspector content so later releases recognize those assets. No release archive is created.

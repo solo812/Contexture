@@ -21,7 +21,7 @@
     "Execution": "See the verification report for observed runs.",
     "Given": "The Harbor guide contains multiple business areas.",
     "When": "A reviewer opens the product map.",
-    "Criteria": "[{\"key\":\"navigation\",\"rule\":\"business-rule:linked-scope\",\"setup\":\"The Harbor guide contains multiple business areas.\",\"level\":\"Browser\",\"then\":\"The map draws distinct segments for at least three areas.\",\"path\":\"tests/consumer-journey.test.mjs\",\"line\":238,\"end\":238,\"assertion\":\"assert(await page.locator('.map-arc').count()>=3);\"}]"
+    "Criteria": "[{\"key\":\"navigation\",\"rule\":\"business-rule:linked-scope\",\"setup\":\"The Harbor guide contains multiple business areas.\",\"level\":\"Browser\",\"then\":\"The map draws distinct segments for at least three areas.\",\"path\":\"tests/consumer-journey.test.mjs\",\"line\":239,\"end\":239,\"assertion\":\"assert(await page.locator('.map-arc').count()>=3);\"}]"
   },
   "editable": [
     "Title",

@@ -3,7 +3,7 @@
   "kind": "test",
   "key": "verify-delivery",
   "title": "Verify distribution and upgrade",
-  "summary": "Each source-owned manifest adopts the new schema version.",
+  "summary": "Source-owned guides and both CLIs use the major.minor release from the manifest.",
   "source": "Repository",
   "row": 0,
   "links": [
@@ -12,16 +12,16 @@
   ],
   "fields": {
     "Title": "Verify distribution and upgrade",
-    "Description": "Each source-owned manifest adopts the new schema version.",
+    "Description": "Source-owned guides and both CLIs use the major.minor release from the manifest.",
     "Related records": "feature:delivery\nbusiness-rule:model-version",
     "Business area": "Distribution and upgrade",
-    "Implemented in": "distribution/version.mjs",
-    "Tests": "tests/version.test.mjs",
-    "Verification": "node --test tests/version.test.mjs",
+    "Implemented in": "distribution/version.mjs\ndistribution/cli/cli.mjs\nsrc/main.rs\nsrc/json/store.rs",
+    "Tests": "tests/version.test.mjs\ntests/json-workspace.test.mjs",
+    "Verification": "node --test tests/version.test.mjs tests/json-workspace.test.mjs",
     "Execution": "See the verification report for observed runs.",
-    "Given": "A disposable release fixture includes this guide and both example manifests.",
-    "When": "The release version increases by one minor version.",
-    "Criteria": "[{\"key\":\"delivery\",\"rule\":\"business-rule:model-version\",\"setup\":\"A disposable release fixture includes this guide and both example manifests.\",\"level\":\"Integration\",\"then\":\"Each source-owned manifest adopts the new schema version.\",\"path\":\"tests/version.test.mjs\",\"line\":33,\"end\":33,\"assertion\":\"assert.equal(json(name+'/manifest.json').schemaVersion,next);\"}]"
+    "Given": "The source checkout includes a native build, the npm CLI and sample guides.",
+    "When": "A maintainer checks the CLI versions and tests a minor upgrade in a disposable copy.",
+    "Criteria": "[{\"key\":\"delivery\",\"rule\":\"business-rule:model-version\",\"setup\":\"A disposable release fixture includes this guide and both example manifests.\",\"level\":\"Integration\",\"then\":\"Each source-owned manifest adopts the new schema version.\",\"path\":\"tests/version.test.mjs\",\"line\":33,\"end\":33,\"assertion\":\"assert.equal(json(name+'/manifest.json').schemaVersion,next);\"},{\"key\":\"cli-release\",\"rule\":\"business-rule:model-version\",\"setup\":\"Build the native binary and run both CLIs with --version.\",\"level\":\"Integration\",\"then\":\"Both CLIs print the release from the root manifest using major.minor.\",\"path\":\"tests/json-workspace.test.mjs\",\"line\":672,\"end\":672,\"assertion\":\"assert.equal(output,'contexture '+release);\"}]"
   },
   "editable": [
     "Title",

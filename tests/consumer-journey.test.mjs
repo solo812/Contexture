@@ -13,6 +13,7 @@ import {dirname, join, resolve} from 'node:path';
 import {setTimeout as delay} from 'node:timers/promises';
 import {agentPath, environment, prepare} from '../examples/real-estate/scripts/prepare.mjs';
 import {audit} from '../plugins/contexture/skills/contexture-maintain/scripts/audit.mjs';
+import {confirmDecision} from './fixtures/decision.mjs';
 
 const id='business-rule:tour-01';
 const source='apps/node/api/tours.mjs';
@@ -228,7 +229,7 @@ test('Harbor buyer, stakeholder, coding agent and synthetic reviewer complete on
       }else await page.getByLabel('Approval passcode').fill('synthetic harbor phrase');
       await page.getByLabel('Decision note').fill(allow?'Retains both boundary tests.':'Keep the 24-hour minimum.');
       await page.getByLabel('Owner token').fill(owner);
-      await click(allow?'Confirm approval':'Confirm denial');
+      await confirmDecision(page,allow);
       await page.getByText((allow?'Approved':'Denied')+' by Synthetic Harbor reviewer').first().waitFor();
     };
     assert.equal(propose(original.summary.replaceAll('24','12'),0).portal,link);

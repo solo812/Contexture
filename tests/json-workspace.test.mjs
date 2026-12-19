@@ -12,6 +12,7 @@ import {setTimeout as delay} from 'node:timers/promises';
 import {apply,entry} from '../plugins/contexture/skills/contexture-maintain/scripts/apply.mjs';
 import {check,history} from '../plugins/contexture/skills/contexture-maintain/scripts/handbook.mjs';
 import {guard} from '../plugins/contexture/skills/contexture-maintain/scripts/protection.mjs';
+import {confirmDecision} from './fixtures/decision.mjs';
 
 const binary=resolve(process.env.CONTEXTURE_TEST_BIN||'target/debug/contexture');
 const owner=randomBytes(32).toString('hex'),agent=randomBytes(32).toString('hex');
@@ -663,8 +664,15 @@ test('P04 current tests and briefs combine scoped Studio criteria and authored o
   assert.deepEqual((await tests({ id: feature, capture })).cases, [scenarioSpec]);
 });
 
-test('the service carries the plugin version',()=>{
+test('the service and npm CLI report the same major.minor release as the guide',()=>{
+  const release=JSON.parse(readFileSync('manifest.json','utf8')).version;
+  assert.match(release,/^\d+\.\d+$/);
+  for(const [program,...args] of [[binary],[process.execPath,'distribution/cli/cli.mjs']]){
+    const output=execFileSync(program,[...args,'--version'],{encoding:'utf8'}).trim();
+    assert.equal(output,'contexture '+release);
+  }
   const cargo=readFileSync('Cargo.toml','utf8').match(/^version = "([^"]+)"/m)[1];
+  assert.equal(cargo,release+'.0');
   const lock=readFileSync('Cargo.lock','utf8').match(/name = "contexture"\nversion = "([^"]+)"/)[1];
   for(const client of ['claude','codex']){
     assert.equal(JSON.parse(readFileSync('plugins/contexture/.'+client+'-plugin/plugin.json','utf8')).version,cargo);
@@ -828,7 +836,7 @@ test('product map to protected review, revision, denial and exact browser approv
     }else await page.getByLabel('Approval passcode').fill('fixture review phrase');
     await page.getByLabel('Decision note').fill('Synthetic decision for this revision.');
     await page.getByLabel('Owner token').fill(owner);
-    await click(accept?'Confirm approval':'Confirm denial');
+    await confirmDecision(page,accept);
     await page.getByText((accept?'Approved':'Denied')+' by Fixture reviewer').first().waitFor();
   };
   await decide(false);

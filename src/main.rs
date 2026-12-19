@@ -29,7 +29,7 @@ use model::{Decision, Draft, MAX_DRAFT_BYTES, Review, Submission};
 use workspace::{Workspace, read_bounded, read_stream_bounded};
 
 #[derive(Parser)]
-#[command(version, about = "Local workspace documentation and review")]
+#[command(version = store::RELEASE, about = "Local workspace documentation and review")]
 struct Cli {
     #[command(subcommand)]
     command: Command,

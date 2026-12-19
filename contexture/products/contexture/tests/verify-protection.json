@@ -21,7 +21,7 @@
     "Execution": "See the verification report for observed runs.",
     "Given": "A mapped rule has been denied in the portal.",
     "When": "The client attempts another write to its source.",
-    "Criteria": "[{\"key\":\"protection\",\"rule\":\"business-rule:human-review\",\"setup\":\"A mapped rule has been denied in the portal.\",\"level\":\"Integration\",\"then\":\"The guard returns denied and the write remains blocked.\",\"path\":\"tests/json-workspace.test.mjs\",\"line\":122,\"end\":122,\"assertion\":\"assert.equal(guard(root,[source])[0].state,'denied');\"}]"
+    "Criteria": "[{\"key\":\"protection\",\"rule\":\"business-rule:human-review\",\"setup\":\"A mapped rule has been denied in the portal.\",\"level\":\"Integration\",\"then\":\"The guard returns denied and the write remains blocked.\",\"path\":\"tests/json-workspace.test.mjs\",\"line\":123,\"end\":123,\"assertion\":\"assert.equal(guard(root,[source])[0].state,'denied');\"}]"
   },
   "editable": [
     "Title",

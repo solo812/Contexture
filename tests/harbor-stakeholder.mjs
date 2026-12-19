@@ -2,6 +2,7 @@
 // fixture may provide credentials for the write portion of this walkthrough.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
+import {confirmDecision} from './fixtures/decision.mjs';
 
 const rows=readFileSync(new URL('../docs/harbor-stakeholder-review.md',import.meta.url),'utf8')
   .split('\n').filter(line=>/^\| \d+ \|/.test(line))
@@ -212,7 +213,7 @@ export async function govern(page,product,{owner,reviewLink,hook},capture){
     }else await page.getByLabel('Approval passcode').fill('synthetic harbor phrase');
     await page.getByLabel('Decision note').fill(note);
     await page.getByLabel('Owner token').fill(owner);
-    await button(page,accept?'Confirm approval':'Confirm denial').click();
+    await confirmDecision(page,accept);
     await visible(page,(accept?'Approved':'Denied')+' by '+reviewer);
     await visible(page,note);
     assert.match(await page.locator('.pr-signed small').first().innerText(),/\d{4}.*\d+:\d+:\d+/);

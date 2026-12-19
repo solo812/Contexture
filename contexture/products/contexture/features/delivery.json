@@ -15,8 +15,8 @@
     "Description": "Keep software, inspector, project guides and migration profiles compatible across upgrades.",
     "Related records": "business-rule:model-version\ntest:verify-delivery",
     "Business area": "Distribution and upgrade",
-    "Implemented in": "distribution/version.mjs",
-    "Tests": "tests/version.test.mjs"
+    "Implemented in": "distribution/version.mjs\ndistribution/cli/cli.mjs\nsrc/main.rs\nsrc/json/store.rs",
+    "Tests": "tests/version.test.mjs\ntests/json-workspace.test.mjs"
   },
   "editable": [
     "Title",

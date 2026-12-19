@@ -1,7 +1,7 @@
 [
   {
     "path": "tests/agent-hooks.test.mjs",
-    "digest": "f310e5b3ccab7b99c2ad0236c573815fc847314ce03fbe0a85e5a376317599e0"
+    "digest": "b873bf1224c5993f0d2a5ffc615bfd9cfafecc9bd483e12b96ba80f1178fccc3"
   },
   {
     "path": "tests/await-npm.test.mjs",
@@ -16,12 +16,20 @@
     "digest": "574d13fa7a4aef3ef2e3fe2f3903a5adccf74ba61363526f0d4b1a7f3b656a9e"
   },
   {
+    "path": "tests/command-gate.test.mjs",
+    "digest": "122a59528bff08e60686ad809712a903b863cc9dea9e30c7ae79181016119402"
+  },
+  {
     "path": "tests/consumer-journey.test.mjs",
-    "digest": "91cd504d1322167484dd0c073a72e71c113d7e43cbb97d2b781e50714da7c729"
+    "digest": "4c7d454a4d3ba91fe831ec19f9adb9ba9c823dcbf022b28bb445cea53730a933"
   },
   {
     "path": "tests/context_site_test.py",
     "digest": "303eeac4d01d802c9e0acdbe4749baf4954c1d90046f466450fe03cf8dc21854"
+  },
+  {
+    "path": "tests/deployment.test.mjs",
+    "digest": "da813f1a5718af4711ec80cf026b28406adac3958f6aec79d3a79c7df9063795"
   },
   {
     "path": "tests/docs-versions.test.mjs",
@@ -29,7 +37,7 @@
   },
   {
     "path": "tests/documentation.test.mjs",
-    "digest": "5957029794721739d21c206f5dabcf109aad7a1d42f99d71ea9f3903f53c5fcd"
+    "digest": "af40bcd50d87cb804e1085830c8670bd6a8c8a76d7c5103d7514708ed3cf8b45"
   },
   {
     "path": "tests/explorer-fixture.mjs",
@@ -50,6 +58,10 @@
   {
     "path": "tests/fieldwork-workflows.mjs",
     "digest": "a4b956779026cdad5e56e915acc6feac542974c0decc4612cb9070e518f5ae37"
+  },
+  {
+    "path": "tests/fixtures/decision.mjs",
+    "digest": "763cf3fdeb945c4d416d4afdadd93449211dc6c8a373aeb17c3db8d540dcf30a"
   },
   {
     "path": "tests/fixtures/inspector-0.14.1/contexture-blade.js",
@@ -73,7 +85,7 @@
   },
   {
     "path": "tests/harbor-stakeholder.mjs",
-    "digest": "d92446c2557461309cbf3b7e775d721b28abe077f6e1c9a6bb3476d7d64ddf74"
+    "digest": "f8619b63fad81a4ca82c8bfd0f4c3dbfde4847d86f37dddbc5337f78f0d1280b"
   },
   {
     "path": "tests/inspector.test.mjs",
@@ -81,7 +93,7 @@
   },
   {
     "path": "tests/json-workspace.test.mjs",
-    "digest": "dbe7f62ca493f03343707d33ba0d66b8d776f60fc86e4643da20c1d3c721383f"
+    "digest": "80e774159a889cbdff239c1cc344275effe0bc53f472840669919a896485d37d"
   },
   {
     "path": "tests/legacy-cli.test.mjs",
@@ -93,7 +105,7 @@
   },
   {
     "path": "tests/maintenance.test.mjs",
-    "digest": "db795165adc9230da995e8dc233956c89317af974998bac70e222e83aad46352"
+    "digest": "792f12a0a8b0a5e0440088a4d8304ab3090a98f258f07db78a1e81480e69af1d"
   },
   {
     "path": "tests/monorepo.test.mjs",
@@ -133,7 +145,7 @@
   },
   {
     "path": "tests/project.test.mjs",
-    "digest": "ce64c248b87602d46fa5e1419ec435fec3935f8fc84b387d3f272e471b055a8e"
+    "digest": "4f0a4b453b9d1509c080d5136499c5bf826ac9f432e15fda4331bb742b1944d8"
   },
   {
     "path": "tests/reader_smoke.mjs",
@@ -141,11 +153,11 @@
   },
   {
     "path": "tests/real-estate.test.mjs",
-    "digest": "4451aa5a8ccdbe625c93c8f13f62f7b15c31b8cb71f5d466901ea1493463c731"
+    "digest": "072f274da36debe1e3c322b7b724e843376e0233410e28a24722474ea2df5054"
   },
   {
     "path": "tests/rebuild.test.mjs",
-    "digest": "1f9bb00d066bd80e019b530dd6fe6dc56bc93b283cc3611d48c562263ff6ae62"
+    "digest": "2fbb6a922bd560e4e0bdd51bc3d192379b95a093ddc5280657132b30639bb9ec"
   },
   {
     "path": "tests/reference.test.mjs",
@@ -153,11 +165,15 @@
   },
   {
     "path": "tests/release-tag.test.mjs",
-    "digest": "40b8737c9f714a549b80b4b03384d781bd3a249d2a940df561f88d842b0ccccc"
+    "digest": "a26c306226b6cc11260e81a43a95d8353a69959ac9260108cca5a3119d87de1b"
   },
   {
     "path": "tests/search_smoke.mjs",
     "digest": "4481497596c819f122c5e441bdfc29ce949bb6408dbc78e187736e080bc0e716"
+  },
+  {
+    "path": "tests/signatures.test.mjs",
+    "digest": "9c4669b822985c6041efe7e416743648735e2d3673697b49a8a0b66e33798087"
   },
   {
     "path": "tests/studio.test.mjs",

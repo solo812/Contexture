@@ -4,8 +4,9 @@
 <h1 align="center">Contexture</h1>
 <p align="center"><strong>Una forma mejor de compartir contexto entre personas e IA</strong></p>
 <p align="center">
-  Un manual de producto vivo, versionado en Git, que tu equipo lee en la aplicación y tus agentes de programación leen por MCP.<br>
-  Reglas de negocio, funciones, pantallas, código y pruebas, enlazados entre sí y siempre a un clic.
+  Sustituye los archivos de contexto dispersos por un único manual de producto vivo en Git.<br>
+  Las personas lo leen en la aplicación en ejecución, los agentes de programación lo leen por MCP y las reglas importantes quedan protegidas frente a cambios accidentales.<br>
+  Reglas de negocio, funciones, pantallas, código y pruebas, enlazados entre sí.
 </p>
 <p align="center">
   <a href="#empieza-en-tres-pasos"><img alt="Instalar Contexture" src="https://img.shields.io/badge/Instalar%20Contexture-285DCD?style=for-the-badge" height="30"></a>
@@ -18,22 +19,46 @@
   <sub><a href="../../README.md">English</a> · <strong>Español</strong> · <a href="pt-BR.md">Português (Brasil)</a> · <a href="fr.md">Français</a> · <a href="de.md">Deutsch</a> · <a href="ja.md">日本語</a> · <a href="zh-CN.md">简体中文</a></sub>
 </p>
 
+
+<p align="center">
+  <a href="../../assets/screenshots/oceanside-real-estate-inspector.png"><img src="../../assets/screenshots/oceanside-real-estate-inspector.png" width="820" alt="Ilustración con los marcadores de Contexture en la navegación, la búsqueda, el grupo de anuncios y cada una de las tres viviendas. El inspector explica la regla de 24 horas de antelación."></a>
+</p>
+
+<p align="center"><sub>Pasa el cursor sobre cualquier página, sección o botón de tu aplicación para ver las reglas, el código y las pruebas que hay detrás. Esta ilustración muestra todos los puntos de inspección a la vez.</sub></p>
+
 ## El problema
 
-A medida que los equipos delegan más trabajo en agentes de IA, **la calidad de lo que se entrega depende del contexto**. Antes de que una persona o un agente pueda modificar el software de forma correcta, completa y demostrando que sigue funcionando, hay que entender las reglas de negocio, las funciones, los flujos de la interfaz y los cambios recientes.
+A medida que los equipos delegan más trabajo en agentes de IA, **lo que se entrega solo es tan bueno como el contexto que lo respalda**. Antes de que nadie modifique el software, una persona o un agente tiene que conocer las reglas de negocio, las funciones, los flujos de la interfaz y los cambios recientes.
 
-Hoy ese contexto suele vivir en **decenas de archivos Markdown y HTML** repartidos por el repositorio, más alguna hoja de cálculo y lo que alguien tenga en la cabeza. Se escribieron para los agentes, pero en la práctica nadie puede usarlos bien:
+Hoy ese contexto vive en **decenas de archivos Markdown y HTML** repartidos por el repositorio, más alguna hoja de cálculo y lo que alguien tenga en la cabeza. Empieza siendo una ayuda y acaba siendo un lastre:
 
-- **Las personas no saben recorrerlos.** Buscar, filtrar y comprobar si un párrafo sigue siendo cierto lleva más tiempo que hacer el cambio. Los archivos largos se leen en diagonal y las excepciones se pasan por alto.
-- **Los agentes cargan demasiado o demasiado poco.** Leen archivos enteros, gastan tokens en detalles irrelevantes y una sesión nueva vuelve a pasar por alto la misma excepción que un compañero ignoró ayer.
-- **Nada está conectado.** Una regla en un archivo no apunta a la pantalla que rige, al código que la aplica ni a la prueba que la demuestra. Cuando la aplicación y la documentación no coinciden, nadie se da cuenta.
-- **Se desactualiza.** Las copias de una misma regla divergen y la documentación que falta es invisible.
+- **Nadie puede leerlo.** Encontrar un párrafo y comprobar si sigue siendo cierto lleva más tiempo que hacer el cambio. Los archivos largos se leen en diagonal y las excepciones se pasan por alto.
+- **Se olvida.** Las personas y los agentes dejan de actualizar los archivos. Las copias de una misma regla divergen y la documentación que falta es invisible.
+- **El contexto desactualizado hace daño.** El siguiente agente toma un archivo obsoleto como la verdad y construye con total seguridad el comportamiento equivocado.
+- **Los agentes cargan demasiado o demasiado poco.** Leen archivos enteros, gastan tokens en detalles irrelevantes y una sesión nueva pasa por alto la excepción que un compañero ignoró ayer.
+- **Nada está conectado.** Una regla no apunta a la pantalla que rige, al código que la aplica ni a la prueba que la demuestra. Nadie puede decir con certeza qué hace un botón.
+- **Nada está protegido.** Una regla crítica es un párrafo más dentro de un archivo. Un agente puede cambiar el comportamiento que hay detrás y quien revisa no tiene una forma sencilla de notarlo.
 
-## Qué ofrece Contexture
+## Qué te ofrece Contexture
 
 Contexture genera y mantiene **un único manual de producto compartido en Git**, formado por registros estructurados y enlazados en lugar de prosa suelta. Los responsables de producto escriben las reglas en lenguaje natural. Los desarrolladores las conectan con el código y las pruebas. Los agentes de IA recuperan exactamente los registros que necesita cada tarea, en cada sesión.
 
-Organiza el conocimiento como las personas piensan en un producto: **operación de negocio → función → regla de negocio**, y de ese eje cuelgan pantallas, controles, cálculos, rutas de código, pruebas, integraciones, carencias y tareas pendientes. Después sirve el mismo registro en tres lugares:
+<p align="center">
+  <a href="../../assets/diagrams/one-guide.svg"><img src="../../assets/diagrams/one-guide.svg" width="820" alt="Los archivos de contexto dispersos, desactualizados y duplicados se sustituyen por un único manual de producto de Contexture en Git. Enlaza operaciones de negocio, funciones y reglas de negocio con pantallas, código, pruebas y carencias. La aplicación en ejecución, el portal y el agente de programación leen el mismo registro."></a>
+</p>
+
+Juntas, estas piezas dan a tu equipo una forma más clara de entender el producto hoy y de conservar ese conocimiento a medida que cambia:
+
+| | Qué obtienes | Cómo |
+|---|---|---|
+| **Organizado** | Un único lugar para saber qué hace el producto y por qué | Registros tipados y enlazados con identificadores estables siguen el eje **operación de negocio → función → regla de negocio**. De él cuelgan pantallas, cálculos, rutas de código, pruebas, integraciones, carencias y tareas pendientes. |
+| **Legible** | Cualquiera encuentra la respuesta sin leer código | Pasa el cursor sobre una página, pestaña, tarjeta o botón de la aplicación en ejecución para ver las reglas que hay detrás. Explora y busca en todo el manual desde el portal. |
+| **Al día** | El manual avanza al ritmo del código | Los registros se versionan junto con el código que describen. Una actualización opcional se ejecuta tras cada commit, los agentes actualizan los registros afectados por su diff y las discrepancias pasan a una persona. |
+| **Listo para agentes** | Los agentes parten de los datos correctos | Un servidor MCP de solo lectura devuelve un resumen breve con las reglas relevantes, excepciones, carencias, rutas de código y la siguiente prueba que conviene ejecutar. |
+| **Protegido** | Las reglas críticas no cambian por accidente | Bloquea una regla y cualquier edición de un agente sobre ella o sobre el código que la implementa se detiene para revisión. Solo una persona puede aprobarla. |
+| **Revisable** | El trabajo de la IA se comprueba más rápido | Un cambio propuesto indica qué cambia, por qué y a quién afecta. La redacción exacta, los archivos y las evidencias de prueba están a un clic. |
+
+### Un registro en tres lugares
 
 | Dónde | Para quién | Qué ocurre |
 |---|---|---|
@@ -54,35 +79,9 @@ Organiza el conocimiento como las personas piensan en un producto: **operación 
 | **Decidido, implementado y probado** | Mezclado en un mismo párrafo | Tres hechos separados: una regla aprobada puede seguir mostrando una prueba que falla |
 | **Conocimiento que falta** | Invisible | Se muestra claramente como «aún no documentado» y nunca se rellena con suposiciones |
 | **Mantenerlo al día** | Se desactualiza sin que nadie lo note | Actualización opcional tras cada commit; las discrepancias van a una bandeja de revisión |
-
-### Para responsables de producto, partes interesadas y equipos no técnicos
-
-Todo se crea y se gestiona directamente en el producto. Sin escribir código.
-
-| | Función | Qué ganas |
-|:---:|---|---|
-| ✅ | **Áreas funcionales y funciones** | Agrupa funciones relacionadas y ve dónde las usan las personas. |
-| ✅ | **Operaciones de negocio** | Describe cada flujo de trabajo: quién lo realiza, cómo empieza, cómo termina y cómo falla. |
-| ✅ | **Reglas de negocio** | Escribe una regla una sola vez con un ID estable y enlázala a todas las funciones que rige. |
-| ✅ | **Integraciones con terceros** | Explica qué datos recibe un servicio y qué pasa si falla. |
-| ✅ | **Pantallas y cálculos** | Entiende para qué sirve cada página y pestaña y cómo se obtiene cada número que muestra. |
-| ✅ | **Pistas de contexto en la aplicación** | Activa las pistas para ver las reglas detrás de una pantalla, una sección o un botón. |
-| ✅ | **Bandeja de revisión** | Compara el comportamiento notificado con la regla acordada y aprueba la redacción exacta de un cambio. |
-| ✅ | **Carencias, tareas pendientes e ideas** | Guarda las preguntas abiertas junto a la función a la que pertenecen, no en un gestor aparte que nadie lee. |
-
-### Para desarrolladores y agentes de programación
-
-| | Función | Qué ganas |
-|:---:|---|---|
-| ✅ | **Resultados más deterministas** | Los agentes parten de reglas aprobadas y excepciones conocidas en lugar de deducirlas del código. |
-| ✅ | **Servidor MCP integrado** | Los agentes buscan en el espacio de trabajo actual por pregunta, ID de regla, dirección de página o ruta de archivo. |
-| ✅ | **Contexto compartido entre agentes** | Codex, Claude Code y Gemini CLI reciben las mismas decisiones, referencias al código y pruebas. |
-| ✅ | **Inspector de desarrollo** | Rastrea una página, vista, componente o región hasta sus reglas, su ruta de llamadas y sus pruebas mientras usas la aplicación. |
-| ✅ | **Documentación automática** | Activa el [hook post-commit](../../contexture-developer-guide.md#plugin-and-skills-index) opcional para [actualizar la documentación de referencia](../../contexture-developer-guide.md#what-every-refresh-generates) después de cada commit. |
-| ✅ | **Diagramas de arquitectura y de secuencia** | Explora la estructura del sistema y genera diagramas a partir de pasos documentados y llamadas rastreadas. |
-| ✅ | **Impacto de los cambios** | Ve todas las funciones que llaman a una función compartida antes de editarla. |
-| ✅ | **Cobertura de pruebas** | Descubre qué reglas tienen pruebas y dónde una regresión podría pasar desapercibida. |
-| ✅ | **Tareas para agentes** | Con un proveedor configurado, solicita análisis bajo demanda o cuando cambie un registro. |
+| **Información desactualizada** | El siguiente agente la toma como cierta | Las evidencias se vuelven a comprobar cuando cambia su origen y una persona resuelve la diferencia |
+| **Reglas críticas** | Un párrafo más que cualquiera puede sobrescribir | Se pueden bloquear y exigen una aprobación humana firmada antes de que un agente las cambie |
+| **Revisar el trabajo de la IA** | Leer el diff y adivinar la intención | La propuesta indica qué cambia, por qué y a quién afecta |
 
 ## Cómo funciona
 
@@ -94,28 +93,43 @@ Todo se crea y se gestiona directamente en el producto. Sin escribir código.
 
 Contexture es **local primero** y funciona con **cualquier stack**: el inspector es JavaScript puro sobre HTML, solo se carga en builds de desarrollo y nunca llega a producción. Tu aplicación funciona exactamente igual con Contexture detenido.
 
-## Reglas protegidas en Oceanside Realty
+## Empieza en tres pasos
 
-El agente se detiene antes de editar un archivo protegido. Compara las dos versiones y revisa las consecuencias antes de aprobar o rechazar el cambio. [Oceanside Realty · Docker Compose](../../examples/real-estate/README.md)
+Contexture se instala en **el repositorio Git de tu aplicación**. No necesitas clonar este repositorio.
 
-<a href="../../assets/screenshots/oceanside-realty-map.png"><img alt="Mapa del producto" src="../../assets/screenshots/oceanside-realty-map.png" width="350"></a>
-<a href="../../assets/screenshots/oceanside-realty-rule.png"><img alt="Regla de negocio bloqueada" src="../../assets/screenshots/oceanside-realty-rule.png" width="350"></a>
-<a href="../../assets/screenshots/oceanside-realty-review.png"><img alt="Revisión de la regla" src="../../assets/screenshots/oceanside-realty-review.png" width="350"></a>
+**Necesitas:** Node.js 22.14+, Docker (Compose v2), Git y, de forma opcional, Codex, Claude Code o Gemini CLI con la sesión iniciada para usar agentes.
 
-<a href="../../assets/screenshots/oceanside-realty-blade.png"><img alt="Inspector" src="../../assets/screenshots/oceanside-realty-blade.png" width="350"></a>
-<a href="../../assets/screenshots/oceanside-realty-generated.png"><img alt="Pruebas" src="../../assets/screenshots/oceanside-realty-generated.png" width="350"></a>
+**1. Instala.** Desde la raíz de tu aplicación, con Docker en marcha:
 
-## Aplicación de ejemplo Oceanside Real Estate con Contexture
+```bash
+npx @solo812/contexture install
+```
 
-En este ejemplo ficticio, un comprador quiere visitar una vivienda mañana a las 10:00. Hoy son las 10:00. **¿Por qué el agente no puede reservar esa hora?**
+Pulsa Intro para aceptar el nombre de la carpeta como nombre de la aplicación. Cuando veas **ready at http://127.0.0.1:4780**, abre esa dirección.
 
-Usa el interruptor para **activar o desactivar las pistas de contexto**. Pasa el cursor sobre los anuncios para ver las reglas de todo el grupo, o inspecciona **Schedule a showing** en una sola tarjeta.
+**2. Compruébalo.**
 
-<p align="center">
-  <a href="../../assets/screenshots/oceanside-real-estate-inspector.png"><img src="../../assets/screenshots/oceanside-real-estate-inspector.png" width="720" alt="Ilustración con los marcadores de Contexture en la navegación, la búsqueda, el grupo de anuncios y cada una de las tres viviendas. El inspector explica la regla de 24 horas de antelación."></a>
-</p>
+```bash
+npx @solo812/contexture doctor
+```
 
-<p align="center"><sub>Esta ilustración muestra todos los puntos de inspección a la vez. En la aplicación, pasa el cursor para ver cada icono. Selecciona la imagen para ampliarla.</sub></p>
+**3. Documenta tu primera función.** Vuelve a abrir tu agente de programación en el repositorio de la aplicación y pídele:
+
+```text
+Usa Contexture para documentar la acción Save booking. Rastrea el botón hasta
+el backend y encuentra las pruebas que la cubren. Muéstrame los cambios
+propuestos antes de escribir nada.
+```
+
+Revisa los registros, haz commit de `contexture/` y tus compañeros tendrán el mismo manual con el mismo comando.
+
+[Guía de instalación completa](../get-started/es.md) · [Instalar sin npm](../manual-install.md) · [Iniciar, detener y actualizar](../operations.md) · [Prueba la demo de Fieldwork](../../examples/monorepo/README.md#run-the-whole-example) · [Guía para desarrolladores](../../contexture-developer-guide.md)
+
+## Mira qué hace una acción
+
+La ilustración del principio de esta página es la aplicación ficticia Oceanside Realty. Un comprador quiere visitar una vivienda mañana a las 10:00. Hoy son las 10:00. **¿Por qué el agente no puede reservar esa hora?**
+
+Usa el interruptor para **activar o desactivar las pistas de contexto**. Pasa el cursor sobre los anuncios para ver las reglas de todo el grupo, o inspecciona **Schedule a showing** en una sola tarjeta. El inspector nombra la regla **Minimum notice**, muestra que el producto y la regla no coinciden y enlaza con el código y las pruebas.
 
 ### ¿Qué comprueba el servidor?
 
@@ -128,6 +142,27 @@ El calendario puede ocultar una hora válida antes de que la solicitud llegue al
 La API de reservas rechaza 23 horas de antelación con HTTP 422 y acepta exactamente 24 con HTTP 200.
 
 [Probar los tres horarios](https://contexture.tools/showcases/#a-showing-exactly-24-hours-away) · Ver el código [Node](../../examples/real-estate/apps/node/api/tours.mjs) / [Python](../../examples/real-estate/apps/python/tours.py) · [Prueba del límite](../../tests/consumer-journey.test.mjs)
+
+## Protege las reglas que importan
+
+La mayoría de las reglas deben seguir siendo fáciles de editar. Unas pocas no deben cambiar nunca por accidente: **bloquéalas**. A partir de ese momento, cualquier edición de un agente sobre la regla o sobre los archivos que la implementan se detiene y el agente propone el cambio en su lugar. Una persona lee la propuesta en lenguaje de negocio y la aprueba o la rechaza.
+
+Una regla sin bloquear sigue su curso. El agente la cambia cuando hace falta, la nueva redacción queda registrada como una revisión de la regla y tú la verificas después en **Review changes**, con la redacción actual y la propuesta una junto a la otra.
+
+<p align="center">
+  <a href="../../assets/diagrams/rule-protection.svg"><img src="../../assets/diagrams/rule-protection.svg" width="820" alt="Un agente intenta editar una regla bloqueada o un archivo que la implementa. La edición se detiene y el agente recibe un enlace a la revisión de la regla. El agente propone qué cambia, por qué y a quién afecta. Una persona aprueba o rechaza y firma con una clave privada. El trabajo aprobado continúa durante un máximo de 24 horas y la CI puede auditar el resultado. Si la regla no está bloqueada, la edición sigue adelante, la nueva redacción se registra con su motivo y el responsable compara después la redacción actual y la propuesta en Review changes."></a>
+</p>
+
+**Solo las reglas bloqueadas necesitan aprobación.** Elige **Lock** para proteger una regla frente a cambios accidentales. **Unlock** permite que la regla evolucione. Ninguna de las dos acciones requiere clave.
+
+El agente se detiene antes de editar un archivo protegido. Compara las dos versiones y revisa las consecuencias antes de aprobar o rechazar el cambio. [Oceanside Realty · Docker Compose](../../examples/real-estate/README.md)
+
+<a href="../../assets/screenshots/oceanside-realty-map.png"><img alt="Mapa del producto" src="../../assets/screenshots/oceanside-realty-map.png" width="350"></a>
+<a href="../../assets/screenshots/oceanside-realty-rule.png"><img alt="Regla de negocio bloqueada" src="../../assets/screenshots/oceanside-realty-rule.png" width="350"></a>
+<a href="../../assets/screenshots/oceanside-realty-review.png"><img alt="Revisión de la regla" src="../../assets/screenshots/oceanside-realty-review.png" width="350"></a>
+
+<a href="../../assets/screenshots/oceanside-realty-blade.png"><img alt="Inspector" src="../../assets/screenshots/oceanside-realty-blade.png" width="350"></a>
+<a href="../../assets/screenshots/oceanside-realty-generated.png"><img alt="Pruebas" src="../../assets/screenshots/oceanside-realty-generated.png" width="350"></a>
 
 ## Dentro del portal de Contexture
 
@@ -176,6 +211,39 @@ Imagina que el equipo reduce la antelación mínima de 24 horas a 12. Un respons
 
 Con la actualización automática activada, cada commit actualiza los enlaces entre reglas, código y pruebas. Cuando la aplicación y el manual no coinciden, cualquiera que inspeccione la función puede marcar la diferencia para revisarla. El equipo decide si cambia el comportamiento o la regla.
 
+## Qué incluye
+
+### Para responsables de producto, partes interesadas y equipos no técnicos
+
+Todo se crea y se gestiona directamente en el producto. Sin escribir código.
+
+| Función | Qué ganas |
+|---|---|
+| **Áreas funcionales y funciones** | Agrupa funciones relacionadas y ve dónde las usan las personas. |
+| **Operaciones de negocio** | Describe cada flujo de trabajo: quién lo realiza, cómo empieza, cómo termina y cómo falla. |
+| **Reglas de negocio** | Escribe una regla una sola vez con un ID estable y enlázala a todas las funciones que rige. |
+| **Bloqueo y aprobación de reglas** | Bloquea una regla crítica y aprueba o rechaza cada cambio propuesto con una decisión firmada y un historial. |
+| **Integraciones con terceros** | Explica qué datos recibe un servicio y qué pasa si falla. |
+| **Pantallas y cálculos** | Entiende para qué sirve cada página y pestaña y cómo se obtiene cada número que muestra. |
+| **Pistas de contexto en la aplicación** | Activa las pistas para ver las reglas detrás de una pantalla, una sección o un botón. |
+| **Bandeja de revisión** | Compara el comportamiento notificado con la regla acordada y aprueba la redacción exacta de un cambio. |
+| **Carencias, tareas pendientes e ideas** | Guarda las preguntas abiertas junto a la función a la que pertenecen, no en un gestor aparte que nadie lee. |
+
+### Para desarrolladores y agentes de programación
+
+| Función | Qué ganas |
+|---|---|
+| **Reglas aprobadas como punto de partida** | Los agentes parten de reglas aprobadas y excepciones conocidas en lugar de deducirlas del código. |
+| **Servidor MCP integrado** | Los agentes buscan en el espacio de trabajo actual por pregunta, ID de regla, dirección de página o ruta de archivo. |
+| **Contexto compartido entre agentes** | Codex, Claude Code y Gemini CLI reciben las mismas decisiones, referencias al código y pruebas. |
+| **Protección antes de editar** | Si un agente compatible intenta escribir en los archivos de una regla bloqueada, se detiene y recibe un enlace a la revisión. Una auditoría de publicación detecta lo que se le escape a un hook local. |
+| **Inspector de desarrollo** | Rastrea una página, vista, componente o región hasta sus reglas, su ruta de llamadas y sus pruebas mientras usas la aplicación. |
+| **Documentación automática** | Activa el [hook post-commit](../../contexture-developer-guide.md#plugin-and-skills-index) opcional para [actualizar la documentación de referencia](../../contexture-developer-guide.md#what-every-refresh-generates) después de cada commit. |
+| **Diagramas de arquitectura y de secuencia** | Explora la estructura del sistema y genera diagramas a partir de pasos documentados y llamadas rastreadas. |
+| **Impacto de los cambios** | Ve todas las funciones que llaman a una función compartida antes de editarla. |
+| **Cobertura de pruebas** | Descubre qué reglas tienen pruebas y dónde una regresión podría pasar desapercibida. |
+| **Tareas para agentes** | Con un proveedor configurado, solicita análisis bajo demanda o cuando cambie un registro. |
+
 ### De un solo desarrollador a una gran organización
 
 | Quién lo usa | Cómo ayuda el contexto compartido |
@@ -184,37 +252,9 @@ Con la actualización automática activada, cada commit actualiza los enlaces en
 | **Equipo pequeño** | Da a producto, ingeniería y soporte un único lugar donde consultar el comportamiento esperado y resolver informes contradictorios. |
 | **Gran organización** | Mantén separadas las reglas de cada producto, rastrea el código compartido entre funciones e incorpora equipos nuevos con manuales versionados en Git. |
 
-## Empieza en tres pasos
+## Contexture se desarrolla con Contexture
 
-Contexture se instala en **el repositorio Git de tu aplicación**. No necesitas clonar este repositorio.
-
-**Necesitas:** Node.js 22.14+, Docker (Compose v2), Git y, de forma opcional, Codex, Claude Code o Gemini CLI con la sesión iniciada para usar agentes.
-
-**1. Instala.** Desde la raíz de tu aplicación, con Docker en marcha:
-
-```bash
-npx @solo812/contexture install
-```
-
-Pulsa Intro para aceptar el nombre de la carpeta como nombre de la aplicación. Cuando veas **ready at http://127.0.0.1:4780**, abre esa dirección.
-
-**2. Compruébalo.**
-
-```bash
-npx @solo812/contexture doctor
-```
-
-**3. Documenta tu primera función.** Vuelve a abrir tu agente de programación en el repositorio de la aplicación y pídele:
-
-```text
-Usa Contexture para documentar la acción Save booking. Rastrea el botón hasta
-el backend y encuentra las pruebas que la cubren. Muéstrame los cambios
-propuestos antes de escribir nada.
-```
-
-Revisa los registros, haz commit de `contexture/` y tus compañeros tendrán el mismo manual con el mismo comando.
-
-[Guía de instalación completa](../get-started/es.md) · [Instalar sin npm](../manual-install.md) · [Iniciar, detener y actualizar](../operations.md) · [Prueba la demo de Fieldwork](../../examples/monorepo/README.md#run-the-whole-example) · [Guía para desarrolladores](../../contexture-developer-guide.md)
+El desarrollo de Contexture funciona bajo su propia instancia de Contexture. El manual de producto en [`contexture/`](../../contexture/products/contexture/) recoge las reglas, funciones, pruebas y decisiones de este código, y los agentes de programación las consultan antes de editar. Una regla bloqueada detiene la edición del código que la implementa hasta que el responsable la aprueba. Las decisiones de implementación quedan registradas para que el responsable las revise después.
 
 ## Contribuir
 

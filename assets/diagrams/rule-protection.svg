@@ -1,0 +1,103 @@
+<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 1200 470" role="img" aria-labelledby="rp-title rp-desc" font-family="-apple-system,BlinkMacSystemFont,'Segoe UI',Helvetica,Arial,sans-serif">
+  <title id="rp-title">What happens when an agent changes a business rule</title>
+  <desc id="rp-desc">An agent edits a rule or the code behind it. If the rule is locked, the edit is stopped with a link to the rule's review, the agent proposes what changes, why and who is affected, a person approves or denies with a private passcode, and approved work continues for up to 24 hours. If the rule is unlocked, the edit goes ahead with no approval step, the new wording is saved as a rule revision with the reason, and the owner verifies it later by comparing current and proposed wording in Review changes.</desc>
+  <defs>
+    <linearGradient id="rp-line" x1="0" x2="1">
+      <stop stop-color="#56E1E8"/>
+      <stop offset=".3" stop-color="#3FA9F5"/>
+      <stop offset=".7" stop-color="#285DCD"/>
+      <stop offset="1" stop-color="#5C58ED"/>
+    </linearGradient>
+    <marker id="rp-arrow" viewBox="0 0 10 10" refX="8" refY="5" markerWidth="5.5" markerHeight="5.5" orient="auto">
+      <path d="M0 0 10 5 0 10Z" fill="#285DCD"/>
+    </marker>
+  </defs>
+
+  <rect x="1" y="1" width="1198" height="468" rx="20" fill="#f6f8fd" stroke="#dbe3f0" stroke-width="2"/>
+  <rect x="1" y="1" width="1198" height="6" rx="3" fill="url(#rp-line)"/>
+  <text x="40" y="52" font-size="14" font-weight="700" letter-spacing="1.4" fill="#50617d">WHEN AN AGENT CHANGES A BUSINESS RULE</text>
+
+  <!-- Start -->
+  <rect x="40" y="178" width="196" height="116" rx="14" fill="#fff" stroke="#adc4fa" stroke-width="2"/>
+  <text x="58" y="216" font-size="18.5" font-weight="700" fill="#172441">Agent edits</text>
+  <g font-size="15.5" fill="#50617d">
+    <text x="58" y="244">a rule or the code</text>
+    <text x="58" y="265">behind it</text>
+  </g>
+
+  <g stroke="#285DCD" stroke-width="2.5" fill="none">
+    <path d="M236 236C262 236 258 142 286 142" marker-end="url(#rp-arrow)"/>
+    <path d="M236 236C262 236 258 338 286 338" marker-end="url(#rp-arrow)"/>
+    <path d="M497 142H513" marker-end="url(#rp-arrow)"/>
+    <path d="M722 142H738" marker-end="url(#rp-arrow)"/>
+    <path d="M947 142H963" marker-end="url(#rp-arrow)"/>
+    <path d="M574 338H588" marker-end="url(#rp-arrow)"/>
+    <path d="M874 338H888" marker-end="url(#rp-arrow)"/>
+  </g>
+
+  <!-- Locked lane -->
+  <g>
+    <rect x="292" y="62" width="154" height="28" rx="14" fill="#122D70"/>
+    <g transform="translate(304 67) scale(.72)" fill="none" stroke="#56E1E8" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 11V7a6 6 0 0 1 12 0v4"/>
+      <rect x="2" y="11" width="18" height="13" rx="3" fill="#56E1E8" stroke="none"/>
+    </g>
+    <text x="328" y="81" font-size="13.5" font-weight="700" letter-spacing="1" fill="#fff">LOCKED RULE</text>
+  </g>
+  <rect x="292" y="98" width="201" height="122" rx="14" fill="#fff" stroke="#dbe3f0" stroke-width="1.5"/>
+  <text x="308" y="132" font-size="18.5" font-weight="700" fill="#172441">Edit stopped</text>
+  <g font-size="15.5" fill="#50617d">
+    <text x="308" y="159">with a link to the</text>
+    <text x="308" y="180">rule’s review</text>
+  </g>
+  <rect x="517" y="98" width="201" height="122" rx="14" fill="#fff" stroke="#dbe3f0" stroke-width="1.5"/>
+  <text x="533" y="132" font-size="18.5" font-weight="700" fill="#172441">Agent proposes</text>
+  <g font-size="15.5" fill="#50617d">
+    <text x="533" y="159">what changes, why</text>
+    <text x="533" y="180">and who is affected</text>
+  </g>
+  <rect x="742" y="98" width="201" height="122" rx="14" fill="#122D70"/>
+  <text x="758" y="132" font-size="18.5" font-weight="700" fill="#fff">A person decides</text>
+  <g font-size="15.5" fill="#dbe3f0">
+    <text x="758" y="159">Approve or deny,</text>
+    <text x="758" y="180">signed with a</text>
+    <text x="758" y="201">private passcode</text>
+  </g>
+  <rect x="967" y="98" width="201" height="122" rx="14" fill="#fff" stroke="#dbe3f0" stroke-width="1.5"/>
+  <text x="983" y="132" font-size="18.5" font-weight="700" fill="#172441">Work continues</text>
+  <g font-size="15.5" fill="#50617d">
+    <text x="983" y="159">for up to 24 hours.</text>
+    <text x="983" y="180">CI can audit the</text>
+    <text x="983" y="201">result</text>
+  </g>
+
+  <!-- Unlocked lane -->
+  <g>
+    <rect x="292" y="258" width="174" height="28" rx="14" fill="#e8efff" stroke="#adc4fa"/>
+    <g transform="translate(304 263) scale(.72)" fill="none" stroke="#285DCD" stroke-width="2.6" stroke-linecap="round" stroke-linejoin="round">
+      <path d="M5 11V7a6 6 0 0 1 11.3-2.8"/>
+      <rect x="2" y="11" width="18" height="13" rx="3" fill="#285DCD" stroke="none"/>
+    </g>
+    <text x="328" y="277" font-size="13.5" font-weight="700" letter-spacing="1" fill="#285DCD">UNLOCKED RULE</text>
+  </g>
+  <rect x="292" y="294" width="280" height="100" rx="14" fill="#fff" stroke="#dbe3f0" stroke-width="1.5"/>
+  <text x="308" y="328" font-size="18.5" font-weight="700" fill="#172441">Edit goes ahead</text>
+  <g font-size="15.5" fill="#50617d">
+    <text x="308" y="355">The agent changes it as needed,</text>
+    <text x="308" y="376">with no approval step</text>
+  </g>
+  <rect x="592" y="294" width="280" height="100" rx="14" fill="#fff" stroke="#dbe3f0" stroke-width="1.5"/>
+  <text x="608" y="328" font-size="18.5" font-weight="700" fill="#172441">Revision is recorded</text>
+  <g font-size="15.5" fill="#50617d">
+    <text x="608" y="355">The new rule wording is saved</text>
+    <text x="608" y="376">with the reason for the change</text>
+  </g>
+  <rect x="892" y="294" width="276" height="100" rx="14" fill="#fff" stroke="#dbe3f0" stroke-width="1.5"/>
+  <text x="908" y="328" font-size="18.5" font-weight="700" fill="#172441">You verify later</text>
+  <g font-size="15.5" fill="#50617d">
+    <text x="908" y="355">Compare current and proposed</text>
+    <text x="908" y="376">wording in Review changes</text>
+  </g>
+
+  <text x="600" y="436" text-anchor="middle" font-size="17" fill="#172441"><tspan font-weight="700">Locked rules wait for a person.</tspan> Unlocked rules keep moving, and every revision is there to check.</text>
+</svg>

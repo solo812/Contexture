@@ -22,7 +22,7 @@
     },
     {
       "path": "README.md",
-      "digest": "ca2175b5aa10525cac19bb89cf1f8b5b893e1b6fd97c6a40482b71dd86696e29",
+      "digest": "21863f54d96e13b48e83f89bfe7f6248ff3e7620539cf7373bbf745fd691a86e",
       "hints": [
         "mcp"
       ]
@@ -199,7 +199,7 @@
         "src/tasks.rs",
         "src/tasks/observations.rs"
       ],
-      "fingerprint": "a6cc80e44abddb5656f5c3fbd24cfe2a2f7bf5d75d4c4337275a8dc3c3d73074",
+      "fingerprint": "db2e0e7a6e370ed47df60187187c305244272b46d51d70825778d4897d94a6c6",
       "state": "review",
       "history": []
     },
@@ -211,7 +211,7 @@
         "src/tasks/provider.rs",
         "src/workspace.rs"
       ],
-      "fingerprint": "fb13a0454ac1cf6df204594fdc6202600d3b57faba56fa751b1620b9a6e881d4",
+      "fingerprint": "558d2ff7e2d014bdc0430ca1cfabb317b10556ae706791b20b7a1d1fd980e7bb",
       "state": "review",
       "history": []
     },
@@ -224,7 +224,7 @@
         "tools/context_site.py",
         "tools/open_contexture.py"
       ],
-      "fingerprint": "cde8584826637b3ccbb548266644a3b35786d8a2548bf785aca2aa76d30467fb",
+      "fingerprint": "17eaabbdbbd0842431e381daea51a24238fe0d794847ebad8971aa3935f7570a",
       "state": "review",
       "history": []
     },
@@ -241,7 +241,7 @@
         "distribution/published.mjs",
         "distribution/version.mjs"
       ],
-      "fingerprint": "33e5ef81532bdebb4ec324d908c516a43fc8de7a1e0f84af904030b8f859aa96",
+      "fingerprint": "c2ffb7c57bc50a58612251b70efcd367f6c29f5e6610e29209f5a66ea5daf3f4",
       "state": "review",
       "history": []
     },
@@ -275,7 +275,7 @@
         "plugins/contexture/skills/contexture-maintain/scripts/todo.mjs",
         "plugins/contexture/skills/contexture-maintain/scripts/trace.mjs"
       ],
-      "fingerprint": "c20187ea8ea4fd938deaf893b8aca8f732a08a44d7a55320db61e6c522049629",
+      "fingerprint": "22b53ceebfb2c16b49625010ce3ba36eebae319b592f2ba97c23595ea34598e7",
       "state": "review",
       "history": []
     },
@@ -286,7 +286,7 @@
       "paths": [
         "plugins/contexture/skills/contexture-maintain/scripts/usage.mjs"
       ],
-      "fingerprint": "72512f2301d07c2c70977f3ddcff8cf4f2ae574a27269d24ac53b0f435a1e940",
+      "fingerprint": "a130760ced6b84bf9da5f6b77f683832022df884998a3b0daf5ed9441069f232",
       "state": "review",
       "history": []
     },
@@ -320,7 +320,7 @@
         "web/src/feedback.css",
         "web/src/feedback.tsx"
       ],
-      "fingerprint": "a9e40bc04d01d1a5f648613a04962bde813acc15110960bfcf5c27b9b9842251",
+      "fingerprint": "ecea5bd2ab91eddb47c584a926b18cc6f056a0ec4e7652d8250e67cf84c0d99f",
       "state": "review",
       "history": []
     },
@@ -354,7 +354,7 @@
         "web/src/search-controls.tsx",
         "web/src/search-fields.ts"
       ],
-      "fingerprint": "03c61a0073761da03eb3c08c036ae21dfc5bd03b556ec75760e50868852c6ac4",
+      "fingerprint": "79e67d0817743842fb33c93a9ea1a11d32460ee9d5ca156675215fddf97829a9",
       "state": "review",
       "history": []
     },
@@ -374,7 +374,7 @@
         "web/src/workspace-tools.css",
         "web/src/workspace-tools.tsx"
       ],
-      "fingerprint": "932b4ba4667177f4ff930e07edd13841a84b61e9c2c82acceef26a35beb3c6e6",
+      "fingerprint": "2da88115a165f62f6d1c96383d11c72ac1643f11df2cd2789cccee00dee6b729",
       "state": "review",
       "history": []
     },
@@ -391,7 +391,7 @@
         "tools/self.mjs",
         "tools/watch-codex.mjs"
       ],
-      "fingerprint": "3587fda7206c2160993ff67c83dc874fc76219d6de0e531798110f8707301f57",
+      "fingerprint": "372656c6bd7f75c36fadc7e34a7a6fd4002d4f62d391f578d7e4b0bd74256129",
       "state": "review",
       "history": []
     },
@@ -402,7 +402,7 @@
       "paths": [
         "web/src/guide-model.test.mjs"
       ],
-      "fingerprint": "167e2580cffb2a3219afa9296e55e8ee04d44f6d24ce0854fe00681d496fc617",
+      "fingerprint": "5a17794dd6799648083603284c0707fed8da0bb25ce640de445acc8e89f77a24",
       "state": "review",
       "history": []
     },
@@ -436,7 +436,7 @@
         "tests/json-workspace.test.mjs",
         "tests/legacy-cli.test.mjs"
       ],
-      "fingerprint": "4bf3ea965d526c813aecb1116a4631768bf7844a4ae90065d1bc23e7276bb274",
+      "fingerprint": "1838a85982572819971a92fa528d18246e929a5e13f25b8efaaf4d78743cb70c",
       "state": "review",
       "history": []
     },
@@ -470,7 +470,7 @@
         "tests/studio.test.mjs",
         "tests/studio_smoke.mjs"
       ],
-      "fingerprint": "2ef38c702b3274bd7fdb27e3454982c571f89ef174ea736ed3a6f3bc1848b070",
+      "fingerprint": "ca52585be3f0aa6f8822fdb8da9a80626545f062d7affd613e856ee0ec520071",
       "state": "review",
       "history": []
     },
@@ -488,7 +488,7 @@
         "tests/version.test.mjs",
         "tests/workbook_release_test.py"
       ],
-      "fingerprint": "38de22b15d60cb416692f6227f2d058b545d0e129d09a62ac2a2fdab8f340c84",
+      "fingerprint": "b9108ebf3029e4df76238480306061be78861005658c0d8699740cc8be776a9c",
       "state": "review",
       "history": []
     },
@@ -499,7 +499,7 @@
       "paths": [
         "AGENTS.md"
       ],
-      "fingerprint": "e0d001451bd2b443d260470ebf253ff0f47fcd00f03405082264eb1c5032113c",
+      "fingerprint": "903df193bbfedf7680c510226b4b8e498ac2427d215861e64fafebfd3fdaae0a",
       "state": "review",
       "history": []
     },
@@ -510,7 +510,7 @@
       "paths": [
         "CLAUDE.md"
       ],
-      "fingerprint": "71ebeeaabbf2d79aaea0a41ebbe43a1bf58fa4813fea9e44059a8c4b0d0e9f53",
+      "fingerprint": "32e51b9597c344453020442bf35d2b2909207cd5262af8990b7a4b9a1a681cf3",
       "state": "review",
       "history": []
     },
@@ -521,7 +521,7 @@
       "paths": [
         "CONTRIBUTING.md"
       ],
-      "fingerprint": "fac776bcb5958bcd4b0ec091ca5307a50a3b5282b76d522660763b3555f145cd",
+      "fingerprint": "bdcb26474d9e6a8d21832a60171a2015c8ff28752f5862b684f87a6a846de66f",
       "state": "review",
       "history": []
     },
@@ -532,7 +532,7 @@
       "paths": [
         "README.md"
       ],
-      "fingerprint": "be38f59e9833007e4032d9da461663494973368591bb1ad9e129b11ffc201000",
+      "fingerprint": "de76065385e061e6cfaaabe39c6cd8debf511700feead2aa284a4160d1f1f6a5",
       "state": "review",
       "history": []
     },
@@ -543,7 +543,7 @@
       "paths": [
         "docs/README.md"
       ],
-      "fingerprint": "4ceabf7bdf3905dd581af68941b27afaa83d2d264ee27be26f5002eb86d97992",
+      "fingerprint": "608cf445f67fbe1a3000a95e4a4b81003a557deaf3b2c42fab0406bececc4cc4",
       "state": "review",
       "history": []
     },
@@ -554,7 +554,7 @@
       "paths": [
         "docs/acceptance-catalog.md"
       ],
-      "fingerprint": "14f0767ec9a25ec429786222792ced976179ad180fa5216633b7a707948ae82a",
+      "fingerprint": "07e001f0bc5b40405afed548d6b16abb31ca8eb4a148a10c2ea228893fa9a4d1",
       "state": "review",
       "history": []
     },
@@ -565,7 +565,7 @@
       "paths": [
         "docs/cases-delivery.md"
       ],
-      "fingerprint": "d9c3c2939a56b3b696174bea422687180b501c07c578d8688f4667907a6d7b76",
+      "fingerprint": "d1b631a3c54eaccfaa4b5c3b7d6518b0250185e80181fb458e22f52acd9696e9",
       "state": "review",
       "history": []
     },
@@ -576,7 +576,7 @@
       "paths": [
         "docs/change-approvals.md"
       ],
-      "fingerprint": "a996dde29bec25694d2c070fcc22fc1c94673ff0829ba05190addce0917d4f4b",
+      "fingerprint": "8a73c1c53ea2b4e3721b73d313eace28988c5f87157cbf57ca63b9f1715fc6d1",
       "state": "review",
       "history": []
     },
@@ -587,7 +587,7 @@
       "paths": [
         "docs/community.md"
       ],
-      "fingerprint": "eecb841c1f74c541a3963d3321d169eeeb3e4da53971dac47a7970194909bdde",
+      "fingerprint": "547bed6900220ec7cc1cc6b1f0324348abf3d6eddd938cb5ab8e59157b449042",
       "state": "review",
       "history": []
     },
@@ -598,7 +598,7 @@
       "paths": [
         "docs/contoso-catalog.md"
       ],
-      "fingerprint": "b1246b6334287134701e3aafdccd0bf2b6292c3e3f57987eb1d508988e30a659",
+      "fingerprint": "58cb6cb1258a39e3924344c7ac2d8be75f1ea08ed94c650378e14fa3b1c681c0",
       "state": "review",
       "history": []
     },
@@ -609,7 +609,7 @@
       "paths": [
         "docs/decisions-1.4.md"
       ],
-      "fingerprint": "16f54cd10ce39d2a00b9b56c7b922936713855af951f4f89ed878d890e3aa7e7",
+      "fingerprint": "7a0ded0f1857583c1897d00ac36af8ef4269665e38bc4d1b14303c10d2724b19",
       "state": "review",
       "history": []
     },
@@ -620,7 +620,7 @@
       "paths": [
         "docs/deployment.md"
       ],
-      "fingerprint": "cdb08fbbd85f68ec29486a93de2908170a80790ed9036ae83c9dd66fbb282a1c",
+      "fingerprint": "de553728ebafe68477d692615dc1e1b49d3e927f2fbd3cfa6e6306d42d43d506",
       "state": "review",
       "history": []
     },
@@ -631,7 +631,7 @@
       "paths": [
         "docs/evaluation.md"
       ],
-      "fingerprint": "0f12197cab1a09b39bca610a435a14d1fe98f7f2f40b9959a2e50a9ed602f13e",
+      "fingerprint": "75f88271599887f71d11e2390f529d3e28c4cb7782d2064cadc7b008c9da10c1",
       "state": "review",
       "history": []
     },
@@ -642,7 +642,7 @@
       "paths": [
         "docs/explorer-delivery.md"
       ],
-      "fingerprint": "2320ec5ca1a779008d3728974d6a0e8829ba25b25741f8da2b150832708e638c",
+      "fingerprint": "b3dbf7a33bb5b46a8905427c9978854370305b8fc84c2f240f8f2476e4a07ea9",
       "state": "review",
       "history": []
     },
@@ -653,7 +653,7 @@
       "paths": [
         "docs/fieldwork-models.md"
       ],
-      "fingerprint": "b3e3c964c5d75edffaf6a40ee401c139b87480229559d3506042934370614cb5",
+      "fingerprint": "36cc27474836c20eef097f750581d4d24ce7e887d51e1b9ebd6e73ed71caac35",
       "state": "review",
       "history": []
     },
@@ -664,7 +664,7 @@
       "paths": [
         "docs/fieldwork-pilot.md"
       ],
-      "fingerprint": "8d1056a398d07261faefb3cf26f90cd3ab4c2410f59bb624b9d926631bd99261",
+      "fingerprint": "19b40b37e33f175411817bcbc0253c75bd8c1185c42d75345b6865b9b3f07fe1",
       "state": "review",
       "history": []
     },
@@ -675,7 +675,7 @@
       "paths": [
         "docs/fieldwork-study.md"
       ],
-      "fingerprint": "7c11e98a42f7450eef578a8302fa125dbb1138a87f193ad913958846aae43cb8",
+      "fingerprint": "239f3b71cb5aabe262376481480ab09f1b94a1735f23bda5dcd345aa8390d182",
       "state": "review",
       "history": []
     },
@@ -686,7 +686,7 @@
       "paths": [
         "docs/fieldwork-workflows.md"
       ],
-      "fingerprint": "1a3e747afea2bf0cb6cc423b239314257d76f2db34cb1f4c5b47e9e8d2915114",
+      "fingerprint": "0825c4f6576a0de17df2e77b5d06f1e38626f6968f636d39fb7749df8339dbe0",
       "state": "review",
       "history": []
     },
@@ -697,7 +697,7 @@
       "paths": [
         "docs/file-fingerprints.html"
       ],
-      "fingerprint": "e61a78b8a823164f4d21dbaaa12c346ff891a68941c22af65f72c45e44d78a17",
+      "fingerprint": "b77971011b7976fad21bdc38c4fe97c4c879a86b088dca77a8da5be5b486722d",
       "state": "review",
       "history": []
     },
@@ -708,7 +708,7 @@
       "paths": [
         "docs/manual-install.md"
       ],
-      "fingerprint": "8ebc4ab6a0e9eb7a638d113754ca6c418f360a0236eb7fcbcef7f567b4a997a8",
+      "fingerprint": "3c96c2d7cd36738fb09a8dc412b64e45743185d1eed2cb2c8d1c8e13a8db446c",
       "state": "review",
       "history": []
     },
@@ -719,7 +719,7 @@
       "paths": [
         "docs/merge-review.html"
       ],
-      "fingerprint": "09022f69a186ac7fe68c26e522f36416e9eea5cde60b07bb3115d518b545d585",
+      "fingerprint": "5ca956252762f783dfbc6ad2d2205f5bd8c2bcb331a629917ec508997eb9d3b0",
       "state": "review",
       "history": []
     },
@@ -730,7 +730,7 @@
       "paths": [
         "docs/oceanside-realty-stakeholder-review.md"
       ],
-      "fingerprint": "563aa52784bbde2c3273317af7c12cd8c5844fc30fa1152841a1df26ac74a028",
+      "fingerprint": "3ff875ce066d1ce5c1629c6cc12b4e52929a3258ca887654aac4387a3d189b97",
       "state": "review",
       "history": []
     },
@@ -741,7 +741,7 @@
       "paths": [
         "docs/operations.md"
       ],
-      "fingerprint": "10f05a4e8068caf158a4688b35c1425b9cf05ab055eca61059c4c7d00cb362b8",
+      "fingerprint": "cc10c2bb6b4b72b9deceae36cea66f057fdfb376a8162e70ae78f2c6ed41d3f7",
       "state": "review",
       "history": []
     },
@@ -752,7 +752,7 @@
       "paths": [
         "docs/pilot.md"
       ],
-      "fingerprint": "1a4cbaa52980f8507d48941204e1d942b75d853d72244e8f6a68f32f11b4e72d",
+      "fingerprint": "6505742dbbf544fd23cf537834687c54b476bf65e149c867d2ebf4af3de61db0",
       "state": "review",
       "history": []
     },
@@ -763,7 +763,7 @@
       "paths": [
         "docs/releases.md"
       ],
-      "fingerprint": "e6eb409e3254fb89029bda36f187cddd051aeb09263099a6c4505dd871dcda6c",
+      "fingerprint": "1ed11a4ea36a426d7d991cd4cd244a1298ee75cdd23f2416c6b0176c3764d76e",
       "state": "review",
       "history": []
     },
@@ -774,7 +774,7 @@
       "paths": [
         "docs/showcases.md"
       ],
-      "fingerprint": "8f4f0ad5c7f5f0fba3d9bc9f983a8ceff672b2a7e6b03aec863ba334a8b38df6",
+      "fingerprint": "6bda0ecd5f34283b30f006df2d1763bc4eb1e0ffc02cf218beefffbfb21c244e",
       "state": "review",
       "history": []
     },
@@ -785,7 +785,7 @@
       "paths": [
         "docs/studio-delivery.md"
       ],
-      "fingerprint": "dba1a9a09f68b10a3e56f400c8990c0847853e7b8c67458dad8248fe1a6e61d2",
+      "fingerprint": "9e575e3a521a6c0af6c0d0ed821e3fa42cd7d9ab783a0b98d60dbf56e3b9ca51",
       "state": "review",
       "history": []
     },
@@ -796,7 +796,7 @@
       "paths": [
         "docs/usage-coverage.md"
       ],
-      "fingerprint": "3e1eeadae1eefa27424e3c32d15c66c307ae7c657bea2257259db247729df38f",
+      "fingerprint": "a21da7edfac03ae6248d27eb800430dc40d8093ed76e64976515a36f33d446c9",
       "state": "review",
       "history": []
     },
@@ -807,7 +807,7 @@
       "paths": [
         "docs/verification-1.4.md"
       ],
-      "fingerprint": "7e93c40c1116f0ea57f2e03ebe85ea76379ae9c5ef85af6a28a365244ebdcf23",
+      "fingerprint": "700a4393bf591da0f346c3878935df54a2c464c73de0e4739562229e0d986278",
       "state": "review",
       "history": []
     },
@@ -818,7 +818,7 @@
       "paths": [
         "docs/verification-plan.md"
       ],
-      "fingerprint": "ad50944944646d95e5bd9d86c7c59968d9f41df77fee8910ed5cc213889af00c",
+      "fingerprint": "cbde7068599254955f6b71302511740fd89187d0ad854262eb391dbc3b279efa",
       "state": "review",
       "history": []
     },
@@ -829,7 +829,7 @@
       "paths": [
         "docs/workbook-migration-plan.md"
       ],
-      "fingerprint": "3d7990543bf500d430fad9dded562bd50fa8b3138ca82ed14050449deb20ce48",
+      "fingerprint": "4967d189dfcda48f132c48566a87fda77f959cef44af4811497de7360d60e333",
       "state": "review",
       "history": []
     },
@@ -840,7 +840,7 @@
       "paths": [
         "docs/workbook-parity-matrix.md"
       ],
-      "fingerprint": "387d0d70360717adb1eb65d94932bf6baeca1c66a815c68758ff30dac0e16c87",
+      "fingerprint": "453b8b35850681e176475dd97b7d135e0dd162958fa0fe4566a7025e6e53a3bf",
       "state": "review",
       "history": []
     }

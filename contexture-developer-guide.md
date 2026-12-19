@@ -1165,7 +1165,7 @@ Before a version bump, start from current `main`. After editing the manifest and
 
 ### Publish the public docs with GitHub Pages
 
-A documentation-only PR can keep the current software version. The required `verify` and `rust` jobs still run. The PR skips the release package check and the release packaging test file only when every changed path is on the documentation list. A mixed change, including a rename out of software code, needs a new version and the full release checks. Missing comparison data also keeps the release checks enabled.
+A documentation-only PR can keep the current software version. The required `verify` and `rust` jobs still run. Run `node tools/self.mjs refresh` and include the generated guide changes. After the guide check passes, CI recognizes trace updates accompanying Markdown edits and inventory updates accompanying the shared theme or documentation tests. These changes skip release packaging. A mixed change, including a rule lock edit or a rename out of software code, needs a new version and the full release checks. Missing comparison data also keeps the release checks enabled.
 
 Each push to `main` starts one [Release and Pages workflow](.github/workflows/release.yml). It calls the same [read-only checks](.github/workflows/docs.yml) as a pull request. The `verify` job compares the changes against the previous commit on push or the base branch on a PR. Keep the documentation paths in [one list](web/docs/releases.mjs). Run `node --test tests/docs-versions.test.mjs` to check the workflow and try a documentation edit, a mixed change and a rename.
 

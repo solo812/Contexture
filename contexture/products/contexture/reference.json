@@ -7289,7 +7289,7 @@
       "kind": "test",
       "key": "case-aebacbf139e6da34f7729916",
       "title": "one change classifier handles documentation, mixed edits and renames",
-      "summary": "Checks that documentation only(the fixture text,dir) equals false. 5 more checks follow.",
+      "summary": "Checks that documentation only(the fixture text,dir) equals false. 8 more checks follow.",
       "source": "Test source",
       "row": 0,
       "links": [
@@ -7297,12 +7297,12 @@
       ],
       "fields": {
         "Title": "one change classifier handles documentation, mixed edits and renames",
-        "Description": "Checks that documentation only(the fixture text,dir) equals false. 5 more checks follow.",
+        "Description": "Checks that documentation only(the fixture text,dir) equals false. 8 more checks follow.",
         "Scope": "feature:tests",
-        "Scenario": "one change classifier handles documentation, mixed edits and renames\ndir uses mkdtemp sync(join(tmpdir,the fixture text))\ngit uses (...args)=>exec file sync(the fixture text,[the fixture text,dir,the fixture text,the fixture text,the…\nstart uses commit(the fixture text,the fixture text)\ndocs uses commit(the fixture text,the fixture text,the fixture text,the fixture text)",
+        "Scenario": "one change classifier handles documentation, mixed edits and renames\ndir uses mkdtemp sync(join(tmpdir,the fixture text))\ngit uses (...args)=>exec file sync(the fixture text,[the fixture text,dir,the fixture text,the fixture text,the…\nguide uses the fixture text\nsave index uses fields=>{",
         "Source location": "tests/docs-versions.test.mjs:87",
         "Test analysis": "Static source review",
-        "Expected outcomes": "Line 104 · documentation only(the fixture text,dir) equals false\nLine 105 · documentation only(start,dir) equals false\nLine 107 · documentation only(start,dir) equals true\nLine 109 · documentation only(docs,dir) equals false\nLine 111 · documentation only(mixed,dir) equals false\nLine 114 · documentation only(release commit,dir) equals false",
+        "Expected outcomes": "Line 110 · documentation only(the fixture text,dir) equals false\nLine 111 · documentation only(start,dir) equals false\nLine 113 · documentation only(start,dir) equals true\nLine 115 · documentation only(docs,dir) equals false\nLine 118 · documentation only(queue,dir) equals true\nLine 121 · documentation only(theme,dir) equals false\nLine 123 · documentation only(the fixture text,dir) equals false\nLine 125 · documentation only(mixed,dir) equals false\nLine 128 · documentation only(release commit,dir) equals false",
         "Failure means": "A failed assertion contradicts the corresponding expectation above for this scenario. A setup error leaves it untested.",
         "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
         "Execution": "No run evidence from source analysis."

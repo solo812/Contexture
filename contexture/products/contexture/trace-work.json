@@ -436,7 +436,7 @@
         "tests/json-workspace.test.mjs",
         "tests/legacy-cli.test.mjs"
       ],
-      "fingerprint": "6ad52b5c569cecdfd5c73a598ecfdd6e3d317a0aa02961314ca491a0e0cb9e97",
+      "fingerprint": "4bf3ea965d526c813aecb1116a4631768bf7844a4ae90065d1bc23e7276bb274",
       "state": "review",
       "history": []
     },

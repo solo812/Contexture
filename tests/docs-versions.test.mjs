@@ -100,13 +100,27 @@ test('one change classifier handles documentation, mixed edits and renames',asyn
     return git('rev-parse','HEAD');
   }
   git('init','-q','-b','main');
+  const guide='contexture/products/contexture/';
+  const saveIndex=fields=>{
+    mkdirSync(join(dir,guide),{recursive:true});
+    writeFileSync(join(dir,guide,'index.json'),JSON.stringify(fields));
+  };
+  saveIndex({fingerprint:'a',rule_locks:{}});
   const start=commit('src/main.rs','manifest.json');
   assert.equal(documentationOnly('',dir),false);
   assert.equal(documentationOnly(start,dir),false);
-  const docs=commit('README.md','docs/readme/de.md','web/docs/build.mjs','web/docs/versions/1.2/docs/README.md');
+  const docs=commit('README.md','docs/readme/de.md','web/docs/build.mjs','web/docs/versions/1.2/docs/README.md',guide+'trace-work.json');
   assert.equal(documentationOnly(start,dir),true);
-  const mixed=commit('docs/get-started/README.md','src/main.rs');
+  const queue=commit(guide+'trace-work.json');
   assert.equal(documentationOnly(docs,dir),false);
+  saveIndex({fingerprint:'b',rule_locks:{}});
+  const theme=commit('web/src/theme.css',guide+'frontend.json',guide+'trace-work.json');
+  assert.equal(documentationOnly(queue,dir),true);
+  saveIndex({fingerprint:'c',rule_locks:{rule:{locked:true}}});
+  commit('tests/project.test.mjs',guide+'tests.json');
+  assert.equal(documentationOnly(theme,dir),false);
+  const mixed=commit('docs/get-started/README.md','src/main.rs');
+  assert.equal(documentationOnly('HEAD^',dir),false);
   const releaseCommit=commit('manifest.json','docs/releases.md');
   assert.equal(documentationOnly(mixed,dir),false);
   git('mv','src/main.rs','docs/retired.md');

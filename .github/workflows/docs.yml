@@ -2,6 +2,10 @@ name: Pull request checks
 on:
   pull_request:
   workflow_call:
+    outputs:
+      documentation:
+        description: Whether the run should publish only the documentation
+        value: ${{ jobs.verify.outputs.documentation }}
 
 permissions:
   contents: read
@@ -14,6 +18,8 @@ jobs:
   verify:
     runs-on: ubuntu-latest
     timeout-minutes: 10
+    outputs:
+      documentation: ${{ steps.scope.outputs.documentation }}
     steps:
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6
         with:
@@ -39,17 +45,28 @@ jobs:
             node web/docs/versions.mjs --check "$BASE_SHA"
             node plugins/contexture/skills/contexture-maintain/scripts/audit.mjs --base "$BASE_SHA"
           fi
-          if [[ "$GITHUB_EVENT_NAME" == pull_request ]] && node web/docs/releases.mjs "$BASE_SHA"; then
+          if [[ "$GITHUB_EVENT_NAME" == workflow_dispatch ]] || node web/docs/releases.mjs "${BASE_SHA:-}"; then
             echo "documentation=true" >> "$GITHUB_OUTPUT"
           else
             node distribution/package.mjs --check
+            echo "documentation=false" >> "$GITHUB_OUTPUT"
           fi
       - run: npm ci --ignore-scripts --prefix web
-      - run: node --test tests/deployment.test.mjs tests/docs-versions.test.mjs tests/documentation.test.mjs tests/rebuild.test.mjs tests/maintenance.test.mjs tests/project.test.mjs tests/version.test.mjs tests/await-npm.test.mjs tests/plugin-update.test.mjs tests/agent-hooks.test.mjs tests/test-explanations.test.mjs tests/trace.test.mjs tests/legacy-migration.test.mjs tests/legacy-cli.test.mjs
+      - name: Build and test versioned guides in Chrome
+        run: |
+          npm install --prefix "$RUNNER_TEMP/browser" --ignore-scripts playwright-core@1.56.1
+          export CONTEXTURE_PLAYWRIGHT_MODULE="$RUNNER_TEMP/browser/node_modules/playwright-core/index.mjs"
+          node --test tests/docs-versions.test.mjs tests/documentation.test.mjs tests/project.test.mjs
+      - run: node --test tests/deployment.test.mjs tests/rebuild.test.mjs tests/maintenance.test.mjs tests/version.test.mjs tests/await-npm.test.mjs tests/plugin-update.test.mjs tests/agent-hooks.test.mjs tests/test-explanations.test.mjs tests/trace.test.mjs tests/legacy-migration.test.mjs tests/legacy-cli.test.mjs
       - name: Exercise release packaging for software changes
         if: steps.scope.outputs.documentation != 'true'
         run: node --test tests/release-tag.test.mjs
       - run: npm run build --prefix web
+      - name: Upload the tested site for the main workflow
+        if: github.repository == 'solo812/Contexture' && github.ref == 'refs/heads/main' && github.event_name != 'pull_request'
+        uses: actions/upload-pages-artifact@184611a949513b20f61dfa428290541c8711cfdf # v5.0.1
+        with:
+          path: target/docs
 
   rust:
     runs-on: ubuntu-latest

@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
-import {mkdtempSync,mkdirSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
+import {mkdtempSync,mkdirSync,readFileSync,readdirSync,rmSync,writeFileSync} from 'node:fs';
 import {join,dirname} from 'node:path';
 import {tmpdir} from 'node:os';
 import {archive,archiveOnBump,checkArchives,editions,saveVersion} from '../web/docs/versions.mjs';
@@ -49,28 +49,43 @@ test('an upgrade preserves the last documentation and later PR edits survive ref
   assert.throws(()=>checkArchives(old,dir),/Missing archived/);
 });
 
-test('publish only tested docs on main and keep deploy permissions out of PRs',()=>{
-  const workflow=readFileSync('.github/workflows/pages.yml','utf8');
-  assert.match(workflow,/push:\s+branches: \[main\]/);
-  assert.match(workflow,/github.ref == 'refs\/heads\/main'/);
-  assert.match(workflow,/tests\/project\.test\.mjs[\s\S]*path: target\/docs\s+deploy:\s+needs: build/);
-  assert.doesNotMatch(workflow.split('  deploy:')[0],/write|pull_request/);
-  assert.doesNotMatch(readFileSync('.github/workflows/docs.yml','utf8'),/pages: write|id-token: write/);
+test('one main workflow deploys the tested site after both checks, with read-only PRs',()=>{
+  const workflows='.github/workflows';
+  const read=name=>readFileSync(join(workflows,name),'utf8');
+  const release=read('release.yml'), checks=read('docs.yml');
+  const publishers=readdirSync(workflows).filter(name=>/\.ya?ml$/.test(name)&&read(name).includes('actions/deploy-pages@'));
+  assert.deepEqual(publishers,['release.yml']);
+  assert.match(release,/push:\s+branches: \[main\]/);
+  assert.match(release,/workflow_dispatch:/);
+  assert.doesNotMatch(release,/paths-ignore:|paths:|pull_request:/);
+  assert.match(release,/queue: max/);
+  assert.match(release,/checks:[\s\S]*uses: \.\/.github\/workflows\/docs.yml/);
+  const pages=release.split('\n  pages:')[1].split('\n  images:')[0];
+  assert.match(pages,/needs: checks/);
+  assert.match(pages,/github.repository == 'solo812\/Contexture' && github.ref == 'refs\/heads\/main'/);
+  assert.match(pages,/pages: write\s+id-token: write/);
+  assert.match(pages,/name: github-pages[\s\S]*actions\/deploy-pages@/);
+  assert.doesNotMatch(pages,/checkout@|packages: write|contents: write/);
+  assert.match(checks,/pull_request:\s+workflow_call:/);
+  assert.match(checks,/^  verify:/m);
+  assert.match(checks,/^  rust:/m);
+  assert.doesNotMatch(checks,/pages: write|id-token: write|contents: write|packages: write/);
+  assert.match(checks,/CONTEXTURE_PLAYWRIGHT_MODULE[\s\S]*tests\/project.test.mjs[\s\S]*github.event_name != 'pull_request'\s+uses: actions\/upload-pages-artifact@[a-f0-9]{40}[^\n]*\s+with:\s+path: target\/docs\s+rust:/);
 });
 
-test('release filters and PR checks agree on documentation, mixed edits and renames',async t=>{
-  const {documentationOnly,documentationPaths}=await import('../web/docs/releases.mjs');
+test('only software pushes can start image builds and publish packages',()=>{
   const release=readFileSync('.github/workflows/release.yml','utf8');
-  const onPush=release.split('\npermissions:')[0];
-  assert.match(onPush,/push:\s+branches: \[main\]/);
-  const ignored=onPush.split('paths-ignore:\n')[1].trimEnd().split('\n').map(row=>row.trim().slice(2));
-  assert.deepEqual(ignored,documentationPaths);
-  const pages=readFileSync('.github/workflows/pages.yml','utf8');
-  assert.doesNotMatch(pages,/paths-ignore:|paths:/);
   const checks=readFileSync('.github/workflows/docs.yml','utf8');
-  assert.match(checks,/pull_request.*node web\/docs\/releases.mjs "\$BASE_SHA"/);
-  assert.match(checks,/else\s+node distribution\/package.mjs --check/);
+  assert.match(checks,/workflow_dispatch \]\] \|\| node web\/docs\/releases.mjs/);
+  assert.match(checks,/documentation=true[\s\S]*else\s+node distribution\/package.mjs --check\s+echo "documentation=false"/);
+  assert.match(checks,/jobs.verify.outputs.documentation/);
+  assert.match(checks,/steps.scope.outputs.documentation/);
+  assert.match(release,/images:\s+needs: checks\s+if: .*github.event_name == 'push' && needs.checks.outputs.documentation == 'false'/);
+  assert.match(release,/publish:\s+if: [^\n]+\s+needs: images\s+environment: release/);
+});
 
+test('one change classifier handles documentation, mixed edits and renames',async t=>{
+  const {documentationOnly}=await import('../web/docs/releases.mjs');
   const dir=mkdtempSync(join(tmpdir(),'ctx-doc-filter-'));
   t.after(()=>rmSync(dir,{recursive:true,force:true}));
   const git=(...args)=>execFileSync('git',['-C',dir,'-c','core.hooksPath=/dev/null','-c','commit.gpgsign=false',
@@ -86,6 +101,7 @@ test('release filters and PR checks agree on documentation, mixed edits and rena
   }
   git('init','-q','-b','main');
   const start=commit('src/main.rs','manifest.json');
+  assert.equal(documentationOnly('',dir),false);
   assert.equal(documentationOnly(start,dir),false);
   const docs=commit('README.md','docs/readme/de.md','web/docs/build.mjs','web/docs/versions/1.2/docs/README.md');
   assert.equal(documentationOnly(start,dir),true);

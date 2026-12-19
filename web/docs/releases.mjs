@@ -1,5 +1,5 @@
-// This matches the release workflow's paths-ignore list. Fail closed for
-// missing history, empty comparisons and renames that remove software files.
+// The PR and main workflows use this same list. Missing history, empty
+// comparisons and renames out of software paths keep full release checks.
 import {execFileSync} from 'node:child_process';
 import {resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -18,7 +18,6 @@ export const documentationPaths=[
   "examples/monorepo/README.md",
   "tests/docs-versions.test.mjs",
   "tests/project.test.mjs",
-  ".github/workflows/pages.yml",
   ".github/workflows/docs.yml",
   ".github/workflows/release.yml"
 ];

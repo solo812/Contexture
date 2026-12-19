@@ -1167,11 +1167,18 @@ Before a version bump, start from current `main`. After editing the manifest and
 
 A documentation-only PR can keep the current software version. The required `verify` and `rust` jobs still run. The PR skips the release package check and the release packaging test file only when every changed path is on the documentation list. A mixed change, including a rename out of software code, needs a new version and the full release checks. Missing comparison data also keeps the release checks enabled.
 
-The [release workflow](.github/workflows/release.yml) ignores documentation-only pushes to `main`. Keep its `paths-ignore` list aligned with `web/docs/releases.mjs`. Verify both with `node --test tests/docs-versions.test.mjs`. The [Pages workflow](.github/workflows/pages.yml) publishes on pushes to `main` independently of software releases. Check the **Publish documentation** run after a documentation merge. There should be no **Release** run for that push.
+Each push to `main` starts one [Release and Pages workflow](.github/workflows/release.yml). It calls the same [read-only checks](.github/workflows/docs.yml) as a pull request. The `verify` job compares the changes against the previous commit on push or the base branch on a PR. Keep the documentation paths in [one list](web/docs/releases.mjs). Run `node --test tests/docs-versions.test.mjs` to check the workflow and try a documentation edit, a mixed change and a rename.
+
+| Event | After both `verify` and `rust` pass |
+| --- | --- |
+| Pull request | Review the checks. GitHub publishes nothing. |
+| Documentation-only push to `main` | Deploy the tested Pages site. The image and package jobs stay skipped. |
+| Software or mixed push to `main` | Deploy Pages and start both native image builds. Software publication depends on those builds. |
+| Manual **Run workflow** on `main` | Recheck and redeploy the site. No software packages are published. |
 
 The public address is [contexture.tools](https://contexture.tools/). Configure the custom domain in **Settings → Pages** before pointing Cloudflare DNS to GitHub. Keep the root A and AAAA records DNS-only using [GitHub’s published addresses](https://docs.github.com/en/pages/configuring-a-custom-domain-for-your-github-pages-site/managing-a-custom-domain-for-your-github-pages-site). Leave `www` unconfigured. Check the DNS status and enable **Enforce HTTPS** when the certificate is available. The initial static deployment uses the root of `gh-pages` and its CNAME file. For ongoing deployment choose **GitHub Actions** as the publishing source.
 
-Once [the Pages workflow](.github/workflows/pages.yml) is on `main`, every push there or a manual **Publish documentation** run on `main` builds all versions, checks internal links, editable sources, branding and the interactive examples, then uploads only `target/docs/`. Pull requests run read-only checks. Only the deploy job has Pages and identity-token write permissions. Keep application checkouts, private data and credentials out of the artifact. Fix failed checks before retrying. A manual documentation run leaves the separate software release workflow alone.
+The verify job builds every guide version, checks links, branding and edit targets, and tests the interactive examples in Chrome. For a main run it uploads only `target/docs/`. Keep private workspaces and credentials out of that directory. **Deploy documentation** consumes that artifact in the `github-pages` environment. Only this job has Pages write access. If either required check fails, fix it and retry. If deployment alone fails, rerun that failed job or choose **Actions → Release and Pages → Run workflow** on `main` to regenerate the site. Check the Pages and package results separately.
 
 After deployment, open **All guides**, switch versions and test **Edit this page** on desktop and phone. Verify the language picker, Facet logo and interactive guides. Confirm that older versions retain their instructions after updating the current version.
 

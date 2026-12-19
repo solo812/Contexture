@@ -129,7 +129,7 @@
     },
     {
       "path": "docs/releases.md",
-      "digest": "7b38da33947bc898f58dd2ded47971b3fc06e8fac33eada7a8ebac8e3db0966d",
+      "digest": "dfe3e0c265ab5d16f6ab3eb07d0f0a7b998f1063cf213257a94d408d68b76d65",
       "hints": []
     },
     {
@@ -436,7 +436,7 @@
         "tests/json-workspace.test.mjs",
         "tests/legacy-cli.test.mjs"
       ],
-      "fingerprint": "6c6d92616cbe2fc7917b647193d0e4f7aa6c7490b81cfa840e66d358b7fbe979",
+      "fingerprint": "6ad52b5c569cecdfd5c73a598ecfdd6e3d317a0aa02961314ca491a0e0cb9e97",
       "state": "review",
       "history": []
     },
@@ -763,7 +763,7 @@
       "paths": [
         "docs/releases.md"
       ],
-      "fingerprint": "07345dfae2c4582366214e7171164a24293351a5caa1af2a5bffad956cb18230",
+      "fingerprint": "e6eb409e3254fb89029bda36f187cddd051aeb09263099a6c4505dd871dcda6c",
       "state": "review",
       "history": []
     },

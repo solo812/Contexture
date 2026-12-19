@@ -2,6 +2,7 @@
 
 ## 1.5 (unreleased)
 
+- Run GitHub Pages and software publication through one pipeline after shared checks. Documentation-only pushes and manual site rebuilds skip software publication.
 - Use the Facet logo and blue theme across the portal, inspector, client icons, guides, screenshots and offline examples.
 - Follow a showing from the calendar to the server in the [interactive notice example](docs/showcases.md#a-showing-exactly-24-hours-away).
 - Show the inspector version below the hover switch. Drag the icon to either side to dock it as a tab, then pull inward to show the switch again.

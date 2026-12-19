@@ -33,7 +33,7 @@
   },
   {
     "path": "tests/docs-versions.test.mjs",
-    "digest": "f4b564d70563e0f941e4b893dad103402e6821a948816948637027c3eee5e95f"
+    "digest": "26b579af5e701919e5b4fc19db846a7e5e2caf486ec7cca79a5bd4b0a9555a32"
   },
   {
     "path": "tests/documentation.test.mjs",

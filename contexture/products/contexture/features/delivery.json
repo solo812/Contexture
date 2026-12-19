@@ -15,8 +15,9 @@
     "Description": "Keep software, inspector, project guides and migration profiles compatible across upgrades. Bundle the scripts needed to create and refresh a workspace with the native CLI.",
     "Related records": "business-rule:model-version\ntest:verify-delivery",
     "Business area": "Distribution and upgrade",
-    "Implemented in": "distribution/version.mjs\ndistribution/cli/cli.mjs\nsrc/main.rs\nsrc/json/store.rs",
-    "Tests": "tests/version.test.mjs\ntests/json-workspace.test.mjs\ntests/onboarding.test.mjs"
+    "Publication": "One main workflow runs the shared checks before deploying Pages. Only pushes containing software changes start the package and image release.",
+    "Implemented in": "distribution/version.mjs\ndistribution/cli/cli.mjs\nsrc/main.rs\nsrc/json/store.rs\n.github/workflows/release.yml\n.github/workflows/docs.yml\nweb/docs/releases.mjs",
+    "Tests": "tests/version.test.mjs\ntests/json-workspace.test.mjs\ntests/onboarding.test.mjs\ntests/docs-versions.test.mjs"
   },
   "editable": [
     "Title",

@@ -7285,6 +7285,36 @@
       "generated": true
     },
     {
+      "id": "test:case-aebacbf139e6da34f7729916",
+      "kind": "test",
+      "key": "case-aebacbf139e6da34f7729916",
+      "title": "one change classifier handles documentation, mixed edits and renames",
+      "summary": "Checks that documentation only(the fixture text,dir) equals false. 5 more checks follow.",
+      "source": "Test source",
+      "row": 0,
+      "links": [
+        "feature:tests"
+      ],
+      "fields": {
+        "Title": "one change classifier handles documentation, mixed edits and renames",
+        "Description": "Checks that documentation only(the fixture text,dir) equals false. 5 more checks follow.",
+        "Scope": "feature:tests",
+        "Scenario": "one change classifier handles documentation, mixed edits and renames\ndir uses mkdtemp sync(join(tmpdir,the fixture text))\ngit uses (...args)=>exec file sync(the fixture text,[the fixture text,dir,the fixture text,the fixture text,the…\nstart uses commit(the fixture text,the fixture text)\ndocs uses commit(the fixture text,the fixture text,the fixture text,the fixture text)",
+        "Source location": "tests/docs-versions.test.mjs:87",
+        "Test analysis": "Static source review",
+        "Expected outcomes": "Line 104 · documentation only(the fixture text,dir) equals false\nLine 105 · documentation only(start,dir) equals false\nLine 107 · documentation only(start,dir) equals true\nLine 109 · documentation only(docs,dir) equals false\nLine 111 · documentation only(mixed,dir) equals false\nLine 114 · documentation only(release commit,dir) equals false",
+        "Failure means": "A failed assertion contradicts the corresponding expectation above for this scenario. A setup error leaves it untested.",
+        "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
+        "Execution": "No run evidence from source analysis."
+      },
+      "editable": [],
+      "title_field": "Title",
+      "summary_field": "Description",
+      "version": 1,
+      "history": [],
+      "generated": true
+    },
+    {
       "id": "test:case-b1afe4fdeaf957c255898046",
       "kind": "test",
       "key": "case-b1afe4fdeaf957c255898046",
@@ -7705,36 +7735,6 @@
       "generated": true
     },
     {
-      "id": "test:case-bdfcd7320fcb127b7bacbdaf",
-      "kind": "test",
-      "key": "case-bdfcd7320fcb127b7bacbdaf",
-      "title": "publish only tested docs on main and keep deploy permissions out of PRs",
-      "summary": "Checks that workflow matches /push:\\s+branches: \\[main\\]/. 4 more checks follow.",
-      "source": "Test source",
-      "row": 0,
-      "links": [
-        "feature:tests"
-      ],
-      "fields": {
-        "Title": "publish only tested docs on main and keep deploy permissions out of PRs",
-        "Description": "Checks that workflow matches /push:\\s+branches: \\[main\\]/. 4 more checks follow.",
-        "Scope": "feature:tests",
-        "Scenario": "publish only tested docs on main and keep deploy permissions out of PRs\nworkflow uses read file sync(the fixture text,the fixture text)",
-        "Source location": "tests/docs-versions.test.mjs:52",
-        "Test analysis": "Static source review",
-        "Expected outcomes": "Line 54 · workflow matches /push:\\s+branches: \\[main\\]/\nLine 55 · workflow matches /github ref == the fixture text/\nLine 56 · workflow matches /tests\\/project\\.test\\.mjs[\\s\\S]*path: target\\/docs\\s+deploy:\\s+needs: build/\nLine 57 · workflow split(the fixture text)[0] does not match /write|pull request/\nLine 58 · read file sync(the fixture text,the fixture text) does not match /pages: write|id-token: write/",
-        "Failure means": "A failed assertion contradicts the corresponding expectation above for this scenario. A setup error leaves it untested.",
-        "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
-        "Execution": "No run evidence from source analysis."
-      },
-      "editable": [],
-      "title_field": "Title",
-      "summary_field": "Description",
-      "version": 1,
-      "history": [],
-      "generated": true
-    },
-    {
       "id": "test:case-bdff88e10ee1e1de0eadf226",
       "kind": "test",
       "key": "case-bdff88e10ee1e1de0eadf226",
@@ -7753,6 +7753,36 @@
         "Source location": "tests/reference.test.mjs:291",
         "Test analysis": "Static source review",
         "Expected outcomes": "Line 298 · Object keys(reference) slice(-2) matches [the fixture text, the fixture text]\nLine 299 · reference surface matches surface\nLine 300 · build(repo is the fixture text, product is the fixture text, roots is [the fixture text], layers, scan… equals undefined",
+        "Failure means": "A failed assertion contradicts the corresponding expectation above for this scenario. A setup error leaves it untested.",
+        "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
+        "Execution": "No run evidence from source analysis."
+      },
+      "editable": [],
+      "title_field": "Title",
+      "summary_field": "Description",
+      "version": 1,
+      "history": [],
+      "generated": true
+    },
+    {
+      "id": "test:case-bfdec3a1ab6975490bec508e",
+      "kind": "test",
+      "key": "case-bfdec3a1ab6975490bec508e",
+      "title": "one main workflow deploys the tested site after both checks, with read-only PRs",
+      "summary": "Checks that publishers matches [the fixture text]. 15 more checks follow.",
+      "source": "Test source",
+      "row": 0,
+      "links": [
+        "feature:tests"
+      ],
+      "fields": {
+        "Title": "one main workflow deploys the tested site after both checks, with read-only PRs",
+        "Description": "Checks that publishers matches [the fixture text]. 15 more checks follow.",
+        "Scope": "feature:tests",
+        "Scenario": "one main workflow deploys the tested site after both checks, with read-only PRs\nworkflows uses the fixture text\nread uses name=>read file sync(join(workflows,name),the fixture text)\nrelease uses read(the fixture text), checks=read(the fixture text)\npublishers uses readdir sync(workflows) filter(name=>/\\.ya?ml$/.test(name)&&read(name) includes(the fixture text))",
+        "Source location": "tests/docs-versions.test.mjs:52",
+        "Test analysis": "Static source review",
+        "Expected outcomes": "Line 57 · publishers matches [the fixture text]\nLine 58 · release matches /push:\\s+branches: \\[main\\]/\nLine 59 · release matches /workflow dispatch:/\nLine 60 · release does not match /paths-ignore:|paths:|pull request:/\nLine 61 · release matches /queue: max/\nLine 62 · release matches /checks:[\\s\\S]*uses: \\.\\/.github\\/workflows\\/docs yml/\nLine 64 · pages matches /needs: checks/\nLine 65 · pages matches /github repository == the fixture text && github ref == the fixture text/\nLine 66 · pages matches /pages: write\\s+id-token: write/\nLine 67 · pages matches /name: github-pages[\\s\\S]*actions\\/deploy-pages@/\nLine 68 · pages does not match /checkout@|packages: write|contents: write/\nLine 69 · checks matches /pull request:\\s+workflow call:/\nLine 70 · checks matches /^ verify:/m\nLine 71 · checks matches /^ rust:/m\nLine 72 · checks does not match /pages: write|id-token: write|contents: write|packages: write/\nLine 73 · checks matches /CONTEXTURE PLAYWRIGHT MODULE[\\s\\S]*tests\\/project test.mjs[\\s\\S]*github event name != the fixture tex…",
         "Failure means": "A failed assertion contradicts the corresponding expectation above for this scenario. A setup error leaves it untested.",
         "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
         "Execution": "No run evidence from source analysis."
@@ -9205,6 +9235,36 @@
       "generated": true
     },
     {
+      "id": "test:case-e284e7d3b5caf429dee9fbb3",
+      "kind": "test",
+      "key": "case-e284e7d3b5caf429dee9fbb3",
+      "title": "only software pushes can start image builds and publish packages",
+      "summary": "Checks that checks matches /workflow dispatch \\]\\] \\|\\| node web\\/docs\\/releases mjs/. 5 more checks follow.",
+      "source": "Test source",
+      "row": 0,
+      "links": [
+        "feature:tests"
+      ],
+      "fields": {
+        "Title": "only software pushes can start image builds and publish packages",
+        "Description": "Checks that checks matches /workflow dispatch \\]\\] \\|\\| node web\\/docs\\/releases mjs/. 5 more checks follow.",
+        "Scope": "feature:tests",
+        "Scenario": "only software pushes can start image builds and publish packages\nrelease uses read file sync(the fixture text,the fixture text)\nchecks uses read file sync(the fixture text,the fixture text)",
+        "Source location": "tests/docs-versions.test.mjs:76",
+        "Test analysis": "Static source review",
+        "Expected outcomes": "Line 79 · checks matches /workflow dispatch \\]\\] \\|\\| node web\\/docs\\/releases mjs/\nLine 80 · checks matches /documentation=true[\\s\\S]*else\\s+node distribution\\/package mjs --check\\s+echo the fixture text/\nLine 81 · checks matches /jobs verify.outputs documentation/\nLine 82 · checks matches /steps scope.outputs documentation/\nLine 83 · release matches /images:\\s+needs: checks\\s+if: .*github event name == the fixture text && needs checks.outputs documen…\nLine 84 · release matches /publish:\\s+if: [^\\n]+\\s+needs: images\\s+environment: release/",
+        "Failure means": "A failed assertion contradicts the corresponding expectation above for this scenario. A setup error leaves it untested.",
+        "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
+        "Execution": "No run evidence from source analysis."
+      },
+      "editable": [],
+      "title_field": "Title",
+      "summary_field": "Description",
+      "version": 1,
+      "history": [],
+      "generated": true
+    },
+    {
       "id": "test:case-e32d7528ef3d26517be05eec",
       "kind": "test",
       "key": "case-e32d7528ef3d26517be05eec",
@@ -9703,36 +9763,6 @@
         "Source location": "tests/maintenance.test.mjs:95",
         "Test analysis": "Static source review",
         "Expected outcomes": "Line 97 · =>transition(scoped,the fixture text) throws an error\nLine 99 · transition(queued,the fixture text) equals queued\nLine 101 · =>transition(working,the fixture text) throws an error\nLine 102 · =>transition(working,the fixture text) throws an error\nLine 105 · =>transition(done,the fixture text) throws an error\nLine 107 · reopened approved equals false\nLine 108 · reopened proof equals the fixture text",
-        "Failure means": "A failed assertion contradicts the corresponding expectation above for this scenario. A setup error leaves it untested.",
-        "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
-        "Execution": "No run evidence from source analysis."
-      },
-      "editable": [],
-      "title_field": "Title",
-      "summary_field": "Description",
-      "version": 1,
-      "history": [],
-      "generated": true
-    },
-    {
-      "id": "test:case-ec6c2f465780559b526b435f",
-      "kind": "test",
-      "key": "case-ec6c2f465780559b526b435f",
-      "title": "release filters and PR checks agree on documentation, mixed edits and renames",
-      "summary": "Checks that on push matches /push:\\s+branches: \\[main\\]/. 9 more checks follow.",
-      "source": "Test source",
-      "row": 0,
-      "links": [
-        "feature:tests"
-      ],
-      "fields": {
-        "Title": "release filters and PR checks agree on documentation, mixed edits and renames",
-        "Description": "Checks that on push matches /push:\\s+branches: \\[main\\]/. 9 more checks follow.",
-        "Scope": "feature:tests",
-        "Scenario": "release filters and PR checks agree on documentation, mixed edits and renames\nrelease uses read file sync(the fixture text,the fixture text)\non push uses release split(the fixture text)[0]\nignored uses on push split(the fixture text)[1].trim end.split(the fixture text) map(row=>row trim.slice(2))\npages uses read file sync(the fixture text,the fixture text)",
-        "Source location": "tests/docs-versions.test.mjs:61",
-        "Test analysis": "Static source review",
-        "Expected outcomes": "Line 65 · on push matches /push:\\s+branches: \\[main\\]/\nLine 67 · ignored matches documentation paths\nLine 69 · pages does not match /paths-ignore:|paths:/\nLine 71 · checks matches /pull request.*node web\\/docs\\/releases mjs the fixture text/\nLine 72 · checks matches /else\\s+node distribution\\/package mjs --check/\nLine 89 · documentation only(start,dir) equals false\nLine 91 · documentation only(start,dir) equals true\nLine 93 · documentation only(docs,dir) equals false\nLine 95 · documentation only(mixed,dir) equals false\nLine 98 · documentation only(release commit,dir) equals false",
         "Failure means": "A failed assertion contradicts the corresponding expectation above for this scenario. A setup error leaves it untested.",
         "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
         "Execution": "No run evidence from source analysis."

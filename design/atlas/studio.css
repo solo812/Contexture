@@ -527,7 +527,7 @@ button.wrap {
   color: #707987;
 }
 .areas button[aria-pressed='true'] {
-  background: #fff0e8;
+  background: var(--primary-tint);
   color: var(--accent);
   font-weight: 580;
 }

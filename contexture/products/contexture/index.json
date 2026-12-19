@@ -1,0 +1,21 @@
+{
+  "fingerprint": "9b93c6d8385b3ad67ba715b7bba29d64e39da5f35b281d02cce52643802a06a4",
+  "indexed_at": "2026-12-19T04:29:26.137Z",
+  "revision": "Working tree 9b93c6d8385b3ad67ba715b7bba29d64e39da5f35b281d02cce52643802a06a4",
+  "rule_locks": {
+    "business-rule:pre-edit": {
+      "digest": "437a4376156f94230bd6ccc37979d13f09da2f5973183ce11f2ec36a680d8cc5",
+      "history": [
+        {
+          "at": "2026-12-19T03:56:45.138746628Z",
+          "locked": false
+        },
+        {
+          "at": "2026-12-19T03:56:59.247341302Z",
+          "locked": true
+        }
+      ]
+    }
+  },
+  "source": "Git · contexture"
+}

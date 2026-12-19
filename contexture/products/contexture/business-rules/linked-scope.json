@@ -1,0 +1,32 @@
+{
+  "id": "business-rule:linked-scope",
+  "kind": "business-rule",
+  "key": "linked-scope",
+  "title": "Show real relationships",
+  "summary": "Show a connection only when a guide record supplies it. Distinguish shared and unassigned areas.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:navigation",
+    "test:verify-navigation"
+  ],
+  "fields": {
+    "Title": "Show real relationships",
+    "Canonical text": "Show a connection only when a guide record supplies it. Distinguish shared and unassigned areas.",
+    "Related records": "feature:navigation\ntest:verify-navigation",
+    "Rule ID": "CTX-LINKED-SCOPE",
+    "Business area": "Product map",
+    "Scope": "feature:navigation",
+    "Status": "Proposed baseline",
+    "Next verification": "Review the implementation and run tests/inspector.test.mjs"
+  },
+  "editable": [
+    "Title",
+    "Canonical text",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Canonical text",
+  "version": 1,
+  "history": []
+}

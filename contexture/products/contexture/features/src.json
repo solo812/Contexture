@@ -1,0 +1,31 @@
+{
+  "id": "feature:src",
+  "kind": "feature",
+  "key": "src",
+  "title": "Workspace service and portal",
+  "summary": "The local API, browser and MCP readers project records for a specific repository, product and worktree.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:protection",
+    "feature:requests",
+    "feature:evidence",
+    "feature:navigation",
+    "feature:ownership"
+  ],
+  "fields": {
+    "Title": "Workspace service and portal",
+    "Description": "The local API, browser and MCP readers project records for a specific repository, product and worktree.",
+    "Related records": "feature:protection\nfeature:requests\nfeature:evidence\nfeature:navigation\nfeature:ownership",
+    "Business area": "Source organization"
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": []
+}

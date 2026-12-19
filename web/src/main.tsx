@@ -19,6 +19,7 @@ import { QueueView, RecordsView } from './knowledge';
 import { PlanView, SetupInstructions } from './plan';
 import { clearedSelection, openRecord, useRoute, type Navigate, type View } from './routes';
 import { WorkspaceShell } from './workspace-shell';
+import '@fontsource-variable/inter';
 import './style.css';
 import './catalog.css';
 const Atlas = lazy(() => import('./atlas').then(({ Atlas }) => ({ default: Atlas })));
@@ -152,7 +153,8 @@ function Portal({ session }: { session: WorkspaceIndex }) {
   const landing = (!window.location.hash || bareExplorer) && workspaces.length > 0;
   const current = route.scope ? workspaces.find(item => sameScope(item.scope, route.scope)) : landing ? undefined : workspaces[0];
   const handbook = Boolean(current?.has_context);
-  const context = useContextData(route.view !== 'atlas' && handbook && current ? workspacePath(current.scope) : undefined,route.capture);
+  const context = useContextData(route.view !== 'atlas' && handbook && current ? workspacePath(current.scope) : undefined,route.capture,!scoped,
+    route.section==='reviews' ? 'queue' : route.review ? route.id : undefined);
   const searchIndex=useMemo(()=>context.index && handbookFields(context.index),[context.index]);
   const view: View = handbook ? 'guide' : route.view === 'guide' ? 'operations' : route.view;
   const effectiveRoute = { ...route, view, scope: current?.scope ?? route.scope };
@@ -164,7 +166,7 @@ function Portal({ session }: { session: WorkspaceIndex }) {
   // Product guide is where an owner starts. Product explorer is the investigation view, one plainly named link away.
   function openProduct(item: Inventory, replace = false, explorer = false) {
     navigate({ ...clearedSelection, scope:item.scope, capture:undefined,
-      ...(explorer || !item.has_context ? { view:'atlas', section:'features' } : { view:'guide' }) }, replace);
+      ...(explorer || !item.has_context ? { view:'atlas', section:'features' } : { view:'guide', section:'map' }) }, replace);
   }
   useEffect(() => {
     if (landing && workspaces.length === 1) openProduct(workspaces[0], true, bareExplorer);

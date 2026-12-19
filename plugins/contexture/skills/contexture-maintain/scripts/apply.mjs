@@ -7,21 +7,24 @@ import {join} from 'node:path';
 import {parseArgs,isDeepStrictEqual} from 'node:util';
 import {pathToFileURL} from 'node:url';
 import * as reference from './reference.mjs';
+import {digest,honest,pathsOf} from './signatures.mjs';
 
 export const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
 const requireThat=(ok,why)=>{if(!ok)throw Error(why)};
 const slug=/^[a-z0-9][a-z0-9-]{0,63}$/;
-const skip=/(^|\/)(\.|vendor\/|third-party\/|contexture\/|node_modules\/|env\/|bin\/|obj\/|dist\/|target\/|coverage\/|generated\/|build\/|wwwroot\/lib\/|migrations\/)|secret|credential|keyvault|\.min\.|\.generated\.|\.g\.cs$|[\\:\x00-\x1f]/i;
+const skip=/(^|\/)(\.|vendor\/|third-party\/|(?<!^plugins\/)contexture\/|node_modules\/|env\/|bin\/|obj\/|dist\/|target\/|coverage\/|generated\/|build\/|wwwroot\/lib\/|migrations\/)|secret|credential|keyvault|\.min\.|\.generated\.|\.g\.cs$|[\\:\x00-\x1f]/i;
 const extensions=/\.(cshtml|razor|cs|[mc]?jsx?|tsx?|css|scss|html?|vue|svelte|py|java|go|rb|rs|php|kt|sql|mdx?|adoc|rst)$/i;
-const classify=path=> /(^|\/)(tests?|specs?|e2e|__tests__)(\/|\.)|\.(spec|test)\.|tests\.cs$/i.test(path)?'tests':
+const classify=path=> /(^|\/)(tests?|specs?|e2e|__tests__)(\/|\.)|\.(spec|test)\.|tests?\.(cs|java|kt)$|(^|\/)test_[^/]+\.py$|_test\.(py|go)$/i.test(path)?'tests':
   /(^|\/)docs\/|\.(mdx?|adoc|rst)$/i.test(path)?'documentation':
   /\.(cshtml|razor|css|scss|html?|vue|svelte|jsx|tsx)$/i.test(path)||/(^|\/)(client|frontend|wwwroot|views|js|ui|components)\//i.test(path)?'frontend':
   /\.[mc]?[jt]s$/i.test(path)&&!/(^|\/)(api|server|backend)\//i.test(path)?'frontend':'backend';
 
+export const sourceCandidate=path=>path!=='contexture-developer-guide.md'&&path.length<=400&&!skip.test(path)&&extensions.test(path);
+
 // visit(path,layer,bytes) sees each included file once, so callers never read twice.
-export function inventory(root,revision,roots,staged,workingTree=false,visit){
+export function inventory(root,revision,roots,staged,workingTree=false,visit,workingDigest){
   root=realpathSync(root);
-  const git=(args,input)=>execFileSync('git',['--literal-pathspecs','-C',root,...args],{input,maxBuffer:64*1024*1024});
+  const git=(args,input)=>execFileSync('git',['--literal-pathspecs','-C',root,...args],{input,env:{...process.env,...honest},maxBuffer:64*1024*1024});
   const rows=git(workingTree?['ls-files','-z','--cached','--others','--exclude-standard','--',...roots]:staged?['ls-files','--stage','-z','--',...roots]:
     ['ls-tree','-rz',revision,'--',...roots]).toString().split('\0').filter(Boolean);
   const files=[];
@@ -29,20 +32,25 @@ export function inventory(root,revision,roots,staged,workingTree=false,visit){
     const tab=row.indexOf('\t'),path=workingTree?row:row.slice(tab+1);
     const [mode,type,ref]=row.slice(0,tab).split(' ');
     requireThat(!staged||ref==='0','Resolve index conflicts before assessment');
-    if((!workingTree&&!/^100(644|755)$/.test(mode))||path==='contexture-developer-guide.md'||path.length>400||skip.test(path)||!extensions.test(path))continue;
+    if((!workingTree&&!/^100(644|755)$/.test(mode))||!sourceCandidate(path))continue;
     files.push({path,oid:staged?type:ref});
   }
-  requireThat(files.length>0&&files.length<=20000,'Select source roots with 1 to 20,000 eligible files');
+  requireThat((files.length>0||workingDigest)&&files.length<=20000,'Select source roots with 1 to 20,000 eligible files');
   const layers={frontend:[],backend:[],tests:[],documentation:[]};
   if(workingTree){
     for(const path of [...new Set(files.map(f=>f.path))].sort((a,b)=>Buffer.compare(Buffer.from(a),Buffer.from(b)))){
+      if(workingDigest){
+        const digest=workingDigest(path);
+        if(digest)layers[classify(path)].push({path,digest});
+        continue;
+      }
       const bytes=diskBytes(root,path);
       if(!bytes||bytes.includes(0))continue;
       const layer=classify(path);
       layers[layer].push({path,digest:sha(bytes)});
       visit?.(path,layer,bytes);
     }
-    requireThat(Object.values(layers).some(list=>list.length),'No eligible working tree files');
+    requireThat(workingDigest||Object.values(layers).some(list=>list.length),'No eligible working tree files');
     return layers;
   }
   for(let i=0;i<files.length;i+=100){
@@ -104,7 +112,7 @@ export function diskBytes(root,path){
   return readFileSync(absolute);
 }
 export function discover(root,revision,staged,workingTree,layers){
-  const git=(...args)=>execFileSync('git',['--literal-pathspecs','-C',root,...args],{maxBuffer:32*1024*1024});
+  const git=(...args)=>execFileSync('git',['--literal-pathspecs','-C',root,...args],{env:{...process.env,...honest},maxBuffer:32*1024*1024});
   const rows=git(...(workingTree?['ls-files','--cached','--others','--exclude-standard','-z']:
     staged?['ls-files','--stage','-z']:['ls-tree','-rz',revision])).toString().split('\0');
   const providers=[];
@@ -235,11 +243,13 @@ export function inspectProduct(root,product){
 }
 
 // Generated knowledge for one snapshot, shared by the refresh and the staged check.
-// Authored records always come from the checkout; edited placeholders count as authored,
-// so a second refresh after their migration produces the same reference.
-export function generate(root,{repo,product,roots,manifest,layers,scan,data=join(root,'contexture')}){
+// The checker supplies the staged records. A refresh uses the edited copies on disk.
+export function generate(root,{repo,product,roots,manifest,layers,scan,data=join(root,'contexture'),stagedRecords}){
   const dir=join(data,'products',product);
-  const {records,managed}=reference.authoredRecords(dir);
+  const {records,managed}=stagedRecords?{
+    records:stagedRecords.filter(r=>!r.managed).map(record=>({record})),
+    managed:stagedRecords.filter(r=>r.managed).map(record=>({record}))
+  }:reference.authoredRecords(dir);
   const authored=[...records,...managed.filter(m=>!reference.isPlaceholder(m.record))].map(m=>m.record);
   const screens=reference.screensFor(root,layers,roots,scan);
   const run=list=>reference.build({repo,product,roots,layers,scan,rules:manifest?.agent?.rules?.[product],authored:list,screens});
@@ -272,6 +282,46 @@ function migrate(built){
     changed+=save(file,strip(record),record);
   }
   return changed;
+}
+
+// A container only sees its mounted guide. Keep the local review starting point
+// outside Git and separate from private decisions. Never contact a remote.
+function reviewBase(root,repo,product,fingerprint,rules){
+  const config=join(process.env.XDG_CONFIG_HOME||join(homedir(),'.config'),'contexture');
+  const key=sha(root).slice(0,24);
+  const state=process.env.CONTEXTURE_STATE_DIR||read(join(config,'hosting',key+'.json'))?.state||join(config,'state');
+  const folder=join(state,sha('/api/v1/workspaces/'+repo+'/local-'+key+'/'+product));
+  if(!lstatSync(folder,{throwIfNoEntry:false})?.isDirectory())return;
+  const file=join(folder,'review-base.json'),prior=read(file);
+  const git=(...args)=>execFileSync('git',['--literal-pathspecs','-C',root,...args],{
+    env:{...process.env,...honest},stdio:['ignore','pipe','pipe'],maxBuffer:64*1024*1024});
+  const optional=(...args)=>{try{return git(...args).toString().trim()}catch{return ''}};
+  const head=optional('rev-parse','--verify','HEAD');
+  const remote=optional('remote','get-url','origin').match(/^(?:https:\/\/github\.com\/|git@github\.com:|ssh:\/\/git@github\.com\/)([A-Za-z0-9_-]+\/[A-Za-z0-9_.-]+?)(?:\.git)?\/?$/);
+  const upstream=optional('rev-parse','--symbolic-full-name','@{u}');
+  const ref=upstream.startsWith('refs/remotes/origin/')?upstream:'refs/remotes/origin/HEAD';
+  const published=head&&remote&&optional('merge-base',head,ref);
+  const base={fingerprint,head,repository:remote?.[1]??'',published:published||'',
+    mapping:digest(rules.map(r=>[r.id,pathsOf(r)]).sort())};
+  if(prior && Object.keys(base).every(k=>prior[k]===base[k]))return;
+  const sources={},links={};
+  if(head)for(const path of new Set(rules.flatMap(pathsOf))){
+    try{sources[path]=sha(git('cat-file','blob',head+':'+path))}catch{/* Newly added or missing files have no starting hash. */}
+  }
+  if(published)for(const rule of rules){
+    if(!/^business-rule:[A-Za-z0-9_-]+$/.test(rule.id))continue;
+    const path='contexture/products/'+product+'/business-rules/'+rule.id.slice(14)+'.json';
+    const commit=optional('log','-1','--format=%H',published,'--',path);
+    if(!/^[0-9a-f]{40}$/.test(commit))continue;
+    const bytes=optional('cat-file','blob',published+':'+path);
+    if(!bytes)continue;
+    try{
+      const old=JSON.parse(bytes);
+      if(old.id===rule.id && old.fields)
+        links[rule.id]={fields:digest(old.fields),url:'https://github.com/'+base.repository+'/commit/'+commit};
+    }catch{/* No matching authored rule in published history. */}
+  }
+  save(file,{...base,sources,links},prior);
 }
 
 function refresh({root,repo,product,include=[],staged=false,workingTree=false,inspect=false,data}){
@@ -317,14 +367,16 @@ function refresh({root,repo,product,include=[],staged=false,workingTree=false,in
   // Report written records whose evidence no longer matches. Never rewrite a human
   // decision or advance evidence on the strength of a hash.
   const current=new Map(Object.values(layers).flat().map(f=>[f.path,f.digest]));
-  const review=[];
+  const review=[],rules=[];
   for (const collection of readdirSync(dir,{withFileTypes:true}).filter(e=>e.isDirectory())){
     const folder=join(dir,collection.name);
     for(const filename of readdirSync(folder).filter(n=>n.endsWith('.json'))){
       const record=read(join(folder,filename));
+      if(record?.kind==='business-rule')rules.push(record);
       if(!record?.managed&&record?.evidence?.some(e=>current.get(e.path)!==e.sha256))review.push(record.id);
     }
   }
+  if(data===join(root,'contexture'))reviewBase(root,repo,product,fingerprint,rules);
   if(prior?.fingerprint!==fingerprint){
     changed+=save(index,{...prior,source:'Git · '+product,revision:workingTree?'Working tree '+fingerprint:staged?'Index '+fingerprint:revision,
       fingerprint,indexed_at:new Date().toISOString()},prior);

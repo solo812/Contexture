@@ -1,0 +1,33 @@
+{
+  "id": "feature:ownership",
+  "kind": "feature",
+  "key": "ownership",
+  "title": "Product knowledge ownership",
+  "summary": "Keep approved facts separate from source observations, reports, local receipts and implementation decisions. Review both branches when they change the same source or guide file.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "business-rule:decision-authority",
+    "business-rule:private-extension",
+    "test:verify-ownership",
+    "decision:merge"
+  ],
+  "fields": {
+    "Title": "Product knowledge ownership",
+    "Description": "Keep approved facts separate from source observations, reports, local receipts and implementation decisions. Review both branches when they change the same source or guide file.",
+    "Related records": "business-rule:decision-authority\nbusiness-rule:private-extension\ntest:verify-ownership\ndecision:merge",
+    "Business area": "Product knowledge ownership",
+    "Implemented in": "src/json/store.rs\nplugins/contexture/skills/contexture-maintain/scripts/handbook.mjs\nplugins/contexture/skills/contexture-maintain/scripts/merge.mjs\nplugins/contexture/skills/contexture-maintain/scripts/apply.mjs\ntools/guide-pages.mjs",
+    "Tests": "tests/maintenance.test.mjs\ntests/documentation.test.mjs",
+    "Offline guide": "docs/merge-review.html"
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": []
+}

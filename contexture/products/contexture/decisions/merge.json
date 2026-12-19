@@ -1,0 +1,32 @@
+{
+  "id": "decision:merge",
+  "kind": "decision",
+  "key": "merge",
+  "title": "Review both branches against the merged source",
+  "summary": "Compare each tip with the common base. Hash the staged result and recheck the rules and tests for each affected product when the same source or guide file changed on both branches. Preserve decisions and trace findings.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:ownership",
+    "business-rule:decision-authority"
+  ],
+  "fields": {
+    "Title": "Review both branches against the merged source",
+    "Description": "Compare each tip with the common base. Hash the staged result and recheck the rules and tests for each affected product when the same source or guide file changed on both branches. Preserve decisions and trace findings.",
+    "Related records": "feature:ownership\nbusiness-rule:decision-authority",
+    "Date": "2026-12-18",
+    "Business area": "Product knowledge ownership",
+    "Status": "Proposed for owner review",
+    "Rationale": "An index can match a combined file even if a branch requirement was lost. A review tied to the exact candidate leaves rule approval and test execution independent.",
+    "Release": "1.4"
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": []
+}

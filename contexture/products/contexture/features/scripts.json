@@ -1,0 +1,28 @@
+{
+  "id": "feature:scripts",
+  "kind": "feature",
+  "key": "scripts",
+  "title": "Plugin lifecycle",
+  "summary": "Client hooks locate the checkout, load guidance, check protected edits and flag stale records at the end of a turn.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:integration",
+    "feature:protection"
+  ],
+  "fields": {
+    "Title": "Plugin lifecycle",
+    "Description": "Client hooks locate the checkout, load guidance, check protected edits and flag stale records at the end of a turn.",
+    "Related records": "feature:integration\nfeature:protection",
+    "Business area": "Source organization"
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": []
+}

@@ -1,0 +1,32 @@
+{
+  "id": "feature:examples",
+  "kind": "feature",
+  "key": "examples",
+  "title": "Consumer verification",
+  "summary": "Reproduce a workflow on distinct running implementations that share synthetic business requirements.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "business-rule:synthetic",
+    "test:verify-examples",
+    "decision:stakeholder",
+    "test:verify-stakeholder"
+  ],
+  "fields": {
+    "Title": "Consumer verification",
+    "Description": "Reproduce a workflow on distinct running implementations that share synthetic business requirements.",
+    "Related records": "business-rule:synthetic\ntest:verify-examples\ndecision:stakeholder\ntest:verify-stakeholder",
+    "Business area": "Consumer verification",
+    "Implemented in": "examples/real-estate/scripts/prepare.mjs",
+    "Tests": "tests/real-estate.test.mjs\ntests/harbor-stakeholder.mjs\ntests/consumer-journey.test.mjs"
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": []
+}

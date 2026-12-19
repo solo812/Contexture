@@ -1,0 +1,14 @@
+<section class="intro">
+ <div><span class="eyebrow">For sale &nbsp;/&nbsp; Harbor Springs</span><h1>{{title}}</h1></div>
+ <span class="count" id="count" aria-live="polite"></span>
+</section>
+<form id="filters" method="get" action="/" data-ctx-placement="search">
+  <label class="query"><span>Find a home</span><input type="search" placeholder="Street or neighborhood" name="q" maxlength="64"></label>
+  <label>Price<select name="max"><option value="">Any price</option><option value="500000">Up to $500k</option><option value="750000">Up to $750k</option><option value="1000000">Up to $1m</option></select></label>
+  <label>Bedrooms<select name="beds"><option value="">Any beds</option><option value="3">3+ beds</option><option value="4">4+ beds</option><option value="5">5+ beds</option></select></label>
+  <label>View<select name="view"><option value="">All homes</option><option value="open">Open houses</option><option value="saved">Saved homes</option></select></label>
+  <label>Sort by<select name="sort"><option value="">Featured</option><option value="new">Newest</option><option value="low">Price ↑</option><option value="high">Price ↓</option></select></label>
+  <button type="submit">Search</button>
+</form>
+<div class="grid" id="results">{{cards}}</div>
+<section id="empty" hidden><h2>No homes match this view.</h2><p>Try another search or save a home with the heart button.</p><a href="/">Browse all homes</a></section>

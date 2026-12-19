@@ -24,6 +24,15 @@ function replace(source,file){
   copyFileSync(source,file+'.tmp',1);
   renameSync(file+'.tmp',file);
 }
+// Gemini and Claude both auto-discover hooks/hooks.json with incompatible event names.
+export function geminiExtension(current,market){
+  const dest=join(market,'gemini');
+  mkdirSync(join(dest,'hooks'),{recursive:true,mode:0o700});
+  replace(join(current,'gemini-extension.json'),join(dest,'gemini-extension.json'));
+  replace(join(current,'hooks/gemini.json'),join(dest,'hooks/hooks.json'));
+  cpSync(join(current,'skills'),join(dest,'skills'),{recursive:true});
+  return dest;
+}
 function integrations(root,bundle,v){
   const home=join(homedir(),'.config/contexture');
   const detected=name=>spawnSync(name,['--version'],{stdio:'ignore'}).status===0;
@@ -47,7 +56,7 @@ function integrations(root,bundle,v){
       save(path,{...read(path),name:'contexture-release'});
     }
     if(codex||claude)installPlugins(root,market,v+'.0',{codex,claude});
-    if(gemini)execFileSync('gemini',['extensions','link',current],{cwd:root,stdio:'inherit'});
+    if(gemini)execFileSync('gemini',['extensions','link',geminiExtension(current,market)],{cwd:root,stdio:'inherit'});
     save(marker,clients);
     rmSync(current+'.old',{recursive:true,force:true});
   }catch(error){

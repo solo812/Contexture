@@ -1,0 +1,32 @@
+{
+  "id": "decision:model",
+  "kind": "decision",
+  "key": "model",
+  "title": "Release as 1.4",
+  "summary": "Use a compatible minor migration. Synchronize source-owned guide schemas at release time, migrate copies and keep runtime labs out of release writes.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:delivery",
+    "business-rule:model-version"
+  ],
+  "fields": {
+    "Title": "Release as 1.4",
+    "Description": "Use a compatible minor migration. Synchronize source-owned guide schemas at release time, migrate copies and keep runtime labs out of release writes.",
+    "Related records": "feature:delivery\nbusiness-rule:model-version",
+    "Date": "2026-12-16",
+    "Business area": "Distribution and upgrade",
+    "Status": "Proposed for owner review",
+    "Rationale": "An unchanged record envelope still requires consistent release, inspector and data markers. Real migrations need a recovery path.",
+    "Release": "1.4"
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": []
+}

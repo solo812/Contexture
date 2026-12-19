@@ -23,6 +23,10 @@ The scorer matches a finite set of statements and tests their predefined behavio
 
 A first scoring pass omitted the brief's target ID from allowed citations. The corrected scorer includes the target, related records and checks. The stored structured answers reproduce all six original answer hashes. Local replay verified each original prompt hash and score, including the Codex citation to `operation:save-visit`. A change in the task, source or prompt can invalidate replay. Investigate the mismatch before collecting a new run.
 
+## Replay compatibility
+
+The recorded bounded prompt predates the current brief digest. Both the unmodified 1.3 checkout and 1.4 produce the same new fingerprint. The offline replay pins the exact new 3,355-byte prompt hash, then checks the original prompt hash with only its embedded digest set to the historical value. The other four prompts still match byte for byte. Unrecognized hashes fail. This verifies the saved answers against the same visible evidence. It gives no new model measurements. Live jobs still require the current service digest.
+
 ## Repeat safely
 
 From the software checkout, build the release service and run the local replay. This path ignores live provider settings. It starts a temporary loopback service, binds saved answers to exact prompts and checks the scores. Expect six replayed jobs and zero provider calls.

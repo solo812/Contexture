@@ -1,0 +1,32 @@
+{
+  "id": "decision:adoption",
+  "kind": "decision",
+  "key": "adoption",
+  "title": "Use isolated evaluation first",
+  "summary": "Prove installation, upgrades, recovery, access, documents and resource needs on disposable data before broader adoption. Keep staff-facing knowledge behind a separate approval boundary.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:delivery",
+    "business-rule:model-version"
+  ],
+  "fields": {
+    "Title": "Use isolated evaluation first",
+    "Description": "Prove installation, upgrades, recovery, access, documents and resource needs on disposable data before broader adoption. Keep staff-facing knowledge behind a separate approval boundary.",
+    "Related records": "feature:delivery\nbusiness-rule:model-version",
+    "Date": "2026-12-16",
+    "Business area": "Distribution and upgrade",
+    "Status": "Proposed for owner review",
+    "Rationale": "No production connectivity, automated publishing or compliance suitability follows from a successful local demonstration.",
+    "Release": "1.4"
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": []
+}

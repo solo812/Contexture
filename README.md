@@ -8,7 +8,7 @@
   Business rules, features, screens, code and tests, linked together and always one click away.
 </p>
 <p align="center">
-  <a href="#get-started-in-three-steps"><img alt="Install Contexture" src="https://img.shields.io/badge/Install%20Contexture-075e59?style=for-the-badge" height="30"></a>
+  <a href="#get-started-in-three-steps"><img alt="Install Contexture" src="https://img.shields.io/badge/Install%20Contexture-075E59?style=for-the-badge" height="30"></a>
   <a href="https://contexture.tools/"><img alt="Documentation" src="https://img.shields.io/badge/Documentation-075E59?style=for-the-badge" height="30"></a>
   <a href="https://discord.gg/JH9fq9tNr"><img alt="Join Discord" src="https://img.shields.io/badge/Join%20Discord-5865F2?style=for-the-badge&amp;logo=discord&amp;logoColor=white" height="30"></a>
   <a href="#contributing"><img alt="PRs welcome" src="https://img.shields.io/badge/PRs-welcome-2EA043?style=for-the-badge" height="30"></a>
@@ -90,9 +90,46 @@ All of these are authored and managed right in the product. No code required.
 2. **Document.** Ask your agent to document an action, a screen or a whole area. It traces the UI to the backend, finds the tests and proposes records. You review them before anything is written.
 3. **Commit.** Records are JSON under `contexture/` in your repository, so knowledge is reviewed, versioned and branched with the code it describes. No secrets or customer data go in.
 4. **Use it everywhere.** Turn on hints in your development build, browse the portal, and let every agent session pull a scoped brief over MCP.
-5. **Keep it alive.** As the product changes, agents update only the records their diff touched. Disagreements between the app and the guide go to review, and a person decides. **Agents can never approve a business rule.**
+5. **Keep it alive.** As the product changes, agents update only the records their diff touched. Disagreements between the app and the guide go to review, and a person decides. **Agents cannot approve a protected rule. Each decision is signed with a passcode only a person knows.**
 
 Contexture is **local-first** and works with **any stack**: the inspector is plain JavaScript over HTML, loads only in development builds and never ships to production. Your app works exactly the same with Contexture stopped.
+
+## Review a change on the business rule
+
+**Only locked rules need approval.** Choose **Lock** to protect a rule from accidental changes. **Unlock** lets the rule evolve. Neither action requires a passcode.
+
+In the Harbor demo, the showing desk needs to decide whether buyers can book with 12 hours of notice instead of 24. **Business rules → Change approvals needed** opens the list of outstanding decisions. Select a rule to see the proposal, who it affects and what to check. **History** keeps earlier decisions on the same page.
+
+[![A locked Harbor business rule with the proposed notice period, business impact, and approval controls](assets/screenshots/harbor-review.png)](assets/screenshots/harbor-review.png)
+
+[How rule approvals work](docs/change-approvals.md) · [Where approver names come from](docs/change-approvals.md#who-can-approve-a-change) · [Check the guide before deployment](docs/deployment.md)
+
+The product map groups real connections by business area. From the development inspector, **New request** opens a private thread for a question, enhancement or required change. Agents can reply. Owners prioritize and close the work. Open **Tests** to see what each recognized case checks, where an assertion can fail and which results remain unverified.
+
+| [Product map](assets/screenshots/harbor-map.png) | [Business rule](assets/screenshots/harbor-rule.png) |
+| --- | --- |
+| ![Harbor business areas and links](assets/screenshots/harbor-map.png) | ![Current wording, lock status and the pending request for a showing](assets/screenshots/harbor-rule.png) |
+| [Inspector in a running app](assets/screenshots/harbor-blade.png) | [Test explanation](assets/screenshots/harbor-generated.png) |
+| ![Live listing search with rule filter](assets/screenshots/harbor-blade.png) | ![Source checks and limits on a showing test](assets/screenshots/harbor-generated.png) |
+
+**Where protection applies.** Enable the local agent integration and the client's hooks. Set an approval passcode before agents start, and commit `contexture/approvers.json`. List every file that implements a rule, including shared services. A separate editor, an unsupported tool or an unlisted caller can bypass a local hook. Use the [staged and release checks](contexture-developer-guide.md#verify-the-implementation-and-release) plus independent merge review. Never share the passcode with an agent.
+
+## Run Harbor in Docker
+
+[Harbor](examples/real-estate/README.md) ships the same fictional market as a Node client-rendered app and a Python server-rendered app. Each product includes 100 listings, 34 open houses, 10 authored features, 100 rules and three protected decisions with simulated histories. The development inspector, Codex and Claude launchers and MCP bridge point to a disposable Git workspace.
+
+From the software checkout, use Node 22.14+, Git and Docker Compose v2. Run preparation once.
+
+```sh
+cd examples/real-estate
+node scripts/prepare.mjs
+docker compose --env-file .lab/compose.env up --build --wait
+node scripts/verify.mjs
+```
+
+Open [Node](http://127.0.0.1:24980/), [Python](http://127.0.0.1:24981/) and the [portal](http://127.0.0.1:24982/). Try 23 and 24 hours of showing notice. Follow the [browser verification report](docs/verification-1.4.md) to reproduce the full review and see an unapproved follow-up commit fail. The [Fieldwork monorepo](examples/monorepo/README.md) exercises shared services across product boundaries. The [evaluation guide](docs/evaluation.md) covers source authority, retiring a route, privacy, backup, recovery and gradual adoption.
+
+To open a demonstration review directly from the same directory, run `node scripts/agent.mjs protect node --input "$PWD/notice-proposal.json"` on a fresh lab. The resulting link opens a pending proposal for the Node product. The original rule stays in place until a human decides.
 
 ## Sample Contoso Real Estate application using Contexture
 
@@ -194,6 +231,10 @@ before writing anything.
 Review the records, commit `contexture/`, and your teammates get the same guide with the same command.
 
 [Full setup guide](docs/get-started/README.md) · [Install without npm](docs/manual-install.md) · [Start, stop and upgrade](docs/operations.md) · [Try the Fieldwork demo](examples/monorepo/README.md#run-the-whole-example) · [Developer guide](contexture-developer-guide.md)
+
+## Contexture documents itself
+
+Run `node tools/self.mjs lookup "human review"`, `node tools/self.mjs decisions` or `node tools/self.mjs check` in this checkout. The [headless guide](contexture/products/contexture/) links rules, features, test cases and [implementation decisions for owner review](docs/decisions-1.4.md).
 
 ## Contributing
 

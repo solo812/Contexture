@@ -1,0 +1,34 @@
+{
+  "id": "feature:navigation",
+  "kind": "feature",
+  "key": "navigation",
+  "title": "Product map",
+  "summary": "Explore business areas, relationships, related records and direct feedback from a development screen.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "business-rule:linked-scope",
+    "test:verify-navigation",
+    "decision:stakeholder",
+    "test:verify-stakeholder",
+    "decision:branding",
+    "decision:documentation"
+  ],
+  "fields": {
+    "Title": "Product map",
+    "Description": "Explore business areas, relationships, related records and direct feedback from a development screen.",
+    "Related records": "business-rule:linked-scope\ntest:verify-navigation\ndecision:stakeholder\ntest:verify-stakeholder\ndecision:branding\ndecision:documentation",
+    "Business area": "Product map",
+    "Implemented in": "web/src/product-map.tsx\nweb/src/handbook.tsx\nsrc/json/search.rs\nweb/src/components.tsx\nweb/src/theme.css\ntools/guide-pages.mjs\nweb/docs/build.mjs\nweb/docs/versions.mjs\nweb/docs/navigation.js",
+    "Tests": "tests/inspector.test.mjs\ntests/harbor-stakeholder.mjs\ntests/consumer-journey.test.mjs\ntests/project.test.mjs\ntests/docs-versions.test.mjs"
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": []
+}

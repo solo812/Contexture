@@ -137,6 +137,14 @@ test('shipped skills need descriptions, examples and matching manifest versions'
   assert.throws(()=>pluginInfo(root,manual),/skill description/);
   writeFileSync(skill,original+'\nnew instructions');
   const script=join(root,'skills/contexture-maintain/scripts/trace.mjs');
+  const merge=join(root,'skills/contexture-maintain/scripts/merge.mjs');
+  const gate=join(root,'skills/contexture-maintain/scripts/deployment.mjs');
+  rmSync(gate);
+  assert.throws(()=>pluginInfo(root,manual),/Incomplete plugin/);
+  copyFileSync(join(source,'skills/contexture-maintain/scripts/deployment.mjs'),gate);
+  rmSync(merge);
+  assert.throws(()=>pluginInfo(root,manual),/Incomplete plugin/);
+  copyFileSync(join(source,'skills/contexture-maintain/scripts/merge.mjs'),merge);
   rmSync(script);
   assert.throws(()=>pluginInfo(root,manual),/Incomplete plugin/);
   writeFileSync(script,'// fixture');

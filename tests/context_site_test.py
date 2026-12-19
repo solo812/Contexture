@@ -331,15 +331,31 @@ class ManagedInstructionsTest(unittest.TestCase):
 class BladeTest(unittest.TestCase):
     source = (TOOLS / "contexture-blade.js").read_text()
 
-    def test_source_has_no_injection_sinks_or_network_calls_to_the_portal(self):
+    def test_only_configured_usage_can_post_and_store_session_keys(self):
         code = re.sub(r"/\*.*?\*/", "", self.source, flags=re.S)
         for sink in ("innerHTML", "outerHTML", "insertAdjacentHTML", "document.write", "eval(", "Function(",
-                     "localStorage", "sessionStorage", "postMessage", "XMLHttpRequest", "iframe"):
+                     "localStorage", "postMessage", "XMLHttpRequest", "iframe"):
             self.assertNotIn(sink, code)
         self.assertEqual(code.count("cookie"), 2)
         self.assertIn("doc.cookie.split('; ').find(c=>c.startsWith(preference))", code)
         self.assertIn("doc.cookie = preference + [Number(enabled),x,y].join(',')", code)
-        self.assertEqual(code.count("fetch("), 1)  # the same-origin mapping file only
+        # The development map and optional usage reporter have distinct boundaries.
+        start = code.index("function watchUsage(config, usage)")
+        end = code.index("function selection(", start)
+        usage = code[start:end]
+        inspector = code[:start] + code[end:]
+        self.assertNotIn("sessionStorage", inspector)
+        self.assertEqual(inspector.count("fetch("), 1)
+        self.assertIn("root.fetch(mapUrl.href, { credentials: 'omit'", inspector)
+        self.assertIn("if (!usage || config.workspace === 'unknown' || !root.fetch) return null", usage)
+        self.assertIn("config.portal+'/api/v1/usage/'", usage)
+        self.assertEqual(usage.count("fetch("), 1)
+        self.assertIn("root.fetch(address,{method:'POST',mode:'no-cors',credentials:'omit'", usage)
+        self.assertIn("JSON.stringify({format:'contexture-usage/1',index:index.digest,items})", usage)
+        self.assertEqual(usage.count("sessionStorage"), 4)
+        self.assertIn("sessionStorage.setItem(memory,JSON.stringify([...told].slice(-500)))", usage)
+        self.assertIn("sessionStorage.setItem(resting,String(Date.now()+600000))", usage)
+        self.assertNotIn("/context/feedback", code)
         self.assertIn("credentials: 'omit'", code)
         self.assertIn("noopener noreferrer", code)
         self.assertIn("if (!isLoopbackHost(loc.hostname)) return null", code)

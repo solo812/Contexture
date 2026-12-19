@@ -64,7 +64,8 @@ export function pluginInfo(source,manual){
   requireThat(codex.onboardingSkill==='./skills/setup/SKILL.md'&&
     codex.interface?.defaultPrompt?.[0]==='$contexture:document-product','Missing setup or default documentation action');
   for(const required of [
-    logo,
+    logo,'hooks/gemini.json',
+    ...['agent','apply','reference','directory','drift','handbook','merge','preflight','protection','audit','deployment','signatures','evidence','test-explanations','todo','usage'].map(s=>'skills/contexture-maintain/scripts/'+s+'.mjs'),
     ...['analysis/package.json','analysis/package-lock.json','scripts/inspector.mjs','scripts/upgrade.mjs','scripts/embed.mjs','scripts/verify.mjs','inspector/ContextureEmbedding.cs','inspector/releases.json','scripts/analyze.mjs','scripts/workflows.mjs','inspection.md',
       'inspector/contexture.css','inspector/contexture-blade.js','inspector/contexture-inspect.svg','inspector/build.mjs'].map(p=>'skills/setup/'+p),
     'skills/setup/scripts/hosting.mjs','skills/setup/agents/openai.yaml','skills/document-product/scripts/document-product.mjs','skills/document-product/agents/openai.yaml',
@@ -81,7 +82,7 @@ export function pluginInfo(source,manual){
   requireThat(codex.skills==='./skills/'&&codex.hooks==='./hooks/hooks.json'&&codex.mcpServers==='./.mcp.json'&&
     json(join(source,'.mcp.json')).mcpServers?.contexture?.command&&
     hooks?.SessionStart?.some(rule=>rule.hooks?.some(h=>h.command?.includes('/hooks/session-start.sh')))&&
-    ['SessionStart','UserPromptSubmit','Stop'].every(event=>hooks?.[event]?.some(
+    ['SessionStart','UserPromptSubmit','PreToolUse','Stop'].every(event=>hooks?.[event]?.some(
       rule=>rule.hooks?.some(h=>h.command?.includes('/contexture-maintain/scripts/agent.mjs')))),
     'Incomplete plugin, check skills, hooks and MCP registration');
   for(const skill of ['setup','document-product','deliver-redesign']){
@@ -368,6 +369,9 @@ export async function rebuild(args){
   }
   const manual=join(app,guide);
   requireThat(text(manual).startsWith(marker),'Missing guide header');
+  // The release manager imports installPlugins without the source-only docs renderer.
+  const {syncGuidePages}=await import('./guide-pages.mjs');
+  syncGuidePages();
   const info=pluginInfo(join(app,'plugins/contexture'),text(manual));
   verifyMarketplaces(app);
   console.log('Contexture '+info.version+' → '+host+' ('+manifest.products.join(', ')+')');

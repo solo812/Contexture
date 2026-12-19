@@ -2,13 +2,38 @@ import assert from 'node:assert/strict';
 import { existsSync, readFileSync, readdirSync } from 'node:fs';
 import { dirname, join, relative, resolve } from 'node:path';
 import test from 'node:test';
+import {createHash} from 'node:crypto';
+import {mkdtempSync,mkdirSync,rmSync,writeFileSync} from 'node:fs';
+import {tmpdir} from 'node:os';
+import {guideFiles,syncGuidePages} from '../tools/guide-pages.mjs';
 
 const read = (file) => readFileSync(file, 'utf8');
 const children = (path) => readdirSync(path, { withFileTypes: true });
+
+test('offline guides must match the manual, current checks and exact example bytes', t => {
+  syncGuidePages();
+  const folder=mkdtempSync(join(tmpdir(),'contexture-guides-'));
+  t.after(()=>rmSync(folder,{recursive:true,force:true}));
+  mkdirSync(join(folder,'docs'));
+  assert.throws(()=>syncGuidePages({folder}),/Outdated or missing/);
+  syncGuidePages({folder,write:true});
+  for(const path of guideFiles){
+    const html=read(path);
+    assert.equal(read(join(folder,path)),html);
+    assert.ok(html.includes('aria-current="page"'));
+    const samples=[...html.matchAll(/<details>.*?<pre><code>([^<]*)<\/code><\/pre>.*?class="hash">([\da-f]{64})</gs)];
+    assert.ok(samples.length>=3);
+    for(const [,source,digest] of samples)assert.equal(createHash('sha256').update(source).digest('hex'),digest);
+  }
+  const manual=read('contexture-developer-guide.md').replace('Find the overlap','How to find the overlap');
+  assert.throws(()=>syncGuidePages({folder,manual}),/merge-review.html/);
+  writeFileSync(join(folder,guideFiles[0]),'old page');
+  assert.throws(()=>syncGuidePages({folder}),/file-fingerprints.html/);
+});
 function manuals(folder) {
   return children(folder).flatMap((entry) => {
     const path = join(folder, entry.name);
-    if (entry.isDirectory() && entry.name !== 'node_modules') return manuals(path);
+    if (entry.isDirectory() && !['node_modules','.lab'].includes(entry.name)) return manuals(path);
     return entry.name.endsWith('.md') ? [path] : [];
   });
 }
@@ -78,13 +103,22 @@ test('every product scenario, workbook workflow and redesign criterion has a ver
   assert.deepEqual(evidence, checks);
 });
 
-test('one runnable monorepo uses the shared package under two independent product scopes', () => {
+test('each runnable sample contains two independent products and uses the current data model', () => {
   assert.deepEqual(
     children('examples')
       .filter((e) => e.isDirectory())
-      .map((e) => e.name),
-    ['monorepo']
+      .map((e) => e.name).sort(),
+    ['monorepo','real-estate']
   );
+  for(const dir of ['monorepo','real-estate']){
+    const root=join('examples',dir);
+    assert.ok(existsSync(join(root,'compose.yaml')));
+    const data=JSON.parse(read(join(root,'contexture/manifest.json')));
+    assert.equal(data.schemaVersion,JSON.parse(read('manifest.json')).version);
+    assert.equal(data.products.length,2);
+    for(const product of data.products)
+      for(const scope of data.roots[product])assert.ok(existsSync(join(root,scope)));
+  }
   const root = 'examples/monorepo';
   assert.ok(existsSync(join(root, 'compose.yaml')));
   const manifest = JSON.parse(read(join(root, 'contexture/manifest.json')));

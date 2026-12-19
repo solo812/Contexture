@@ -1,9 +1,13 @@
 import { useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from 'react';
-import { ArrowRight, BookOpen, ChevronDown, FolderOpen, Layers3, Menu, PanelLeft, RefreshCw, X } from 'lucide-react';
+import { ArrowRight, ArrowUpRight, BookOpen, ChevronDown, FolderOpen, Layers3, Menu, PanelLeft, RefreshCw, X } from 'lucide-react';
+import { version } from '../package.json';
 import { workspacePath, type Inventory } from './api';
 import { checkoutShown, productName } from './guide-model';
 import { Brand, Failure, StatePill } from './components';
 import { clearedSelection, type Navigate, type Route } from './routes';
+
+// The docs site groups all patch builds of a release under its major.minor.
+const docsVersion = version.split('.').slice(0,2).join('.');
 
 export interface WorkspaceControls {
   current?: Inventory;
@@ -60,7 +64,7 @@ function Sidebar({ children }: { children: ReactNode }) {
       <dialog className="navigation-drawer" ref={drawer} aria-label="Product navigation"
         onClickCapture={event => {
           // Release modal focus before a section handler focuses the main content.
-          if (event.target === event.currentTarget || (event.target instanceof Element && event.target.closest('button'))) {
+          if (event.target === event.currentTarget || (event.target instanceof Element && event.target.closest('button, a'))) {
             event.currentTarget.close();
           }
         }}>
@@ -128,6 +132,13 @@ export function WorkspaceShell({ workspace, route, navigate, main, navigation, s
           </button>
         )}
         {navigation}
+        <nav className="navigation portal-resources" aria-label="Resources">
+          <a href={`https://contexture.tools/v/${docsVersion}/guides/`} target="_blank" rel="noopener noreferrer"
+            title={`Open Contexture ${docsVersion} documentation in a new tab`}>
+            <BookOpen size={18} aria-hidden="true"/>Documentation
+            <span className="nav-count">{docsVersion}</span><ArrowUpRight size={15} aria-hidden="true"/>
+          </a>
+        </nav>
         <div className="sidebar-status">
           <span><i />{status}</span>
           {current && <small title={current.scope.repo + ' · ' + current.scope.worktree}>{[current.scope.repo, detail].filter(Boolean).join(' · ')}</small>}

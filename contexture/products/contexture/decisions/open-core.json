@@ -1,0 +1,33 @@
+{
+  "id": "decision:open-core",
+  "kind": "decision",
+  "key": "open-core",
+  "title": "Keep necessary safeguards in the open product",
+  "summary": "Include single-owner protection, threads, test explanations and deterministic checks in the open product. Keep optional portfolio assurance and triage reporting in the separate companion.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:ownership",
+    "business-rule:decision-authority",
+    "business-rule:private-extension"
+  ],
+  "fields": {
+    "Title": "Keep necessary safeguards in the open product",
+    "Description": "Include single-owner protection, threads, test explanations and deterministic checks in the open product. Keep optional portfolio assurance and triage reporting in the separate companion.",
+    "Related records": "feature:ownership\nbusiness-rule:decision-authority\nbusiness-rule:private-extension",
+    "Date": "2026-12-16",
+    "Business area": "Product knowledge ownership",
+    "Status": "Proposed for owner review",
+    "Rationale": "Small teams need prevention and traceability. Larger organizations can add policy, identity and escalations without changing the baseline.",
+    "Release": "1.4"
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": []
+}

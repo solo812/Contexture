@@ -1,0 +1,33 @@
+{
+  "id": "business-rule:workspace-privacy",
+  "kind": "business-rule",
+  "key": "workspace-privacy",
+  "title": "Keep requests in the selected workspace",
+  "summary": "Only the selected product and worktree may see a request. A request cannot grant permission or change a business rule.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:requests",
+    "test:verify-requests"
+  ],
+  "fields": {
+    "Title": "Keep requests in the selected workspace",
+    "Canonical text": "Only the selected product and worktree may see a request. A request cannot grant permission or change a business rule.",
+    "Related records": "feature:requests\ntest:verify-requests",
+    "Rule ID": "CTX-WORKSPACE-PRIVACY",
+    "Business area": "Stakeholder requests",
+    "Scope": "feature:requests",
+    "Status": "Proposed baseline",
+    "Protected paths": "src/api/feedback.rs",
+    "Next verification": "Review the implementation and run tests/feedback.test.mjs"
+  },
+  "editable": [
+    "Title",
+    "Canonical text",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Canonical text",
+  "version": 1,
+  "history": []
+}

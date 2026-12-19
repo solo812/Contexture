@@ -1,0 +1,30 @@
+{
+  "id": "decision:model-delivery",
+  "kind": "decision",
+  "key": "model-delivery",
+  "title": "Prepare a source release",
+  "summary": "Keep the local version at 1.4.0 and retain separate, explicit publishing and production approval steps.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:delivery"
+  ],
+  "fields": {
+    "Title": "Prepare a source release",
+    "Description": "Keep the local version at 1.4.0 and retain separate, explicit publishing and production approval steps.",
+    "Related records": "feature:delivery",
+    "Status": "Proposed for owner review",
+    "Date": "2026-12-16",
+    "Rationale": "The requested development change does not authorize uploading a package, starting a paid session or publishing any product information.",
+    "Release": "1.4"
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": []
+}

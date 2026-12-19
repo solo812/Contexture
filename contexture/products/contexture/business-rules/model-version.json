@@ -1,0 +1,33 @@
+{
+  "id": "business-rule:model-version",
+  "kind": "business-rule",
+  "key": "model-version",
+  "title": "Keep guides compatible",
+  "summary": "Version changes include the self guide, every sample, the clients and both migration directions. A release must fail on inconsistent data.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:delivery",
+    "test:verify-delivery"
+  ],
+  "fields": {
+    "Title": "Keep guides compatible",
+    "Canonical text": "Version changes include the self guide, every sample, the clients and both migration directions. A release must fail on inconsistent data.",
+    "Related records": "feature:delivery\ntest:verify-delivery",
+    "Rule ID": "CTX-MODEL-VERSION",
+    "Business area": "Distribution and upgrade",
+    "Scope": "feature:delivery",
+    "Status": "Proposed baseline",
+    "Protected paths": "distribution/version.mjs",
+    "Next verification": "Review the implementation and run tests/version.test.mjs"
+  },
+  "editable": [
+    "Title",
+    "Canonical text",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Canonical text",
+  "version": 1,
+  "history": []
+}

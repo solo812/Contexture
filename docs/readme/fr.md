@@ -8,7 +8,7 @@
   Règles métier, fonctionnalités, écrans, code et tests, reliés entre eux et toujours à portée de clic.
 </p>
 <p align="center">
-  <a href="#démarrer-en-trois-étapes"><img alt="Installer Contexture" src="https://img.shields.io/badge/Installer%20Contexture-075e59?style=for-the-badge" height="30"></a>
+  <a href="#démarrer-en-trois-étapes"><img alt="Installer Contexture" src="https://img.shields.io/badge/Installer%20Contexture-075E59?style=for-the-badge" height="30"></a>
   <a href="https://contexture.tools/fr/get-started/"><img alt="Documentation" src="https://img.shields.io/badge/Documentation-075E59?style=for-the-badge" height="30"></a>
   <a href="https://discord.gg/JH9fq9tNr"><img alt="Rejoindre Discord" src="https://img.shields.io/badge/Rejoindre%20Discord-5865F2?style=for-the-badge&amp;logo=discord&amp;logoColor=white" height="30"></a>
   <a href="#contribuer"><img alt="PR bienvenues" src="https://img.shields.io/badge/PR-bienvenues-2EA043?style=for-the-badge" height="30"></a>
@@ -93,6 +93,17 @@ Tout se rédige et se gère directement dans le produit. Aucun code requis.
 5. **Faites-le vivre.** Quand le produit évolue, les agents ne mettent à jour que les fiches touchées par leur diff. Les divergences entre l’application et le guide partent en revue, et c’est une personne qui tranche. **Un agent ne peut jamais approuver une règle métier.**
 
 Contexture est **local-first** et fonctionne avec **n’importe quelle stack** : l’inspecteur est du JavaScript simple sur du HTML, ne se charge que dans les builds de développement et n’est jamais livré en production. Votre application fonctionne exactement de la même façon quand Contexture est arrêté.
+
+## Règles protégées dans Harbor
+
+L’agent s’arrête avant de modifier un fichier protégé. Comparez les versions et examinez les conséquences avant d’approuver ou de refuser la modification. [Harbor · Docker Compose](../../examples/real-estate/README.md)
+
+<a href="../../assets/screenshots/harbor-map.png"><img alt="Carte du produit" src="../../assets/screenshots/harbor-map.png" width="350"></a>
+<a href="../../assets/screenshots/harbor-rule.png"><img alt="Règle métier verrouillée" src="../../assets/screenshots/harbor-rule.png" width="350"></a>
+<a href="../../assets/screenshots/harbor-review.png"><img alt="Examen de la règle" src="../../assets/screenshots/harbor-review.png" width="350"></a>
+
+<a href="../../assets/screenshots/harbor-blade.png"><img alt="Inspecteur" src="../../assets/screenshots/harbor-blade.png" width="350"></a>
+<a href="../../assets/screenshots/harbor-generated.png"><img alt="Tests" src="../../assets/screenshots/harbor-generated.png" width="350"></a>
 
 ## Exemple : l’application Contoso Real Estate avec Contexture
 

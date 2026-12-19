@@ -1,0 +1,9 @@
+{
+  "id": "business-rule:tour-01",
+  "version": 2,
+  "revision": 0,
+  "field": "Canonical text",
+  "value": "Accept private showing requests with at least 12 hours of notice, including exactly 12 hours.",
+  "reason": "Demonstration only. Let a buyer request an evening showing on the same morning. The showing desk needs to decide whether 12 hours gives staff enough preparation time.",
+  "implications": "Buyers could book with 12 to 23 hours of notice. The showing desk would have less time to prepare. Check that both calendars allow exactly 12 hours and refuse shorter notice. Keep existing appointments and continue to turn down requests for unknown homes. The other market needs a separate decision."
+}

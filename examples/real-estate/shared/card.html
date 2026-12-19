@@ -1,0 +1,11 @@
+<article class="card" data-id="{{id}}">
+  <a href="/homes/{{id}}" data-ctx-placement="listing">
+    <div class="picture"><img loading="lazy" src="{{photo}}" alt="Exterior at {{address}}" width="450" height="300"><span class="status">{{badge}}</span></div>
+    <div class="info">
+      <div class="split"><strong>{{price}}</strong><small>{{age}}</small></div>
+      <p class="facts"><b>{{beds}}</b> beds &nbsp; · &nbsp; <b>{{baths}}</b> baths &nbsp; · &nbsp; <b>{{area}}</b> sq ft</p>
+      <h2>{{address}}</h2><p>{{district}}, Harbor Springs</p>
+    </div>
+  </a>
+  <button type="button" class="heart" aria-pressed="false" data-save="{{id}}" data-ctx-placement="saved" aria-label="Save {{address}}">♡</button>
+</article>

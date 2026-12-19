@@ -1,0 +1,32 @@
+{
+  "id": "decision:shell",
+  "kind": "decision",
+  "key": "shell",
+  "title": "Check what each command did",
+  "summary": "Let commands run. Save the protected files first, compare them afterwards, put back an unapproved change and keep the attempted version. Report commits, merges in progress and late changes without undoing them.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:integration",
+    "business-rule:pre-edit"
+  ],
+  "fields": {
+    "Title": "Check what each command did",
+    "Description": "Let commands run. Save the protected files first, compare them afterwards, put back an unapproved change and keep the attempted version. Report commits, merges in progress and late changes without undoing them.",
+    "Related records": "feature:integration\nbusiness-rule:pre-edit",
+    "Date": "2026-12-17",
+    "Business area": "Coding clients",
+    "Status": "Proposed for owner review",
+    "Rationale": "Refusing every unrecognized command stopped agents from testing approved work, and a list of safe commands could be tricked into running programs. Checking the effect is both easier to work with and harder to evade.",
+    "Release": "1.4"
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": []
+}

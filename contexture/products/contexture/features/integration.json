@@ -1,0 +1,32 @@
+{
+  "id": "feature:integration",
+  "kind": "feature",
+  "key": "integration",
+  "title": "Coding clients",
+  "summary": "Load scoped rules for coding work. Deny unsupported edits in protected workspaces and report skipped checks. Flag manual source changes and overlapping source and guide edits before refreshing affected products.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "business-rule:pre-edit",
+    "test:verify-integration",
+    "decision:fingerprints"
+  ],
+  "fields": {
+    "Title": "Coding clients",
+    "Description": "Load scoped rules for coding work. Deny unsupported edits in protected workspaces and report skipped checks. Flag manual source changes and overlapping source and guide edits before refreshing affected products.",
+    "Related records": "business-rule:pre-edit\ntest:verify-integration\ndecision:fingerprints",
+    "Business area": "Coding clients",
+    "Implemented in": "plugins/contexture/skills/contexture-maintain/scripts/agent.mjs\nplugins/contexture/skills/contexture-maintain/scripts/preflight.mjs\nplugins/contexture/skills/contexture-maintain/scripts/drift.mjs\nplugins/contexture/skills/contexture-maintain/scripts/directory.mjs\nplugins/contexture/skills/contexture-maintain/scripts/merge.mjs",
+    "Tests": "tests/agent-hooks.test.mjs\ntests/command-gate.test.mjs",
+    "Offline guide": "docs/file-fingerprints.html"
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": []
+}

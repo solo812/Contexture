@@ -1,0 +1,28 @@
+{
+  "id": "feature:tests",
+  "kind": "feature",
+  "key": "tests",
+  "title": "Verification suites",
+  "summary": "Run isolated workspaces against the CLI, HTTP API, generated client configuration, browser and migration engine.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:examples",
+    "feature:evidence"
+  ],
+  "fields": {
+    "Title": "Verification suites",
+    "Description": "Run isolated workspaces against the CLI, HTTP API, generated client configuration, browser and migration engine.",
+    "Related records": "feature:examples\nfeature:evidence",
+    "Business area": "Source organization"
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": []
+}

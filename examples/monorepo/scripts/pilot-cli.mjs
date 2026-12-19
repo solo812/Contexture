@@ -40,10 +40,25 @@ export function observation(provider, stdout) {
   };
 }
 
+// Only the offline, synthetic experiment uses this compatibility pair. No live
+// prompt, saved answer, receipt, service validation or historical metric changes.
+export const replayMetadata = Object.freeze({
+  archived: '84b4c608e219bcada1473e8bc97d0ae9cef8d4aa45ae0dcb8113224bb5c32723',
+  current: '845d67900bc54e3eca64e50997db11cc33ded8e4e8108cc354ca5ecfb780684d',
+  boundedPrompt: '987b9b533f3c4861fb7ecd8abaac2b531264cfed5b40760e06910bda69f05cc8',
+});
+
 export function replayAnswer(rows) {
   const prompt = readFileSync(0);
-  const digest = createHash('sha256').update(prompt).digest('hex');
-  const row = rows.find((r) => r.promptHash === digest && r.promptBytes === prompt.length);
+  const sha = bytes => createHash('sha256').update(bytes).digest('hex');
+  const digest = sha(prompt);
+  let row = rows.find((r) => r.promptHash === digest && r.promptBytes === prompt.length);
+  if (!row && digest === replayMetadata.boundedPrompt) {
+    const parts = prompt.toString().split('"digest":"' + replayMetadata.current + '"');
+    if (parts.length !== 2) throw Error('Unexpected Fieldwork digest count');
+    const archived = sha(parts.join('"digest":"' + replayMetadata.archived + '"'));
+    row = rows.find(r => r.mode === 'bounded' && r.promptBytes === prompt.length && r.promptHash === archived);
+  }
   if (!row) throw Error('Unknown Fieldwork prompt');
   const text = JSON.stringify(row.answer);
   if (createHash('sha256').update(text).digest('hex') !== row.candidateHash) throw Error('Candidate changed');

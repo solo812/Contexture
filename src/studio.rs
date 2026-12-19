@@ -477,7 +477,7 @@ fn note_count(d: &Data, scope: &str) -> usize {
         .filter(|r| r["kind"] == "note" && active(r) && field(r, "Scope") == scope)
         .count()
 }
-fn validate(d: &Data, r: &Value, old: &Value) -> Result<()> {
+pub(crate) fn validate(d: &Data, r: &Value, old: &Value) -> Result<()> {
     let kind = text(&r["kind"]);
     let scope = field(r, "Scope");
     required(r, &["Title", body(kind)])?;

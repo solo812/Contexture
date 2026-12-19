@@ -305,8 +305,8 @@ test(
     await page.goto(base + '/#guide?' + new URLSearchParams(scope));
     const guide = await shell('Product explorer');
     assert.match(guide.logo, /contexture-mark/);
-    assert.equal(guide.background, 'rgb(35, 52, 60)');
-    assert.equal(guide.foreground, 'rgb(255, 255, 255)');
+    assert.equal(guide.background, 'rgb(245, 249, 250)');
+    assert.equal(guide.foreground, 'rgb(24, 40, 58)');
     await button('Product explorer').click();
     await page.getByRole('heading', { name: 'Feature explorer' }).waitFor();
     assert.deepEqual(await shell('Product guide'), guide);

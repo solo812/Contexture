@@ -77,6 +77,8 @@ const options = (field) =>
 write(
   'index.html',
   read('gallery.template')
+    .replace('/*theme*/', read('../../web/src/theme.css'))
+    .replace('<!--mark-->', read('../../plugins/contexture/skills/setup/inspector/contexture-inspect.svg'))
     .replace('<!--scenes-->', () => screens.map(card).join('\n'))
     .replace('<!--groups-->', options('group'))
     .replace('<!--phases-->', options('phase'))

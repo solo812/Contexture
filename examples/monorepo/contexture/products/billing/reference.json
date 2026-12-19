@@ -59,6 +59,36 @@
       "version": 1,
       "history": [],
       "generated": true
+    },
+    {
+      "id": "test:case-9f769fe482f91987e6e48177",
+      "kind": "test",
+      "key": "case-9f769fe482f91987e6e48177",
+      "title": "Only the verified billing contact receives a receipt",
+      "summary": "Checks that result matches paid is true, status is “queued”, warning is false. 2 more checks follow.",
+      "source": "Test source",
+      "row": 0,
+      "links": [
+        "feature:receipts"
+      ],
+      "fields": {
+        "Title": "Only the verified billing contact receives a receipt",
+        "Description": "Checks that result matches paid is true, status is “queued”, warning is false. 2 more checks follow.",
+        "Scope": "feature:receipts",
+        "Scenario": "Only the verified billing contact receives a receipt\nresult uses send receipt(enabled is true, site contact is false, verified billing contact is true)",
+        "Source location": "apps/billing/Features/Receipts/tests/send.test.mjs:5",
+        "Test analysis": "Static source review",
+        "Expected outcomes": "Line 7 · result matches paid is true, status is “queued”, warning is false\nLine 8 · send receipt(enabled is true, site contact is true) status equals “missing-contact”\nLine 9 · send receipt(enabled is false, verified billing contact is true) status equals “disabled”",
+        "Failure means": "A failed assertion contradicts the corresponding expectation above for this scenario. A setup error leaves it untested.",
+        "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
+        "Execution": "No run evidence from source analysis."
+      },
+      "editable": [],
+      "title_field": "Title",
+      "summary_field": "Description",
+      "version": 1,
+      "history": [],
+      "generated": true
     }
   ],
   "links": {},
@@ -69,9 +99,10 @@
       "undocumented": 1
     },
     "rules": {
-      "total": 0,
-      "implemented": 0,
-      "tested": 0
+      "total": 1,
+      "implemented": 1,
+      "tested": 1,
+      "standalone": 1
     },
     "screens": {
       "total": 0,
@@ -81,5 +112,14 @@
     "undocumented": [
       "feature:delivery"
     ]
+  },
+  "surface": {
+    "actions": [],
+    "controls": [
+      "ctx:delivery"
+    ],
+    "scripts": [],
+    "outputs": [],
+    "pages": {}
   }
 }

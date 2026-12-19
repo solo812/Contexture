@@ -1,0 +1,32 @@
+{
+  "id": "decision:review-scope",
+  "kind": "decision",
+  "key": "review-scope",
+  "title": "Use protected rules",
+  "summary": "An owner chooses exact indexed paths on a written rule. Every file listed as implementing the rule is covered with them. A reviewed ! line leaves one open. Cover unchanged wording, mapping changes and direct rule-file edits.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:protection",
+    "business-rule:human-review"
+  ],
+  "fields": {
+    "Title": "Use protected rules",
+    "Description": "An owner chooses exact indexed paths on a written rule. Every file listed as implementing the rule is covered with them. A reviewed ! line leaves one open. Cover unchanged wording, mapping changes and direct rule-file edits.",
+    "Related records": "feature:protection\nbusiness-rule:human-review",
+    "Date": "2026-12-17",
+    "Business area": "Rule protection",
+    "Status": "Proposed for owner review",
+    "Rationale": "Protecting only the file that states a rule let a caller change its behavior unseen. Covering implementing files by default makes the gap a visible choice. New or unlisted callers still need inspection.",
+    "Release": "1.4"
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": []
+}

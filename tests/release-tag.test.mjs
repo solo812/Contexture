@@ -155,6 +155,8 @@ test('unpacked bundle includes license notices, pinned services and Docker MCP m
   const {root}=fixture(t);
   const version=read('manifest.json').version;
   const folder=stageBundle(root);
+  execFileSync(process.execPath,['--input-type=module','-e',`await import('./tools/rebuild.mjs');
+    await import('./plugins/contexture/skills/contexture-maintain/scripts/deployment.mjs');`],{cwd:folder});
   assert.equal(folder,join(root,'contexture',version));
   const text=file=>readFileSync(join(folder,file),'utf8');
   assert.match(text('LICENSE'),/^\s*GNU AFFERO GENERAL PUBLIC LICENSE\s+Version 3, 19 November 2007/);

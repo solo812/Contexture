@@ -268,10 +268,8 @@ pub async fn capture(pool: &Store, scope: Scope, digest: String, owner: bool) ->
 pub async fn edit(pool: &Store, scope: Scope, input: Edit) -> Result<Value> {
     pool.with(&scope, |d| {
         generated_rule(d.record(&input.id)?)?;
-        if d.record(&input.id)?["kind"] == "business-rule" {
-            return Err(Conflict(
-                "submit this rule as a proposal and explicitly confirm it in review",
-            ));
+        if d.rule_locked(d.record(&input.id)?) || input.field == "Protected paths" {
+            return Err(Conflict("Open the locked rule to review changes."));
         }
         if matches!(
             input.field.as_str(),
@@ -284,7 +282,12 @@ pub async fn edit(pool: &Store, scope: Scope, input: Edit) -> Result<Value> {
 }
 // Agent memory is an optional field on product records. It cannot replace
 // a source-owned title or requirement.
-fn can_edit(record: &Value, field: &str) -> bool {
+pub(crate) fn protected(record: &Value) -> bool {
+    record["kind"] == "business-rule"
+        && record["fields"]["Protected paths"].as_str().is_some_and(|paths| !paths.trim().is_empty())
+}
+
+pub(crate) fn can_edit(record: &Value, field: &str) -> bool {
     if record["fields"].get("Studio schema").is_some() {
         return false;
     }
@@ -605,7 +608,7 @@ fn studio_outcomes(d: &Data, request: &Lookup) -> Vec<Value> {
             && row["id"]
                 .as_str()
                 .and_then(|id| d.records.get(id))
-                .is_some_and(|test| test["fields"]["Criteria"].is_string())
+                .is_some_and(|test| test["fields"]["Criteria"].is_string() || test["generated"] == true && test["fields"]["Test analysis"].is_string())
             && [("status", &request.state), ("level", &request.level)]
                 .iter()
                 .all(|(k, v)| {
@@ -702,7 +705,11 @@ pub async fn lookup(pool: &Store, scope: Scope, request: Lookup) -> Result<Value
         for mut row in outcomes {
             let id = row["id"].as_str().unwrap_or_default().to_owned();
             let criterion = row["criterion"].as_str().unwrap_or_default().to_owned();
-            row["source"] = json!("studio");
+            row["source"] = if row["criterion"] == "source" && row["status"] == "unverified" {
+                json!("source-analysis")
+            } else {
+                json!("studio")
+            };
             row["state"] = row["status"].clone();
             cases.insert((id, criterion), row);
         }
@@ -1063,6 +1070,9 @@ pub async fn propose(pool: &Store, scope: Scope, input: Edit, author: &str) -> R
         let record=d.record(&input.id)?;
         if author!="Owner" && !reader_allowed(record){return Err(Missing("record not found"))}
         generated_rule(record)?;
+        if d.rule_locked(record) || input.field == "Protected paths" {
+            return Err(Conflict("open protected rule review to change this rule"))
+        }
         if record["version"]!=input.version{return Err(Conflict("stale record"))}
         if !can_edit(record, &input.field)||
         input.reason.trim().is_empty()||input.reason.len()>2000||input.value.len()>65536||
@@ -1086,7 +1096,7 @@ pub async fn proposals(pool: &Store, scope: Scope, owner: bool) -> Result<Value>
         let mut baselines=vec![];
         for (id,record) in &d.records{
             if hidden.contains(id) || mentions_hidden(record, &hidden){continue}
-            if record["kind"]!="business-rule"||record["source"]!="Repository" {continue}
+            if !d.rule_locked(record)||record["source"]!="Repository" {continue}
             if d.private["decisions"][id].as_array().is_some_and(|a|a.iter().any(|r|r["before"].is_null()&&r["inventory"]==d.status.fingerprint)){continue}
             baselines.push(json!({"id":id,"title":record["title"],"text":record["summary"],"source":record["fields"]["Canonical source"],
                 "digest":hash(serde_json::to_vec(&(record,&d.status.fingerprint))?)}));
@@ -1117,7 +1127,7 @@ pub async fn decide(pool: &Store, scope: Scope, input: Decision) -> Result<Value
             let record = d.record(id)?.clone();
             if !input.accept
                 || input.id.is_some()
-                || record["kind"] != "business-rule"
+                || !d.rule_locked(&record)
                 || record["source"] != "Repository"
                 || input.digest
                     != Some(hash(serde_json::to_vec(&(&record, &d.status.fingerprint))?))

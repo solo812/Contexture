@@ -1,0 +1,28 @@
+{
+  "id": "feature:tools",
+  "kind": "feature",
+  "key": "tools",
+  "title": "Developer operations",
+  "summary": "Inspect installation state, rebuild local packages and verify the headless product guide.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:ownership",
+    "feature:delivery"
+  ],
+  "fields": {
+    "Title": "Developer operations",
+    "Description": "Inspect installation state, rebuild local packages and verify the headless product guide.",
+    "Related records": "feature:ownership\nfeature:delivery",
+    "Business area": "Source organization"
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": []
+}

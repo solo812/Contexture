@@ -1,0 +1,828 @@
+{
+  "format": "contexture-traces/1",
+  "repo": "contexture",
+  "product": "contexture",
+  "providers": [
+    {
+      "path": "AGENTS.md",
+      "digest": "9c6f850df4140d4f45863fe766e536b85433c9ca737b8c8f66be84991951dd83",
+      "hints": [
+        "mcp"
+      ]
+    },
+    {
+      "path": "CLAUDE.md",
+      "digest": "595573ba44ebc82db4e1e0962a83be1fe8d5fe53565fe35264eeda5e41b58dc5",
+      "hints": []
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "digest": "51a5cb2dfa06af7b5fb2c5f1c6f0d715dfb6b15f33c0586f871e85bf55b5e81b",
+      "hints": []
+    },
+    {
+      "path": "README.md",
+      "digest": "febd9c62804d638bf758b35edda601dda9c873fd676c78ec430b5630c28bf8bc",
+      "hints": [
+        "mcp"
+      ]
+    },
+    {
+      "path": "docs/README.md",
+      "digest": "7455972c98c489c88674acf316792b84caa0f3a06dae610024a46642b16cdcbd",
+      "hints": []
+    },
+    {
+      "path": "docs/acceptance-catalog.md",
+      "digest": "351eb1e04070bff1c6c55cef8a959d6e1b9d65b3f0a854efd74bf5302fc64b31",
+      "hints": []
+    },
+    {
+      "path": "docs/cases-delivery.md",
+      "digest": "729a20b568959408751c80780a1e9cb399c402a6c9bcb918ac594d30773b43d0",
+      "hints": []
+    },
+    {
+      "path": "docs/change-approvals.md",
+      "digest": "c06bd74d74a0fc97b8e46a94b66c0384035de910d4c631c1780cd84dc9dcb3f6",
+      "hints": []
+    },
+    {
+      "path": "docs/community.md",
+      "digest": "6cf77110cfd2599d6b6bc8a472011749854513ed4c7de8e4b7ef2066b0ad348d",
+      "hints": []
+    },
+    {
+      "path": "docs/contoso-catalog.md",
+      "digest": "f6e497e764b1645451e837d5af93c53fddf685dbd45ba6904c249b8a37ebd36b",
+      "hints": []
+    },
+    {
+      "path": "docs/decisions-1.4.md",
+      "digest": "b055b66dae5532302b00006bb03d6f37c27816e24720d659064247e8a4ff7d01",
+      "hints": []
+    },
+    {
+      "path": "docs/deployment.md",
+      "digest": "b0f061d5c6458e612a218d6a3e2ead49bab75a6e6280e80529840582fa574727",
+      "hints": []
+    },
+    {
+      "path": "docs/evaluation.md",
+      "digest": "cbb14e773d0f73566befadfb4d6b8be1ce6311fdd9ee4b7f2c8a523babb90c67",
+      "hints": []
+    },
+    {
+      "path": "docs/explorer-delivery.md",
+      "digest": "4dd96f583d1bcafc61fdc4d408d48c6dc6081e556eec0c8b0b660f8e9555d144",
+      "hints": []
+    },
+    {
+      "path": "docs/fieldwork-models.md",
+      "digest": "68cd7be9c94b37dde306b45c802ce67e4682c4eb7632730afd57ae82dabf2aa4",
+      "hints": []
+    },
+    {
+      "path": "docs/fieldwork-pilot.md",
+      "digest": "e1b8f95140f52a13455910949b6616040fabb2b49dd3d1047ecc7884f308def2",
+      "hints": []
+    },
+    {
+      "path": "docs/fieldwork-study.md",
+      "digest": "60a0e4b965506ce99e1f11c2baa3d858d780c6b1200567f3eae0085f7737319d",
+      "hints": []
+    },
+    {
+      "path": "docs/fieldwork-workflows.md",
+      "digest": "0c774e7e8d9a8067ec1ee2e1f53dc16fe7314cbfeaf7afec7d67221d19cd6866",
+      "hints": []
+    },
+    {
+      "path": "docs/file-fingerprints.html",
+      "digest": "43c8e78e8260daf91cbc3870564aae8b58956107d038d77d8cd06bcc61f9541c",
+      "hints": []
+    },
+    {
+      "path": "docs/harbor-stakeholder-review.md",
+      "digest": "bd6b71c055651fe9cdfe873ad43fa12c243216459c4253f12420a0a3d3f88c41",
+      "hints": []
+    },
+    {
+      "path": "docs/manual-install.md",
+      "digest": "f21c8a0324ff144bdbd1f8cc81e5f71f279c92e946e3a1d61925b6545276158b",
+      "hints": []
+    },
+    {
+      "path": "docs/merge-review.html",
+      "digest": "b710e0acccec3c1015c0ad8ede5130ef19b0b18db8dc0ffdf591456c6b54ab48",
+      "hints": []
+    },
+    {
+      "path": "docs/operations.md",
+      "digest": "4cc97f92c76717e44fed78a0330619d702f576fab2367645c521ce190e420ffa",
+      "hints": []
+    },
+    {
+      "path": "docs/pilot.md",
+      "digest": "db8d9e080a55340e4e336a440f8eea14ec26bf0d0fc463214ded247f02162b93",
+      "hints": []
+    },
+    {
+      "path": "docs/releases.md",
+      "digest": "7b38da33947bc898f58dd2ded47971b3fc06e8fac33eada7a8ebac8e3db0966d",
+      "hints": []
+    },
+    {
+      "path": "docs/showcases.md",
+      "digest": "23e0475e753a93725ca051931de271f4c874f1da72cb781fd74fdd161e7b683b",
+      "hints": []
+    },
+    {
+      "path": "docs/studio-delivery.md",
+      "digest": "ad4fca489b42d7f9f3ee10338203df7730213b58ae177f32ef719ba284354956",
+      "hints": []
+    },
+    {
+      "path": "docs/usage-coverage.md",
+      "digest": "b3ef9072b6c83fdb8bcb8d8aa17dd90839e7bcfcb2084e1cd760f6ab96a739e4",
+      "hints": []
+    },
+    {
+      "path": "docs/verification-1.4.md",
+      "digest": "026de2f52ba82678974ba3b9bba89e50139fdeb2678bb44b52743bc92e0e197e",
+      "hints": []
+    },
+    {
+      "path": "docs/verification-plan.md",
+      "digest": "e07d561a18685b259766312f099ed937edf206d9f95bc30303fb3d0af1f0ecc6",
+      "hints": []
+    },
+    {
+      "path": "docs/workbook-migration-plan.md",
+      "digest": "30aa94229db9c8fa6369073fda53d836824c621d7c65e07317e2fc4c73ec2efc",
+      "hints": []
+    },
+    {
+      "path": "docs/workbook-parity-matrix.md",
+      "digest": "38df5039bad918bdafa0d05eb5a9d5fb6e25829e34c5402a2826539aa4b25b3d",
+      "hints": []
+    }
+  ],
+  "items": [
+    {
+      "id": "backend:src",
+      "layer": "backend",
+      "feature": "src",
+      "paths": [
+        "src/api.rs",
+        "src/api/approvers.rs",
+        "src/api/atlas.rs",
+        "src/api/feedback.rs",
+        "src/api/protection.rs",
+        "src/api/rule_lock.rs",
+        "src/api/usage.rs",
+        "src/cases.rs",
+        "src/catalog.rs",
+        "src/client.rs",
+        "src/explorer.rs",
+        "src/json/library.rs",
+        "src/json/publication.rs",
+        "src/json/search.rs",
+        "src/json/store.rs",
+        "src/main.rs",
+        "src/mcp.rs",
+        "src/model.rs",
+        "src/studio.rs",
+        "src/studio/evidence.rs",
+        "src/studio/guide.rs",
+        "src/tasks.rs",
+        "src/tasks/observations.rs",
+        "src/tasks/provider.rs"
+      ],
+      "fingerprint": "4c91b2b66490371dae3a10cafd5d29dfbdee5e2e3569b114d0963ecfd8f83505",
+      "state": "review",
+      "history": []
+    },
+    {
+      "id": "backend:src#2",
+      "layer": "backend",
+      "feature": "src",
+      "paths": [
+        "src/workspace.rs"
+      ],
+      "fingerprint": "51870311cc078c466f21ca0ff7c5d985b1c4143a336d04beba52b8f28e96fd56",
+      "state": "pending"
+    },
+    {
+      "id": "backend:tools",
+      "layer": "backend",
+      "feature": "tools",
+      "paths": [
+        "tools/context_instructions.py",
+        "tools/context_site.py",
+        "tools/open_contexture.py"
+      ],
+      "fingerprint": "5d927efe4de5a5fdaa609f8a362883c66ae3503be8b4fc8d2fd613f21d22ec12",
+      "state": "review",
+      "history": []
+    },
+    {
+      "id": "frontend:distribution",
+      "layer": "frontend",
+      "feature": "distribution",
+      "paths": [
+        "distribution/await-npm.mjs",
+        "distribution/cli/cli.mjs",
+        "distribution/manage.mjs",
+        "distribution/mcp.cjs",
+        "distribution/package.mjs",
+        "distribution/published.mjs",
+        "distribution/version.mjs"
+      ],
+      "fingerprint": "e16bae2d2fd5d8f94870a82b9024412b9269738b3a6783fdb852194236b732d4",
+      "state": "review",
+      "history": []
+    },
+    {
+      "id": "frontend:scripts",
+      "layer": "frontend",
+      "feature": "scripts",
+      "paths": [
+        "plugins/contexture/skills/contexture-maintain/scripts/agent.mjs",
+        "plugins/contexture/skills/contexture-maintain/scripts/apply.mjs",
+        "plugins/contexture/skills/contexture-maintain/scripts/audit.mjs",
+        "plugins/contexture/skills/contexture-maintain/scripts/deployment.mjs",
+        "plugins/contexture/skills/contexture-maintain/scripts/directory.mjs",
+        "plugins/contexture/skills/contexture-maintain/scripts/drift.mjs",
+        "plugins/contexture/skills/contexture-maintain/scripts/evidence.mjs",
+        "plugins/contexture/skills/contexture-maintain/scripts/handbook.mjs",
+        "plugins/contexture/skills/contexture-maintain/scripts/merge.mjs",
+        "plugins/contexture/skills/contexture-maintain/scripts/pages.mjs",
+        "plugins/contexture/skills/contexture-maintain/scripts/pages/aspnet.mjs",
+        "plugins/contexture/skills/contexture-maintain/scripts/pages/csharp.mjs",
+        "plugins/contexture/skills/contexture-maintain/scripts/pages/handlers.mjs",
+        "plugins/contexture/skills/contexture-maintain/scripts/pages/surface.mjs",
+        "plugins/contexture/skills/contexture-maintain/scripts/pages/text.mjs",
+        "plugins/contexture/skills/contexture-maintain/scripts/pages/web.mjs",
+        "plugins/contexture/skills/contexture-maintain/scripts/preflight.mjs",
+        "plugins/contexture/skills/contexture-maintain/scripts/protection.mjs",
+        "plugins/contexture/skills/contexture-maintain/scripts/reference.mjs",
+        "plugins/contexture/skills/contexture-maintain/scripts/signatures.mjs",
+        "plugins/contexture/skills/contexture-maintain/scripts/test-explanations.mjs",
+        "plugins/contexture/skills/contexture-maintain/scripts/todo.mjs",
+        "plugins/contexture/skills/contexture-maintain/scripts/trace.mjs",
+        "plugins/contexture/skills/contexture-maintain/scripts/usage.mjs"
+      ],
+      "fingerprint": "2ca6434f97223965154e46aa8d72420f9571b6f09b0421ffc501d32dd3308ec1",
+      "state": "review",
+      "history": []
+    },
+    {
+      "id": "frontend:src",
+      "layer": "frontend",
+      "feature": "src",
+      "paths": [
+        "src/tasks/provider.mjs",
+        "web/src/api.ts",
+        "web/src/assets.d.ts",
+        "web/src/atlas-art.tsx",
+        "web/src/atlas-detail.tsx",
+        "web/src/atlas.css",
+        "web/src/atlas.tsx",
+        "web/src/behavior-inspector.tsx",
+        "web/src/capture-coverage.tsx",
+        "web/src/cases.css",
+        "web/src/cases.tsx",
+        "web/src/catalog-graph.tsx",
+        "web/src/catalog-model.ts",
+        "web/src/catalog.css",
+        "web/src/catalog.tsx",
+        "web/src/components.tsx",
+        "web/src/context-actions.tsx",
+        "web/src/context-model.ts",
+        "web/src/context-neighborhood.tsx",
+        "web/src/diagram-reader.tsx",
+        "web/src/document-reader.tsx",
+        "web/src/feedback.css",
+        "web/src/feedback.tsx",
+        "web/src/forms.tsx"
+      ],
+      "fingerprint": "a506d5da058e21d2740a382943ca013dd0e443d6c5d9523b1f0ce85a28b628d0",
+      "state": "review",
+      "history": []
+    },
+    {
+      "id": "frontend:src#2",
+      "layer": "frontend",
+      "feature": "src",
+      "paths": [
+        "web/src/guide-model.ts",
+        "web/src/guide-views.tsx",
+        "web/src/handbook-export.tsx",
+        "web/src/handbook-paths.tsx",
+        "web/src/handbook-search.ts",
+        "web/src/handbook.css",
+        "web/src/handbook.tsx",
+        "web/src/knowledge.tsx",
+        "web/src/main.tsx",
+        "web/src/mapping-review.tsx",
+        "web/src/operation-rules.tsx",
+        "web/src/plan.tsx",
+        "web/src/product-map.css",
+        "web/src/product-map.tsx",
+        "web/src/protection.css",
+        "web/src/protection.tsx",
+        "web/src/publication.tsx",
+        "web/src/reader-evidence.tsx",
+        "web/src/readers.css",
+        "web/src/record-fields.ts",
+        "web/src/routes.ts",
+        "web/src/search-controls.tsx",
+        "web/src/search-fields.ts",
+        "web/src/source-reader.tsx"
+      ],
+      "fingerprint": "790249f351cb496dc6370a0f0af9c9cd08b2cef6a2bbe466158767374ddcaeb9",
+      "state": "review",
+      "history": []
+    },
+    {
+      "id": "frontend:src#3",
+      "layer": "frontend",
+      "feature": "src",
+      "paths": [
+        "web/src/studio-fields.tsx",
+        "web/src/studio.css",
+        "web/src/studio.tsx",
+        "web/src/style.css",
+        "web/src/telemetry.tsx",
+        "web/src/theme.css",
+        "web/src/workspace-shell.tsx",
+        "web/src/workspace-tools.css",
+        "web/src/workspace-tools.tsx"
+      ],
+      "fingerprint": "68fefd2405b8de9b4ff6fe67dc349f50ba2476adea7a249cca43a60a589d3a18",
+      "state": "review",
+      "history": []
+    },
+    {
+      "id": "frontend:tools",
+      "layer": "frontend",
+      "feature": "tools",
+      "paths": [
+        "tools/guide-pages.mjs",
+        "tools/hosting.mjs",
+        "tools/pilot.mjs",
+        "tools/rebuild.mjs",
+        "tools/run.mjs",
+        "tools/self.mjs",
+        "tools/watch-codex.mjs"
+      ],
+      "fingerprint": "5919beb6436cdc459f815398e94ada133659804ebd091c848052c5523d508a87",
+      "state": "review",
+      "history": []
+    },
+    {
+      "id": "tests:src",
+      "layer": "tests",
+      "feature": "src",
+      "paths": [
+        "web/src/guide-model.test.mjs"
+      ],
+      "fingerprint": "f117b6aa7a8daa81f1f03a8ea278570c19bfdcc804325edf4b0f052ea6f732bf",
+      "state": "review",
+      "history": []
+    },
+    {
+      "id": "tests:tests",
+      "layer": "tests",
+      "feature": "tests",
+      "paths": [
+        "tests/agent-hooks.test.mjs",
+        "tests/await-npm.test.mjs",
+        "tests/cases-smoke.mjs",
+        "tests/cases.test.mjs",
+        "tests/command-gate.test.mjs",
+        "tests/consumer-journey.test.mjs",
+        "tests/context_site_test.py",
+        "tests/deployment.test.mjs",
+        "tests/docs-versions.test.mjs",
+        "tests/documentation.test.mjs",
+        "tests/explorer-fixture.mjs",
+        "tests/explorer.test.mjs",
+        "tests/feedback.test.mjs",
+        "tests/fieldwork-models.test.mjs",
+        "tests/fieldwork-workflows.mjs",
+        "tests/fixtures/decision.mjs",
+        "tests/fixtures/inspector-0.14.1/contexture-blade.js",
+        "tests/fixtures/inspector/index.html",
+        "tests/fixtures/owner-model.mjs",
+        "tests/handbook_review_smoke.py",
+        "tests/handbook_review_test.py",
+        "tests/harbor-stakeholder.mjs",
+        "tests/inspector.test.mjs",
+        "tests/json-workspace.test.mjs"
+      ],
+      "fingerprint": "1c1706deef4c90230824c24676843f6d3d92a49adda66054f945015dc874d1f3",
+      "state": "review",
+      "history": []
+    },
+    {
+      "id": "tests:tests#2",
+      "layer": "tests",
+      "feature": "tests",
+      "paths": [
+        "tests/legacy-cli.test.mjs",
+        "tests/legacy-migration.test.mjs",
+        "tests/maintenance.test.mjs",
+        "tests/monorepo.test.mjs",
+        "tests/onboarding.test.mjs",
+        "tests/operation_capture_test.py",
+        "tests/pages.test.mjs",
+        "tests/pilot-scale.mjs",
+        "tests/pilot.test.mjs",
+        "tests/placement.test.cjs",
+        "tests/plugin-update.test.mjs",
+        "tests/portal_smoke.mjs",
+        "tests/project.test.mjs",
+        "tests/reader_smoke.mjs",
+        "tests/real-estate.test.mjs",
+        "tests/rebuild.test.mjs",
+        "tests/reference.test.mjs",
+        "tests/release-tag.test.mjs",
+        "tests/search_smoke.mjs",
+        "tests/signatures.test.mjs",
+        "tests/studio.test.mjs",
+        "tests/studio_smoke.mjs",
+        "tests/tasks.test.mjs",
+        "tests/test-explanations.test.mjs"
+      ],
+      "fingerprint": "1734f8deac8350fdbae0cc59c179cc6af40720761b6644310fddbda3982f8df2",
+      "state": "review",
+      "history": []
+    },
+    {
+      "id": "tests:tests#3",
+      "layer": "tests",
+      "feature": "tests",
+      "paths": [
+        "tests/trace.test.mjs",
+        "tests/usage-loop.test.mjs",
+        "tests/usage-page.test.mjs",
+        "tests/usage.test.mjs",
+        "tests/version.test.mjs",
+        "tests/workbook_release_test.py"
+      ],
+      "fingerprint": "b18bae44f81ac6c9f975fe01b9067b9fcb5884f5561d45059b57209f74bb21e9",
+      "state": "review",
+      "history": []
+    },
+    {
+      "id": "provider:AGENTS.md",
+      "layer": "provider",
+      "feature": null,
+      "paths": [
+        "AGENTS.md"
+      ],
+      "fingerprint": "2cae2070627475b35222be2bb1ff0ae36f5f105880edeabe5e42646e6bd8df41",
+      "state": "review",
+      "history": []
+    },
+    {
+      "id": "provider:CLAUDE.md",
+      "layer": "provider",
+      "feature": null,
+      "paths": [
+        "CLAUDE.md"
+      ],
+      "fingerprint": "b2d089af4f30642194fb66e4c6c9523e281079c0c5b9a82933d1068e99e7d860",
+      "state": "review",
+      "history": []
+    },
+    {
+      "id": "provider:CONTRIBUTING.md",
+      "layer": "provider",
+      "feature": null,
+      "paths": [
+        "CONTRIBUTING.md"
+      ],
+      "fingerprint": "6d700013604a7bdd1e6cb058b88ea6e9d1df2df95980bbc95c825cbc8101ea85",
+      "state": "review",
+      "history": []
+    },
+    {
+      "id": "provider:README.md",
+      "layer": "provider",
+      "feature": null,
+      "paths": [
+        "README.md"
+      ],
+      "fingerprint": "c7e5f32d224f04ef1845f0666caf70027a1a50e6460372d4519f9c0c2c202dc8",
+      "state": "review",
+      "history": []
+    },
+    {
+      "id": "provider:docs/README.md",
+      "layer": "provider",
+      "feature": null,
+      "paths": [
+        "docs/README.md"
+      ],
+      "fingerprint": "e1a698879a3acce4a35bc25afb241a09cf7de51f25445208de98defcee30ec69",
+      "state": "review",
+      "history": []
+    },
+    {
+      "id": "provider:docs/acceptance-catalog.md",
+      "layer": "provider",
+      "feature": null,
+      "paths": [
+        "docs/acceptance-catalog.md"
+      ],
+      "fingerprint": "128f4b9e9918c18cbdbd86f93f1b46cefbe84a5b6df3f924e9d9a8ac522a148f",
+      "state": "review",
+      "history": []
+    },
+    {
+      "id": "provider:docs/cases-delivery.md",
+      "layer": "provider",
+      "feature": null,
+      "paths": [
+        "docs/cases-delivery.md"
+      ],
+      "fingerprint": "97503f4efa2c5eb383cc102787d5ee27bd5f017d3ee3d57116157b80d6575180",
+      "state": "review",
+      "history": []
+    },
+    {
+      "id": "provider:docs/change-approvals.md",
+      "layer": "provider",
+      "feature": null,
+      "paths": [
+        "docs/change-approvals.md"
+      ],
+      "fingerprint": "a7ba093062c6acfa07930c37af504ebd622b4e3b0998f64e826658b369867241",
+      "state": "pending"
+    },
+    {
+      "id": "provider:docs/community.md",
+      "layer": "provider",
+      "feature": null,
+      "paths": [
+        "docs/community.md"
+      ],
+      "fingerprint": "31f8c73407c96e27702833c92d0725f90c402ede6b40a4bdeac392e26c61c2de",
+      "state": "review",
+      "history": []
+    },
+    {
+      "id": "provider:docs/contoso-catalog.md",
+      "layer": "provider",
+      "feature": null,
+      "paths": [
+        "docs/contoso-catalog.md"
+      ],
+      "fingerprint": "dc490e099dd91ecc8577c5967efe431cc8db8d0acb17fdd83089ec4dc3653da4",
+      "state": "review",
+      "history": []
+    },
+    {
+      "id": "provider:docs/decisions-1.4.md",
+      "layer": "provider",
+      "feature": null,
+      "paths": [
+        "docs/decisions-1.4.md"
+      ],
+      "fingerprint": "261c97447a49f68c8350679a830d296b47d1a5f4151d757f0b1bd0edb7318bf3",
+      "state": "review",
+      "history": []
+    },
+    {
+      "id": "provider:docs/deployment.md",
+      "layer": "provider",
+      "feature": null,
+      "paths": [
+        "docs/deployment.md"
+      ],
+      "fingerprint": "e017a3df2b64b1dbedd0a76e77e813e338248e4ea9ccd6c32728021bbb2e3b05",
+      "state": "pending"
+    },
+    {
+      "id": "provider:docs/evaluation.md",
+      "layer": "provider",
+      "feature": null,
+      "paths": [
+        "docs/evaluation.md"
+      ],
+      "fingerprint": "1343f1c353f059103e4df7cadec0d41ab5663979bfa7206cc8c698c248288570",
+      "state": "review",
+      "history": []
+    },
+    {
+      "id": "provider:docs/explorer-delivery.md",
+      "layer": "provider",
+      "feature": null,
+      "paths": [
+        "docs/explorer-delivery.md"
+      ],
+      "fingerprint": "ca9a8f2023a19ca5f9073316ed7d62aa9b8b1ede1735f936a4a31f4fe8af3e69",
+      "state": "review",
+      "history": []
+    },
+    {
+      "id": "provider:docs/fieldwork-models.md",
+      "layer": "provider",
+      "feature": null,
+      "paths": [
+        "docs/fieldwork-models.md"
+      ],
+      "fingerprint": "4989797cf08e2e8ed1c8980761c9278d06c6083baa6781f94031d87829ee80da",
+      "state": "review",
+      "history": []
+    },
+    {
+      "id": "provider:docs/fieldwork-pilot.md",
+      "layer": "provider",
+      "feature": null,
+      "paths": [
+        "docs/fieldwork-pilot.md"
+      ],
+      "fingerprint": "76d270b268d01fde2f69ecbe7bb7b9568c6ba8efe30efe78a04ec3e9a01d541a",
+      "state": "review",
+      "history": []
+    },
+    {
+      "id": "provider:docs/fieldwork-study.md",
+      "layer": "provider",
+      "feature": null,
+      "paths": [
+        "docs/fieldwork-study.md"
+      ],
+      "fingerprint": "a5ba5868116420e25857d76a6a63db1eba5627bb17aa51e2f1fb1ca26cfd32df",
+      "state": "review",
+      "history": []
+    },
+    {
+      "id": "provider:docs/fieldwork-workflows.md",
+      "layer": "provider",
+      "feature": null,
+      "paths": [
+        "docs/fieldwork-workflows.md"
+      ],
+      "fingerprint": "597791e081dc09464b00780a3364721842b61c80a2240f5dc9c234526a4037b6",
+      "state": "review",
+      "history": []
+    },
+    {
+      "id": "provider:docs/file-fingerprints.html",
+      "layer": "provider",
+      "feature": null,
+      "paths": [
+        "docs/file-fingerprints.html"
+      ],
+      "fingerprint": "90555cda955f6a6ba54827b1d461011bc59d985002135ad05f65b853bd0f758a",
+      "state": "pending"
+    },
+    {
+      "id": "provider:docs/harbor-stakeholder-review.md",
+      "layer": "provider",
+      "feature": null,
+      "paths": [
+        "docs/harbor-stakeholder-review.md"
+      ],
+      "fingerprint": "68d7417127d29fdfd9a3ce465e671a47d91258128ce2a23981de59d49aee5d2f",
+      "state": "review",
+      "history": []
+    },
+    {
+      "id": "provider:docs/manual-install.md",
+      "layer": "provider",
+      "feature": null,
+      "paths": [
+        "docs/manual-install.md"
+      ],
+      "fingerprint": "164debca31448478880508ef43655b719f660404f40f356d095277033bf255b3",
+      "state": "review",
+      "history": []
+    },
+    {
+      "id": "provider:docs/merge-review.html",
+      "layer": "provider",
+      "feature": null,
+      "paths": [
+        "docs/merge-review.html"
+      ],
+      "fingerprint": "dd8816919a63abbacf46dfefb25b5cf1d5668f51aefcb186b1aaf5f3e72635d5",
+      "state": "pending"
+    },
+    {
+      "id": "provider:docs/operations.md",
+      "layer": "provider",
+      "feature": null,
+      "paths": [
+        "docs/operations.md"
+      ],
+      "fingerprint": "a2a46f482849f30287f6def1b5527115a932ec094fd18a35ab904dbc62663c0c",
+      "state": "review",
+      "history": []
+    },
+    {
+      "id": "provider:docs/pilot.md",
+      "layer": "provider",
+      "feature": null,
+      "paths": [
+        "docs/pilot.md"
+      ],
+      "fingerprint": "de5a9fe2dd4c530d503c9601ab828a0298bbf11a9e32b4a9160506d2bb51041f",
+      "state": "review",
+      "history": []
+    },
+    {
+      "id": "provider:docs/releases.md",
+      "layer": "provider",
+      "feature": null,
+      "paths": [
+        "docs/releases.md"
+      ],
+      "fingerprint": "fcb177aa8289365bb5a67ab18793fb9f773c6cdcc20f77f1496707bc3ed58c2a",
+      "state": "review",
+      "history": []
+    },
+    {
+      "id": "provider:docs/showcases.md",
+      "layer": "provider",
+      "feature": null,
+      "paths": [
+        "docs/showcases.md"
+      ],
+      "fingerprint": "a578335564772b93175185e41a42ff5876191688c8b83062081f7ebc5bb7f790",
+      "state": "review",
+      "history": []
+    },
+    {
+      "id": "provider:docs/studio-delivery.md",
+      "layer": "provider",
+      "feature": null,
+      "paths": [
+        "docs/studio-delivery.md"
+      ],
+      "fingerprint": "d545651008842b67bec682011c0cd9927ec31405271460f240d3ddb77ecc5e55",
+      "state": "review",
+      "history": []
+    },
+    {
+      "id": "provider:docs/usage-coverage.md",
+      "layer": "provider",
+      "feature": null,
+      "paths": [
+        "docs/usage-coverage.md"
+      ],
+      "fingerprint": "2f1da6aaeed9f93dc131a06f912f0c01f9d7e7f02c3dc95a964bfe2daab8d856",
+      "state": "review",
+      "history": []
+    },
+    {
+      "id": "provider:docs/verification-1.4.md",
+      "layer": "provider",
+      "feature": null,
+      "paths": [
+        "docs/verification-1.4.md"
+      ],
+      "fingerprint": "fd5a435d25df4b50298823b5495ae3eb1cdf1ccbc6a36473f556b33ab87e9472",
+      "state": "review",
+      "history": []
+    },
+    {
+      "id": "provider:docs/verification-plan.md",
+      "layer": "provider",
+      "feature": null,
+      "paths": [
+        "docs/verification-plan.md"
+      ],
+      "fingerprint": "b3e32934d4590686392e90c58feaef405cae1f57fa89a5e9ec2e3d3a25e3a354",
+      "state": "review",
+      "history": []
+    },
+    {
+      "id": "provider:docs/workbook-migration-plan.md",
+      "layer": "provider",
+      "feature": null,
+      "paths": [
+        "docs/workbook-migration-plan.md"
+      ],
+      "fingerprint": "48b011f50aa076e30942575315903a3a80c87bc3d67ddd9f7543784abc99644b",
+      "state": "review",
+      "history": []
+    },
+    {
+      "id": "provider:docs/workbook-parity-matrix.md",
+      "layer": "provider",
+      "feature": null,
+      "paths": [
+        "docs/workbook-parity-matrix.md"
+      ],
+      "fingerprint": "d81c68d8d90b6707891a304f446ed5394ded21729c4e734146e3d449d1931300",
+      "state": "review",
+      "history": []
+    }
+  ]
+}

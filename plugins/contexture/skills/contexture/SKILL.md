@@ -47,6 +47,12 @@ List **Business Operations** by business area. Follow [Operation, feature and ru
 
 For each test, inspect its assertions and the setup that gives them meaning. Describe the business condition and expected result, then attach the file, lines and source excerpt so a reader can open the code in Contexture. An annotation or file path establishes a reference only. Leave the expected outcome awaiting review if the assertion has not been established. Distinguish written tests from observed runs. When presenting history, show the user's local date and time with its zone and one commit link labelled with the first six and last six characters of its SHA.
 
+## Review a protected rule or a request
+
+In **Product map**, follow a business area to its connected features, rules and tests. Open **Rule reviews** to compare the latest proposal and every prior revision. Return the scoped portal link and let the human decide. **Requests** keeps feedback and follow-up questions on the selected record. A resolved request never authorizes a rule change. For exact plugin commands see [Before a protected edit](../contexture-maintain/SKILL.md#before-a-protected-edit).
+
+In **Tests** or MCP `tests=true`, distinguish an unverified source explanation from a written criterion and an observed run. Explain the condition, action, expected result, failing assertion and remaining uncertainty. Report missing assertions, skipped cases and unsupported runners.
+
 ## Maintain a product
 
 Use the selected workspace's product guide for management. The owner can create business rules, architecture rules, agent instructions, tags, notes, jobs, screens, operations and features with **New record**. Open the selected record to edit wording, scope, links or tags and review the diff. Authenticated agents can propose corrections. Use the commands and versioned payloads in [private product guide changes](references/drafts.md) for programmatic management. Source quotations retain their capture provenance when a maintainer changes a requirement or instruction.

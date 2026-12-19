@@ -8,7 +8,12 @@ import {pathToFileURL} from 'node:url';
 
 const commands=['install','update','downgrade','migrate','backup','restore','status','doctor','start','stop','restart','uninstall'];
 const [command='help',...args]=process.argv.slice(2);
-const usage='contexture install [version] | update [version] | downgrade version | migrate --dry-run [version] | backup | restore timestamp | status | doctor | start | stop | restart | uninstall';
+const usage='contexture --version | install [version] | update [version] | downgrade version | migrate --dry-run [version] | backup | restore timestamp | status | doctor | start | stop | restart | uninstall';
+if((command==='--version'||command==='-V')&&!args.length){
+  const {version}=JSON.parse(readFileSync(new URL('./package.json',import.meta.url),'utf8'));
+  console.log('contexture '+version.split('.').slice(0,2).join('.'));
+  process.exit(0);
+}
 if(!commands.includes(command)){
   console.log(usage);
   process.exit(['help','--help'].includes(command)?0:1);

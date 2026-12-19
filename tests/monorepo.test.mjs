@@ -172,7 +172,7 @@ test(
     await page.goto(portal);
     await page.getByRole('heading', { name: 'Choose a product' }).waitFor();
     await page.getByRole('button', { name: /Billing.*fieldwork/i }).click();
-    await page.getByRole('combobox', { name: 'Workspace' }).waitFor();
+    await page.getByRole('combobox', { name: 'Workspace', exact: true }).waitFor();
     assert.match(page.url(), /#guide.*product=billing/);
     for (const [key, p] of Object.entries(products)) {
       await page.goto(app + '/' + key);

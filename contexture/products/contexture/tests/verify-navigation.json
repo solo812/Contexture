@@ -1,0 +1,35 @@
+{
+  "id": "test:verify-navigation",
+  "kind": "test",
+  "key": "verify-navigation",
+  "title": "Verify product map",
+  "summary": "The map draws distinct segments for at least three areas.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:navigation",
+    "business-rule:linked-scope"
+  ],
+  "fields": {
+    "Title": "Verify product map",
+    "Description": "The map draws distinct segments for at least three areas.",
+    "Related records": "feature:navigation\nbusiness-rule:linked-scope",
+    "Business area": "Product map",
+    "Implemented in": "web/src/product-map.tsx",
+    "Tests": "tests/consumer-journey.test.mjs",
+    "Verification": "node --test tests/consumer-journey.test.mjs",
+    "Execution": "See the verification report for observed runs.",
+    "Given": "The Harbor guide contains multiple business areas.",
+    "When": "A reviewer opens the product map.",
+    "Criteria": "[{\"key\":\"navigation\",\"rule\":\"business-rule:linked-scope\",\"setup\":\"The Harbor guide contains multiple business areas.\",\"level\":\"Browser\",\"then\":\"The map draws distinct segments for at least three areas.\",\"path\":\"tests/consumer-journey.test.mjs\",\"line\":239,\"end\":239,\"assertion\":\"assert(await page.locator('.map-arc').count()>=3);\"}]"
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": []
+}

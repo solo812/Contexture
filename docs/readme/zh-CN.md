@@ -8,7 +8,7 @@
   业务规则、功能、页面、代码和测试相互关联，一键即达。
 </p>
 <p align="center">
-  <a href="#三步快速上手"><img alt="安装 Contexture" src="https://img.shields.io/badge/安装%20Contexture-075e59?style=for-the-badge" height="30"></a>
+  <a href="#三步快速上手"><img alt="安装 Contexture" src="https://img.shields.io/badge/安装%20Contexture-075E59?style=for-the-badge" height="30"></a>
   <a href="https://contexture.tools/zh-CN/get-started/"><img alt="使用文档" src="https://img.shields.io/badge/%E4%BD%BF%E7%94%A8%E6%96%87%E6%A1%A3-075E59?style=for-the-badge" height="30"></a>
   <a href="https://discord.gg/JH9fq9tNr"><img alt="加入 Discord" src="https://img.shields.io/badge/加入%20Discord-5865F2?style=for-the-badge&amp;logo=discord&amp;logoColor=white" height="30"></a>
   <a href="#参与贡献"><img alt="欢迎提交 PR" src="https://img.shields.io/badge/PR-欢迎提交-2EA043?style=for-the-badge" height="30"></a>
@@ -93,6 +93,17 @@ Contexture 生成并维护**一份保存在 Git 中的共享产品手册**，由
 5. **持续更新。** 随着产品演进，智能体只更新其改动涉及的记录。应用与手册的不一致会进入审核，由人来决定。**智能体永远无法批准业务规则。**
 
 Contexture **本地优先**，适用于**任何技术栈**：检查器是基于 HTML 的纯 JavaScript，只在开发构建中加载，绝不会进入生产环境。即使停止 Contexture，你的应用也完全照常运行。
+
+## Harbor 的受保护规则
+
+在编辑受保护文件前，智能体会暂停操作。请先对比变更前后的规则并查看影响，再批准或拒绝该变更。 [Harbor · Docker Compose](../../examples/real-estate/README.md)
+
+<a href="../../assets/screenshots/harbor-map.png"><img alt="产品关系图" src="../../assets/screenshots/harbor-map.png" width="350"></a>
+<a href="../../assets/screenshots/harbor-rule.png"><img alt="已锁定的业务规则" src="../../assets/screenshots/harbor-rule.png" width="350"></a>
+<a href="../../assets/screenshots/harbor-review.png"><img alt="规则审核" src="../../assets/screenshots/harbor-review.png" width="350"></a>
+
+<a href="../../assets/screenshots/harbor-blade.png"><img alt="检查器" src="../../assets/screenshots/harbor-blade.png" width="350"></a>
+<a href="../../assets/screenshots/harbor-generated.png"><img alt="测试" src="../../assets/screenshots/harbor-generated.png" width="350"></a>
 
 ## 在 Contoso Real Estate 示例应用中使用 Contexture
 

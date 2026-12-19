@@ -13,7 +13,7 @@ web/.env*
 !plugins/contexture/skills/
 !plugins/contexture/skills/contexture-maintain/
 !plugins/contexture/skills/contexture-maintain/scripts/
-!plugins/contexture/skills/contexture-maintain/scripts/apply.mjs
+!plugins/contexture/skills/contexture-maintain/scripts/**
 !plugins/contexture/skills/contexture/
 !plugins/contexture/skills/contexture/references/
 !plugins/contexture/skills/contexture/references/handbook-authoring.md

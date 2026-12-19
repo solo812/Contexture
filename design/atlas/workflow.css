@@ -1,6 +1,6 @@
 /* FD Maintain · embedded dispatch example */
 .fdhost {
-  --teal: #116b63;
+  --teal: var(--primary);
   --deep: #102e34;
   --fdline: #dce4e6;
   --text: #1b3239;
@@ -537,7 +537,7 @@
   color: #ae4017;
 }
 .fdtrail .hot:before {
-  background: #e9542a;
+  background: var(--primary);
 }
 .fdnew {
   padding: 24px;
@@ -961,8 +961,8 @@
   left: 0;
 }
 .cxactivity li:first-child:before {
-  background: #ed6233;
-  box-shadow: 0 0 0 3px #ffebe2;
+  background: var(--primary);
+  box-shadow: 0 0 0 3px var(--primary-tint);
 }
 .cxactivity li:not(:last-child):after {
   content: '';

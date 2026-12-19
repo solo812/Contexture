@@ -247,8 +247,16 @@ export function prepare(root, snapshot, generate = false) {
       workingTree: true,
     };
     const report = apply(opts);
-    if (generate) seed(root, product, p);
+    if (generate) {
+      seed(root, product, p);
+      apply(opts);
+    }
     reports.push({ product, review: report.review, changed: report.changed, counts: report.counts });
+  }
+  if (generate) {
+    const file = join(root, 'contexture/manifest.json');
+    const schemaVersion = JSON.parse(readFileSync(join(example, '../../manifest.json'))).version;
+    writeFileSync(file, JSON.stringify({ ...JSON.parse(readFileSync(file)), schemaVersion }, null, 2) + '\n');
   }
   const inspect = JSON.parse(
     execFileSync(process.execPath, [join(plugin, 'document-product/scripts/document-product.mjs'), '--inspect'], {

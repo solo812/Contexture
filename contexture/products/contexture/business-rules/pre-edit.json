@@ -1,0 +1,33 @@
+{
+  "id": "business-rule:pre-edit",
+  "kind": "business-rule",
+  "key": "pre-edit",
+  "title": "Bind client checks to the checkout",
+  "summary": "A registered checkout must match the local scope. A client must surface the review URL and deny mapped writes that lack a current decision.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:integration",
+    "test:verify-integration"
+  ],
+  "fields": {
+    "Title": "Bind client checks to the checkout",
+    "Canonical text": "A registered checkout must match the local scope. A client must surface the review URL and deny mapped writes that lack a current decision.",
+    "Related records": "feature:integration\ntest:verify-integration",
+    "Rule ID": "CTX-PRE-EDIT",
+    "Business area": "Coding clients",
+    "Scope": "feature:integration",
+    "Status": "Proposed baseline",
+    "Protected paths": "plugins/contexture/skills/contexture-maintain/scripts/preflight.mjs\nplugins/contexture/skills/contexture-maintain/scripts/protection.mjs",
+    "Next verification": "Review the implementation and run tests/agent-hooks.test.mjs"
+  },
+  "editable": [
+    "Title",
+    "Canonical text",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Canonical text",
+  "version": 1,
+  "history": []
+}

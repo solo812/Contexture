@@ -1,0 +1,32 @@
+{
+  "id": "decision:evidence-refresh",
+  "kind": "decision",
+  "key": "evidence-refresh",
+  "title": "Review evidence after implementation",
+  "summary": "Preview claims and confirm unchanged evidence anchors against the changed bytes. Validate staged hashes separately from decision wording.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:evidence",
+    "business-rule:test-evidence"
+  ],
+  "fields": {
+    "Title": "Review evidence after implementation",
+    "Description": "Preview claims and confirm unchanged evidence anchors against the changed bytes. Validate staged hashes separately from decision wording.",
+    "Related records": "feature:evidence\nbusiness-rule:test-evidence",
+    "Date": "2026-12-16",
+    "Business area": "Test explanations",
+    "Status": "Proposed for owner review",
+    "Rationale": "A legitimate implementation changes source hashes. Requiring another wording approval for an unchanged anchor would create a review cycle.",
+    "Release": "1.4"
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": []
+}

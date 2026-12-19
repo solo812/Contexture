@@ -2,7 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {existsSync,mkdirSync,mkdtempSync,readFileSync,realpathSync,rmSync,writeFileSync} from 'node:fs';
+import {existsSync,mkdirSync,mkdtempSync,readFileSync,realpathSync,renameSync,rmSync,utimesSync,writeFileSync} from 'node:fs';
 import {dirname,join,resolve} from 'node:path';
 import {tmpdir} from 'node:os';
 import {apply} from '../plugins/contexture/skills/contexture-maintain/scripts/apply.mjs';
@@ -344,4 +344,187 @@ test('removing a watched page alerts only for that mapping even without a source
   const stop=event('Stop');
   assert.match(stop.reason,/\/order.*mapping removed/);
   assert.doesNotMatch(stop.reason,/desk/);
+});
+
+test('Claude, Codex and Gemini block mapped edits before writes and give the human a scoped review link',t=>{
+  const {root,source,manifest,write,agent,event,env}=fixture(t);
+  const file='contexture/products/shop/business-rules/notice.json';
+  write(file,{id:'business-rule:notice',kind:'business-rule',links:[],fields:{'Protected paths':source}});
+  env.CONTEXTURE_PORT='24982';
+  const edit=(tool_name,tool_input)=>event('PreToolUse',{tool_name,tool_input});
+  assert.equal(edit('Edit',{file_path:join(root,source)}),null);
+  agent('enable');
+  for(const [tool,input] of [
+    ['Edit',{file_path:join(root,source)}],['Write',{file_path:'../'+source}],
+    ['apply_patch',{command:'*** Begin Patch\n*** Update File: shared.js\n*** Move to: Features/Orders/Pay.cs\n*** End Patch'}],
+    ['apply_patch',{command:'*** Begin Patch\n*** Delete File: Features/Orders/Pay.cs\n*** End Patch'}],
+    ['Write',{file_path:join(root,file)}],
+    ['Bash',{command:'echo update > '+source}],['Bash',{command:'cat file && rm '+source}]
+  ]){
+    const r=edit(tool,input);
+    assert.equal(r.hookSpecificOutput.permissionDecision,'deny');
+    const url=new URL(r.systemMessage.match(/http:\/\/\S+/)[0]);
+    assert.equal(url.port,'24982');
+    const params=new URLSearchParams(url.hash.split('?')[1]);
+    assert.equal(params.get('review'),'1');
+    assert.equal(params.get('product'),'shop');
+    assert.equal(params.get('id'),'business-rule:notice');
+  }
+  // event() runs from app/, so a path is also matched relative to that folder.
+  assert.equal(edit('Bash',{command:'rm Features/Orders/Pay.cs'}).hookSpecificOutput.permissionDecision,'deny');
+  for(const command of ['git status --short','npm test','node --test app 2>&1 | tail -5','cd app && ls','cat '+source+' > /tmp/copy.txt'])
+    assert.equal(edit('Bash',{command}),null,command);
+  assert.equal(edit('Write',{file_path:'another.js'}),null);
+  const gemini=JSON.parse(readFileSync(join(plugin,'hooks/gemini.json'))).hooks.BeforeTool[0];
+  for(const tool_name of ['replace','write_file','run_shell_command']){
+    assert.match(tool_name,new RegExp(gemini.matcher));
+    const result=JSON.parse(execFileSync('sh',['-c',gemini.hooks[0].command.replace('$'+'{extensionPath}',plugin)],
+      {cwd:root,env,input:JSON.stringify({hook_event_name:'BeforeTool',cwd:root,tool_name,tool_input:{file_path:source,command:'rm '+source}})}));
+    assert.equal(result.decision,'deny');
+    assert.match(result.reason,/business-rule%3Anotice/);
+  }
+  write('contexture/manifest.json',{...manifest,repo:'changed'});
+  assert.equal(edit('Edit',{file_path:source}).hookSpecificOutput.permissionDecision,'deny');
+});
+
+test('Stop surfaces a guide-only merge even when the result keeps the first parent',t=>{
+  const {root,agent,event,write}=fixture(t);
+  const git=(...args)=>execFileSync('git',['-C',root,'-c','core.hooksPath=/dev/null','-c','user.name=Fixture',
+    '-c','user.email=fixture@example.invalid','-c','commit.gpgsign=false',...args],{encoding:'utf8',stdio:'pipe'}).trim();
+  const path='contexture/products/shop/features/guest.json';
+  const edit=title=>{
+    write(path,{id:'feature:guest',kind:'feature',key:'guest',title,summary:'Private details',links:[]});
+    git('add','contexture');git('commit','-qm',title);
+  };
+  edit('Base');
+  const branch=git('branch','--show-current');
+  git('checkout','-qb','incoming');edit('Incoming');
+  git('checkout','-q',branch);edit('First');
+  agent('enable');
+  event('UserPromptSubmit');
+  git('merge','-qm','Combined','-s','ours','incoming');
+  const stop=event('Stop');
+  assert.equal(stop.decision,'block');
+  assert.match(stop.reason,/handbook\.mjs" check/);
+  assert.ok(stop.reason.includes(path));
+  assert.doesNotMatch(stop.reason,/Private details/);
+  assert.ok(event('Stop',{stop_hook_active:true}).systemMessage);
+  event('UserPromptSubmit');
+  assert.equal(event('Stop'),null);
+});
+
+function driftReport(root,status,...args){
+  const script=join(plugin,'skills/contexture-maintain/scripts/handbook.mjs');
+  let result,code=0;
+  try{result=execFileSync(process.execPath,[script,'drift','--root',root,...args],{stdio:'pipe'})}
+  catch(e){code=e.status;result=e.stdout;if(code!==status)throw e}
+  assert.equal(code,status);
+  return JSON.parse(result);
+}
+
+test('manual edits with restored times, touch, replacement, deletion and revert use the saved inventory',t=>{
+  const {root,source,write,read,agent,event}=fixture(t);
+  const original=readFileSync(join(root,source),'utf8');
+  const changed=original.replace('Process','Confirm');
+  const stamp=seconds=>utimesSync(join(root,source),seconds,seconds);
+  const index='contexture/products/shop/index.json',saved=read(index);
+  const id='business-rule:access';
+  write('contexture/products/shop/business-rules/access.json',{id,kind:'business-rule',fields:{'Implemented in':source}});
+  stamp(10000);
+  const cold=driftReport(root,0);
+  assert.equal(cold.stats.hashed,4); // the two products share one file
+  assert.equal(driftReport(root,0).stats.hashed,0);
+  stamp(20000);
+  assert.equal(driftReport(root,0).stats.hashed,1);
+  write(source,changed);stamp(20000);
+  const report=driftReport(root,2);
+  const [shop,desk]=report.products;
+  assert.equal(report.stats.hashed,1);
+  assert.deepEqual(shop.changes.map(c=>c.path),[source]);
+  assert.ok(shop.changes[0].records.includes(id));
+  assert.ok(shop.changes[0].records.includes('screen:order'));
+  assert.deepEqual(desk.changes,[]);
+  assert.doesNotMatch(JSON.stringify(report),/Confirm\(\)|private content/);
+  agent('enable');
+  const prompt=event('UserPromptSubmit').hookSpecificOutput.additionalContext;
+  assert.match(prompt,/drift --root/);
+  assert.equal(event('Stop'),null);
+  assert.deepEqual(read(index),saved);
+  write('tmp.txt',original);renameSync(join(root,'tmp.txt'),join(root,source));stamp(20000);
+  assert.equal(driftReport(root,0).stats.hashed,1);
+  rmSync(join(root,source));
+  assert.equal(driftReport(root,2).products[0].changes[0].change,'removed');
+  write(source,original);write('app/New.jsx','export default 1');
+  assert.equal(driftReport(root,2).products[0].changes[0].change,'added');
+  rmSync(join(root,'app/New.jsx'));
+  assert.deepEqual(driftReport(root,0).products[0].changes,[]);
+});
+
+test('full scans bypass cached digests and refresh cannot clear stale evidence',t=>{
+  const {root,source,write,read}=fixture(t);
+  const cache='.git/contexture-file-hashes-v1.json';
+  const id='operation:pay';
+  write('contexture/products/shop/operations/pay.json',{id,kind:'operation',key:'pay',links:[],fields:{},
+    evidence:[{path:source,sha256:createHash('sha256').update(readFileSync(join(root,source))).digest('hex')}]});
+  driftReport(root,0);
+  const before=read(cache).files[source].digest;
+  write(source,'Updated();');
+  driftReport(root,2);
+  const data=read(cache);
+  data.files[source].digest=before;
+  data.checksum=createHash('sha256').update(JSON.stringify(data.files)).digest('hex');
+  write(cache,data);
+  const full=driftReport(root,2,'--full');
+  assert.equal(full.stats.reused,0);
+  assert.deepEqual(full.products[0].staleEvidence,[{id,path:source}]);
+  write(cache,'malformed');
+  assert.equal(driftReport(root,2).stats.hashed,4);
+  apply({root,product:'shop',workingTree:true});
+  const after=driftReport(root,2,'--product','shop');
+  assert.deepEqual(after.products[0].changes,[]);
+  assert.deepEqual(after.products[0].staleEvidence,[{id,path:source}]);
+});
+
+test('Stop reads the bytes independently of the cache and preserves prior manual drift',t=>{
+  const {agent,event,source,write,read,root}=fixture(t);
+  const cache='.git/contexture-file-hashes-v1.json';
+  agent('enable');
+  event('UserPromptSubmit');
+  const old=read(cache).files[source].digest;
+  write(source,'Manually changed();');
+  driftReport(root,2);
+  const saved=read(cache);
+  saved.files[source].digest=old;
+  saved.checksum=createHash('sha256').update(JSON.stringify(saved.files)).digest('hex');
+  write(cache,saved);
+  assert.match(event('Stop').reason,/Pay\.cs/);
+  event('Stop',{stop_hook_active:true});
+  const baseline=read('contexture/products/shop/index.json');
+  write('app/docs/checkout.md','Manual change outside a session');
+  event('UserPromptSubmit');
+  write(source,'A separate edit();');
+  assert.match(event('Stop').reason,/Automatic refresh paused/);
+  assert.deepEqual(read('contexture/products/shop/index.json'),baseline);
+  const changes=driftReport(root,2,'--full').products[0].changes;
+  assert.deepEqual(changes.map(c=>c.path).sort(),[source,'app/docs/checkout.md'].sort());
+});
+
+test('Stop pauses a source-only merge even if neither branch refreshed the guide',t=>{
+  const {root,agent,event,write,source}=fixture(t);
+  const git=(...args)=>execFileSync('git',['-C',root,'-c','core.hooksPath=/dev/null','-c','user.name=Fixture',
+    '-c','user.email=fixture@example.invalid','-c','commit.gpgsign=false',...args],{encoding:'utf8',stdio:'pipe'}).trim();
+  git('add','.');git('commit','-qm','base');
+  const branch=git('branch','--show-current');
+  git('checkout','-qb','other');
+  write(source,'Other();');git('commit','-qam','second edit');
+  git('checkout','-q',branch);
+  write(source,'First();');git('commit','-qam','first edit');
+  agent('enable');
+  event('UserPromptSubmit');
+  git('merge','-qm','Keep first','-s','ours','other');
+  const result=event('Stop');
+  assert.equal(result.decision,'block');
+  assert.ok(result.reason.includes(source));
+  assert.match(result.reason,/Automatic refresh paused/);
+  assert.equal(git('diff','--name-only','--','contexture'),'');
 });

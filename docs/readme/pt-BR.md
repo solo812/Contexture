@@ -8,7 +8,7 @@
   Regras de negócio, funcionalidades, telas, código e testes, conectados entre si e sempre a um clique de distância.
 </p>
 <p align="center">
-  <a href="#comece-em-três-passos"><img alt="Instalar o Contexture" src="https://img.shields.io/badge/Instalar%20o%20Contexture-075e59?style=for-the-badge" height="30"></a>
+  <a href="#comece-em-três-passos"><img alt="Instalar o Contexture" src="https://img.shields.io/badge/Instalar%20o%20Contexture-075E59?style=for-the-badge" height="30"></a>
   <a href="https://contexture.tools/pt-BR/get-started/"><img alt="Documentação" src="https://img.shields.io/badge/Documenta%C3%A7%C3%A3o-075E59?style=for-the-badge" height="30"></a>
   <a href="https://discord.gg/JH9fq9tNr"><img alt="Entrar no Discord" src="https://img.shields.io/badge/Entrar%20no%20Discord-5865F2?style=for-the-badge&amp;logo=discord&amp;logoColor=white" height="30"></a>
   <a href="#contribua"><img alt="PRs bem-vindos" src="https://img.shields.io/badge/PRs-bem--vindos-2EA043?style=for-the-badge" height="30"></a>
@@ -93,6 +93,17 @@ Tudo isso é criado e gerenciado direto no produto. Sem precisar de código.
 5. **Mantenha vivo.** Conforme o produto muda, os agentes atualizam apenas os registros afetados pelo diff. Divergências entre o aplicativo e o guia vão para revisão, e uma pessoa decide. **Agentes nunca podem aprovar uma regra de negócio.**
 
 O Contexture é **local-first** e funciona com **qualquer stack**: o inspetor é JavaScript puro sobre HTML, carrega apenas em builds de desenvolvimento e nunca vai para produção. Seu aplicativo funciona exatamente igual com o Contexture parado.
+
+## Regras protegidas no Harbor
+
+O agente para antes de editar um arquivo protegido. Compare as versões e confira os efeitos antes de aprovar ou recusar a alteração. [Harbor · Docker Compose](../../examples/real-estate/README.md)
+
+<a href="../../assets/screenshots/harbor-map.png"><img alt="Mapa do produto" src="../../assets/screenshots/harbor-map.png" width="350"></a>
+<a href="../../assets/screenshots/harbor-rule.png"><img alt="Regra de negócio bloqueada" src="../../assets/screenshots/harbor-rule.png" width="350"></a>
+<a href="../../assets/screenshots/harbor-review.png"><img alt="Revisão da regra" src="../../assets/screenshots/harbor-review.png" width="350"></a>
+
+<a href="../../assets/screenshots/harbor-blade.png"><img alt="Inspetor" src="../../assets/screenshots/harbor-blade.png" width="350"></a>
+<a href="../../assets/screenshots/harbor-generated.png"><img alt="Testes" src="../../assets/screenshots/harbor-generated.png" width="350"></a>
 
 ## Aplicativo de exemplo Contoso Real Estate com o Contexture
 

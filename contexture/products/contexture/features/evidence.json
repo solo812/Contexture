@@ -1,0 +1,30 @@
+{
+  "id": "feature:evidence",
+  "kind": "feature",
+  "key": "evidence",
+  "title": "Test explanations",
+  "summary": "Read each discovered expectation, limits and separately recorded execution evidence.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "business-rule:test-evidence",
+    "test:verify-evidence"
+  ],
+  "fields": {
+    "Title": "Test explanations",
+    "Description": "Read each discovered expectation, limits and separately recorded execution evidence.",
+    "Related records": "business-rule:test-evidence\ntest:verify-evidence",
+    "Business area": "Test explanations",
+    "Implemented in": "src/studio/evidence.rs",
+    "Tests": "tests/test-explanations.test.mjs"
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": []
+}

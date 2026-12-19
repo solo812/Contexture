@@ -1,0 +1,35 @@
+{
+  "id": "test:verify-ownership",
+  "kind": "test",
+  "key": "verify-ownership",
+  "title": "Verify product knowledge ownership",
+  "summary": "Both branches need reconciliation when they change the same source or guide file. Only locked rules need approval. Stale evidence still needs review.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:ownership",
+    "business-rule:decision-authority"
+  ],
+  "fields": {
+    "Title": "Verify product knowledge ownership",
+    "Description": "Both branches need reconciliation when they change the same source or guide file. Only locked rules need approval. Stale evidence still needs review.",
+    "Related records": "feature:ownership\nbusiness-rule:decision-authority",
+    "Business area": "Product knowledge ownership",
+    "Implemented in": "src/json/store.rs\nplugins/contexture/skills/contexture-maintain/scripts/handbook.mjs\nplugins/contexture/skills/contexture-maintain/scripts/merge.mjs\nplugins/contexture/skills/contexture-maintain/scripts/apply.mjs",
+    "Tests": "tests/maintenance.test.mjs",
+    "Verification": "node --test tests/maintenance.test.mjs",
+    "Execution": "See the verification report for observed runs.",
+    "Given": "A tracked rule has a different staged value.",
+    "When": "The staged handbook checker compares it with the previous version.",
+    "Criteria": "[{\"key\":\"ownership\",\"rule\":\"business-rule:decision-authority\",\"setup\":\"An unlocked rule has a different staged value.\",\"level\":\"Integration\",\"then\":\"The change can proceed without a separate approval.\",\"path\":\"tests/maintenance.test.mjs\",\"line\":44,\"end\":44,\"assertion\":\"assert.equal(changed.blocked,false);\"},{\"key\":\"clean-merge\",\"rule\":\"business-rule:decision-authority\",\"setup\":\"Two branches change separate fields in the same feature and Git merges them cleanly.\",\"level\":\"Integration\",\"then\":\"The staged check still requires review.\",\"path\":\"tests/maintenance.test.mjs\",\"line\":138,\"end\":138,\"assertion\":\"assert.equal(first.blocked,true);\"},{\"key\":\"rule-merge\",\"rule\":\"business-rule:decision-authority\",\"setup\":\"A merge combines divergent edits to a locked rule. The overlap is acknowledged without a signed decision.\",\"level\":\"Integration\",\"then\":\"The committed change still requires the owner decision.\",\"path\":\"tests/maintenance.test.mjs\",\"line\":261,\"end\":261,\"assertion\":\"assert.equal(result.merge.unsigned[0].file,rulePath);\"},{\"key\":\"assertion\",\"rule\":\"business-rule:decision-authority\",\"setup\":\"A branch moves an assertion and another changes its expected outcome.\",\"level\":\"Integration\",\"then\":\"The staged source check identifies a stale assertion.\",\"path\":\"tests/maintenance.test.mjs\",\"line\":243,\"end\":243,\"assertion\":\"assert.equal(first.stale[0].reason,'assertion changed or moved');\"},{\"key\":\"merged-source\",\"rule\":\"business-rule:decision-authority\",\"setup\":\"Two branches change different refund settings. Refresh the combined source index.\",\"level\":\"Integration\",\"then\":\"The checker includes the test linked through the affected business rule.\",\"path\":\"tests/maintenance.test.mjs\",\"line\":304,\"end\":304,\"assertion\":\"assert.ok(file.records.includes('test:refund'));\"},{\"key\":\"canonical-wording\",\"rule\":\"business-rule:decision-authority\",\"setup\":\"Two branches edit a rule page and the saved rule still contains the old wording.\",\"level\":\"Integration\",\"then\":\"The unresolved rule stays visible after rebuilding the reference and acknowledging the overlap.\",\"path\":\"tests/maintenance.test.mjs\",\"line\":345,\"end\":345,\"assertion\":\"assert.ok(result.stale.some(row=>row.id==='business-rule:access'&&row.path===path));\"}]"
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": []
+}

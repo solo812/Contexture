@@ -1,0 +1,33 @@
+{
+  "id": "business-rule:test-evidence",
+  "kind": "business-rule",
+  "key": "test-evidence",
+  "title": "Keep execution separate",
+  "summary": "Never infer a passing test from a name, path, assertion, explanation or successful discovery command. Only a valid scoped run can supply an observed result.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:evidence",
+    "test:verify-evidence"
+  ],
+  "fields": {
+    "Title": "Keep execution separate",
+    "Canonical text": "Never infer a passing test from a name, path, assertion, explanation or successful discovery command. Only a valid scoped run can supply an observed result.",
+    "Related records": "feature:evidence\ntest:verify-evidence",
+    "Rule ID": "CTX-TEST-EVIDENCE",
+    "Business area": "Test explanations",
+    "Scope": "feature:evidence",
+    "Status": "Proposed baseline",
+    "Protected paths": "src/studio/evidence.rs",
+    "Next verification": "Review the implementation and run tests/test-explanations.test.mjs"
+  },
+  "editable": [
+    "Title",
+    "Canonical text",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Canonical text",
+  "version": 1,
+  "history": []
+}

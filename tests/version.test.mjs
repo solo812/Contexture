@@ -22,10 +22,18 @@ test('editing just manifest.json sets every release version and preserves depend
   const manifest=read('manifest.json'),[major,minor]=manifest.version.split('.').map(Number);
   const next=major+'.'+(minor+1),semver=next+'.0';
   writeFileSync(join(root,'manifest.json'),JSON.stringify({...manifest,version:next}));
+  for(const name of ['contexture','examples/monorepo/contexture','examples/real-estate/contexture']){
+    cpSync(name,join(root,name),{recursive:true});
+  }
   assert.throws(()=>synchronize(root),/sync/);
   synchronize(root,true);
   assert.deepEqual(synchronize(root,true).changed,[]);
   const json=file=>read(join(root,file));
+  for(const name of ['contexture','examples/monorepo/contexture','examples/real-estate/contexture']){
+    assert.equal(json(name+'/manifest.json').schemaVersion,next);
+  }
+  assert.deepEqual(json('contexture/products/contexture/business-rules/human-review.json'),
+    read('contexture/products/contexture/business-rules/human-review.json'));
   for(const file of packages)assert.equal(json(file).version,semver);
   const lock=json('web/package-lock.json').packages,original=read('web/package-lock.json').packages;
   assert.equal(lock[''].version,semver);

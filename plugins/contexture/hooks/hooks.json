@@ -48,6 +48,45 @@
           }
         ]
       }
+    ],
+    "PreToolUse": [
+      {
+        "matcher": "^(Edit|Write|MultiEdit|NotebookEdit|apply_patch|Bash|PowerShell|exec_command)$",
+        "hooks": [
+          {
+            "type": "command",
+            "statusMessage": "Checking protected business rules before editing",
+            "command": "root=\"${CLAUDE_PLUGIN_ROOT:-${CODEX_PLUGIN_ROOT:-${PLUGIN_ROOT:-}}}\"; if [ -n \"$root\" ]; then exec \"${CONTEXTURE_NODE:-node}\" \"$root/skills/contexture-maintain/scripts/agent.mjs\" hook; fi",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "PostToolUse": [
+      {
+        "matcher": "^(Bash|PowerShell|exec_command)$",
+        "hooks": [
+          {
+            "type": "command",
+            "statusMessage": "Checking protected files after the command",
+            "command": "root=\"${CLAUDE_PLUGIN_ROOT:-${CODEX_PLUGIN_ROOT:-${PLUGIN_ROOT:-}}}\"; if [ -n \"$root\" ]; then exec \"${CONTEXTURE_NODE:-node}\" \"$root/skills/contexture-maintain/scripts/agent.mjs\" hook; fi",
+            "timeout": 30
+          }
+        ]
+      }
+    ],
+    "PostToolUseFailure": [
+      {
+        "matcher": "^(Bash|PowerShell|exec_command)$",
+        "hooks": [
+          {
+            "type": "command",
+            "statusMessage": "Checking protected files after a failed command",
+            "command": "root=\"${CLAUDE_PLUGIN_ROOT:-${CODEX_PLUGIN_ROOT:-${PLUGIN_ROOT:-}}}\"; if [ -n \"$root\" ]; then exec \"${CONTEXTURE_NODE:-node}\" \"$root/skills/contexture-maintain/scripts/agent.mjs\" hook; fi",
+            "timeout": 30
+          }
+        ]
+      }
     ]
   }
 }

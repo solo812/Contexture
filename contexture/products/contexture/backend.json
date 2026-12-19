@@ -1,0 +1,114 @@
+[
+  {
+    "path": "src/api.rs",
+    "digest": "f8e89c68debc220f81a21b01f93cf34ce18fc927389b85f1026437a6c7b76172"
+  },
+  {
+    "path": "src/api/approvers.rs",
+    "digest": "7ee10f63e27ea4e37a0fe9a74d7279e091822cf558fa8b039f2ffe3467b939aa"
+  },
+  {
+    "path": "src/api/atlas.rs",
+    "digest": "ad378fa2da012ff5cc9ddad1406db2d658a8e667237f221ab85ac8732532d205"
+  },
+  {
+    "path": "src/api/feedback.rs",
+    "digest": "7484a375d87aeebbd6e0ee747d73aee43d6d4a6537063c57ad370da5113a2fdf"
+  },
+  {
+    "path": "src/api/protection.rs",
+    "digest": "f1a40c04da77d4e614310f1101cf8185d950c8a606ca9f832e39163eadde4cfe"
+  },
+  {
+    "path": "src/api/rule_lock.rs",
+    "digest": "0c38e14318838f4d354018079f72d71cea243fc884fba2dec143f2d2e864ca36"
+  },
+  {
+    "path": "src/api/usage.rs",
+    "digest": "0121b686cf7ed58e670308206013648a137f5c9f2b01df2e30218609d9bdbd86"
+  },
+  {
+    "path": "src/cases.rs",
+    "digest": "fd0462892a351650ea8936ae667c36c019b215200e35f622d90faa6c3da181ce"
+  },
+  {
+    "path": "src/catalog.rs",
+    "digest": "61c1610036305d53fd1154104ad8c04d91edec7400664de8874b82396ed03d22"
+  },
+  {
+    "path": "src/client.rs",
+    "digest": "80f718876cb7f6267d32320a94a51ef3a3ae1fe27ce93019a8c6de486084d41c"
+  },
+  {
+    "path": "src/explorer.rs",
+    "digest": "bf62792b7f95db8242fa8b97447d79c45c6e2c418a2e3ee462ac6d4c5ade27c5"
+  },
+  {
+    "path": "src/json/library.rs",
+    "digest": "38a4490cb6b457a985411fbe8b7e9cb27ff313dd9762eb99da2d0a4b09d410fc"
+  },
+  {
+    "path": "src/json/publication.rs",
+    "digest": "bfeae9ebd75e138a6c32bac3393f6c31cfc0001a357eb73190e8fe4708d3fb3b"
+  },
+  {
+    "path": "src/json/search.rs",
+    "digest": "6946734d8962dd1a695cb2df5f4241dc74b22ed738bb07c33d01973bd1075bca"
+  },
+  {
+    "path": "src/json/store.rs",
+    "digest": "43111b7a242f5a465f6612a7a8849bfc1412c1bda6bc349991abfd91cdd47ee3"
+  },
+  {
+    "path": "src/main.rs",
+    "digest": "136a0666e1a499f8f3ed9f6e9ea8e2517ec3a0e5447658bd3a0566483017fa6f"
+  },
+  {
+    "path": "src/mcp.rs",
+    "digest": "71123ee38c9f0c59640884e16013d7ef4cd15d5cc70b6eb63fde8279a4f89711"
+  },
+  {
+    "path": "src/model.rs",
+    "digest": "06cc918e63444c1cb58ff8086d3b40213b3039f3200150267c4989640a0c376b"
+  },
+  {
+    "path": "src/studio.rs",
+    "digest": "8cfd28b16cf4998106c842508f993c0701d62c0beaa675150e0e6fa55df49d23"
+  },
+  {
+    "path": "src/studio/evidence.rs",
+    "digest": "219bd0cdb6e7b43ae6ed38b61fbbacae14dd52c891bb93bac05de9598e20bafa"
+  },
+  {
+    "path": "src/studio/guide.rs",
+    "digest": "4627c8adb589928745fa9ef2c9014e15ce980217afa1cd66c0657b74295c4e9b"
+  },
+  {
+    "path": "src/tasks.rs",
+    "digest": "63e08959333cb103828e7b299bc473e5b7d49d843c15fe3c7c67e4eff4c53ff8"
+  },
+  {
+    "path": "src/tasks/observations.rs",
+    "digest": "ae79177ab6fc9f184e00361fb3e3c882c8ba1bcefe9b7850877faebca148d47a"
+  },
+  {
+    "path": "src/tasks/provider.rs",
+    "digest": "bf307926550b2dc201cbc662dc731c78652453a3b202e6f270e07e44bcc067dd"
+  },
+  {
+    "path": "src/workspace.rs",
+    "digest": "b0502efd7dce4c26708cc6370dd9819165d09e8c1940a2385d5e3e3fda9f7b20"
+  },
+  {
+    "path": "tools/context_instructions.py",
+    "digest": "e6e75bdf4d0f0032a09dd5efa1c7f8acc7d231cf2f159d6582f8ef0d5585c8a3"
+  },
+  {
+    "path": "tools/context_site.py",
+    "digest": "d6728f96a1f8a36e503856d35d0f394f2f7ddd33edc9b106ea23000fd25a4ddf"
+  },
+  {
+    "path": "tools/open_contexture.py",
+    "digest": "b71618a717db4bf2fcaeeda79110207676caa49f3caa06940ed1239e768da47a"
+  }
+]

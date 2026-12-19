@@ -19,7 +19,7 @@ const kindIcons = {
 };
 
 export function Brand() {
-  return <div className="brand"><img src={mark} alt="" width="32" height="32" />Contexture</div>;
+  return <a href="/" className="brand" aria-label="Contexture home"><img src={mark} alt="" width="32" height="32" />Contexture</a>;
 }
 
 export function TypeIcon({ kind }: {kind: Kind}) {
@@ -84,6 +84,11 @@ export function QuickSearch({ disabled, suggest, pick, submit,connection,index }
   const candidates=!disabled && expanded && !advanced && query.trim().length>1 ? suggest(query,active ? undefined : ranked) : [];
   const suggestions=(index ? sortResults(candidates.filter(s=>accepts(index.get(s.id),selection.criteria)),
     selection.sort,index,s=>s.id,s=>s.title) : candidates).slice(0,6);
+  const selected = suggestions[highlight]?.id;
+  useEffect(() => {
+    if (selected) document.getElementById('quick-search-' + highlight)?.scrollIntoView({block:'nearest'});
+    else if (highlight === -1) document.getElementById('quick-search-results')?.scrollTo(0,0);
+  }, [selected, highlight, query]);
   useEffect(() => {
     if (disabled) return;
     function focus(event: globalThis.KeyboardEvent) {
@@ -121,6 +126,7 @@ export function QuickSearch({ disabled, suggest, pick, submit,connection,index }
         aria-activedescendant={suggestions[highlight] ? 'quick-search-' + highlight : undefined}
         value={query} disabled={disabled} onChange={event => { setQuery(event.target.value); setHighlight(-1); setExpanded(true); }}
         onFocus={() => setExpanded(true)}
+        onClick={() => setExpanded(true)}
         onKeyDown={event => {
           if (event.key === 'Escape') { close(); return; }
           if ((event.key === 'ArrowDown' || event.key === 'ArrowUp') && suggestions.length) {

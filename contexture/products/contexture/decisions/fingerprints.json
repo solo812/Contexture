@@ -1,0 +1,32 @@
+{
+  "id": "decision:fingerprints",
+  "kind": "decision",
+  "key": "fingerprints",
+  "title": "Check saved files without editing them",
+  "summary": "Compare eligible working files with the saved SHA-256 inventory. Use file metadata to reuse hashes during discovery. Read the bytes again at Stop and on a full scan. Keep pre-existing edits separate from work in the current turn.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:integration",
+    "business-rule:pre-edit"
+  ],
+  "fields": {
+    "Title": "Check saved files without editing them",
+    "Description": "Compare eligible working files with the saved SHA-256 inventory. Use file metadata to reuse hashes during discovery. Read the bytes again at Stop and on a full scan. Keep pre-existing edits separate from work in the current turn.",
+    "Related records": "feature:integration\nbusiness-rule:pre-edit",
+    "Date": "2026-12-18",
+    "Business area": "Coding clients",
+    "Status": "Proposed for owner review",
+    "Rationale": "A manual save can predate the prompt or preserve a timestamp. A content check identifies a saved difference. The editor, intent and validity of the linked claim still need independent evidence.",
+    "Release": "1.4"
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": []
+}

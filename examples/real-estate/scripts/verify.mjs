@@ -1,0 +1,114 @@
+import assert from 'node:assert/strict';
+import {execFileSync,spawn} from 'node:child_process';
+import {readFileSync} from 'node:fs';
+import {join} from 'node:path';
+import {createInterface} from 'node:readline';
+import {pathToFileURL} from 'node:url';
+import {agentPath,environment,example} from './prepare.mjs';
+
+const read=path=>JSON.parse(readFileSync(path));
+const address=port=>'http://127.0.0.1:'+port;
+
+async function mcp(host,env,worktree){
+  const config=read(join(host,'.mcp.json')).mcpServers.contexture_harbor;
+  const proc=spawn(config.command,config.args,{cwd:host,env,stdio:['pipe','pipe','inherit'],timeout:25000});
+  const lines=createInterface({input:proc.stdout})[Symbol.asyncIterator]();
+  async function send(method,params,id){
+    proc.stdin.write(JSON.stringify({jsonrpc:'2.0',method,params,id})+'\n');
+    if(!id)return;
+    const {value}=await lines.next();
+    assert.ok(value,'MCP closed without a response.');
+    const result=JSON.parse(value);
+    assert.equal(result.id,id);
+    assert.ok(!result.error&&!result.result.isError,JSON.stringify(result.error||result.result));
+    return result.result.structuredContent;
+  }
+  try{
+    await send('initialize',{protocolVersion:'2025-03-26',capabilities:{},clientInfo:{name:'harbor-verifier',version:'1'}},1);
+    await send('notifications/initialized',{});
+    for(const [i,product] of ['node','python'].entries()){
+      const result=await send('tools/call',{name:'get_product_context',arguments:{
+        workspace:{repo:'harbor',product,worktree},lookup:{id:'business-rule:tour-01'}
+      }},i+2);
+      assert.equal(result.record.id,'business-rule:tour-01');
+      assert.equal(result.record.fields['Protected paths'],product==='node'?'apps/node/api/tours.mjs':'apps/python/tours.py');
+    }
+  }finally{proc.stdin.end();}
+}
+
+export async function verify(lab,{compose=true,quiet=false}={}){
+  const {host,ports,worktree,version}=read(join(lab,'lab.json'));
+  const env=environment(lab);
+  const reports=[];
+  for(const product of ['node','python']){
+    const origin=address(ports[product]);
+    const check=async(path,status=200)=>{
+      const response=await fetch(origin+path);
+      assert.equal(response.status,status,origin+path);
+      return response;
+    };
+    const response=await check('/');
+    const page=await response.text();
+    assert.doesNotMatch(page,/{{\w+}}/);
+    assert.equal(page.includes('124 Woodland Way'),product==='python','Expected a different rendering architecture');
+    assert.match(page,new RegExp('repo=harbor.*worktree='+worktree+'.*product='+product));
+    const listings=await (await check('/api/listings')).json();
+    assert.equal(listings.length,100);
+    const photos=[...new Set(listings.flatMap(home=>home.photos))];
+    assert.equal(photos.length,16);
+    for(const file of photos){
+      const image=await check(file);
+      assert.match(image.headers.get('content-type'),/^image\/jpeg/);
+      assert.ok((await image.arrayBuffer()).byteLength>10000);
+    }
+    for(const file of ['/shared/reviewed.json','/shared/feed.json','/.git/config','/contexture/manifest.json'])await check(file,404);
+    await check('/homes/H001');
+    await check('/homes/H999',404);
+    const prefix='/__contexture/'+version+'.0/';
+    const blade=await (await check(prefix+'contexture-blade.js')).text();
+    assert.ok(blade.includes(worktree));
+    const map=await (await check(prefix+'contexture-map.json')).json();
+    assert.ok(map.routes['/homes/:id'].some(row=>row.placement==='tour'&&row.id==='business-rule:tour-01'));
+    const id='business-rule:tour-01';
+    const guide=address(ports.portal)+'/api/v1/workspaces/harbor/'+worktree+'/'+product+'/context';
+    const book=await fetch(guide);
+    assert.equal(book.status,200);
+    const {records}=await book.json();
+    const rules=records.filter(r=>r.kind==='business-rule');
+    assert.equal(rules.length,100);
+    const protectedRules=rules.filter(r=>r.fields['Protected paths']);
+    assert.equal(protectedRules.length,3);
+    assert.ok(protectedRules.every(r=>r.history.length>=2));
+    assert.equal(records.filter(r=>r.kind==='feature'&&!r.generated).length,10);
+    assert.equal(records.filter(r=>r.kind==='test'&&r.fields.Criteria).length,14);
+    assert.ok(records.some(r=>r.kind==='test'&&r.fields['Test analysis']));
+    const review=JSON.parse(execFileSync(process.execPath,[agentPath,'protection','--product',product,'--id',id],{cwd:host,env}));
+    const file=review.paths[0];
+    assert.ok(file.startsWith('apps/'+product+'/'));
+    for(const [settings,tool_name,tool_input] of [
+      ['.codex/hooks.json','apply_patch',{command:'*** Begin Patch\n*** Update File: '+file+'\n*** End Patch'}],
+      ['.claude/settings.json','Edit',{file_path:join(host,file)}]
+    ]){
+      const {command}=read(join(host,settings)).hooks.PreToolUse[0].hooks[0];
+      const input=JSON.stringify({hook_event_name:'PreToolUse',cwd:host,tool_name,tool_input});
+      const output=execFileSync('sh',['-c',command],{cwd:host,env,input,encoding:'utf8'});
+      if(review.revisions[0]?.state!=='approved'){
+        const decision=JSON.parse(output).hookSpecificOutput;
+        assert.equal(decision.permissionDecision,'deny');
+        assert.ok(decision.permissionDecisionReason.includes(review.portal));
+      }
+    }
+    execFileSync(process.execPath,['--test','--test-reporter=spec','shared/tests/market.test.mjs'],
+      {cwd:host,env:{...env,MARKET_ORIGIN:origin},stdio:quiet?'pipe':'inherit'});
+    reports.push({product,rules:rules.length,protected:protectedRules.length,homes:listings.length,photos:photos.length,review:review.portal});
+  }
+  for(const query of ['','?open=1','?sort=high&beds=4&max=750000','?q=park&sort=new']){
+    const [client,server]=await Promise.all(['node','python'].map(async key=>(await fetch(address(ports[key])+'/api/listings'+query)).json()));
+    assert.deepEqual(client,server);
+  }
+  if(compose)await mcp(host,env,worktree);
+  return reports;
+}
+
+if(import.meta.url===pathToFileURL(process.argv[1]||'').href)
+  console.log(JSON.stringify(await verify(join(example,'.lab')),null,2));

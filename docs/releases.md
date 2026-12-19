@@ -2,6 +2,8 @@
 
 The [release workflow](../.github/workflows/release.yml) publishes the exact tested main revision. The software [manifest](../manifest.json) owns its major.minor version.
 
+Run `contexture --version` to check the CLI release. Both the native binary and the npm CLI print `contexture 1.4` for release `1.4`. The Git tag, container images and guide use `1.4`. Package metadata includes a zero patch, so npm lists the same release as `1.4.0`.
+
 ## Protect main
 
 The [active rulesets](https://github.com/solo812/Contexture/settings/rules) apply together. The JSON files are copies for review and recovery. Editing them in Git does not change GitHub settings.

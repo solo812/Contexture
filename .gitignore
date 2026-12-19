@@ -5,3 +5,6 @@
 /sample-app/
 
 __pycache__/
+
+/.agent-personas/
+/.contexture-runtime/

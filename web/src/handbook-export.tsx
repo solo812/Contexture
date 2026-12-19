@@ -1,3 +1,4 @@
+import { Download } from 'lucide-react';
 import {type ContextIndex} from './context-model';
 import {images} from './document-reader';
 import {excerpts} from './reader-evidence';
@@ -35,5 +36,5 @@ export function HandbookExport({index,scope}:{index:ContextIndex;scope:Scope}) {
     }
     save(parts.join('\n\n'),format,scope);
   }
-  return <details><summary>Export product guide</summary><button className="text-button" onClick={()=>download('md')}>Download Markdown</button><button className="text-button" onClick={()=>download('html')}>Download offline HTML</button></details>;
+  return <details className="hb-export"><summary className="button" aria-label="Export product guide" title="Export product guide"><Download size={15}/></summary><div><button className="text-button" onClick={()=>download('md')}>Download Markdown</button><button className="text-button" onClick={()=>download('html')}>Download offline HTML</button></div></details>;
 }

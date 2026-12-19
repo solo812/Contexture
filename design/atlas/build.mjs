@@ -15,6 +15,7 @@ const { outputFiles } = await build({
   platform: 'browser',
   target: 'es2021',
   jsx: 'automatic',
+  loader: { '.svg': 'dataurl' },
   minify: true,
   legalComments: 'inline',
   define: { 'process.env.NODE_ENV': '"production"' },
@@ -25,7 +26,7 @@ const scale = JSON.parse(await read('scale.json'));
 const library = JSON.parse(await read('library.json'));
 const workflow = JSON.parse(await read('workflow.json'));
 const payload = JSON.stringify({ ...data, research, scale, library, workflow }).replaceAll('<', '\\u003c');
-const css = (await read('atlas.css')) + '\n' + (await read('studio.css')) + '\n' + (await read('workflow.css'));
+const css = (await read('../../web/src/theme.css')) + '\n' + (await read('atlas.css')) + '\n' + (await read('studio.css')) + '\n' + (await read('workflow.css'));
 const mermaid = await read('../../web/node_modules/mermaid/dist/mermaid.min.js');
 const js = outputFiles[0].text.replace(/<\/script/gi, '<\\/script');
 await mkdir(dirname(target), { recursive: true });

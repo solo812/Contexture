@@ -1,0 +1,32 @@
+{
+  "id": "decision:source-analysis",
+  "kind": "decision",
+  "key": "source-analysis",
+  "title": "Explain individual cases",
+  "summary": "Generate source-only records for recognizable declarations. List direct checks and missing assertions and keep runner receipts separate.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:evidence",
+    "business-rule:test-evidence"
+  ],
+  "fields": {
+    "Title": "Explain individual cases",
+    "Description": "Generate source-only records for recognizable declarations. List direct checks and missing assertions and keep runner receipts separate.",
+    "Related records": "feature:evidence\nbusiness-rule:test-evidence",
+    "Date": "2026-12-16",
+    "Business area": "Test explanations",
+    "Status": "Proposed for owner review",
+    "Rationale": "A file-level list misses negative outcomes and helper-only cases. Static checks do not establish execution or complete behavior.",
+    "Release": "1.4"
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": []
+}

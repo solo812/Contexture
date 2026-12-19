@@ -1,0 +1,16 @@
+{
+  "format": "contexture/1",
+  "schemaVersion": "1.4",
+  "repo": "contexture",
+  "products": ["contexture"],
+  "roots": {
+    "contexture": ["src", "tests", "web/src", "tools", "distribution", "plugins/contexture/skills/contexture-maintain/scripts"]
+  },
+  "agent": {
+    "enabled": true,
+    "when": {
+      "Every request": "Read AGENTS.md and look up related Contexture records.",
+      "Planning or coding": "Check protected paths, the applicable rule, open decisions and observed test outcomes before editing."
+    }
+  }
+}

@@ -120,7 +120,7 @@ fn parse_reference(value: Value, scope: &Scope) -> std::result::Result<Reference
     };
     Ok(Reference { records, links, drift, coverage: value["coverage"].clone(), surface: value["surface"].clone() })
 }
-const RELEASE: &str = concat!(env!("CARGO_PKG_VERSION_MAJOR"), ".", env!("CARGO_PKG_VERSION_MINOR"));
+pub(crate) const RELEASE: &str = concat!(env!("CARGO_PKG_VERSION_MAJOR"), ".", env!("CARGO_PKG_VERSION_MINOR"));
 
 #[derive(Deserialize)]
 struct Manifest {
@@ -181,9 +181,12 @@ fn record_path(id: &str) -> Result<String> {
     Ok(format!("{kind}s/{name}.json"))
 }
 pub struct Data {
+    /// Set only inside the owner decision transaction, never decoded from disk.
+    pub(crate) protected_change: Option<String>,
     pub suppress_triggers: bool,
     pub records: BTreeMap<String, Value>,
     pub meta: Value,
+    pub review_base: Value,
     pub private: Value,
     archive: PathBuf,
     pub catalog: Value,
@@ -193,10 +196,24 @@ pub struct Data {
     pub reference: Option<Arc<Reference>>,
     overlays: BTreeMap<String, Overlay>,
 }
+// A pre-toggle file mapping was an explicit protection. Preserve it only
+// until the owner makes a choice. Never infer a lock from a past proposal.
+fn rule_locked(meta: &Value, rule: &Value) -> bool {
+    if rule["kind"] != "business-rule" {
+        return false;
+    }
+    let id = rule["id"].as_str().unwrap_or_default();
+    match meta["rule_locks"].get(id) {
+        Some(lock) => lock["history"].as_array().and_then(|rows| rows.last())
+            .and_then(|row| row["locked"].as_bool()).unwrap_or(true) || !lock["digest"].is_null(),
+        None => crate::library::protected(rule),
+    }
+}
+
 impl Data {
     // The file form of a record: generated records stay out unless edited,
     // and read-time additions are removed before anything is written.
-    fn file_form(&self, id: &str, v: &Value) -> Result<Option<Value>> {
+    pub(crate) fn file_form(&self, id: &str, v: &Value) -> Result<Option<Value>> {
         if v["generated"] == true {
             let original = self.reference.as_ref().and_then(|r| r.records.get(id));
             if original == Some(v) {
@@ -299,6 +316,9 @@ impl Data {
         }
         Ok(saved)
     }
+    pub(crate) fn rule_locked(&self, rule: &Value) -> bool {
+        rule_locked(&self.meta, rule)
+    }
     pub fn record(&self, id: &str) -> Result<&Value> {
         self.records.get(id).ok_or(Missing("record not found"))
     }
@@ -319,6 +339,27 @@ impl Data {
     pub fn handbook(&self) -> Value {
         let mut book = json!({"source":self.meta["source"],"revision":self.meta["revision"],
             "inventory":self.status.fingerprint,"records":self.records.values().collect::<Vec<_>>()});
+        // Expose lock state only on the returned copy. The rule and its signed
+        // history must remain byte-for-byte independent of the editing lock.
+        for record in book["records"].as_array_mut().unwrap() {
+            if record["kind"] == "business-rule" {
+                record.as_object_mut().unwrap().remove("beforeCommit");
+                let id = record["id"].as_str().unwrap_or_default();
+                let link = &self.review_base["links"][id];
+                let lock = &self.meta["rule_locks"][id];
+                if link["url"].is_string() && self.review_base["fingerprint"] == self.meta["fingerprint"]
+                    && self.file_form(id, record).ok().flatten().is_some_and(|r|
+                        link["fields"] == hash(serde_json::to_vec(&r["fields"]).unwrap()))
+                {
+                    record["beforeCommit"] = link["url"].clone();
+                }
+                record.as_object_mut().unwrap().remove("ruleLock");
+                if record["generated"] != true {
+                    let history = lock["history"].as_array().cloned().unwrap_or_default();
+                    record["ruleLock"] = json!({"locked":self.rule_locked(record),"history":history});
+                }
+            }
+        }
         book["capture"] = json!(self.capture_id(&book, true));
         book
     }
@@ -414,6 +455,25 @@ impl Store {
             })
             .collect()
     }
+    /// Public approval keys, tracked beside the guide and shared by its products.
+    pub(crate) fn approvers(&self) -> Result<Option<Value>> {
+        let path = self.data.join("approvers.json");
+        if !path.try_exists()? {
+            return Ok(None);
+        }
+        read(&path).map(Some)
+    }
+    pub(crate) fn save_approvers(&self, value: &Value, expected: usize) -> Result<()> {
+        let _guard = self
+            .lock
+            .lock()
+            .map_err(|_| Conflict("restart service after an interrupted edit"))?;
+        let current = self.approvers()?.and_then(|v| v["approvers"].as_array().map(Vec::len)).unwrap_or(0);
+        if current != expected {
+            return Err(Conflict("the approvers changed, reload and try again"));
+        }
+        replace(&self.data.join("approvers.json"), value)
+    }
     pub fn with<T>(&self, scope: &Scope, action: impl FnOnce(&mut Data) -> Result<T>) -> Result<T> {
         let _guard = self
             .lock
@@ -454,6 +514,20 @@ impl Store {
         let before = data.files()?;
         let result = action(&mut data)?;
         let after = data.files()?;
+        // An owner can edit an unlocked rule directly. A locked change must
+        // come through the signed decision transaction, including in Studio.
+        for (path, row) in before.iter().chain(after.iter()) {
+            if before.get(path) == after.get(path) || !rule_locked(&before["index.json"],row) {
+                continue;
+            }
+            let id = row["id"].as_str().unwrap_or_default();
+            if data.protected_change.as_deref() != Some(id) {
+                return Err(Conflict("Open the locked rule to review changes."));
+            }
+            if !data.meta["rule_locks"][id]["digest"].is_null() {
+                data.meta["rule_locks"][id]["digest"] = json!(hash(serde_json::to_vec(&after[path])?));
+            }
+        }
         // Only owner-authorized library actions can mutate a rule. A receipt in
         // private state binds the exact prior and accepted JSON to this inventory.
         let reviewed = after
@@ -651,8 +725,10 @@ fn load(store: &Store, dir: &Path, private: &Path, scope: &Scope) -> Result<Data
         }
     };
     Ok(Data {
+        protected_change: None,
         suppress_triggers: false,
         records,
+        review_base: optional(private.join("review-base.json"))?,
         meta,
         archive: private.join("captures"),
         private: optional(private.join("private.json"))?,

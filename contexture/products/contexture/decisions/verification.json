@@ -1,0 +1,32 @@
+{
+  "id": "decision:verification",
+  "kind": "decision",
+  "key": "verification",
+  "title": "Check more than client compliance",
+  "summary": "Check protected files before supported writes and after every command, compare the index to signed receipts and audit each commit's signatures against a trusted Git base.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:protection",
+    "business-rule:human-review"
+  ],
+  "fields": {
+    "Title": "Check more than client compliance",
+    "Description": "Check protected files before supported writes and after every command, compare the index to signed receipts and audit each commit's signatures against a trusted Git base.",
+    "Related records": "feature:protection\nbusiness-rule:human-review",
+    "Date": "2026-12-17",
+    "Business area": "Rule protection",
+    "Status": "Proposed for owner review",
+    "Rationale": "Hooks can be disabled, so the release audit verifies signatures without them. Use independent branch controls for an untrusted contributor.",
+    "Release": "1.4"
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": []
+}

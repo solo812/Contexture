@@ -1,11 +1,12 @@
 // Build only the project's public-facing guides. Never scan a host checkout.
-import { existsSync, copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
+import { copyFileSync, mkdirSync, readFileSync, rmSync, writeFileSync } from 'node:fs';
 import { dirname, join, posix } from 'node:path';
 import { fileURLToPath } from 'node:url';
 import { createElement as h } from 'react';
 import { renderToStaticMarkup as render } from 'react-dom/server';
 import Markdown, { defaultUrlTransform } from 'react-markdown';
 import gfm from 'remark-gfm';
+import {logoFile,themeFile,syncGuidePages} from '../../tools/guide-pages.mjs';
 import {editions,setup,interactive} from './versions.mjs';
 import {pages as guides,section,demo} from './guide-content.mjs';
 import { ArrowUpRight, Check, ChevronDown, Copy, Github, Languages, Terminal, MessageSquare } from 'lucide-react';
@@ -22,12 +23,10 @@ const locales = {
   ja: ['日本語', 'このページの内容', 'コピー', 'コピー済み', 'エージェント', 'はじめ方'],
   'zh-CN': ['简体中文', '本页目录', '复制', '已复制', '编程助手', '开始使用'],
 };
-const logoFile='plugins/contexture/skills/setup/inspector/contexture-inspect.svg';
-const themeFile='web/src/theme.css';
 const versions=editions(root);
 const preview=process.argv.includes('--preview');
 const icon = (symbol, size = 16) => h(symbol, { size, 'aria-hidden': true, strokeWidth: 1.8 });
-
+syncGuidePages();
 // Use an explicit list of public assets and a fresh publication directory.
 rmSync(out,{recursive:true,force:true});
 const logo = 'assets/contexture-inspect.svg';
@@ -42,16 +41,15 @@ const read = file => readFileSync(join(root,file),'utf8');
 writeFileSync(join(out,'web/docs/style.css'),[themeFile,'web/docs/style.css'].map(read).join('\n'));
 const guideCSS=read('web/docs/guide-pages.css');
 const list = [
-  ['Set up', [[setup('en'),'Get started'],['docs/manual-install.md','Manual install'],['docs/operations.md','Operations']]],
-  ['Guides', [['docs/README.md','All guides'],['docs/file-fingerprints.html','File fingerprints'],['docs/merge-review.html','Merge review']]],
+  ['Set up', [[setup('en'),'Get started'],['docs/manual-install.md','Manual install'],['docs/operations.md','Operations'],['docs/deployment.md','Deployment audit']]],
+  ['Guides', [['docs/README.md','All guides'],['docs/change-approvals.md','Rule approvals'],['docs/file-fingerprints.html','File fingerprints'],['docs/merge-review.html','Merge review']]],
   ['Examples', [['examples/monorepo/README.md','Fieldwork'],['docs/showcases.md','Showcases']]],
   ['Project', [['docs/releases.md','Releases'],['docs/community.md','Community']]]
 ];
 function build(edition, file, base, target) {
   const {prefix,version,files,revision,live}=edition;
   const special=interactive.has(file);
-  const draft=special?file.replace(/\.html$/,'.md'):file;
-  const sourcePath=edition.preview&&!existsSync(join(root,prefix,draft))?file:prefix+draft;
+  const sourcePath=prefix+(special?(live?'contexture-developer-guide.md':file.replace(/\.html$/,'.md')):file);
   const id = Object.keys(locales).find(key => setup(key) === file);
   const [language, onPage, copy, copied, agent, start] = locales[id || 'en'];
   const local = path => posix.relative(posix.dirname(target), path);
@@ -108,7 +106,7 @@ function build(edition, file, base, target) {
       const route=item.files.get(file);
       const dest='v/'+item.version+'/'+(route||item.files.get('docs/README.md'));
       return h('option',{key:item.version,value:item.version,'data-url':local(dest)},
-        item.version+(item.preview||item.live&&preview?' · Preview':item.live?' · Latest':'')+(route?'':' · All guides'));
+        item.version+(item.live?(preview?' · Preview':' · Latest'):'')+(route?'':' · All guides'));
     })));
   const sidebar=h('nav',{className:'sidebar','aria-label':'Documentation'},
     picker,...list.map(([group,items])=>h('div',{className:'group'},h('strong',null,group),...items.map(([key,label])=>{
@@ -119,7 +117,7 @@ function build(edition, file, base, target) {
     h('a',{className:'edit',href:edit,title:'Propose a change in a pull request'},icon(Github),'Edit this page',icon(ArrowUpRight,14)));
   const header = h('header',null,h('div',{className:'wrap'},
     h('a',{className:'brand',href:link(setup('en'))},h('img',{src:local(logo),width:32,height:32,alt:''}),'Contexture'),
-    h('span',{className:'section-name'},edition.preview?'Documentation · Preview':'Documentation'),
+    h('span',{className:'section-name'},'Documentation'),
     id&&h('details',null,h('summary',null,icon(Languages,18),language,icon(ChevronDown,14)),
       h('div',{className:'languages'},Object.entries(locales).filter(([lang])=>files.has(setup(lang))).map(([lang,[name]])=>
         h('a',{key:lang,href:link(setup(lang)),lang,hrefLang:lang,'aria-current':lang===id?'page':undefined},name)))),
@@ -144,14 +142,6 @@ function build(edition, file, base, target) {
 
 let count=0;
 for(const edition of versions){
-  if(edition.preview){
-    for(const file of interactive.keys()){
-      if(edition.files.has(file)&&!versions[0].files.has(file)){
-        build(edition,file,'v/'+edition.version+'/',file);
-        count++;
-      }
-    }
-  }
   for(const base of [ ...(edition.live?['']:[]), 'v/'+edition.version+'/' ]){
     for(const [file,route] of edition.files)build(edition,file,base,base+route);
     build(edition,setup('en'),base,base+'index.html');

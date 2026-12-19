@@ -2,26 +2,48 @@
 <html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>Contexture · Design library</title>
 <style>
-*{box-sizing:border-box}body{margin:0;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:#f8f8f6;color:#202727}
+/* Shared by the portal, public documentation, offline guides and design library. */
+:root {
+  color-scheme: light;
+  --canvas: #f6f8fb;
+  --surface: #fff;
+  --surface-sunken: #edf2f6;
+  --border: #dfe5ec;
+  --ink: #18283a;
+  --ink-2: #536478;
+  --primary: #075e59;
+  --primary-tint: #def4ee;
+  --primary-hover: #004c48;
+  --on-dark: #99e2d7;
+  --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+
+header svg{width:28px;height:28px;vertical-align:middle}
+*{box-sizing:border-box}body{margin:0;font:16px/1.45 -apple-system,BlinkMacSystemFont,"Segoe UI",sans-serif;background:var(--canvas);color:#202727}
 main{width:min(1440px,94%);margin:auto;padding:26px 0 80px}
 header,nav,footer,section,.toolbar{display:flex;align-items:center;flex-wrap:wrap;gap:12px}header,footer{justify-content:space-between}
-header{padding-bottom:22px;border-bottom:1px solid #d9dddc}strong{font-size:20px;letter-spacing:-.7px}i,b{color:#e35628;font-style:normal}i{font-size:24px}a{color:#234c70;text-underline-offset:3px}nav a,footer a{font-size:14px;font-weight:550}
+header{padding-bottom:22px;border-bottom:1px solid #d9dddc}strong{font-size:20px;letter-spacing:-.7px}i,b{color:var(--primary);font-style:normal}i{font-size:24px}a{color:var(--primary);text-underline-offset:3px}nav a,footer a{font-size:14px;font-weight:550}
 nav{gap:18px}.intro{padding:44px 0 30px;max-width:810px}.intro p{font-size:18px;max-width:700px;color:#505e64;margin:14px 0 24px}
 h1{font-size:clamp(36px,4vw,59px);margin:0;letter-spacing:-.047em;line-height:1.06}
 section a{border-radius:9px;border:1px solid #cbd2d1;padding:10px 15px;text-decoration:none;font-size:15px;font-weight:600;background:white;color:#252d30}
-section a:first-child{background:#243334;color:white;border-color:#243334}
+section a:first-child{background:var(--primary);color:white;border-color:var(--primary)}
 input,select{border:1px solid #cbd2d1;background:white;border-radius:7px;padding:10px 12px;min-width:0;color:#303a3c;font:inherit;font-size:15px}
-.toolbar{border-top:1px solid #d9dddc;padding:18px 0;background:#f8f8f6;position:sticky;top:0;z-index:1}
+.toolbar{border-top:1px solid #d9dddc;padding:18px 0;background:var(--canvas);position:sticky;top:0;z-index:1}
 input{flex:1;min-width:180px}output{font-size:14px;color:#505e64}#results{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(370px,100%),1fr));gap:22px}
 article{border:1px solid #d6dcdb;border-radius:14px;overflow:hidden;display:flex;flex-direction:column;background:white;scroll-margin-top:120px}
 .frame{background:#e9eeef;display:block;aspect-ratio:1.61;border-bottom:1px solid #d6dcdb;overflow:hidden;cursor:zoom-in}
 img{display:block;width:100%;height:100%;object-fit:cover;object-position:top center}.narrow img{object-fit:contain}
 article div{padding:18px 21px 0;flex:1}small{color:#53616b;font-size:13px;font-weight:550}h2{margin:5px 0;font-size:21px;line-height:1.23;letter-spacing:-.03em}
-article p{margin:9px 0 0;color:#4e5e65;font-size:15px}footer{padding:16px 21px 20px}a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid #1263cb;outline-offset:-3px}
-article:hover{border-color:#8d9b9d}a:hover{color:#b13c14}article[hidden]{display:none}article:target{outline:3px solid #cb542f}
+article p{margin:9px 0 0;color:#4e5e65;font-size:15px}footer{padding:16px 21px 20px}a:focus-visible,input:focus-visible,select:focus-visible{outline:3px solid var(--primary);outline-offset:-3px}
+article:hover{border-color:#8d9b9d}a:hover{color:var(--primary)}article[hidden]{display:none}article:target{outline:3px solid var(--primary)}
 @media(max-width:720px){.toolbar{position:static;gap:8px}main{width:91%}input{flex-basis:100%}.intro{padding-top:30px}nav{gap:10px}}
 </style></head><body><main>
-<header><strong><i>◈</i> Contexture <small> / Design library</small></strong>
+<header><strong><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Contexture">
+  <rect x="1" y="1" width="30" height="30" rx="9" fill="#075e59" stroke="white" stroke-width="2"/>
+  <path d="M21 9a8.6 8.6 0 1 0 0 14" fill="none" stroke="white" stroke-width="3.3" stroke-linecap="round"/>
+  <path d="m15 16 5-3.6v2.2h5v2.8h-5v2.2Z" fill="#ffc556"/>
+</svg>
+ Contexture <small> / Design library</small></strong>
 <nav><a href="Design-review.html">Fable review</a><a href="Contexture.html#research">Research</a><a href="records.json">All records</a><a href="FD-218.json">Case changes</a><a href="inventory.json">Inventory</a></nav></header>
 <div class="intro"><h1>From a wrong email to a verified fix.</h1>
 <p>Follow dispatch, product, engineering and QA through one incident. Then explore the same tools across 300 features. All data, approvals and releases are fictional.</p>

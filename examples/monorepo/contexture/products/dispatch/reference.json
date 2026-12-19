@@ -59,6 +59,186 @@
       "version": 1,
       "history": [],
       "generated": true
+    },
+    {
+      "id": "test:case-3a94900ec0b1aeb2099990a9",
+      "kind": "test",
+      "key": "case-3a94900ec0b1aeb2099990a9",
+      "title": "Opting out stops delivery",
+      "summary": "Checks that consume visit(event with enabled is false, new Set) equals “disabled”.",
+      "source": "Test source",
+      "row": 0,
+      "links": [
+        "feature:visits"
+      ],
+      "fields": {
+        "Title": "Opting out stops delivery",
+        "Description": "Checks that consume visit(event with enabled is false, new Set) equals “disabled”.",
+        "Scope": "feature:visits",
+        "Scenario": "Opting out stops delivery",
+        "Source location": "apps/dispatch/Features/Visits/tests/worker.test.mjs:15",
+        "Test analysis": "Static source review",
+        "Expected outcomes": "Line 16 · consume visit(event with enabled is false, new Set) equals “disabled”",
+        "Failure means": "The observed consume visit(event with enabled is false, new Set) differs from “disabled”. Check the fixture and the implementation before changing the rule.",
+        "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
+        "Execution": "No run evidence from source analysis."
+      },
+      "editable": [],
+      "title_field": "Title",
+      "summary_field": "Description",
+      "version": 1,
+      "history": [],
+      "generated": true
+    },
+    {
+      "id": "test:case-582cb2d350ce0b971686c57e",
+      "kind": "test",
+      "key": "case-582cb2d350ce0b971686c57e",
+      "title": "A missing recipient leaves the event available for correction",
+      "summary": "Checks that consume visit(event, seen) equals “none”. 1 more checks follow.",
+      "source": "Test source",
+      "row": 0,
+      "links": [
+        "feature:visits"
+      ],
+      "fields": {
+        "Title": "A missing recipient leaves the event available for correction",
+        "Description": "Checks that consume visit(event, seen) equals “none”. 1 more checks follow.",
+        "Scope": "feature:visits",
+        "Scenario": "A missing recipient leaves the event available for correction\nseen uses new Set",
+        "Source location": "apps/dispatch/Features/Visits/tests/worker.test.mjs:7",
+        "Test analysis": "Static source review",
+        "Expected outcomes": "Line 9 · consume visit(event, seen) equals “none”\nLine 10 · seen size equals 0",
+        "Failure means": "A failed assertion contradicts the corresponding expectation above for this scenario. A setup error leaves it untested.",
+        "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
+        "Execution": "No run evidence from source analysis."
+      },
+      "editable": [],
+      "title_field": "Title",
+      "summary_field": "Description",
+      "version": 1,
+      "history": [],
+      "generated": true
+    },
+    {
+      "id": "test:case-61ea0ac16eae5577583b4f19",
+      "kind": "test",
+      "key": "case-61ea0ac16eae5577583b4f19",
+      "title": "A billing contact alone cannot receive a visit confirmation",
+      "summary": "Checks that result matches saved is true, status is “missing-contact”, warning is true. 2 more checks follow.",
+      "source": "Test source",
+      "row": 0,
+      "links": [
+        "feature:visits"
+      ],
+      "fields": {
+        "Title": "A billing contact alone cannot receive a visit confirmation",
+        "Description": "Checks that result matches saved is true, status is “missing-contact”, warning is true. 2 more checks follow.",
+        "Scope": "feature:visits",
+        "Scenario": "A billing contact alone cannot receive a visit confirmation\nresult uses save visit(enabled is true, site contact is false, verified billing contact is true)",
+        "Source location": "apps/dispatch/Features/Visits/tests/save.test.mjs:5",
+        "Test analysis": "Static source review",
+        "Expected outcomes": "Line 7 · result matches saved is true, status is “missing-contact”, warning is true\nLine 8 · save visit(enabled is true, site contact is true) status equals “queued”\nLine 9 · save visit(enabled is false, site contact is true) status equals “disabled”",
+        "Failure means": "A failed assertion contradicts the corresponding expectation above for this scenario. A setup error leaves it untested.",
+        "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
+        "Execution": "No run evidence from source analysis."
+      },
+      "editable": [],
+      "title_field": "Title",
+      "summary_field": "Description",
+      "version": 1,
+      "history": [],
+      "generated": true
+    },
+    {
+      "id": "test:case-72d4cb13ef27a3fe5d57af9a",
+      "kind": "test",
+      "key": "case-72d4cb13ef27a3fe5d57af9a",
+      "title": "A duplicate event cannot send twice",
+      "summary": "Checks that consume visit(ready, seen) equals “duplicate”.",
+      "source": "Test source",
+      "row": 0,
+      "links": [
+        "feature:visits"
+      ],
+      "fields": {
+        "Title": "A duplicate event cannot send twice",
+        "Description": "Checks that consume visit(ready, seen) equals “duplicate”.",
+        "Scope": "feature:visits",
+        "Scenario": "A duplicate event cannot send twice\nseen uses new Set\nready uses event with site contact is true",
+        "Source location": "apps/dispatch/Features/Visits/tests/worker.test.mjs:18",
+        "Test analysis": "Static source review",
+        "Expected outcomes": "Line 22 · consume visit(ready, seen) equals “duplicate”",
+        "Failure means": "The observed consume visit(ready, seen) differs from “duplicate”. Check the fixture and the implementation before changing the rule.",
+        "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
+        "Execution": "No run evidence from source analysis."
+      },
+      "editable": [],
+      "title_field": "Title",
+      "summary_field": "Description",
+      "version": 1,
+      "history": [],
+      "generated": true
+    },
+    {
+      "id": "test:case-79718a01f39ba2b4dd5752ae",
+      "kind": "test",
+      "key": "case-79718a01f39ba2b4dd5752ae",
+      "title": "Billing uses its own contact with the shared policy",
+      "summary": "Checks that send receipt(event) status equals “queued”.",
+      "source": "Test source",
+      "row": 0,
+      "links": [
+        "feature:visits"
+      ],
+      "fields": {
+        "Title": "Billing uses its own contact with the shared policy",
+        "Description": "Checks that send receipt(event) status equals “queued”.",
+        "Scope": "feature:visits",
+        "Scenario": "Billing uses its own contact with the shared policy",
+        "Source location": "apps/dispatch/Features/Visits/tests/worker.test.mjs:24",
+        "Test analysis": "Static source review",
+        "Expected outcomes": "Line 25 · send receipt(event) status equals “queued”",
+        "Failure means": "The observed send receipt(event) status differs from “queued”. Check the fixture and the implementation before changing the rule.",
+        "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
+        "Execution": "No run evidence from source analysis."
+      },
+      "editable": [],
+      "title_field": "Title",
+      "summary_field": "Description",
+      "version": 1,
+      "history": [],
+      "generated": true
+    },
+    {
+      "id": "test:case-ec8df2a410a92f1da46de728",
+      "kind": "test",
+      "key": "case-ec8df2a410a92f1da46de728",
+      "title": "The worker uses only the site contact",
+      "summary": "Checks that consume visit(event with site contact is true, new Set) equals “site”.",
+      "source": "Test source",
+      "row": 0,
+      "links": [
+        "feature:visits"
+      ],
+      "fields": {
+        "Title": "The worker uses only the site contact",
+        "Description": "Checks that consume visit(event with site contact is true, new Set) equals “site”.",
+        "Scope": "feature:visits",
+        "Scenario": "The worker uses only the site contact",
+        "Source location": "apps/dispatch/Features/Visits/tests/worker.test.mjs:12",
+        "Test analysis": "Static source review",
+        "Expected outcomes": "Line 13 · consume visit(event with site contact is true, new Set) equals “site”",
+        "Failure means": "The observed consume visit(event with site contact is true, new Set) differs from “site”. Check the fixture and the implementation before changing the rule.",
+        "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
+        "Execution": "No run evidence from source analysis."
+      },
+      "editable": [],
+      "title_field": "Title",
+      "summary_field": "Description",
+      "version": 1,
+      "history": [],
+      "generated": true
     }
   ],
   "links": {},
@@ -69,9 +249,10 @@
       "undocumented": 1
     },
     "rules": {
-      "total": 0,
-      "implemented": 0,
-      "tested": 0
+      "total": 1,
+      "implemented": 1,
+      "tested": 1,
+      "standalone": 1
     },
     "screens": {
       "total": 0,
@@ -81,5 +262,14 @@
     "undocumented": [
       "feature:delivery"
     ]
+  },
+  "surface": {
+    "actions": [],
+    "controls": [
+      "ctx:delivery"
+    ],
+    "scripts": [],
+    "outputs": [],
+    "pages": {}
   }
 }

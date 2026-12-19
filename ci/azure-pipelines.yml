@@ -1,0 +1,29 @@
+# Use as steps in a dedicated audit job. Pin the contexture repository resource.
+parameters:
+  - name: base
+    type: string
+  - name: results
+    type: string
+    default: ''
+steps:
+  - checkout: self
+    path: s/candidate
+    fetchDepth: 0
+    persistCredentials: false
+    clean: true
+  - checkout: contexture
+    path: s/contexture-auditor
+    persistCredentials: false
+    clean: true
+  - task: UseNode@1
+    inputs:
+      version: '22.x'
+  - bash: |
+      set -euo pipefail
+      args=(--root "$PIPELINE_WORKSPACE/s/candidate" --head "$BUILD_SOURCEVERSION" --base "$TRUSTED_BASE")
+      if [[ -n "$REPORT" ]]; then args+=(--results "$REPORT"); fi
+      node "$PIPELINE_WORKSPACE/s/contexture-auditor/plugins/contexture/skills/contexture-maintain/scripts/deployment.mjs" "${args[@]}"
+    displayName: Check every registered product at the deployment SHA
+    env:
+      TRUSTED_BASE: ${{ parameters.base }}
+      REPORT: ${{ parameters.results }}

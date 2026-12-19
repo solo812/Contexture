@@ -5,6 +5,8 @@
 - **[Install Contexture](get-started/README.md)** — start Docker services, verify the installation and document your first feature.
 - [Install without npm](manual-install.md) — download a release and configure Compose and agent integrations yourself.
 - [Manage Contexture](operations.md) — run another checkout, change versions, migrate a handbook or restore a backup.
+- [Lock a rule or decide a change](change-approvals.md) on its business rule page.
+- [Check rules before deployment](deployment.md) with a standalone script, GitHub Actions or Azure DevOps.
 
 ## Explore the product
 
@@ -13,6 +15,8 @@
 - [Edit records](studio-delivery.md) or [run an agent task](../contexture-developer-guide.md#run-an-agent-task).
 
 ## Reference
+
+Open the interactive guides from disk. [File fingerprints](file-fingerprints.html) shows what happens when an editor restores a timestamp. [Merge review](merge-review.html) lets you compare both branches and the combined refund policy.
 
 [Developer guide](../contexture-developer-guide.md) · [Skills](../contexture-developer-guide.md#plugin-and-skills-index) · [CLI, MCP and HTTP](../contexture-developer-guide.md#cli-mcp-and-http-reference) · [Troubleshooting](../contexture-developer-guide.md#running-troubleshooting-and-recovery) · [Community](community.md)
 

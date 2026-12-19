@@ -1,0 +1,30 @@
+{
+  "id": "decision:replay",
+  "kind": "decision",
+  "key": "replay",
+  "title": "Pin the offline replay inputs",
+  "summary": "The recorded Fieldwork run and the current service differ only in the embedded digest of two bounded prompts. Verify both full prompt hashes, preserve all six historical answers and leave the live task path unchanged.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:evidence"
+  ],
+  "fields": {
+    "Title": "Pin the offline replay inputs",
+    "Description": "The recorded Fieldwork run and the current service differ only in the embedded digest of two bounded prompts. Verify both full prompt hashes, preserve all six historical answers and leave the live task path unchanged.",
+    "Related records": "feature:evidence",
+    "Status": "Proposed for owner review",
+    "Date": "2026-12-16",
+    "Rationale": "The mismatch already occurred on the unmodified 1.3 service. Substituting only its historical digest for the offline comparison reproduces the historical hashes byte for byte.",
+    "Release": "1.4"
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": []
+}

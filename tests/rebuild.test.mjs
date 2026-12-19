@@ -79,6 +79,7 @@ test('shipped skills need descriptions, examples and matching manifest versions'
   assert.ok(info.skills.includes('contexture-maintain'));
   assert.ok(info.skills.includes('setup'));
   assert.ok(info.skills.includes('deliver-redesign'));
+  assert.ok(info.skills.includes('audit-product'));
   const manifest=JSON.parse(read(join(source,'.codex-plugin/plugin.json')));
   assert.equal(manifest.onboardingSkill,'./skills/setup/SKILL.md');
   assert.equal(manifest.interface.defaultPrompt[0],'$contexture:document-product');
@@ -90,6 +91,12 @@ test('shipped skills need descriptions, examples and matching manifest versions'
     copyFileSync(join(source,path),out);
   }
   const first=pluginInfo(root,manual).version;
+  for(const part of ['audit-product/SKILL.md','audit-product/agents/openai.yaml','audit-product/scripts/audit-product.mjs','contexture-maintain/scripts/product-audit.mjs']){
+    const file=join(root,'skills',part);
+    rmSync(file);
+    assert.throws(()=>pluginInfo(root,manual),/Incomplete plugin/);
+    copyFileSync(join(source,'skills',part),file);
+  }
   const delivery=join(root,'skills/deliver-redesign/SKILL.md');
   const originalDelivery=read(delivery);
   writeFileSync(delivery,originalDelivery.replace(/^description:.*$/m,'description: '));

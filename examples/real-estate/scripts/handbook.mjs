@@ -58,7 +58,7 @@ export function seed(root,product){
     p.rules.forEach(([title,summary],i)=>{
       const rid=key+'-'+pad(i+1), code=rid.toUpperCase(),scenario=scenarios[code];
       const links=[feature,operation];
-      const fields={...common,'Rule ID':code,Scope:feature,Authority:'Harbor demonstration policy',
+      const fields={...common,'Rule ID':code,Scope:feature,Authority:'Oceanside Realty demonstration policy',
         'Implemented in':files.join('\n'),'Verification status':'Example expectation. Check implementation and run evidence separately.'};
       if(scenario){
         const start=tests.findIndex(line=>line.startsWith("test('"+code+" "));

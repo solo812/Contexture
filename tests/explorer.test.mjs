@@ -305,8 +305,8 @@ test(
     await page.goto(base + '/#guide?' + new URLSearchParams(scope));
     const guide = await shell('Product explorer');
     assert.match(guide.logo, /contexture-mark/);
-    assert.equal(guide.background, 'rgb(245, 249, 250)');
-    assert.equal(guide.foreground, 'rgb(24, 40, 58)');
+    assert.equal(guide.background, 'rgb(246, 248, 253)');
+    assert.equal(guide.foreground, 'rgb(23, 36, 65)');
     await button('Product explorer').click();
     await page.getByRole('heading', { name: 'Feature explorer' }).waitFor();
     assert.deepEqual(await shell('Product guide'), guide);
@@ -431,15 +431,45 @@ test(
     await page.keyboard.press('Escape');
     await page.getByRole('dialog').waitFor({ state: 'hidden' });
     assert.equal(await policy.evaluate((e) => e === document.activeElement), true);
+    const chart = page.locator('.ax-path .cx-diagram');
+    const checkDiagram = async () => {
+      const labels = await chart.locator('img.hb-diagram').evaluate(async (image) => {
+        await image.decode();
+        const svg = decodeURIComponent(image.src.slice(image.src.indexOf(',') + 1));
+        const doc = new DOMParser().parseFromString(svg, 'image/svg+xml');
+        return Array.from(doc.querySelectorAll('text'), (el) => {
+          // Mermaid wraps a flowchart label across SVG rows without a separating space.
+          const rows = el.querySelectorAll('.text-outer-tspan');
+          return rows.length ? Array.from(rows, (row) => row.textContent.trim()).join(' ') : el.textContent;
+        });
+      });
+      for (const step of ['1. Refund panel', '2. Refund API', '3. Approval check', '4. Approval task']) {
+        assert.ok(labels.some((label) => label.includes(step)), 'Missing diagram label: ' + step);
+      }
+    };
     await click('Mermaid');
+    await checkDiagram();
     await page.getByRole('button', { name: 'Zoom in', exact: true }).click();
+    assert.equal(await chart.locator('output').textContent(), '125%');
+    assert.equal(await chart.locator('.cx-diagram-hotspot').count(), 4);
+    await chart.getByRole('button', { name: '3. Approval check', exact: true }).click();
+    await page.getByRole('dialog').getByText(/cents >= 50000/).waitFor();
+    await page.keyboard.press('Escape');
+    await page.getByRole('dialog').waitFor({ state: 'hidden' });
     const [diagram] = await Promise.all([page.waitForEvent('download'), click('Download Mermaid')]);
     const text = readFileSync(await diagram.path(), 'utf8');
     assert.match(text, /Approval task/);
     assert.doesNotMatch(text, /Send receipt/);
     await click('View sequence');
     await page.getByRole('heading', { name: 'Step sequence' }).waitFor();
-    await page.getByRole('button', { name: 'Fit', exact: true }).waitFor();
+    await checkDiagram();
+    await page.setViewportSize({ width: 390, height: 844 });
+    await click('Fit');
+    assert.ok(await chart.locator('.cx-diagram-viewport').evaluate((el) =>
+      el.scrollWidth <= el.clientWidth + 2 && el.scrollHeight <= el.clientHeight + 2
+    ));
+    await fits();
+    await page.setViewportSize({ width: 1440, height: 960 });
     await page.getByText('Mermaid source', { exact: true }).click();
     assert.match(await page.locator('.ax-path details pre').last().innerText(), /S2-->>S3: 4. Approval task/);
     await click('Map');

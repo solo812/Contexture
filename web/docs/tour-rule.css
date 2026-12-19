@@ -1,0 +1,52 @@
+/* The sample fits a README column and stacks its three steps on a phone. */
+.tour-rule {
+  display:block; container-type:inline-size; overflow:hidden; border-radius:18px;
+  font:15px/1.45 system-ui,sans-serif; color:#fff; text-align:left; letter-spacing:normal;
+  background:radial-gradient(ellipse at 100% 0%, #35359a, transparent 54%),linear-gradient(120deg,#10204b,var(--navy));
+  padding:clamp(16px,3vw,30px);
+}
+.tr-top,.tr-title,.tr-result,.tr-flow,.tr-note { display:flex; align-items:center; gap:9px }
+.tr-top,.tr-title { font-weight:650; color:var(--cyan); font-size:13px; letter-spacing:.08em; text-transform:uppercase }
+.tr-key { border:1px solid #56e1e87a; padding:3px 9px; border-radius:6px; font-family:var(--mono) }
+.tr-question { display:block; margin:14px 0 4px; font-size:clamp(21px,4.1cqi,28px); font-weight:700; line-height:1.2; letter-spacing:-.035em }
+.tr-intro { display:block; color:#d6e4ff; font-size:16px }
+.tr-options { display:grid; grid-template-columns:repeat(3,1fr); gap:10px; margin:22px 0 0 }
+.tr-options label { position:relative; display:flex; flex-direction:column; gap:2px; align-items:start; border-radius:11px; padding:12px 14px;
+  background:#ffffff0c; border:1px solid #ffffff4a; cursor:pointer }
+.tr-options label:hover { background:#ffffff1c }
+.tr-options input { appearance:none; position:absolute; inset:0; margin:0; width:100%; height:100%; cursor:pointer; border-radius:10px }
+.tr-options input:focus-visible { outline:2px solid var(--cyan); outline-offset:3px }
+.tr-options label:has(:checked) { color:var(--navy); background:#fff; border-color:white }
+.tr-options label:has(:checked)::after { content:""; position:absolute; width:12px; height:12px; bottom:-6px; left:calc(50% - 6px);
+  background:white; transform:rotate(45deg) }
+.tr-time { color:#c2d6ff; font-size:14px }
+.tr-options :checked + .tr-time { color:var(--primary) }
+.tr-hours { font-size:20px; font-weight:690; letter-spacing:-.02em }
+.tr-example { display:none }
+.tr-options:has([value="23"]:checked) ~ [data-hours="23"],
+.tr-options:has([value="24"]:checked) ~ [data-hours="24"],
+.tr-options:has([value="48"]:checked) ~ [data-hours="48"] { display:block }
+.tr-flow { justify-content:space-between; padding:28px 0 24px }
+.tr-flow>svg { color:var(--sky) }
+.tr-node { display:grid; gap:5px }
+.tr-node:last-child { min-width:24% }
+.tr-value,.tr-result { font-size:clamp(16px,2.95cqi,20px); font-weight:650; letter-spacing:-.03em }
+.tr-value { font-family:var(--mono) }
+.tr-result { color:var(--cyan); gap:6px }
+[data-hours="23"] .tr-result { color:#ffce91 }
+.tr-info { color:#c2d6ff; font:14px/1.4 var(--mono) }
+.tr-note { background:#ffffff0e; border-radius:9px; padding:12px 15px; color:#e4edff; font-size:15px }
+.tr-note svg { flex:none; color:var(--cyan) }
+.tr-note strong { color:white; font-weight:680 }
+@container (max-width:525px) {
+  .tr-options { grid-template-columns:1fr; gap:7px }
+  .tr-options label { flex-direction:row; align-items:center; justify-content:space-between; padding:9px 10px }
+  .tr-options label:has(:checked)::after { display:none }
+  .tr-hours { font-size:16px }
+  .tr-flow { display:grid; gap:10px; padding:20px 0 }
+  .tr-node { gap:4px }
+  .tr-flow>svg { transform:rotate(90deg); margin-left:2px }
+  .tr-note { align-items:flex-start }
+  .tr-title { font-size:12px }
+  .tr-time { font-size:13px }
+}

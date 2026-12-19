@@ -2,7 +2,7 @@
 
 ## Maintain the developer guide with every feature
 
-- Use one logo and one theme. The green C with the gold arrow in `plugins/contexture/skills/setup/inspector/contexture-inspect.svg` is the master. Reuse `web/src/theme.css` for product and documentation colors. Keep the portal copy, PNG export, docs, screenshots and examples consistent. Never draw a replacement logo or introduce a second brand palette.
+- Use one logo and one theme. The blue Facet C with its cyan fold in `plugins/contexture/skills/setup/inspector/contexture-inspect.svg` is the master. Reuse `web/src/theme.css` for product and documentation colors. Keep the portal copy, PNG export, docs, screenshots and examples consistent. Never draw a replacement logo or introduce a second brand palette.
 
 - Treat [contexture-developer-guide.md](contexture-developer-guide.md) at this checkout's root as the canonical developer and operator manual. Update it in the same change whenever a feature is added, removed or changed. Document setup, commands, inputs, expected results, configuration, data ownership, access, failure handling and verification where relevant. Clearly label demonstrations and planned functionality.
 - Keep [file fingerprints](docs/file-fingerprints.html) and [merge review](docs/merge-review.html) current. Review the relevant manual sections and demonstrations against the behavior before running `node tools/self.mjs refresh` to regenerate both HTML files. Never edit the generated HTML by hand. Include the output in the same change and verify it with `node tools/self.mjs check`.

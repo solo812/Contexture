@@ -21,7 +21,7 @@
 .pr-state[data-state=superseded] { color:var(--ink-2); background:var(--surface-sunken) }
 .pr-compare,.pr-scope { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px }
 .pr-compare section { display:grid; gap:9px; align-content:start; padding:18px 20px; border:1px solid #dfebf0; background:#f6f8fb; border-radius:12px }
-.pr-compare section:last-child { border-color:#c4e5dd; background:#f1faf7 }
+.pr-compare section:last-child { border-color:var(--primary-border); background:var(--canvas) }
 .pr-compare h3 { display:flex; align-items:center; gap:5px; color:var(--ink-2); font-size:13px }
 .pr-compare section:last-child h3 { color:var(--primary) }
 .pr-compare p { font-size:16px; white-space:pre-wrap }
@@ -101,7 +101,7 @@
 .pr-story p { font-size:16px; color:var(--ink) }
 .pr-related { padding-block:6px; line-height:1.45 }
 .pr-history button { display:flex; align-items:center; text-align:left; flex-wrap:wrap; gap:10px; padding:12px; background:var(--surface); color:var(--ink); border:1px solid var(--border); border-radius:8px; cursor:pointer }
-.pr-history button[aria-pressed=true] { background:var(--primary-tint); border-color:#9bccbf }
+.pr-history button[aria-pressed=true] { background:var(--primary-tint); border-color:var(--primary-border) }
 .pr-history small { margin-left:auto }
 @container (max-width:560px) {
   .hb .pr-lock { margin-left:0 }

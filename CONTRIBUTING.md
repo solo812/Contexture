@@ -35,15 +35,20 @@ export CONTEXTURE_CAPTURE_DIR="$PWD/target/readme-screens"
 mkdir -p "$CONTEXTURE_CAPTURE_DIR"
 node --test --test-name-pattern='authenticated desktop' tests/explorer.test.mjs
 node --test tests/monorepo.test.mjs
+node --test tests/oceanside-real-estate-screens.mjs
+node --test --test-name-pattern='showing simulator' tests/project.test.mjs
+CONTEXTURE_SCREENSHOT_DIR="$CONTEXTURE_CAPTURE_DIR" node --test tests/consumer-journey.test.mjs
 ```
 
-Set `CONTEXTURE_PLAYWRIGHT_MODULE` before running these commands. Check for skipped tests. Review the seven README captures in `$CONTEXTURE_CAPTURE_DIR` at their displayed width. Check that all text fits and no private data is visible. Copy only the reviewed files to `assets/screenshots/`.
+Set `CONTEXTURE_PLAYWRIGHT_MODULE` before running these commands. Check for skipped tests. Review the captures for the READMEs and guides in `$CONTEXTURE_CAPTURE_DIR` at their displayed width. Check that all text fits and no private data is visible. Copy only the reviewed files to `assets/screenshots/`.
 
-| Example | README captures |
+| Example | Files to review |
 | --- | --- |
 | Refund and shared notification policy | `explorer-desktop.png`, `explorer-impact.png`, `explorer-callers.png` |
 | Fieldwork inspectors, test and report | `fieldwork-dispatch.png`, `fieldwork-billing.png`, `fieldwork-test.png`, `fieldwork-review.png` |
+| Oceanside Real Estate booking illustration and portal | The five portal captures and the backend diagram use `oceanside-real-estate-*.png` names. The simulator test captures the diagram at 24 hours. Keep `oceanside-real-estate-inspector.png` separate. It illustrates all eight Facet markers on the original grayscale listings and uses the violet outline for the selected group. |
+| Oceanside Realty | Keep the `oceanside-realty-` prefix. Use `map` and `rule` as captured. Rename `node-inspector` to `blade`, `proposal` to `review` and `approvals` to `protected`. Use `node-generated.png`, `node-protect.png` and `node-question.png` with the same prefix in place of `node-`. |
 
-Use the [green Contexture C with the gold arrow](plugins/contexture/skills/setup/inspector/contexture-inspect.svg) everywhere. The portal and documentation share [one color theme](web/src/theme.css). Run `node tools/self.mjs refresh` to synchronize the portal logo and standalone guides. Run `node tools/self.mjs check` and `npm run docs --prefix web` before handoff. Use the developer guide’s capture workflow for changes to the visual examples.
+Use the [blue Facet C with the cyan fold](plugins/contexture/skills/setup/inspector/contexture-inspect.svg) everywhere. The portal and documentation share [one color theme](web/src/theme.css). Run `node tools/self.mjs refresh` to synchronize the portal logo and standalone guides. Run `node tools/self.mjs check` and `npm run docs --prefix web` before handoff. Use the developer guide’s capture workflow for changes to the visual examples.
 
 Read the [AGPL-3.0-only](LICENSE) before contributing. Only submit work you have the right to license. By submitting a contribution, you grant the maintainer a perpetual, worldwide, irrevocable, royalty-free, nonexclusive right to use, modify, distribute and sublicense it as part of Contexture under these or other terms. You retain ownership of your contribution.

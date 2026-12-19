@@ -8,7 +8,7 @@ export function Art({ layer }: {layer: number}) {
     ['#ecf6ff', '#b9daff', '#76aaff', '#4988f4', '#3062d6', '#19439d'],
     ['#f6f1ff', '#dfd1ff', '#ba9cfe', '#9069ee', '#7548d6', '#452991'],
     ['#fff6df', '#ffe3a8', '#ffc86c', '#ffad3a', '#e7781c', '#b24b13'],
-    ['#e1fff8', '#acede4', '#63d7c3', '#32b8a7', '#0a9187', '#056560'],
+    ['#e4fcff', '#b3f6ff', '#56e1e8', '#35b9dc', '#147fad', '#155486'],
     ['#ffefea', '#ffcebc', '#ffa98d', '#ff805f', '#e85535', '#a63120'],
   ][layer];
   const p = (k: string | number) => 'url(#' + uid + k + ')';
@@ -102,7 +102,7 @@ export function Art({ layer }: {layer: number}) {
                 cx={x}
                 cy={47 - (x - 89) * 0.45}
                 r="1.65"
-                fill={x === 101 ? '#a9ffdf' : '#f7f1ff'}
+                fill={x === 101 ? '#9aeffc' : '#f7f1ff'}
               />
             ))}
             {!n && <path d="m57 20-13 2 4 6m29-6 12 6-12 3M60 33l13-14" stroke={deep} strokeWidth="3.8" />}

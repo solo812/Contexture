@@ -198,7 +198,7 @@ function large(root) {
   }
 }
 
-export async function explorerFixture(t, { scale = false, env = {} } = {}) {
+export async function explorerFixture(t, { scale = false, env = {}, sample } = {}) {
   const tmp = mkdtempSync(join(tmpdir(), 'contexture-explorer-'));
   let proc;
   t.after(async () => {
@@ -210,17 +210,20 @@ export async function explorerFixture(t, { scale = false, env = {} } = {}) {
     rmSync(tmp, { recursive: true, force: true });
   });
   const root = join(tmp, 'app');
-  const scope = { repo: 'sample', worktree: 'local', product: 'commerce' };
+  const scope = { repo: 'sample', worktree: 'local', product: sample?.product ?? 'commerce' };
   const owner = randomBytes(32).toString('hex'),
     agent = randomBytes(32).toString('hex');
   write(join(root, 'contexture/manifest.json'), {
     format: 'contexture/1',
     repo: scope.repo,
-    products: ['commerce', 'other', ...(scale ? ['scale'] : [])],
+    products: sample ? [scope.product] : ['commerce', 'other', ...(scale ? ['scale'] : [])],
   });
-  commerce(root);
-  fixture(root, 'other')('operation:refund', 'Other product sentinel', 'Same ID, different scope.');
-  if (scale) large(root);
+  if (sample) sample.seed(fixture(root, scope.product));
+  else {
+    commerce(root);
+    fixture(root, 'other')('operation:refund', 'Other product sentinel', 'Same ID, different scope.');
+    if (scale) large(root);
+  }
   const socket = createServer().listen(0, '127.0.0.1');
   await once(socket, 'listening');
   const port = socket.address().port;
@@ -243,7 +246,7 @@ export async function explorerFixture(t, { scale = false, env = {} } = {}) {
   );
   await once(proc, 'spawn');
   const base = 'http://127.0.0.1:' + port,
-    path = '/api/v1/workspaces/sample/local/commerce';
+    path = '/api/v1/workspaces/sample/local/' + scope.product;
   for (let i = 0; i < 120; i++) {
     if (
       await fetch(base + '/health/ready')
@@ -253,7 +256,7 @@ export async function explorerFixture(t, { scale = false, env = {} } = {}) {
       break;
     await delay(40);
   }
-  async function request(body, token = owner, status = 200, product = 'commerce') {
+  async function request(body, token = owner, status = 200, product = scope.product) {
     const response = await fetch(base + '/api/v1/workspaces/sample/local/' + product + '/context/explore', {
       method: 'POST',
       headers: { 'Content-Type': 'application/json', Authorization: 'Bearer ' + token },

@@ -5,6 +5,8 @@ description: Start or resume the product guide from code.
 
 # Document product
 
+When the user asks for a completeness verdict, use [Audit product](../audit-product/SKILL.md) before any refresh and after the requested updates. A read-only audit requires no setup interview.
+
 An invocation by itself, including `$contexture:document-product`, is the complete request. Start now. Do not ask for a prompt, product name, snapshot, worker count or starting feature. Work from the active host checkout, never the plugin directory. Follow the host instructions, [Contexture laws](../contexture-maintain/SKILL.md) and [tracing procedure](../contexture-maintain/tracing.md).
 
 0. Before refreshing or previewing, run Node with the installed [hosting helper](../setup/scripts/hosting.mjs) and `--status` in the active client checkout. When `setupRequired` is true, run [Set up Contexture](../setup/SKILL.md) now. Ask for missing hosting and inspector choices. Use the two saved setup answers to determine whether setup is complete. Wait for the response. On cancellation stop without writing. After successful setup or an explicit offline choice resume here automatically.

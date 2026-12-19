@@ -1,0 +1,35 @@
+{
+  "id": "test:verify-documentation-audit",
+  "kind": "test",
+  "key": "verify-documentation-audit",
+  "title": "Verify the documentation audit",
+  "summary": "A refreshed inventory cannot settle an unreviewed claim. A persistent owner override preserves findings and stays within the selected product and checkout.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:documentation-audit",
+    "business-rule:decision-authority",
+    "business-rule:test-evidence"
+  ],
+  "fields": {
+    "Title": "Verify the documentation audit",
+    "Description": "A refreshed inventory cannot settle an unreviewed claim. A persistent owner override preserves findings and stays within the selected product and checkout.",
+    "Related records": "feature:documentation-audit\nbusiness-rule:decision-authority\nbusiness-rule:test-evidence",
+    "Business area": "Product knowledge ownership",
+    "Implemented in": "plugins/contexture/skills/contexture-maintain/scripts/product-audit.mjs\nplugins/contexture/skills/contexture-maintain/scripts/apply.mjs\nplugins/contexture/skills/contexture-maintain/scripts/reference.mjs\nsrc/api.rs\nsrc/api/documentation.rs\nweb/src/guide-views.tsx\nweb/src/audit-override.tsx\ntools/rebuild.mjs",
+    "Tests": "tests/product-audit.test.mjs\ntests/json-workspace.test.mjs\ntests/rebuild.test.mjs",
+    "Verification": "node --test tests/product-audit.test.mjs tests/json-workspace.test.mjs tests/rebuild.test.mjs",
+    "Given": "An applied checkout has a guide and trace queue.",
+    "When": "An audit compares the current files, reviewed claims and any owner override.",
+    "Criteria": "[{\"key\":\"incomplete\",\"rule\":\"business-rule:test-evidence\",\"setup\":\"The generated guide matches the current inputs but has no review notes.\",\"level\":\"Integration\",\"then\":\"The audit still reports an incomplete review.\",\"path\":\"tests/product-audit.test.mjs\",\"line\":58,\"end\":58,\"assertion\":\"assert.equal(first.status,'incomplete');\"},{\"key\":\"changed-source\",\"rule\":\"business-rule:test-evidence\",\"setup\":\"The policy changed after review and the indexes were refreshed.\",\"level\":\"Integration\",\"then\":\"Reviews tied to the previous policy no longer count.\",\"path\":\"tests/product-audit.test.mjs\",\"line\":81,\"end\":81,\"assertion\":\"assert.equal(stale.counts.checked,0);\"},{\"key\":\"shared\",\"rule\":\"business-rule:decision-authority\",\"setup\":\"Two products share a source file and just one has an override.\",\"level\":\"Integration\",\"then\":\"The other product still needs review.\",\"path\":\"tests/product-audit.test.mjs\",\"line\":149,\"end\":149,\"assertion\":\"assert.equal(overridden.status,'incomplete');\"},{\"key\":\"owner\",\"rule\":\"business-rule:decision-authority\",\"setup\":\"An agent requests the override with valid agent authentication.\",\"level\":\"Integration\",\"then\":\"Only the owner can change the setting.\",\"path\":\"tests/json-workspace.test.mjs\",\"line\":994,\"end\":994,\"assertion\":\"await request(endpoint,change,agent,403);\"},{\"key\":\"override\",\"rule\":\"business-rule:decision-authority\",\"setup\":\"The owner enables an override and restarts the service.\",\"level\":\"Integration\",\"then\":\"All original findings remain visible.\",\"path\":\"tests/json-workspace.test.mjs\",\"line\":1007,\"end\":1007,\"assertion\":\"assert.deepEqual(deferred.findings,initial.findings);\"},{\"key\":\"restore\",\"rule\":\"business-rule:decision-authority\",\"setup\":\"The owner restores checks without repairing the guide.\",\"level\":\"Integration\",\"then\":\"The next audit signals outstanding work.\",\"path\":\"tests/json-workspace.test.mjs\",\"line\":1012,\"end\":1012,\"assertion\":\"assert.equal(restored.exit,2);\"}]"
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": []
+}

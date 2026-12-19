@@ -33,7 +33,7 @@
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/apply.mjs",
-    "digest": "f505d6874bb720e43f3455d2d649b9e1dc143074d1ba81c243666dad1165823a"
+    "digest": "0c0519ae0501aae27b65b4a0e3d94b2ba4eba37a3247af85389ee0e3bf3d047c"
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/audit.mjs",
@@ -96,12 +96,16 @@
     "digest": "116ce660300e985acf0c80e3812cb07a61ab916c22243646dfad0755ddb970f1"
   },
   {
+    "path": "plugins/contexture/skills/contexture-maintain/scripts/product-audit.mjs",
+    "digest": "11d255284bf1843330a1e7ae86c33d09b361e1d044bf8d48ba3d6962b38ab23a"
+  },
+  {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/protection.mjs",
     "digest": "abb04ff1d164d759934ee3a124e8c1b88e79af0f4e7a96d173f39a2869c98e6e"
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/reference.mjs",
-    "digest": "f39dc95470cd3a3a236003b49155f0c99f12300b5f9b190f660431952d021ef8"
+    "digest": "b38c1e841bb94a3f38bab589cf98bc4aed72aaeb609e512a2c6a51c6a4526cb3"
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/signatures.mjs",
@@ -141,7 +145,7 @@
   },
   {
     "path": "tools/rebuild.mjs",
-    "digest": "549a7066b9dd91372ebc18d3199bb1d56fce1e923cfa11f1832ae8bfc72e8949"
+    "digest": "d2a7649eccfced173b980d3abd951266e10aa1355834396f636f33d5ffad1bea"
   },
   {
     "path": "tools/run.mjs",
@@ -165,7 +169,7 @@
   },
   {
     "path": "web/src/atlas-art.tsx",
-    "digest": "722f94678b76da5d06aef2ead40ca4fc231fdd90eb7a7c09e4b1981f2209ecb1"
+    "digest": "aeec1d847083811ce4c1e2cb121e9208fba5cb82efd41bc419ea0cccbdb2b956"
   },
   {
     "path": "web/src/atlas-detail.tsx",
@@ -178,6 +182,10 @@
   {
     "path": "web/src/atlas.tsx",
     "digest": "05a0c2b580f47e4acd6b7d8f9e484dd7b6a3cf8af086dc5549bf0ff42cd94738"
+  },
+  {
+    "path": "web/src/audit-override.tsx",
+    "digest": "db6139505b73c4a6119f06e7909f422f4b40cff0318f099a76a5d5e8405864fe"
   },
   {
     "path": "web/src/behavior-inspector.tsx",
@@ -205,7 +213,7 @@
   },
   {
     "path": "web/src/catalog.css",
-    "digest": "ebca9098411a0be66a15045791c04afb0dc0e42236c34783f3ffb784907de50f"
+    "digest": "55d1e2261256ea97f73735923cca548b09816d05f52ba6af81399ec6caed4b0e"
   },
   {
     "path": "web/src/catalog.tsx",
@@ -229,7 +237,7 @@
   },
   {
     "path": "web/src/diagram-reader.tsx",
-    "digest": "d3fb8f4aee7444f4846b2a7a77bd9237a91d498fa30cfa5ec512288572b72ea2"
+    "digest": "79cd8b3c7d18d68aeae073c1f691249f1244d245e5248940222d6b1bc6c53af2"
   },
   {
     "path": "web/src/document-reader.tsx",
@@ -253,7 +261,7 @@
   },
   {
     "path": "web/src/guide-views.tsx",
-    "digest": "d9db92890d18cbab576ee38433e722f44f4ced710525df41f1762a28dab0e7bf"
+    "digest": "9f901c2fe077ef8c0a4ce1f0c11ad12c92b3acdc0d95d0bd1ed5da230f4e882a"
   },
   {
     "path": "web/src/handbook-export.tsx",
@@ -269,11 +277,11 @@
   },
   {
     "path": "web/src/handbook.css",
-    "digest": "694f3f9c64dd23b3dbc9f1e4cd6d641c17eed5d2e0e6daf20def599b90f2d943"
+    "digest": "5fe4847bad0e65b3391d857ec818a7f1f44653f1b81f315cea85b2467333c30d"
   },
   {
     "path": "web/src/handbook.tsx",
-    "digest": "b3d839ffd5a0f12a146b244ca4ad0a66527be04c36d84453c005c3a14b4d104e"
+    "digest": "60d6fdfd4e8cb8407a946bb6d2385503d3d38d3584a398dcb0d8cc48d565d890"
   },
   {
     "path": "web/src/knowledge.tsx",
@@ -301,11 +309,11 @@
   },
   {
     "path": "web/src/product-map.tsx",
-    "digest": "34b9526178ea4dd5c49124078343564362c221632a2ef858a88c55965e063a45"
+    "digest": "2014f8aa1617010e3c3ff0c2e3cbf613c6ff3df1ef9506055437d89097af52e1"
   },
   {
     "path": "web/src/protection.css",
-    "digest": "39dce2019fa6afa5ca2d4b571d03e39e46be8c83687e5b30b0b4ce7387e9ec9b"
+    "digest": "d06d58678f9e64332ea001176a6c9feae844e17267a41883ec5befdc4cc4d997"
   },
   {
     "path": "web/src/protection.tsx",
@@ -321,7 +329,7 @@
   },
   {
     "path": "web/src/readers.css",
-    "digest": "e18fdbf002924f367a7094089131debbca6c2fb1b0ae24931a6e71396fcdfb9c"
+    "digest": "e9d291f76cbc62462d02e06d17952906a98953c49b724316a15feef864e6cb9d"
   },
   {
     "path": "web/src/record-fields.ts",
@@ -357,7 +365,7 @@
   },
   {
     "path": "web/src/style.css",
-    "digest": "9545ab1dc1ee62ede5b52b0251d4a835211a3a7d2c49344b94675560003bdf43"
+    "digest": "6bac2f8bf25f7ef6bd35e4c6a240627fbe95bef518a5ec093b7042c0fe8d6b9d"
   },
   {
     "path": "web/src/telemetry.tsx",
@@ -365,7 +373,7 @@
   },
   {
     "path": "web/src/theme.css",
-    "digest": "adb8b3572a86bdeaa21984769e6fdb828851688dc871a315bae0c42f35ce37d0"
+    "digest": "92ac4443dd0742ad19407af95bb4580f53acfed1be2d1a674abef84fca134f53"
   },
   {
     "path": "web/src/workspace-shell.tsx",

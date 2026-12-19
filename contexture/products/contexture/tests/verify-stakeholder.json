@@ -2,7 +2,7 @@
   "id": "test:verify-stakeholder",
   "kind": "test",
   "key": "verify-stakeholder",
-  "title": "Find and protect Harbor rules as a stakeholder",
+  "title": "Find and protect Oceanside Realty rules as a stakeholder",
   "summary": "A buyer can verify policies in the guide and a reviewer can add protections without granting implementation edits.",
   "source": "Repository",
   "row": 0,
@@ -14,17 +14,17 @@
     "business-rule:human-review"
   ],
   "fields": {
-    "Title": "Find and protect Harbor rules as a stakeholder",
+    "Title": "Find and protect Oceanside Realty rules as a stakeholder",
     "Description": "A buyer can verify policies in the guide and a reviewer can add protections without granting implementation edits.",
     "Related records": "feature:examples\nfeature:navigation\nfeature:protection\nbusiness-rule:synthetic\nbusiness-rule:human-review",
     "Business area": "Consumer verification",
     "Implemented in": "web/src/protection.tsx\nweb/src/handbook.tsx\nsrc/json/search.rs\ntests/fixtures/decision.mjs",
-    "Tests": "tests/harbor-stakeholder.mjs\ntests/consumer-journey.test.mjs",
+    "Tests": "tests/oceanside-realty-stakeholder.mjs\ntests/consumer-journey.test.mjs",
     "Verification": "node --test tests/consumer-journey.test.mjs",
-    "Execution": "See docs/harbor-stakeholder-review.md for the observed results.",
-    "Given": "Fresh Harbor products and a synthetic owner credential.",
+    "Execution": "See docs/oceanside-realty-stakeholder-review.md for the observed results.",
+    "Given": "Fresh Oceanside Realty products and a synthetic owner credential.",
     "When": "A stakeholder follows the 75-question walkthrough in both implementations.",
-    "Criteria": "[{\"key\":\"discovery\",\"rule\":\"business-rule:synthetic\",\"setup\":\"Search Harbor with each of the 50 questions in the walkthrough.\",\"level\":\"Browser\",\"then\":\"The selected rule displays the complete expected wording.\",\"path\":\"tests/harbor-stakeholder.mjs\",\"line\":45,\"end\":45,\"assertion\":\"assert.equal(await wording.innerText(),answer,'Q'+id+' '+question);\"},{\"key\":\"scope\",\"rule\":\"business-rule:human-review\",\"setup\":\"Approve protection of an unprotected implementation, then try to edit it through both configured hooks.\",\"level\":\"Browser\",\"then\":\"The denied edit links to the exact rule under review.\",\"path\":\"tests/harbor-stakeholder.mjs\",\"line\":169,\"end\":169,\"assertion\":\"assert.equal(route.get('id'),'business-rule:'+rule);\"},{\"key\":\"denial\",\"rule\":\"business-rule:human-review\",\"setup\":\"Deny the request to remove protection and reopen the prior approval.\",\"level\":\"Browser\",\"then\":\"The history retains the original shared file mapping.\",\"path\":\"tests/harbor-stakeholder.mjs\",\"line\":284,\"end\":284,\"assertion\":\"assert.match(await page.getByRole('dialog').innerText(),/shared\\\\/market\\\\.mjs/);\"}]"
+    "Criteria": "[{\"key\":\"discovery\",\"rule\":\"business-rule:synthetic\",\"setup\":\"Search Oceanside Realty with each of the 50 questions in the walkthrough.\",\"level\":\"Browser\",\"then\":\"The selected rule displays the complete expected wording.\",\"path\":\"tests/oceanside-realty-stakeholder.mjs\",\"line\":45,\"end\":45,\"assertion\":\"assert.equal(await wording.innerText(),answer,'Q'+id+' '+question);\"},{\"key\":\"scope\",\"rule\":\"business-rule:human-review\",\"setup\":\"Approve protection of an unprotected implementation, then try to edit it through both configured hooks.\",\"level\":\"Browser\",\"then\":\"The denied edit links to the exact rule under review.\",\"path\":\"tests/oceanside-realty-stakeholder.mjs\",\"line\":170,\"end\":170,\"assertion\":\"assert.equal(route.get('id'),'business-rule:'+rule);\"},{\"key\":\"denial\",\"rule\":\"business-rule:human-review\",\"setup\":\"Deny the request to remove protection and reopen the prior approval.\",\"level\":\"Browser\",\"then\":\"The history retains the original shared file mapping.\",\"path\":\"tests/oceanside-realty-stakeholder.mjs\",\"line\":285,\"end\":285,\"assertion\":\"assert.match(await page.getByRole('dialog').innerText(),/shared\\\\/market\\\\.mjs/);\"}]"
   },
   "editable": [
     "Title",

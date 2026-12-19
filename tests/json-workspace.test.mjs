@@ -1,6 +1,6 @@
 import {test} from 'node:test';
 import assert from 'node:assert/strict';
-import {execFileSync,spawn} from 'node:child_process';
+import {execFileSync,spawn,spawnSync} from 'node:child_process';
 import {mkdtempSync,mkdirSync,realpathSync,writeFileSync,readFileSync,rmSync,symlinkSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
@@ -973,4 +973,69 @@ test('owners can lock a written rule without signing a decision, preserving evid
   assert.deepEqual((await read()).ruleLock.history.map(e=>e.locked),[true,false]);
   assert.equal((await request('/decide',decision)).state,'accepted');
   assert.equal((await read()).beforeCommit,undefined);
+});
+
+test('the documentation override is owner-only, persistent and leaves every finding intact',async t=>{
+  const fixture=host(t);
+  const {root,tmp,report}=fixture;
+  const endpoint='/documentation-override';
+  const cli=resolve('plugins/contexture/skills/audit-product/scripts/audit-product.mjs');
+  const audit=()=>{
+    const {status,stdout,stderr}=spawnSync(process.execPath,[cli],{cwd:root,encoding:'utf8',
+      env:{...process.env,CONTEXTURE_STATE_DIR:join(tmp,'private')}});
+    assert.notEqual(status,1,stderr||stdout);
+    return {...JSON.parse(stdout).products[0],exit:status};
+  };
+  const initial=audit();
+  assert.equal(initial.exit,2);
+  const {request,stop,base}=await start(t,fixture);
+  const change={sequence:0,enabled:true,reason:'Urgent fix'};
+  assert.equal((await request(endpoint)).enabled,false);
+  await request(endpoint,change,agent,403);
+  await request(endpoint,undefined,agent,403);
+  const path=base+'/api/v1/workspaces/example/'+report.worktree+'/portal/context'+endpoint;
+  const unauth=await fetch(path,{method:'POST',body:JSON.stringify(change),headers:{'Content-Type':'application/json'}});
+  assert.equal(unauth.status,403);
+  assert.equal((await request(endpoint,change)).sequence,1);
+  await request(endpoint,change,owner,409);
+  await stop();
+  const again=await start(t,fixture);
+  assert.equal((await again.request(endpoint)).last.reason,'Urgent fix');
+  const deferred=audit();
+  assert.equal(deferred.status,'overridden');
+  assert.equal(deferred.exit,0);
+  assert.deepEqual(deferred.findings,initial.findings);
+  assert.equal(deferred.counts.checked,0);
+  assert.doesNotMatch(JSON.stringify(deferred),/Urgent fix/);
+  await again.request(endpoint,{enabled:false,sequence:1});
+  const restored=audit();
+  assert.equal(restored.exit,2);
+  assert.deepEqual(restored.findings,initial.findings);
+});
+
+test('the owner can switch the documentation override on and off in Coverage', {skip:!process.env.CONTEXTURE_PLAYWRIGHT_MODULE},async t=>{
+  const {chromium}=await import(process.env.CONTEXTURE_PLAYWRIGHT_MODULE);
+  const fixture=host(t);
+  const {base,request}=await start(t,fixture);
+  const browser=await chromium.launch({executablePath:process.env.CONTEXTURE_CHROMIUM,headless:true});
+  t.after(()=>browser.close());
+  const page=await browser.newPage();
+  page.setDefaultTimeout(5000);
+  const scope={repo:'example',worktree:fixture.report.worktree,product:'portal',section:'coverage'};
+  await page.goto(base+'/#guide?'+new URLSearchParams(scope));
+  const click=name=>page.getByRole('button',{name,exact:true}).click();
+  await click('Override documentation checks');
+  await click('Cancel');
+  assert.equal((await request('/documentation-override')).sequence,0);
+  await click('Override documentation checks');
+  await page.getByLabel('Owner token').fill(owner);
+  await click('Turn on override');
+  await page.getByText(/Override on for portal/).waitFor();
+  await page.reload();
+  await page.setViewportSize({width:390,height:844});
+  await click('Restore documentation checks');
+  await page.getByLabel('Owner token').fill(owner);
+  await click('Turn off override');
+  await page.getByText(/Override off for portal/).waitFor();
+  assert.equal((await request('/documentation-override')).sequence,2);
 });

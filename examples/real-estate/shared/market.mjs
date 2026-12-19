@@ -4,7 +4,7 @@ const params = new URLSearchParams(location.search);
 const view = params.get('view') || (params.has('open') ? 'open' : params.has('saved') ? 'saved' : '');
 const saved = new Set();
 try {
-  for (const id of JSON.parse(localStorage.getItem('harbor-saved') || '[]')) {
+  for (const id of JSON.parse(localStorage.getItem('oceanside-realty-saved') || '[]')) {
     if (/^H\d{3}$/.test(id)) saved.add(id);
   }
 } catch { /* A disabled or corrupt browser store leaves this session in memory. */ }
@@ -92,14 +92,14 @@ try {
     form.elements.view.value = view;
     form.action = location.pathname;
   }
-  document.title = root.querySelector('h1').textContent+' · Harbor';
+  document.title = root.querySelector('h1').textContent+' · Oceanside Realty';
   updateSaved();
   root.addEventListener('click', event=>{
     const button = event.target.closest('[data-save]');
     if (button) {
       const id=button.dataset.save;
       if(saved.has(id)) saved.delete(id); else saved.add(id);
-      try { localStorage.setItem('harbor-saved', JSON.stringify([...saved])); } catch { /* session only */ }
+      try { localStorage.setItem('oceanside-realty-saved', JSON.stringify([...saved])); } catch { /* session only */ }
       updateSaved();
     }
     const thumb = event.target.closest('.thumbs button')?.querySelector('img');

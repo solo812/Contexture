@@ -1,0 +1,33 @@
+{
+  "id": "decision:documentation-audit",
+  "kind": "decision",
+  "key": "documentation-audit",
+  "title": "Keep documentation exceptions visible",
+  "summary": "Allow a persistent owner override per product and checkout. Continue reporting every finding. Keep documentation reviews separate from rule approvals and deployment checks.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:documentation-audit",
+    "business-rule:decision-authority",
+    "business-rule:test-evidence"
+  ],
+  "fields": {
+    "Title": "Keep documentation exceptions visible",
+    "Description": "Allow a persistent owner override per product and checkout. Continue reporting every finding. Keep documentation reviews separate from rule approvals and deployment checks.",
+    "Related records": "feature:documentation-audit\nbusiness-rule:decision-authority\nbusiness-rule:test-evidence",
+    "Business area": "Product knowledge ownership",
+    "Date": "2026-12-19",
+    "Status": "Proposed for owner review",
+    "Release": "1.5",
+    "Rationale": "An urgent fix can ship with known documentation gaps. Recording the exception separately preserves the evidence and lets the owner restore checks without losing work."
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": []
+}

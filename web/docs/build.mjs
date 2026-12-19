@@ -6,6 +6,7 @@ import { createElement as h } from 'react';
 import { renderToStaticMarkup as render } from 'react-dom/server';
 import Markdown, { defaultUrlTransform } from 'react-markdown';
 import gfm from 'remark-gfm';
+import { TourRule } from './tour-rule.mjs';
 import {logoFile,themeFile,syncGuidePages} from '../../tools/guide-pages.mjs';
 import {editions,setup,interactive} from './versions.mjs';
 import {pages as guides,section,demo} from './guide-content.mjs';
@@ -30,8 +31,10 @@ syncGuidePages();
 // Use an explicit list of public assets and a fresh publication directory.
 rmSync(out,{recursive:true,force:true});
 const logo = 'assets/contexture-inspect.svg';
+const tourImage = 'assets/screenshots/oceanside-real-estate-backend.png';
 const assets = ['explorer-desktop','fieldwork-dispatch','fieldwork-billing']
   .map(name => 'assets/screenshots/' + name + '.png');
+assets.push(tourImage);
 for (const path of [...assets, 'web/docs/navigation.js','web/docs/guide-pages.js']) {
   mkdirSync(dirname(join(out, path)), { recursive: true });
   copyFileSync(join(root, path), join(out, path));
@@ -41,7 +44,7 @@ const read = file => readFileSync(join(root,file),'utf8');
 writeFileSync(join(out,'web/docs/style.css'),[themeFile,'web/docs/style.css'].map(read).join('\n'));
 const guideCSS=read('web/docs/guide-pages.css');
 const list = [
-  ['Set up', [[setup('en'),'Get started'],['docs/manual-install.md','Manual install'],['docs/operations.md','Operations'],['docs/deployment.md','Deployment audit']]],
+  ['Set up', [[setup('en'),'Get started'],['docs/mcp/README.md','Connect via MCP'],['docs/manual-install.md','Manual install'],['docs/operations.md','Operations'],['docs/deployment.md','Deployment audit']]],
   ['Guides', [['docs/README.md','All guides'],['docs/change-approvals.md','Rule approvals'],['docs/file-fingerprints.html','File fingerprints'],['docs/merge-review.html','Merge review']]],
   ['Examples', [['examples/monorepo/README.md','Fieldwork'],['docs/showcases.md','Showcases']]],
   ['Project', [['docs/releases.md','Releases'],['docs/community.md','Community']]]
@@ -96,6 +99,8 @@ function build(edition, file, base, target) {
       remarkPlugins:[gfm],urlTransform:href,
       components:{
         h2:heading,pre:code,
+        img:({node,...props})=>live && file==='docs/showcases.md' && props.src===local(tourImage)
+          ? h(TourRule) : h('img',props),
         table:({children})=>h('div',{className:'scroll'},h('table',null,children)),
       },
     },source));
@@ -131,6 +136,7 @@ function build(edition, file, base, target) {
   const head=h('head',null,h('meta',{charSet:'utf-8'}),
     h('meta',{name:'viewport',content:'width=device-width, initial-scale=1'}),
     h('title',null,title+' · Contexture '+version),
+    live && file==='docs/showcases.md' && h('style',{dangerouslySetInnerHTML:{__html:read('web/docs/tour-rule.css')}}),
     h('link',{rel:'icon',href:local(logo)}),
     h('link',{rel:'stylesheet',href:local('web/docs/style.css')}),
     special&&h('style',{dangerouslySetInnerHTML:{__html:'@scope (article.interactive) {\n'+guideCSS+'\n}'}}),

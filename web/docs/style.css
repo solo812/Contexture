@@ -1,6 +1,6 @@
 * { box-sizing: border-box }
 :root {
-  --body: #404957;
+  --body: #35435e;
   --muted: var(--ink-2);
   --accent: var(--primary);
   --edge: var(--border);
@@ -17,7 +17,7 @@ a { color: var(--accent); text-underline-offset: .19em; text-decoration-thicknes
 a:hover { text-decoration-thickness: 2px }
 :focus-visible { outline: solid 3px var(--primary); outline-offset: 3px }
 .wrap { max-width: 1400px; margin: auto; padding: 0 36px }
-header { background: var(--paper); border-bottom: 1px solid var(--edge); position: sticky; top: 0; z-index: 2 }
+header { background: var(--brand-line) top / 100% 3px no-repeat var(--paper); border-bottom: 1px solid var(--edge); position: sticky; top: 0; z-index: 2 }
 header .wrap, .brand, summary, .github, footer, footer a, .bar, button:not([hidden]) {
   display: flex; align-items: center; gap: 8px
 }
@@ -59,12 +59,12 @@ ol, ul { padding-left: 1.5em }
 article img { display: block; width: 100%; border: 1px solid var(--edge); border-radius: 10px }
 code { font: .88em/1.7 ui-monospace, "SFMono-Regular", Consolas, monospace }
 :not(pre) > code { color: var(--ink); border: 1px solid var(--edge); background: var(--soft); padding: .1em .3em; border-radius: 4px }
-.snippet { margin: 20px 0 26px; background: #1b222d; border-radius: 12px; overflow: hidden; color: #f6f8fc }
+.snippet { margin: 20px 0 26px; background: #121f40; border-radius: 12px; overflow: hidden; color: #f6f8fc }
 .bar { color: #dce1e9; font-size: 13px; border-bottom: 1px solid #ffffff1c; padding: 9px 14px 9px 20px; font-weight: 520; min-height: 45px }
 .bar > svg { color: var(--on-dark) }
 button { cursor: pointer; background: transparent; border: none; color: inherit; font: inherit; margin-left: auto; padding: 3px 7px; border-radius: 5px }
 button:hover { background: #ffffff1c }
-button.copied { color: #81e6c3 }
+button.copied { color: var(--on-dark) }
 button:not(.copied) svg:nth-child(2), button.copied svg:first-child { display: none }
 pre { padding: 16px 20px 19px; overflow-x: auto; margin: 0; font: inherit; line-height: 1.55 }
 pre:has(.language-text) { white-space: pre-wrap }

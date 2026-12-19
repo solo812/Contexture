@@ -10,6 +10,8 @@ import { consumeVisit } from '../apps/dispatch/Features/Visits/api/worker.mjs';
 import { revision } from './build.mjs';
 
 const build = revision(fileURLToPath(new URL('..', import.meta.url)).replace(/\/$/, ''));
+// The sample handbook and its bundled inspector ship in the same release.
+const inspectorVersion = JSON.parse(readFileSync(new URL('../contexture/manifest.json', import.meta.url))).schemaVersion + '.0';
 const seen = new Set();
 const inspector =
   process.env.INSPECTOR_ROOT ||
@@ -38,14 +40,14 @@ function render(product, p) {
     });
   return `<!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
 <title>${p.name} · Fieldwork</title><style>
-*{box-sizing:border-box}body{background:#f2f5f4;color:#173837;font:16px/1.55 system-ui;margin:0}main{max-width:700px;margin:7vh auto;padding:18px}
+*{box-sizing:border-box}body{background:#f6f8fd;color:#172441;font:16px/1.55 system-ui;margin:0}main{max-width:700px;margin:7vh auto;padding:18px}
 nav,header{display:flex;gap:20px;align-items:center;flex-wrap:wrap}header{justify-content:space-between}header b{font-size:23px}
-a{color:#146454;text-underline-offset:5px}nav a[aria-current=true]{font-weight:700;text-decoration-thickness:3px}
-section{background:white;border:1px solid #cedbd8;border-radius:16px;padding:clamp(18px,5vw,40px);margin:24px 0}
-h1{letter-spacing:-.05em;line-height:1.15;margin:0}fieldset{border:0;padding:0 0 20px}label{display:block;padding:6px 0}input{accent-color:#116354;width:18px;height:18px;vertical-align:middle}
-button{background:#11594b;color:white;border:none;border-radius:8px;font:600 16px system-ui;padding:12px 30px;cursor:pointer}
-output{display:block;padding:16px;background:#ecf5ed;margin:22px 0 10px;border-radius:8px}
-small{color:#496663}footer{margin:20px 0 0}</style></head><body><main>
+a{color:#285DCD;text-underline-offset:5px}nav a[aria-current=true]{font-weight:700;text-decoration-thickness:3px}
+section{background:white;border:1px solid #dbe3f0;border-radius:16px;padding:clamp(18px,5vw,40px);margin:24px 0}
+h1{letter-spacing:-.05em;line-height:1.15;margin:0}fieldset{border:0;padding:0 0 20px}label{display:block;padding:6px 0}input{accent-color:#285DCD;width:18px;height:18px;vertical-align:middle}
+button{background:#285DCD;color:white;border:none;border-radius:8px;font:600 16px system-ui;padding:12px 30px;cursor:pointer}
+output{display:block;padding:16px;background:#e8efff;margin:22px 0 10px;border-radius:8px}
+small{color:#50617d}footer{margin:20px 0 0}</style></head><body><main>
 <header><b>Fieldwork</b><nav>${Object.entries(products)
     .map(([key, q]) => '<a aria-current="' + (key === product) + '" href="/' + key + '">' + q.name + '</a>')
     .join('')}</nav></header>
@@ -72,7 +74,7 @@ async function act(again){
 document.querySelector('button').onclick=()=>act(false);
 if(repeat)repeat.onclick=()=>act(true);
 </script>
-<script defer src="/contexture-blade.js" data-ctx-portal="${portal}" data-ctx-origins="http://127.0.0.1:${appPort}" data-ctx-repo="fieldwork" data-ctx-worktree="example" data-ctx-product="${product}" data-ctx-map="/map/${product}"></script>
+<script defer src="/contexture-blade.js" data-ctx-version="${inspectorVersion}" data-ctx-portal="${portal}" data-ctx-origins="http://127.0.0.1:${appPort}" data-ctx-repo="fieldwork" data-ctx-worktree="example" data-ctx-product="${product}" data-ctx-map="/map/${product}"></script>
 </body></html>`;
 }
 createServer((req, res) => {

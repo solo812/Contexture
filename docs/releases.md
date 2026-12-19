@@ -1,6 +1,6 @@
 # Release Contexture
 
-The [release workflow](../.github/workflows/release.yml) publishes the exact tested main revision. The software [manifest](../manifest.json) owns its major.minor version.
+The [Release and Pages workflow](../.github/workflows/release.yml) runs once per push to `main`. Both `verify` and `rust` must pass before deployment. Pages receives the tested site. Software and mixed pushes also start the native image builds and package release. Documentation-only pushes and manual runs on `main` publish just the site. The software [manifest](../manifest.json) owns its major.minor version.
 
 Run `contexture --version` to check the CLI release. Both the native binary and the npm CLI print `contexture 1.4` for release `1.4`. The Git tag, container images and guide use `1.4`. Package metadata includes a zero patch, so npm lists the same release as `1.4.0`.
 
@@ -43,7 +43,7 @@ Confirm LICENSE contains the complete GNU AGPL version 3 text and that the histo
 
 ## Publish a coordinated release
 
-Use the [developer checklist](../contexture-developer-guide.md#prepare-a-software-release). When increasing the software version, include the [previous documentation archive](../contexture-developer-guide.md#read-and-contribute-to-a-specific-version). CI runs `node distribution/version.mjs --write` before tests and packaging. The verify job checks numeric ordering against the base commit and release tags. Before publication, `distribution/published.mjs` checks all pages of GitHub tags, releases and both GHCR package histories, plus npm package versions. If even one registry has the candidate pair or a higher pair, choose a newer release. The SHA-tagged test images do not count as releases. Numeric tags such as `1.0` must also be protected on GitHub. The checked-in ruleset is a proposal until applied by the repository owner.
+Use the [developer checklist](../contexture-developer-guide.md#prepare-a-software-release). When increasing the software version, include the [previous documentation archive](../contexture-developer-guide.md#read-and-contribute-to-a-specific-version). CI checks the committed versions before testing and synchronizes version files during packaging. The verify job checks numeric ordering against the base commit and release tags. Before publication, `distribution/published.mjs` checks all pages of GitHub tags, releases and both GHCR package histories, plus npm package versions. If even one registry has the candidate pair or a higher pair, choose a newer release. The SHA-tagged test images do not count as releases. Numeric tags such as `1.0` must also be protected on GitHub. The checked-in ruleset is a proposal until applied by the repository owner.
 
 Use the GitHub [release environment](https://github.com/solo812/Contexture/settings/environments) with a deployment branch rule for `main` only. The publish job requests package, content and OIDC write permissions. GitHub provides the job token for GHCR and releases. Keep the repository default read-only. No GitHub personal access token is needed. After the first push, set the two container packages to public and verify anonymous pulls.
 

@@ -18,7 +18,7 @@
     "Related records": "business-rule:synthetic\ntest:verify-examples\ndecision:stakeholder\ntest:verify-stakeholder",
     "Business area": "Consumer verification",
     "Implemented in": "examples/real-estate/scripts/prepare.mjs",
-    "Tests": "tests/real-estate.test.mjs\ntests/harbor-stakeholder.mjs\ntests/consumer-journey.test.mjs"
+    "Tests": "tests/real-estate.test.mjs\ntests/oceanside-realty-stakeholder.mjs\ntests/consumer-journey.test.mjs"
   },
   "editable": [
     "Title",

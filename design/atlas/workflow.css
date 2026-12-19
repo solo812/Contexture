@@ -7,7 +7,7 @@
   --muted: #60717b;
   color: var(--text);
   min-height: 100dvh;
-  background: #f4f7f8;
+  background: var(--canvas);
 }
 .fdmast,
 .fdlogo,
@@ -35,7 +35,7 @@
 }
 .fdmast {
   height: 66px;
-  background: #103237;
+  background: var(--navy);
   padding: 0 clamp(18px, 3.1vw, 56px);
   color: #fff;
   gap: 22px;
@@ -47,14 +47,14 @@
   white-space: nowrap;
 }
 .fdmod {
-  color: #c5d6d7;
+  color: #d7e4ff;
   border-left: 1px solid #ffffff38;
   padding-left: 20px;
   font-size: 14px;
 }
 .fdmode {
   font-size: 12px;
-  color: #b5cdcc;
+  color: #cedbff;
 }
 .fdmast button {
   background: #ffffff0d;
@@ -70,8 +70,8 @@
   color: white;
 }
 .fdperson {
-  background: #d7f4e9;
-  color: #114b43;
+  background: var(--primary-tint);
+  color: var(--navy);
   border-radius: 50%;
   height: 32px;
   width: 32px;
@@ -106,10 +106,10 @@
 }
 .fdsub button {
   font-weight: 560;
-  color: #176a66;
+  color: var(--primary);
 }
 .fdsub button:hover {
-  color: #064542;
+  color: var(--navy);
 }
 .fdcrumb svg,
 .fdsub svg,
@@ -256,11 +256,11 @@
   margin-bottom: 4px;
 }
 .fdti {
-  background: #edf5f5;
+  background: var(--primary-tint);
   border-radius: 50%;
   width: 35px;
   height: 35px;
-  color: #17695e;
+  color: var(--primary);
   display: grid;
   place-items: center;
   flex: none;
@@ -584,12 +584,12 @@
   border-radius: 8px;
   padding: 12px 18px;
   color: white;
-  background: #12685d;
+  background: var(--primary);
   font-weight: 600;
 }
 .fdsubmit:hover:not(:disabled) {
   color: white;
-  background: #0e564d;
+  background: var(--primary-hover);
 }
 
 .incidentlink {

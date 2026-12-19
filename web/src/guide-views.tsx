@@ -8,6 +8,7 @@ import {
   type Drift, type GuideStatus,
 } from './guide-model';
 import { excerpts } from './reader-evidence';
+import { AuditOverride } from './audit-override';
 
 type Open = (record: ContextRecord) => void;
 
@@ -128,7 +129,7 @@ function Meter({ label, part, whole, note }: { label: string; part: number; whol
 }
 
 /** One page with the honest share of features, rules and screens that are documented. */
-export function CoveragePage({ index, status, open, ledgers, path }: { index: ContextIndex; status: GuideStatus; open: Open; ledgers: ContextRecord[]; path?: string }) {
+export function CoveragePage({ index, status, open, ledgers, path, ownerProduct }: { index: ContextIndex; status: GuideStatus; open: Open; ledgers: ContextRecord[]; path?: string; ownerProduct?: string }) {
   const coverage = status.coverage ?? countCoverage(index.records, index.neighbors);
   const { features, rules, screens } = coverage;
   const undocumented = coverage.undocumented.map(id => index.byId.get(id)).filter((r): r is ContextRecord => Boolean(r))
@@ -146,6 +147,7 @@ export function CoveragePage({ index, status, open, ledgers, path }: { index: Co
       <Meter label="Screens described" part={screens.described} whole={screens.total} />
       <Meter label="Screens with rules" part={screens.withRules} whole={screens.total} />
     </div>
+    {path && ownerProduct && <AuditOverride key={path} path={path} product={ownerProduct} />}
     {(differs.length > 0 || drifted.length > 0) && <section className="panel hb-block"><h2>Needs a decision</h2>
       {differs.length > 0 && <><h3>Product and rule disagree ({differs.length})</h3>{links(differs)}</>}
       {drifted.length > 0 && <><h3>Rule page wording has changed ({drifted.length})</h3>{links(drifted)}</>}
@@ -153,7 +155,7 @@ export function CoveragePage({ index, status, open, ledgers, path }: { index: Co
     {path && <UsageSection path={path} />}
     <section className="panel hb-block"><h2>Not documented yet <span className="hb-count">{undocumented.length}</span></h2>
       {undocumented.length ? <><p className="hb-note">These parts of the code have no rule page yet.</p>{links(undocumented)}</>
-        : <p className="hb-note">Every feature has a rule page.</p>}
+        : <p className="hb-note">No features are flagged as undocumented. Run Audit product to check the evidence.</p>}
     </section>
     {ledgers.length > 0 && <section className="panel hb-block"><h2>Capture records</h2>{links(ledgers)}</section>}
   </div>;

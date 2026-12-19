@@ -1,22 +1,22 @@
-name: contexture-harbor
+name: contexture-oceanside-realty
 services:
   api:
     build:
       context: ../..
       dockerfile: docker/Dockerfile
       target: combined
-    user: "${HARBOR_UID:?Run node scripts/prepare.mjs}:${HARBOR_GID}"
+    user: "${OCEANSIDE_REALTY_UID:?Run node scripts/prepare.mjs}:${OCEANSIDE_REALTY_GID}"
     volumes:
       - ./.lab/host/contexture:/handbook
       - ./.lab/state:/state
     labels:
-      com.contexture.worktree: ${HARBOR_TREE:?Use --env-file .lab/compose.env}
+      com.contexture.worktree: ${OCEANSIDE_REALTY_TREE:?Use --env-file .lab/compose.env}
     environment:
       CONTEXTURE_DATA_DIR: /handbook
       CONTEXTURE_STATE_DIR: /state
-      CONTEXTURE_WORKTREE: ${HARBOR_TREE}
-      CONTEXTURE_PORT: ${HARBOR_PORT}
-    ports: ["127.0.0.1:${HARBOR_PORT}:4780"]
+      CONTEXTURE_WORKTREE: ${OCEANSIDE_REALTY_TREE}
+      CONTEXTURE_PORT: ${OCEANSIDE_REALTY_PORT}
+    ports: ["127.0.0.1:${OCEANSIDE_REALTY_PORT}:4780"]
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:4780/health/ready').then(r=>process.exit(r.ok?0:1))"]
       interval: 3s
@@ -24,13 +24,13 @@ services:
       retries: 20
   node:
     image: node:22-bookworm-slim
-    user: "${HARBOR_UID}:${HARBOR_GID}"
+    user: "${OCEANSIDE_REALTY_UID}:${OCEANSIDE_REALTY_GID}"
     working_dir: /demo
     volumes: [./.lab/host:/demo:ro]
     read_only: true
     environment: { HOST: 0.0.0.0, PORT: "8080" }
     command: ["node", "apps/node/server.mjs"]
-    ports: ["127.0.0.1:${HARBOR_NODE}:8080"]
+    ports: ["127.0.0.1:${OCEANSIDE_REALTY_NODE}:8080"]
     healthcheck:
       test: ["CMD", "node", "-e", "fetch('http://127.0.0.1:8080/').then(r=>process.exit(r.ok?0:1))"]
       interval: 3s
@@ -38,13 +38,13 @@ services:
       retries: 20
   python:
     image: python:3.13-slim-bookworm
-    user: "${HARBOR_UID}:${HARBOR_GID}"
+    user: "${OCEANSIDE_REALTY_UID}:${OCEANSIDE_REALTY_GID}"
     working_dir: /demo
     volumes: [./.lab/host:/demo:ro]
     read_only: true
     environment: { HOST: 0.0.0.0, PORT: "8080" }
     command: ["python", "-B", "apps/python/server.py"]
-    ports: ["127.0.0.1:${HARBOR_PYTHON}:8080"]
+    ports: ["127.0.0.1:${OCEANSIDE_REALTY_PYTHON}:8080"]
     healthcheck:
       test: ["CMD", "python", "-c", "import urllib.request; urllib.request.urlopen('http://127.0.0.1:8080/')"]
       interval: 3s

@@ -12,15 +12,18 @@
     "decision:stakeholder",
     "test:verify-stakeholder",
     "decision:branding",
-    "decision:documentation"
+    "decision:documentation",
+    "feature:documentation-audit"
   ],
   "fields": {
     "Title": "Product map",
     "Description": "Explore business areas, relationships, related records and direct feedback from a development screen.",
-    "Related records": "business-rule:linked-scope\ntest:verify-navigation\ndecision:stakeholder\ntest:verify-stakeholder\ndecision:branding\ndecision:documentation",
+    "Related records": "business-rule:linked-scope\ntest:verify-navigation\ndecision:stakeholder\ntest:verify-stakeholder\ndecision:branding\ndecision:documentation\nfeature:documentation-audit",
     "Business area": "Product map",
-    "Implemented in": "web/src/product-map.tsx\nweb/src/handbook.tsx\nsrc/json/search.rs\nweb/src/components.tsx\nweb/src/theme.css\ntools/guide-pages.mjs\nweb/docs/build.mjs\nweb/docs/versions.mjs\nweb/docs/navigation.js",
-    "Tests": "tests/inspector.test.mjs\ntests/harbor-stakeholder.mjs\ntests/consumer-journey.test.mjs\ntests/project.test.mjs\ntests/docs-versions.test.mjs"
+    "Implemented in": "web/src/product-map.tsx\nweb/src/handbook.tsx\nsrc/json/search.rs\nweb/src/components.tsx\nweb/src/theme.css\ntools/guide-pages.mjs\nweb/docs/build.mjs\nweb/docs/versions.mjs\nweb/docs/navigation.js\nplugins/contexture/skills/setup/inspector/contexture-blade.js",
+    "Branding": "The portal, inspector, plugin icons and documentation use the Facet C. The shared theme uses blue for links, actions and selections. Status colors retain their meaning.",
+    "Development inspector": "The floating switch shows the inspector release. A violet outline identifies the selected element in the host app. Dock the icon on either side and slide it up or down. The tab stays in view on resize and remembers its distance from the nearer end. Drag inward or use the inward arrow key to reveal the switch without changing its setting.",
+    "Tests": "tests/inspector.test.mjs\ntests/oceanside-realty-stakeholder.mjs\ntests/consumer-journey.test.mjs\ntests/project.test.mjs\ntests/docs-versions.test.mjs\ntests/oceanside-real-estate-screens.mjs"
   },
   "editable": [
     "Title",

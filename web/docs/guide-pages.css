@@ -3,7 +3,7 @@
   font: 16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif; color:#404957; background:white }
 body,figure,h1,h2,p { margin:0 }
 .wrap { width:min(1100px,91%); margin:auto }
-header { border-bottom:1px solid var(--line) }
+header { border-bottom:1px solid var(--line); background:var(--brand-line) top / 100% 3px no-repeat }
 header .wrap,.brand,nav,footer,figcaption,.controls,.original,.result,.result>div { display:flex; align-items:center }
 header .wrap,figcaption,footer,.result { justify-content:space-between }
 .brand { font-size:22px; font-weight:720; letter-spacing:-.05em; color:var(--ink); gap:9px }

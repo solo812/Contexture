@@ -13,8 +13,8 @@ if(['claude','codex'].includes(action)){
   const apple='/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex';
   const cli=action==='codex'?(process.env.CONTEXTURE_CODEX_BIN||(existsSync(apple)?apple:'codex')):'claude';
   console.log('Opening the '+product+' example in '+host+'. Review local project trust and hooks in your client.');
-  const options=action==='codex'?['-c','mcp_servers.contexture_harbor.command="node"',
-    '-c','mcp_servers.contexture_harbor.args=['+JSON.stringify(join(lab,'mcp.cjs'))+']']:[];
+  const options=action==='codex'?['-c','mcp_servers.contexture_oceanside_realty.command="node"',
+    '-c','mcp_servers.contexture_oceanside_realty.args=['+JSON.stringify(join(lab,'mcp.cjs'))+']']:[];
   const result=spawnSync(cli,[...options,...args],{cwd:host,env,stdio:'inherit'});
   if(result.error)throw result.error;
   process.exitCode=result.status??1;

@@ -20,49 +20,59 @@
 
   const scriptUrl = root.document?.currentScript?.src;
   const CSS = `
-    :host{all:initial;color-scheme:light;--accent:#075e59}
+    :host{all:initial;color-scheme:light;--accent:#285DCD;--highlight:#5C58ED;--cyan:#56E1E8;--navy:#10204b;--hover:#122D70;--tint:#e8efff}
     button,aside{position:fixed;z-index:2147483000;font:14px/1.55 system-ui,sans-serif;
       color:var(--ink);background:var(--paper);box-sizing:border-box;
-      --paper:#fff;--ink:#18283a;--muted:#536478;--edge:#dfe5ec;--wash:#f5f8fb}
+      --paper:#fff;--ink:#172441;--muted:#50617d;--edge:#dbe3f0;--wash:#f6f8fd}
     [hidden]{display:none!important}
     button{cursor:pointer;border:0;padding:0}
     .request{position:static;background:var(--accent);color:var(--paper);border-radius:7px;padding:7px 12px;margin:8px 0;font-weight:600}
     textarea,select{width:100%;box-sizing:border-box;background:var(--wash);color:var(--ink);font:inherit;padding:8px;border:1px solid var(--edge);border-radius:6px;margin:5px 0 10px}
-    button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid #eb9f21;outline-offset:2px}
-    .mark{height:32px;width:32px;border-radius:10px;background:#075e59;color:white;box-shadow:0 2px 9px #092e3440}
+    button:focus-visible,a:focus-visible,summary:focus-visible{outline:3px solid var(--accent);outline-offset:2px}
+    .mark{height:32px;width:32px;border-radius:8px;background:transparent;color:white;box-shadow:0 2px 9px #122d7040}
     .mark img{display:block;width:100%;height:100%}
     @media print{:host{display:none!important}}
-    .dock{position:fixed;z-index:2147482998;
-      display:flex;align-items:center;gap:1px;border-radius:10px;box-shadow:0 2px 9px #092e3440}
-    .dock button{position:static;white-space:nowrap;display:flex;align-items:center;gap:6px;background:#075e59;color:white;
-      padding:4px;height:32px;font-size:13px;font-weight:600;border-radius:9px}
-    .dock img{width:22px;height:22px;pointer-events:none}
-    .dock{background:white;box-shadow:0 0 0 1px #d1dee5,0 2px 6px #16335512,0 8px 22px #16335517;border-radius:10px}
-    .hover-switch{display:flex;align-items:center;gap:8px;height:32px;padding:0 6px;
-      color:#355267;font:600 13px/1.5 system-ui,sans-serif;cursor:pointer}
+    .dock{position:fixed;z-index:2147482998;display:flex;align-items:center;gap:1px;
+      background:var(--navy);box-shadow:0 2px 6px #122d7026,0 8px 22px #122d7021;border-radius:10px}
+    .dock button{position:static;display:flex;align-items:center;justify-content:center;color:white;
+      background:radial-gradient(ellipse 67% 67% at 2% 8%,#56E1E8,#56E1E8c2 38%,#56E1E800),
+        radial-gradient(ellipse 85% 85% at 94% 6%,#5C58ED,#5C58EDc2 38%,#5C58ED00),
+        linear-gradient(119deg,#3FA9F5 18%,#122D70);
+      width:32px;height:40px;font-size:13px;font-weight:600;border-radius:9px;touch-action:none;cursor:grab}
+    .dock button:hover,.dock button:focus-visible{filter:brightness(.92)}
+    .dock button:active{cursor:grabbing}
+    .dock img{width:28px;height:28px;pointer-events:none}
+    .dock[data-edge] img{width:20px;height:20px}
+    .dock[data-edge=left]{border-radius:0 10px 10px 0}
+    .dock[data-edge=right]{border-radius:10px 0 0 10px}
+    .dock[data-edge] button{border-radius:inherit;width:min(22px,100vw);height:min(20px,100dvh);outline-offset:-2px}
+    @media(pointer:coarse){.dock[data-edge] button::after{content:"";position:absolute;inset:-6px}}
+    .dock[data-edge] .hover-switch{display:none}
+    .hover-switch{display:flex;flex-direction:column;justify-content:center;align-items:center;gap:2px;height:40px;padding:0 6px;
+      color:#c1cce0;font:600 13px/1.5 system-ui,sans-serif;cursor:pointer}
+    .version{color:inherit;font:500 10px/11px system-ui,sans-serif;font-variant-numeric:tabular-nums}
     .hover-switch input{appearance:none;box-sizing:border-box;margin:0;width:36px;height:20px;
-      border:1px solid #adc2c6;border-radius:20px;background:#52646b;cursor:pointer}
+      border:1px solid #8295be;border-radius:20px;background:#52658b;cursor:pointer}
     .hover-switch input::before{content:"";display:block;width:14px;height:14px;margin:2px;
       border-radius:50%;background:white}
-    .hover-switch input:checked{background:#076c66;border-color:#076c66}
-    .hover-switch input:checked::before{transform:translateX(16px);background:white}
-    .hover-switch input:focus-visible{outline:3px solid #eb9f21;outline-offset:2px}
+    .hover-switch input:checked{background:var(--cyan);border-color:var(--cyan)}
+    .hover-switch:hover input{filter:brightness(1.1)}
+    .hover-switch input:checked::before{transform:translateX(16px);background:var(--navy)}
+    .hover-switch input:focus-visible{outline:2px solid white;outline-offset:1px}
     @media(forced-colors:active){.hover-switch input{appearance:auto}.hover-switch input::before{display:none}}
-    .dock .page{touch-action:none;cursor:grab}
-    .dock .page:active{cursor:grabbing}
     .component{position:static;text-align:left;display:block;color:var(--accent);padding:6px 0;font-weight:600}
     aside{inset:10px 10px 10px auto;width:min(432px,calc(100vw - 20px));border:1px solid var(--edge);
-      border-radius:20px;box-shadow:0 4px 10px #123c4714,0 16px 70px #123c4733;display:flex;flex-direction:column;overflow:hidden}
+      border-radius:20px;box-shadow:0 4px 10px #122d7014,0 16px 70px #122d7033;display:flex;flex-direction:column;overflow:hidden}
     header,footer{padding:14px 20px;display:flex;align-items:center;gap:10px}
-    header{border-bottom:1px solid var(--edge);font-weight:660;font-size:17px;letter-spacing:-.5px;background:linear-gradient(115deg,#f2faf9,#fff)}
+    header{border-bottom:1px solid var(--edge);font-weight:660;font-size:17px;letter-spacing:-.5px;background:linear-gradient(115deg,#eef5ff,#fff)}
     header img{width:29px;height:29px}
-    header span{font-size:11px;font-weight:600;letter-spacing:.1px;padding:2px 7px;border-radius:5px;background:#e1f5ef;color:var(--accent)}
+    header span{font-size:11px;font-weight:600;letter-spacing:.1px;padding:2px 7px;border-radius:5px;background:var(--tint);color:var(--accent)}
     .close{position:static;margin-left:auto;font-size:22px;width:32px;height:32px;line-height:1;border-radius:9px;color:var(--muted);background:#eef3f6}
     .close:hover{color:var(--ink);background:#dde8ee}
     footer{border-top:1px solid var(--edge);background:#fcfdfe}
     footer a{font-size:12px}
     .feedback-link{color:white;background:var(--accent);padding:8px 11px;border-radius:8px;text-decoration:none;font-size:13px}
-    .feedback-link:hover,.request:hover{background:#075b55}
+    .feedback-link:hover,.request:hover{background:var(--hover)}
     .body{overflow:auto;overscroll-behavior:contain;padding:21px 23px;flex:1;overflow-wrap:anywhere}
     h1,h2,p{margin:0 0 8px}
     h1{font-size:23px;line-height:1.22;letter-spacing:-.62px;margin-bottom:12px}
@@ -79,7 +89,7 @@
     details:has(>label) label{display:block;font-size:13px;font-weight:600}
     textarea,select{font-size:14px;font-weight:400}
     .request-links{display:flex;align-items:center;gap:9px;flex-wrap:wrap;margin:6px 0}
-    .request-links button{color:var(--accent);background:#e5f4f1;font-size:13px}
+    .request-links button{color:var(--accent);background:var(--tint);font-size:13px}
     article{margin:12px 0}
     article+article{border-top:1px solid var(--edge);padding-top:14px}
     .rule-filter{position:sticky;top:0;z-index:1;background:var(--paper);padding:4px 0;display:grid;gap:4px}
@@ -93,13 +103,14 @@
     li+li{margin-top:16px;position:relative}
     li+li:after{position:absolute;content:"↓";top:-20px;left:20px;color:var(--accent)}
     .gap{border-left:3px solid #db982d;padding:5px 10px;background:var(--wash)}
-    .ring{position:fixed;z-index:2147482999;border-radius:7px;outline:2px solid var(--accent);pointer-events:none}
+    .ring{position:fixed;z-index:2147482999;border-radius:7px;outline:2px solid var(--highlight);
+      background:color-mix(in srgb,var(--highlight) 5%,transparent);pointer-events:none}
     .mark.warn{background:#a64008;box-shadow:0 0 0 3px #ffce9c}
     .boundary{border-radius:9px;padding:12px;background:var(--wash);margin:12px 0}
     .boundary.warn{background:#fff4e6;color:#873809}
     .tabs{display:flex;flex-wrap:wrap;gap:4px;margin:12px 0;padding:4px;border-radius:10px;background:var(--wash)}
     .tabs button{position:static;padding:6px 10px;font-weight:600;font-size:13px;color:var(--muted);background:none;border-radius:7px}
-    .tabs button[aria-pressed=true]{color:var(--accent);background:white;box-shadow:0 1px 4px #123c471c}
+    .tabs button[aria-pressed=true]{color:var(--accent);background:white;box-shadow:0 1px 4px #122d701c}
     footer{flex-wrap:wrap;justify-content:space-between}
     footer .request{color:#8a4509;background:#fff2df;text-decoration:none;font-size:12px;margin:0}
     .rid{color:var(--muted);font-size:11px;font-weight:500;letter-spacing:.3px;margin-left:6px;white-space:nowrap}
@@ -752,11 +763,11 @@
       a.rel = 'noopener noreferrer';
       return a;
     }
-    function mark() {
+    function mark(symbolOnly = false) {
       if (!scriptUrl) return el('span','','C');
       const img = el('img');
       img.alt = '';
-      img.src = new URL('contexture-inspect.svg',scriptUrl).href;
+      img.src = new URL('contexture-inspect.svg',scriptUrl).href + (symbolOnly ? '#facet-tile' : '');
       return img;
     }
     function button(name, label) {
@@ -777,46 +788,104 @@
     toggle.setAttribute('role','switch');
     toggle.setAttribute('aria-label','Contexture hover');
     hoverLabel.append(toggle);
-    page.title = 'Open page context. Drag or use arrow keys to move.';
-    page.append(mark());
+    if (/^\d+\.\d+(?:\.\d+)?$/.test(api.version)) hoverLabel.append(el('span','version',api.version));
+    page.append(mark(true));
     dock.append(page,hoverLabel);
     controls.append(dock);
 
     const preference = 'ctx_' + config.scope.repo + '_' + config.scope.product + '=';
-    let enabled = true, x = 1, y = 0, drag, dragged;
+    let enabled = true, x = 1, y = 0, edge, anchor, gap, drag, dragged;
     try {
       const saved = doc.cookie.split('; ').find(c=>c.startsWith(preference))?.slice(preference.length);
-      if (saved && /^[01],(0|1|0[.]\d+),(0|1|0[.]\d+)$/.test(saved)) {
-        const parts = saved.split(',').map(Number);
-        enabled = !!parts[0];
-        x = parts[1];
-        y = parts[2];
+      const floating = saved?.match(/^([01]),(0|1|0[.]\d+),(0|1|0[.]\d+)$/);
+      const pinned = saved?.match(/^([01]),(left|right),(top|bottom),(\d{1,7})$/);
+      if (floating) {
+        enabled = floating[1] === '1';
+        x = Number(floating[2]);
+        y = Number(floating[3]);
+      } else if (pinned) {
+        enabled = pinned[1] === '1';
+        edge = pinned[2];
+        anchor = pinned[3];
+        gap = Number(pinned[4]);
       }
     } catch {} // Storage may be disabled.
     function remember() {
       try {
-        doc.cookie = preference + [Number(enabled),x,y].join(',') + '; Path=/; Max-Age=31536000; SameSite=Lax';
+        const position = edge ? [edge,anchor,gap] : [x,y];
+        doc.cookie = preference + [Number(enabled),...position].join(',') + '; Path=/; Max-Age=31536000; SameSite=Lax';
       } catch {}
     }
     const container = doc.body || doc.documentElement;
+    function visibleArea() {
+      const layout = doc.compatMode === 'BackCompat' ? container : doc.documentElement;
+      const view = root.visualViewport;
+      return {left:view?.offsetLeft || 0, top:view?.offsetTop || 0,
+        width:Math.min(layout.clientWidth,view?.width || Infinity),
+        height:Math.min(layout.clientHeight,view?.height || Infinity)};
+    }
+    const fraction = n=>Math.round(Math.min(1,Math.max(0,n))*10000)/10000;
+    function setEdge(side) {
+      edge = side;
+      if (edge) dock.dataset.edge = edge;
+      else delete dock.dataset.edge;
+      page.title = edge ? 'Open page context. Drag inward or press '+(edge==='left'?'Right':'Left')+' Arrow to show the switch.'
+        : 'Open page context. Drag or use arrow keys to move. Move to either side to dock.';
+    }
+    setEdge(edge);
     function placeDock() {
       toggle.checked = enabled;
       hoverLabel.title = enabled ? 'Turn off Contexture hover' : 'Turn on Contexture hover';
-      const w = Math.max(0,root.innerWidth - dock.offsetWidth);
-      const h = Math.max(0,root.innerHeight - dock.offsetHeight);
-      Object.assign(dock.style,{left:Math.min(10,w/2)+x*Math.max(0,w-20)+'px',
-        top:Math.min(10,h/2)+y*Math.max(0,h-20)+'px'});
+      const view = visibleArea();
+      const w = Math.max(0,view.width-dock.offsetWidth);
+      const h = Math.max(0,view.height-dock.offsetHeight);
+      // Clamp only the displayed gap. Restore the saved distance when there is room again.
+      const left = edge ? (edge==='left' ? 0 : w) : Math.min(10,w/2)+x*Math.max(0,w-20);
+      const top = edge ? (anchor==='top' ? Math.min(h,gap) : Math.max(0,h-gap)) : Math.min(10,h/2)+y*Math.max(0,h-20);
+      dock.style.left = view.left+left+'px';
+      dock.style.top = view.top+top+'px';
     }
     function moveDock(dx,dy) {
-      const clamp = n=>Math.round(Math.min(1,Math.max(0,n))*10000)/10000;
-      x = clamp(x + dx/Math.max(1,root.innerWidth-dock.offsetWidth-20));
-      y = clamp(y + dy/Math.max(1,root.innerHeight-dock.offsetHeight-20));
+      const view = visibleArea();
+      const box = page.getBoundingClientRect();
+      // Keep the grab point stable while the pill changes size.
+      const center = (drag ? drag.top-drag.offsetY : box.top+box.height/2)+dy-view.top;
+      if (edge) {
+        // Allow a little sideways motion while sliding along the edge.
+        const inward = edge === 'left' ? dx : -dx;
+        if (drag) drag.pull = Math.max(0,drag.pull+inward);
+        if (drag ? drag.pull >= 16 : inward > 0) setEdge();
+        else if (!dy) return; // Keep the saved gap even if a shorter viewport has clamped it.
+        else dx = 0;
+      }
+      if (dx) {
+        const width = Math.max(0,view.width-dock.offsetWidth);
+        const travel = Math.max(1,width-20);
+        const left = (drag ? drag.left-drag.offsetX : box.left)+dx-view.left;
+        x = fraction((left-10)/travel);
+        if ((dx < 0 && left <= 0) || (dx > 0 && left >= width)) {
+          setEdge(dx < 0 ? 'left' : 'right');
+          if (drag) drag.pull = 0;
+        }
+      }
+      const height = dock.offsetHeight;
+      const travel = Math.max(0,view.height-height);
+      const top = center-height/2;
+      if (edge) {
+        anchor = top <= travel/2 ? 'top' : 'bottom';
+        gap = Math.max(0,Math.round(Math.min(top,travel-top)));
+      } else y = fraction((top-10)/Math.max(1,travel-20));
       placeDock();
     }
     page.onpointerdown = e=>{
       if (!e.isPrimary || e.button !== 0) return;
+      // A photo or link below the moving tab must not start a native browser drag.
+      e.preventDefault();
+      page.focus({preventScroll:true});
       dragged = false;
-      drag = {id:e.pointerId,left:e.clientX,top:e.clientY};
+      const box = page.getBoundingClientRect();
+      drag = {id:e.pointerId,left:e.clientX,top:e.clientY,pull:0,
+        offsetX:e.clientX-box.left,offsetY:e.clientY-box.top-box.height/2};
       page.setPointerCapture(e.pointerId);
     };
     page.onpointermove = e=>{
@@ -1591,6 +1660,7 @@
       [root,'scroll',moved],[root,'resize',moved],[root,'resize',placeDock],[root,'popstate',routeChanged],
       [root,'hashchange',routeChanged],[root,'contexture:navigate',routeChanged]
     ];
+    if (root.visualViewport) listeners.push([root.visualViewport,'resize',placeDock],[root.visualViewport,'scroll',placeDock]);
     if (root.navigation) listeners.push([root.navigation,'currententrychange',routeChanged]);
     for (const [object,event,fn] of listeners) object.addEventListener(event,fn,true);
     // pushState and replaceState fire no event. Follow them, and restore them on teardown.

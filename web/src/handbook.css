@@ -57,7 +57,7 @@
 .hb-absent { font-style: italic; }
 .hb-source { overflow-wrap: anywhere; }
 .hb-value { white-space: pre-wrap; overflow-wrap: anywhere; }
-.hb-ref { padding: 0; font-family: inherit; font-size: inherit; text-decoration: underline; text-decoration-color: #9ccbc5; text-underline-offset: 2px; }
+.hb-ref { padding: 0; font-family: inherit; font-size: inherit; text-decoration: underline; text-decoration-color: var(--primary-border); text-underline-offset: 2px; }
 
 .hb-wording { margin: 0; padding: 10px 14px; border-left: 3px solid var(--primary); background: #f7faf9; border-radius: 0 6px 6px 0; white-space: pre-wrap; overflow-wrap: anywhere; line-height: 1.55; max-width: 78ch; }
 .hb-wording-lead { font: 400 17px/1.6 var(--sans); padding: 14px 18px; }
@@ -170,7 +170,7 @@
 }
 .hb-reader-switch {display:flex;gap:4px;border-bottom:1px solid var(--line);padding:4px 18px}
 .hb-reader-switch button {background:transparent;border:0;padding:.7rem;color:inherit;cursor:pointer}
-.hb-reader-switch [aria-pressed=true] {border-bottom:3px solid #236c69;font-weight:650}
+.hb-reader-switch [aria-pressed=true] {border-bottom:3px solid var(--primary);font-weight:650}
 .hb-test-outcomes {padding-left:1.2rem}
 .hb-test-outcomes li {margin-bottom:1rem}
 .hb-source-reader {background:#12212e;color:#e8eff6;overflow:auto;max-height:56vh;padding:1rem;font:13px/1.6 monospace}

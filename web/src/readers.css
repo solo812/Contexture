@@ -43,5 +43,5 @@ dialog:has(.cx-source-reader) {width:min(110rem,94vw);max-width:94vw}
 [id^="doc-heading-"] {scroll-margin-top:5rem}
 .cx-node-layer {position:relative;flex:none}
 .cx-diagram-hotspot {position:absolute;border:1px solid transparent;border-radius:4px;background:transparent;cursor:pointer}
-.cx-diagram-hotspot:hover,.cx-diagram-hotspot:focus-visible {outline:2px solid #29678e;outline-offset:2px}
-.cx-diagram-text button.text-button {border:0;font:inherit;padding:0;color:var(--accent,#205c79)}
+.cx-diagram-hotspot:hover,.cx-diagram-hotspot:focus-visible {outline:2px solid var(--primary);outline-offset:2px}
+.cx-diagram-text button.text-button {border:0;font:inherit;padding:0;color:var(--primary)}

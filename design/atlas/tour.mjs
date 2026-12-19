@@ -13,7 +13,13 @@ const slides = await Promise.all(
     image: 'data:image/png;base64,' + (await readFile(resolve(directory, id + '.png'))).toString('base64'),
   })),
 );
-const template = await readFile(new URL('tour.html', import.meta.url), 'utf8');
+const read = (file) => readFile(new URL(file, import.meta.url), 'utf8');
+const [layout, theme, logo] = await Promise.all([
+  read('./tour.html'),
+  read('../../web/src/theme.css'),
+  read('../../plugins/contexture/skills/setup/inspector/contexture-inspect.svg'),
+]);
+const template = layout.replace('/*theme*/', theme).replace('<!--mark-->', logo);
 const html =
   process.argv[4] === '--offline'
     ? template.replace('http://127.0.0.1:24794/index.html#visit', 'Contexture.html#visit')

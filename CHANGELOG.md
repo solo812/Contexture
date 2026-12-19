@@ -1,6 +1,16 @@
 # Changelog
 
-## 1.4 (unreleased)
+## 1.5 (unreleased)
+
+- Run GitHub Pages and software publication through one pipeline after shared checks. Documentation-only pushes and manual site rebuilds skip software publication.
+- Use the Facet logo and blue theme across the portal, inspector, client icons, guides, screenshots and offline examples.
+- Follow a showing from the calendar to the server in the [interactive notice example](docs/showcases.md#a-showing-exactly-24-hours-away).
+- Show the inspector version below the hover switch. Drag the icon to either side to dock it as a tab, then pull inward to show the switch again.
+- Connect Claude Code, Codex, Gemini CLI and other local clients with the [MCP guide](docs/mcp/README.md). Check the workspace and try a read-only lookup.
+- Include the missing `signatures.mjs` helper in the native CLI so workspace setup and refresh can run without a separate plugin installation.
+- Rename the real estate demo to [Oceanside Realty](examples/real-estate/README.md). New labs use the `oceanside-realty` repository and `contexture_oceanside_realty` MCP server. [Keep an older lab](examples/real-estate/README.md#resume-or-reset) with its matching release.
+
+## 1.4
 
 - Only locked rules need approval. Save unlocked rules directly. Lock and unlock a written rule without a passcode. Review proposals and history on the rule, and see the pending count under Business rules.
 - Add an opt-in [deployment audit](docs/deployment.md) for consuming applications, with a standalone script, GitHub Action and Azure Pipelines template.
@@ -11,7 +21,7 @@
 - Let agents run tests, builds and Git. Undo an unapproved change to a protected file and keep a copy of the attempt.
 - Browse a light product map, inspect linked rules in running apps and discuss requests with priority, replies and owner completion.
 - Explain supported test declarations and assertions separately from runner observations.
-- Run Harbor on Node and Python, with 100 synthetic listings per product, an isolated guide, agent launchers and browser verification.
+- Run the real estate demo on Node and Python, with 100 synthetic listings per product, an isolated guide, agent launchers and browser verification.
 - Maintain this project through its own headless guide. The model remains backward-compatible at the record level. Use the 1.4 migration and matching clients before relying on protection.
 
 ## 1.3

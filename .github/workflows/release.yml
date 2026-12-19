@@ -1,37 +1,38 @@
-name: Release
+name: Release and Pages
 on:
   push:
     branches: [main]
-    # A mixed push still runs the full release pipeline. Keep in sync with the documentation check.
-    paths-ignore:
-      - README.md
-      - CONTRIBUTING.md
-      - CHANGELOG.md
-      - SECURITY.md
-      - contexture-developer-guide.md
-      - docs/**
-      - web/docs/**
-      - web/src/theme.css
-      - assets/screenshots/**
-      - assets/contexture.svg
-      - examples/monorepo/README.md
-      - tests/docs-versions.test.mjs
-      - tests/project.test.mjs
-      - .github/workflows/pages.yml
-      - .github/workflows/docs.yml
-      - .github/workflows/release.yml
+  # A manual run rechecks and republishes the site only.
+  workflow_dispatch:
 
 permissions:
   contents: read
 concurrency:
   group: contexture-publication
-  cancel-in-progress: false
+  # A later docs edit must not replace a queued software release.
+  queue: max
 jobs:
   checks:
+    if: github.ref == 'refs/heads/main'
     uses: ./.github/workflows/docs.yml
-  images:
-    if: github.repository == 'solo812/Contexture'
+  pages:
+    name: Deploy documentation
     needs: checks
+    if: github.repository == 'solo812/Contexture' && github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      pages: write
+      id-token: write
+    environment:
+      name: github-pages
+      url: ${{ steps.deploy.outputs.page_url }}
+    steps:
+      - id: deploy
+        uses: actions/deploy-pages@368f82528645a54fb793d4d04e342629a3f51346 # v5.0.1
+  images:
+    needs: checks
+    if: github.repository == 'solo812/Contexture' && github.event_name == 'push' && needs.checks.outputs.documentation == 'false'
     strategy:
       fail-fast: false
       matrix:

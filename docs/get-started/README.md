@@ -51,6 +51,8 @@ Check that `installed` matches `required` and both `api` and `atlas` are running
 
 If the services are stopped, run `npx @solo812/contexture start` and repeat the checks. If the versions differ, rerun `install` without a version to match your team.
 
+If you use Claude Code, Codex or Gemini CLI, [check the MCP connection](../mcp/README.md#check-the-connection) before your first task. This verifies the agent can reach the right guide even while it’s empty. You can also [connect another local MCP client](../mcp/README.md#connect-another-local-mcp-client).
+
 ## 4. Document your first feature
 
 A new handbook starts empty. Check the product and source folders before giving an agent access. The default scope is the whole repository. Narrow it first if you have multiple products.

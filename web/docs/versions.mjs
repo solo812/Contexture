@@ -10,6 +10,7 @@ export const languages=['en','es','pt-BR','fr','de','ja','zh-CN'];
 export const setup=id=>'docs/get-started/'+(id==='en'?'README':id)+'.md';
 export const topics=new Map(languages.map(id=>[setup(id),id==='en'?'get-started':id+'/get-started']));
 for(const name of ['showcases','community','releases','manual-install','operations','deployment','change-approvals'])topics.set('docs/'+name+'.md',name);
+topics.set('docs/mcp/README.md','mcp');
 topics.set('docs/README.md','guides');
 topics.set('examples/monorepo/README.md','fieldwork');
 export const interactive=new Map([

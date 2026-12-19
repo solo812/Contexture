@@ -24,8 +24,8 @@ async function freePorts(){
   return ports;
 }
 
-test('Harbor · both implementations agree with the live portal, inspector, agent and protected rules',{timeout:60000},async t=>{
-  const sandbox=mkdtempSync(join(tmpdir(),'harbor demo '));
+test('Oceanside Realty · both implementations agree with the live portal, inspector, agent and protected rules',{timeout:60000},async t=>{
+  const sandbox=mkdtempSync(join(tmpdir(),'oceanside-realty demo '));
   const lab=join(sandbox,'lab');
   const ports=await freePorts();
   const processes=[];

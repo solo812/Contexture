@@ -1,10 +1,9 @@
 /* Host-owned overrides, loaded only inside the inspector's shadow root.
    Keep the mark compact so it never hides a small action. */
 .mark {
-  background: #075e59;
   border-radius: 9px;
-  box-shadow: 0 0 0 2px #fff, 0 3px 10px #092e3450;
+  box-shadow: 0 3px 10px #122d7050;
 }
-.mark:hover, .mark:focus-visible { background: #004c48 }
+.mark:hover, .mark:focus-visible { filter: brightness(.92) }
 .picker { transform: translate(var(--contexture-x, 0px), var(--contexture-y, 0px)) }
 aside { width: min(420px, calc(100vw - 20px)) }

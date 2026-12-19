@@ -8,7 +8,7 @@
   Business rules, features, screens, code and tests, linked together and always one click away.
 </p>
 <p align="center">
-  <a href="#get-started-in-three-steps"><img alt="Install Contexture" src="https://img.shields.io/badge/Install%20Contexture-075e59?style=for-the-badge" height="30"></a>
+  <a href="#get-started-in-three-steps"><img alt="Install Contexture" src="https://img.shields.io/badge/Install%20Contexture-075E59?style=for-the-badge" height="30"></a>
   <a href="https://contexture.tools/"><img alt="Documentation" src="https://img.shields.io/badge/Documentation-075E59?style=for-the-badge" height="30"></a>
   <a href="https://discord.gg/JH9fq9tNr"><img alt="Join Discord" src="https://img.shields.io/badge/Join%20Discord-5865F2?style=for-the-badge&amp;logo=discord&amp;logoColor=white" height="30"></a>
   <a href="#contributing"><img alt="PRs welcome" src="https://img.shields.io/badge/PRs-welcome-2EA043?style=for-the-badge" height="30"></a>
@@ -90,23 +90,29 @@ All of these are authored and managed right in the product. No code required.
 2. **Document.** Ask your agent to document an action, a screen or a whole area. It traces the UI to the backend, finds the tests and proposes records. You review them before anything is written.
 3. **Commit.** Records are JSON under `contexture/` in your repository, so knowledge is reviewed, versioned and branched with the code it describes. No secrets or customer data go in.
 4. **Use it everywhere.** Turn on hints in your development build, browse the portal, and let every agent session pull a scoped brief over MCP.
-5. **Keep it alive.** As the product changes, agents update only the records their diff touched. Disagreements between the app and the guide go to review, and a person decides. **An agent role cannot approve a protected rule.**
+5. **Keep it alive.** As the product changes, agents update only the records their diff touched. Disagreements between the app and the guide go to review, and a person decides. **Agents cannot approve a protected rule. Each decision is signed with a passcode only a person knows.**
 
 Contexture is **local-first** and works with **any stack**: the inspector is plain JavaScript over HTML, loads only in development builds and never ships to production. Your app works exactly the same with Contexture stopped.
 
-## Protect a decision before code changes
+## Review a change on the business rule
 
-Mark a written business rule as **Protected** and choose the files that enforce it. In an enabled checkout, a supported edit to those paths stops and returns a review link. Open it to compare the exact wording, reason, implications, affected records and tests. Ask the agent for changes or revise the proposal yourself. The same link follows the discussion through each revision. A human uses **Approve change** or **Deny change** and records their name and reason. The decision time, previous value and accepted text travel in the rule history.
+**Only locked rules need approval.** Choose **Lock** to protect a rule from accidental changes. **Unlock** lets the rule evolve. Neither action requires a passcode.
+
+In the Harbor demo, the showing desk needs to decide whether buyers can book with 12 hours of notice instead of 24. **Business rules → Change approvals needed** opens the list of outstanding decisions. Select a rule to see the proposal, who it affects and what to check. **History** keeps earlier decisions on the same page.
+
+[![A locked Harbor business rule with the proposed notice period, business impact, and approval controls](assets/screenshots/harbor-review.png)](assets/screenshots/harbor-review.png)
+
+[How rule approvals work](docs/change-approvals.md) · [Where approver names come from](docs/change-approvals.md#who-can-approve-a-change) · [Check the guide before deployment](docs/deployment.md)
 
 The product map groups real connections by business area. From the development inspector, **New request** opens a private thread for a question, enhancement or required change. Agents can reply. Owners prioritize and close the work. Open **Tests** to see what each recognized case checks, where an assertion can fail and which results remain unverified.
 
-| [Product map](assets/screenshots/harbor-map.png) | [Rule review](assets/screenshots/harbor-review.png) |
+| [Product map](assets/screenshots/harbor-map.png) | [Business rule](assets/screenshots/harbor-rule.png) |
 | --- | --- |
-| ![Harbor business areas and links](assets/screenshots/harbor-map.png) | ![Proposed change from 24 to 12 hours with a highlighted comparison](assets/screenshots/harbor-review.png) |
+| ![Harbor business areas and links](assets/screenshots/harbor-map.png) | ![Current wording, lock status and the pending request for a showing](assets/screenshots/harbor-rule.png) |
 | [Inspector in a running app](assets/screenshots/harbor-blade.png) | [Test explanation](assets/screenshots/harbor-generated.png) |
 | ![Live listing search with rule filter](assets/screenshots/harbor-blade.png) | ![Source checks and limits on a showing test](assets/screenshots/harbor-generated.png) |
 
-**Where protection applies.** Enable the local agent integration and the client's hooks. Map every relevant writer, including shared services. A separate editor, an unsupported tool or an unmapped caller can bypass a local hook. Use the [staged and release checks](contexture-developer-guide.md#verify-the-implementation-and-release) plus independent merge review. Local reviewer names are self-reported. Keep owner credentials out of agent sessions.
+**Where protection applies.** Enable the local agent integration and the client's hooks. Set an approval passcode before agents start, and commit `contexture/approvers.json`. List every file that implements a rule, including shared services. A separate editor, an unsupported tool or an unlisted caller can bypass a local hook. Use the [staged and release checks](contexture-developer-guide.md#verify-the-implementation-and-release) plus independent merge review. Never share the passcode with an agent.
 
 ## Run Harbor in Docker
 

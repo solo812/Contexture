@@ -46,7 +46,7 @@ The final two commands start your own installed and signed-in clients and can in
 
 > Use the Harbor guide. Explain which price source wins, then propose letting buyers book a showing with 23 hours of notice. Show me the exact rule, affected behaviors, tests and review link. Wait for my decision before editing.
 
-A direct edit to `apps/node/api/tours.mjs` or `apps/python/tours.py` should prompt a review for the corresponding product. A missing client hook, a separate editor or changing an unmapped caller can escape the pre-edit check. Inspect all affected paths and retain independent review. The demo trusts the person using the loopback browser. It has no organization identity service or remote access controls.
+A direct edit to `apps/node/api/tours.mjs` or `apps/python/tours.py` should prompt a review for the corresponding product. So do `server.mjs` or `server.py` and `shared/home.html`, because they implement the same rule. The form is shared, so changing it needs an approval from both products. `shared/market.mjs` is left open on purpose, to show that choice. Agents can run the contracts and other commands freely. A missing client hook or a separate editor can escape the local check. Retain independent review. It has no organization identity service or remote access controls.
 
 ### Open a review without starting an agent
 
@@ -56,7 +56,7 @@ On a fresh lab, use this [sample proposal](notice-proposal.json) to ask the show
 node scripts/agent.mjs protect node --input "$PWD/notice-proposal.json"
 ```
 
-Open the returned link. This creates a pending proposal for the Node product only. Try **Revise proposal** to retain the original history and change the threshold. The fixed sample file is deliberately rejected after the first submission. For another submission, read the current version and latest revision with the protection command, then use an updated copy. A decision does not change application code. Restart the relevant app service after editing backend code in `.lab/host`. Rebuilding an image does not recopy the fixture.
+Open the returned link. Your first approval asks you to choose a passcode, which signs every later decision in this lab. This creates a pending proposal for the Node product only. Try **Revise proposal** to retain the original history and change the threshold. The fixed sample file is deliberately rejected after the first submission. For another submission, read the current version and latest revision with the protection command, then use an updated copy. A decision does not change application code. Restart the relevant app service after editing backend code in `.lab/host`. Rebuilding an image does not recopy the fixture.
 
 ## What verification covers
 

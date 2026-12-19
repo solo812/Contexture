@@ -12,6 +12,8 @@ export interface ContextEdit {
 }
 
 export interface ContextRecord {
+  beforeCommit?: string;
+  ruleLock?: {locked:boolean; history:{at:string;locked:boolean}[]};
   id: string;
   kind: string;
   key: string;

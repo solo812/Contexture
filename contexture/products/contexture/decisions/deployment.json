@@ -1,0 +1,31 @@
+{
+  "id": "decision:deployment",
+  "kind": "decision",
+  "key": "deployment",
+  "title": "Check the application before deployment",
+  "summary": "Let each application team opt into a read-only deployment check. Cover every registered product, protected change, locked rule and documented outcome. Keep the checker and baseline under separate control.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:protection"
+  ],
+  "fields": {
+    "Title": "Check the application before deployment",
+    "Description": "Let each application team opt into a read-only deployment check. Cover every registered product, protected change, locked rule and documented outcome. Keep the checker and baseline under separate control.",
+    "Related records": "feature:protection",
+    "Date": "2026-12-18",
+    "Business area": "Rule protection",
+    "Status": "Proposed for owner review",
+    "Rationale": "A change that weakens the rules should not be able to weaken the check that verifies them. A passing test needs evidence from the runner.",
+    "Release": "1.4"
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": []
+}

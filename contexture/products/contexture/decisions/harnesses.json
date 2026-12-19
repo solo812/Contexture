@@ -3,7 +3,7 @@
   "kind": "decision",
   "key": "harnesses",
   "title": "Adapt each client",
-  "summary": "Use native pre-tool denials for Claude and Codex and a separate Gemini BeforeTool registration. Require local scope opt-in.",
+  "summary": "Use native pre-tool denials and post-tool corrections for Claude, Codex and Gemini. Judge each edit by the checkout that owns the file. One registration covers all its worktrees.",
   "source": "Repository",
   "row": 0,
   "links": [
@@ -12,12 +12,12 @@
   ],
   "fields": {
     "Title": "Adapt each client",
-    "Description": "Use native pre-tool denials for Claude and Codex and a separate Gemini BeforeTool registration. Require local scope opt-in.",
+    "Description": "Use native pre-tool denials and post-tool corrections for Claude, Codex and Gemini. Judge each edit by the checkout that owns the file. One registration covers all its worktrees.",
     "Related records": "feature:integration\nbusiness-rule:pre-edit",
-    "Date": "2026-12-16",
+    "Date": "2026-12-17",
     "Business area": "Coding clients",
     "Status": "Proposed for owner review",
-    "Rationale": "The event and response formats differ. A client unable to ask interactively must deny until the portal decision is available.",
+    "Rationale": "The event and response formats differ. Judging by the session folder left worktrees and outside folders unprotected.",
     "Release": "1.4"
   },
   "editable": [

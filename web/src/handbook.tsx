@@ -13,12 +13,12 @@ import { BehaviorInspector } from './behavior-inspector';
 import { ReaderEvidence, OperationEvidence, shortCommit } from './reader-evidence';
 import { ContextNeighborhood, NeighborhoodPage } from './context-neighborhood';
 import { ProductMap } from './product-map';
-import { isProtected, ProtectionList, reviewTarget, RuleReview } from './protection';
+import { isProtected, ProtectionList, RuleLock, RuleReview, useApprovalQueue } from './protection';
 import { Feedback } from './feedback';
 import { ContextActions } from './context-actions';
-import { useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { Fragment, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import {
-  ArrowLeft, Eye, FileCheck2, FlaskConical, MessagesSquare, Network, ShieldCheck, AppWindow, ChartNoAxesCombined, Info, Bot, Boxes, CalendarClock, ChevronRight, CircleDashed, ClipboardCopy, Compass, DraftingCompass,
+  ArrowLeft, Eye, FileCheck2, FlaskConical, MessagesSquare, Network, AppWindow, ChartNoAxesCombined, Info, Bot, Boxes, CalendarClock, ChevronRight, CircleDashed, ClipboardCopy, Compass, DraftingCompass,
   FileText, GitFork, Lightbulb, Link2, ListTodo, Milestone, PenTool, Pencil, Plus, RefreshCw, Scale, Search, StickyNote, Tag, X,
 } from 'lucide-react';
 import { ApiError, errorText, formatDate, getJson, refreshing, type Scope } from './api';
@@ -47,6 +47,7 @@ function KindIcon({ kind, size = 18 }: {kind: string; size?: number}) {
 }
 
 export interface ContextData {
+  approvals: ReturnType<typeof useApprovalQueue>;
   index?: ContextIndex;
   /** The raw response, for the service's coverage and drift when it sends them with the records. */
   payload?: ContextPayload;
@@ -56,7 +57,8 @@ export interface ContextData {
 }
 
 /** Loads the workspace context. Earlier data stays on screen while a reload is in progress. */
-export function useContextData(path: string | undefined, capture?:string): ContextData {
+export function useContextData(path: string | undefined, capture?:string, authenticated=false, approvalView?:string): ContextData {
+  const live=authenticated && !capture ? path : undefined;
   if(path) path += '/context' + (capture ? '/captures/'+encodeURIComponent(capture) : '');
   const [loaded, setLoaded] = useState<{path: string; payload: ContextPayload}>();
   const [error, setError] = useState('');
@@ -80,7 +82,8 @@ export function useContextData(path: string | undefined, capture?:string): Conte
   }, [path, attempt]);
   const payload = loaded && loaded.path === path ? loaded.payload : undefined;
   const index = useMemo(() => payload && buildIndex(payload), [payload]);
-  return { index, payload, error: path ? error : '', loading, reload: () => setAttempt(value => value + 1) };
+  const approvals=useApprovalQueue(live,index,approvalView);
+  return { index, payload, approvals, error: path ? error : '', loading, reload: () => setAttempt(value => value + 1) };
 }
 
 interface Location {
@@ -127,10 +130,16 @@ export function HandbookNav({ data, route, navigate, afterNavigate, authenticate
   const isCurrent = (section: Section) => current === section.id || section.id==='work' && ['in-flight','ideas'].includes(current);
   const entry = (section: Section) => {
     const count = countOf(section);
-    return <button type="button" key={section.id} aria-current={!route.review && isCurrent(section) ? 'page' : undefined} onClick={() => go(section.id)}>
+    return <Fragment key={section.id}><button type="button" aria-current={isCurrent(section) ? 'page' : undefined} onClick={() => go(section.id)}>
       <KindIcon kind={section.kind} /><span>{section.label}</span>
       {!!count && <span className="nav-count" aria-label={count + (count === 1 ? ' record' : ' records')}>{count}</span>}
-    </button>;
+    </button>
+    {section.kind==='business-rule' && authenticated && !route.capture &&
+      <button type="button" className="pr-subnav" aria-current={current==='reviews'?'page':undefined} onClick={()=>go('reviews')}>
+        <span>Change approvals needed</span>
+        <span className="nav-count" aria-label="Pending changes">{data.approvals.pending?.length ?? (data.approvals.error?'?':'…')}</span>
+      </button>}
+    </Fragment>;
   };
   return (
     <nav className="navigation hb-nav" aria-label="Product guide sections">
@@ -141,9 +150,6 @@ export function HandbookNav({ data, route, navigate, afterNavigate, authenticate
         <Search size={18} aria-hidden="true" /><span>Search</span>
       </button>
       {authenticated && !route.capture && <>
-        <button type="button" aria-current={current === 'reviews' || route.review ? 'page' : undefined} onClick={() => go('reviews')}>
-          <ShieldCheck size={18} aria-hidden="true"/><span>Rule reviews</span>
-        </button>
         <button type="button" aria-current={current === 'feedback' ? 'page' : undefined} onClick={() => go('feedback')}>
           <MessagesSquare size={18} aria-hidden="true"/><span>Requests</span>
         </button>
@@ -463,9 +469,10 @@ function Dossier({ route, record, index, scope, navigate, back, backLabel, edit,
   back: () => void;
   route: Route;
   backLabel: string;
-  edit?: {path: string; reload: () => void; propose:boolean};
+  edit?: {path: string; reload: () => void; propose:boolean; error:string};
 }) {
-  const technical = route.tab === 'evidence';
+  const reviewing = !!(route.review || route.ruleHistory);
+  const technical = !reviewing && route.tab === 'evidence';
   const setTechnical=(on:boolean)=>navigate({tab:on?'evidence':undefined,id:record.id});
   const root = useRef<HTMLElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
@@ -509,6 +516,7 @@ function Dossier({ route, record, index, scope, navigate, back, backLabel, edit,
   const operation = record.kind === 'operation';
   const feature = record.kind === 'feature';
   const businessRule = record.kind === 'business-rule';
+  const reviewAccess = businessRule && !record.generated && typeof record.version==='number' ? edit : undefined;
   const detailed = operation || feature;
   const Heading = (operation || feature || businessRule) && route.section!==searchSection ? 'h1' : 'h2';
   const flat = (text: string) => text.replace(/\s+/g, ' ').replace(/…$/, '').trim();
@@ -546,19 +554,19 @@ function Dossier({ route, record, index, scope, navigate, back, backLabel, edit,
           {record.key && !(operation || feature || businessRule || analyzedTest) && <code>{record.key}</code>}
           {businessRule && ruleCode(record) && <small className="hb-rule-id" title="Rule ID">{ruleCode(record)}</small>}
           {feature && !isDocumented(record) && <span className="hb-tag">Not documented yet</span>}
-          {status && <span className="hb-tag">Recorded status: {status}</span>}
+          {status && !businessRule && <span className="hb-tag">Recorded status: {status}</span>}
+          {reviewAccess && !reviewAccess.propose ? <RuleLock path={reviewAccess.path} record={record} reload={reviewAccess.reload}/> :
+            businessRule && !record.generated && <span className="hb-tag" data-locked={isProtected(record)}>{isProtected(record)?'Locked':'Unlocked'}</span>}
         </div>
         <Heading id="hb-record-title" ref={heading} tabIndex={-1}>{record.title || record.key}</Heading>
         {businessRule && decision && decision !== record.title && <p className="hb-rule-decision">{decision} {editButton('Requirement')}</p>}
         {!operation && !businessRule && !analyzedTest && ownerText(record.summary) && record.summary !== record.title && record.summary !== wording && <p className="hb-summary">{ownerText(record.summary)}</p>}
         <div className="hb-lead-actions">
-          {businessRule && edit && !record.generated && typeof record.version==='number' && <button className="button small pr-entry" onClick={() => navigate(reviewTarget(record.id))}>
-            <ShieldCheck size={15}/>{isProtected(record) ? 'Protected · Review changes' : 'Protect rule'}
-          </button>}
+          {businessRule && editable.includes('Canonical text') && <button className="text-button hb-map-link" onClick={()=>setEditing('Canonical text')}><Pencil size={14}/>{edit?.propose?'Suggest a change':'Edit rule'}</button>}
           <button className="text-button hb-map-link" onClick={()=>navigate({...clearedSelection,view:'guide',section:'map',id:record.id})}><Network size={14}/>View on map</button>
           {edit && <button className="text-button hb-map-link" onClick={() => {
             if (route.feedback) root.current?.querySelector('.fb-inbox')?.scrollIntoView({block:'center'});
-            else navigate({id:record.id, feedback:true});
+            else navigate({id:record.id, review:undefined, ruleHistory:undefined, tab:undefined, feedback:true});
           }}><MessagesSquare size={14}/>Requests</button>}
           {operation && <button className="text-button hb-brief" onClick={()=>void copy('Agent brief',taskContext(index,record,scope,link),'Agent brief copied.')}>Copy agent brief</button>}
         <details className="hb-record-actions"><summary>Share and manage</summary><div className="hb-actions">
@@ -575,11 +583,13 @@ function Dossier({ route, record, index, scope, navigate, back, backLabel, edit,
         <p className="hb-status" role="status">{notice}</p>
       </header>
 
+      {reviewAccess ? <RuleReview index={index} path={reviewAccess.path} record={record} route={route} navigate={navigate}
+        owner={!reviewAccess.propose} reload={reviewAccess.reload} error={reviewAccess.error}/> :
       <div className="hb-reader-switch" role="group" aria-label="Record view">
         <button aria-pressed={!technical} onClick={()=>setTechnical(false)}>Product guide</button>
         <button aria-pressed={technical} onClick={()=>setTechnical(true)}>AI &amp; source data</button>
-      </div>
-      {!technical && <>
+      </div>}
+      {!technical && !reviewing && <>
       {analyzedTest && <TestExplanation fields={record.fields}/>}
       <DecisionNotices record={record} index={index} status={guide} open={open}/>
       {!detailed && !businessRule && <DocumentReader record={record} index={index} open={open}/>}
@@ -601,7 +611,7 @@ function Dossier({ route, record, index, scope, navigate, back, backLabel, edit,
       {businessRule && <RuleReference record={record} index={index} open={open}/>}
       {businessRule && <RuleDecisions record={record}/>}
       {businessRule && <RuleApplicability record={record} index={index} open={openScoped}/>}
-      {businessRule && isTraced && <ReaderEvidence record={record} notes={false}/>}
+      {businessRule && isTraced && <ReaderEvidence record={record} notes={false} summaryOnly/>}
       {(detailed || businessRule) && <DocumentReader record={record} index={index} open={open}/>}
       {record.kind==='screen' && near.some(r=>r.kind==='operation' || r.kind==='business-rule') && <section className="hb-block"><h3>Applicable operations and rules</h3><RecordLinks records={near.filter(r=>r.kind==='operation' || r.kind==='business-rule')} open={open}/></section>}
       {['Process flow','Request and response'].map(name=>record.fields[name] && <details key={name} id={name==='Process flow'?'operation-flow':undefined} tabIndex={-1} className="hb-block"><summary>{diagramTitle(record,name)}</summary>{editButton(name)}<Diagram source={record.fields[name]} title={diagramTitle(record,name)+' · '+record.title} revision={index.capture || index.revision} links={diagramLinks(record,name,index,open)} /></details>)}
@@ -644,6 +654,7 @@ function Dossier({ route, record, index, scope, navigate, back, backLabel, edit,
       {!operation && !businessRule && isTraced && <ReaderEvidence record={record} notes={false}/>}
       </>}
       {technical && <>
+      {businessRule && <RuleReference record={record} index={index} open={open} technical/>}
       {edit && supportsMemory(record) && <button className="button" onClick={()=>navigate({...clearedSelection,view:'guide',section:'memory',id:record.id})}>Manage agent memory</button>}
       <WorkbookEvidence record={record}/>
       <ReaderEvidence record={record} canonical={businessRule ? wording : undefined} editCanonical={businessRule && canonicalField && editButton(canonicalField)}/>
@@ -675,7 +686,7 @@ function Dossier({ route, record, index, scope, navigate, back, backLabel, edit,
       </section>
 
       </>}
-      {edit && <Feedback path={edit.path} record={record.id} autoOpen={route.feedback}/>}
+      {edit && (!businessRule || route.feedback) && <Feedback path={edit.path} record={record.id} autoOpen={route.feedback}/>}
       {manual && <Dialog title={manual.title} close={() => setManual(undefined)} busy={false}>
         <div className="dialog-body">
           <p className="muted">The browser blocked copying. Select the text below and copy it.</p>
@@ -683,10 +694,10 @@ function Dossier({ route, record, index, scope, navigate, back, backLabel, edit,
         </div>
         <footer className="dialog-actions"><button type="button" className="button" onClick={() => setManual(undefined)}>Done</button></footer>
       </Dialog>}
-      {editing && edit && <EditField initial={restoring} propose={edit.propose || record.kind==='business-rule'} record={record} field={editing} path={edit.path} reload={edit.reload}
+      {editing && edit && <EditField initial={restoring} propose={edit.propose} record={record} field={editing} path={edit.path} reload={edit.reload}
         close={() => {setEditing(undefined);setRestoring(undefined);}} saved={field => {
           setEditing(undefined);setRestoring(undefined);
-          setNotice(record.kind==='business-rule' ? 'Rule proposal saved. Open Review changes to confirm the exact wording.' : edit.propose ? 'Correction submitted for review.' : 'Saved ' + field + '.');
+          setNotice(edit.propose ? 'Correction submitted for review.' : 'Saved ' + field + '.');
           edit.reload();
         }} />}
     </article>
@@ -876,7 +887,7 @@ function AgentMemory({index,route,navigate,scope,path,owner,reload,loading,error
               <button className="button primary" onClick={()=>setDraft({record:selected})}>{value?'Edit memory':'Add memory'}</button>
               {value && <button className="button" onClick={()=>setDraft({record:selected,initial:''})}>Clear memory</button>}
             </div>}
-            {canWrite && <p className="muted">{!owner || selected.kind==='business-rule'?'Changes require owner review. ':''}Clearing removes this value from current agent briefs. History is retained.</p>}
+            {canWrite && <p className="muted">{!owner ?'Changes require owner review. ':''}Clearing removes this value from current agent briefs. History is retained.</p>}
             <p role="status">{message}</p>
           </section>
           <MemoryJson key={JSON.stringify([path,index.capture,selected.version])} record={selected}
@@ -888,9 +899,9 @@ function AgentMemory({index,route,navigate,scope,path,owner,reload,loading,error
         </article>}
     </div>
     {draft && !route.capture && <EditField record={draft.record} field={memoryField} initial={draft.initial}
-      propose={!owner || draft.record.kind==='business-rule'} path={path} close={()=>setDraft(undefined)}
+      propose={!owner} path={path} close={()=>setDraft(undefined)}
       reload={reload} saved={()=>{
-        setMessage(!owner || draft.record.kind==='business-rule'?'Proposal submitted for owner review.':'Memory saved.');
+        setMessage(!owner ?'Proposal submitted for owner review.':'Memory saved.');
         if(onlySaved)setOnlySaved(false);
         setTerm(''); setDraft(undefined); reload();
         navigate({...clearedSelection,view:'guide',section:'memory',id:draft.record.id});
@@ -950,17 +961,15 @@ export function Handbook({ data, route, navigate, scope, path, owner, scoped }: 
   const product = productName(scope.product);
   if (where.section==='map') return <ProductMap index={index} product={product} route={route}
     navigate={navigate} loading={loading} error={error} reload={reload} open={record => navigate(openTarget(record))}/>;
-  if (['reviews','feedback'].includes(where.section) || route.review) {
+  if (['reviews','feedback'].includes(where.section) || route.review || route.ruleHistory) {
     if (scoped || route.capture || !route.scope) return <div className="content"><Empty title="This view needs a current workspace">
       <p>Open the live guide for a specific workspace with agent or owner access.</p>
     </Empty></div>;
     if (where.section==='feedback') return <div className="content hb"><Feedback path={path}/></div>;
-    if (where.section==='reviews') return <ProtectionList path={path} index={index} navigate={navigate} product={product}/>;
+    if (where.section==='reviews') return <ProtectionList queue={data.approvals} navigate={navigate} product={product}/>;
     if (where.record?.kind!=='business-rule' || where.record.generated) return <div className="content"><Empty title="Rule unavailable">
       <p>Choose a written business rule in this workspace to review its protection.</p>
     </Empty></div>;
-    return <RuleReview key={where.record.id} index={index} path={path} record={where.record} route={route} navigate={navigate}
-      owner={owner} product={product} reload={reload} error={error}/>;
   }
   if (where.section==='memory' && scoped) return <div className="content"><p>Agent memory requires agent or owner access.</p></div>;
   if (where.section==='memory') return <AgentMemory key={route.capture || 'current'} index={index} route={route}
@@ -983,10 +992,10 @@ export function Handbook({ data, route, navigate, scope, path, owner, scoped }: 
       navigate(openTarget(record, operation, feature));
       return;
     }
-    navigate({view:'guide', section:where.section, id:record.id, feedback:undefined, node:undefined, tab:undefined, path:undefined, step:undefined,
+    navigate({view:'guide', section:where.section, id:record.id, review:undefined, ruleHistory:undefined, feedback:undefined, node:undefined, tab:undefined, path:undefined, step:undefined,
       handbookOperation:operation?.id, handbookFeature:feature?.id});
   };
-  const back = () => navigate({ view: 'guide', section: where.section, id: undefined, feedback:undefined, node: undefined, tab: undefined, path: undefined, step: undefined, handbookOperation: undefined, handbookFeature: undefined });
+  const back = () => navigate({ view: 'guide', section: where.section, id: undefined, review:undefined, ruleHistory:undefined, feedback:undefined, node: undefined, tab: undefined, path: undefined, step: undefined, handbookOperation: undefined, handbookFeature: undefined });
   const setFacet = (field: string, value: string) => {
     const next = { ...route.facets };
     if (value) next[field] = value; else delete next[field];
@@ -1062,11 +1071,11 @@ export function Handbook({ data, route, navigate, scope, path, owner, scoped }: 
           <h1>{title}</h1>
           <p>{searching ? 'Search every record in this workspace: ' + index.records.length + ' across ' + index.byKind.size + ' types.' : section!.about}</p>
         </div>
-        <div className="page-actions">
+        {selected?.kind!=='business-rule' && <div className="page-actions">
           <HandbookExport index={index} scope={scope}/>
           {!isTestDirectory && <ContextActions index={index} path={path} owner={owner && !route.capture} reload={reload} navigate={navigate} selected={selected?.id} defaultKind={section?.kind} />}
           <button type="button" className="icon-button" aria-label={loading ? 'Reloading…' : 'Reload'} title="Reload" disabled={loading} onClick={reload}><RefreshCw size={16} aria-hidden="true" /></button>
-        </div>
+        </div>}
       </header>
       {error && <Failure message={error} />}
       {route.capture && <p className="feedback">Captured baseline · {index.revision} <button className="text-button" onClick={()=>navigate({capture:undefined})}>Open current version</button></p>}
@@ -1090,7 +1099,7 @@ export function Handbook({ data, route, navigate, scope, path, owner, scoped }: 
           </div>}
           {selected && <Dossier guide={guide} route={route} key={selected.id} record={selected} index={index} scope={scope} navigate={navigate} back={back}
             backLabel={searching ? 'Search results' : 'All ' + title.toLowerCase()}
-            edit={!scoped && !route.capture ? {path,reload,propose:!owner} : undefined} />}
+            edit={!scoped && !route.capture ? {path,reload,propose:!owner,error} : undefined} />}
         </div>
       )}
     </div>

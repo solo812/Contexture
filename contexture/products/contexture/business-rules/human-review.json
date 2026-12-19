@@ -1,33 +1,50 @@
 {
-  "id": "business-rule:human-review",
-  "kind": "business-rule",
-  "key": "human-review",
-  "title": "Humans decide protected changes",
-  "summary": "Require a fresh decision on the exact rule, impact and base before editing its mapped code. Revisions supersede pending proposals. A denial never unlocks a file.",
-  "source": "Repository",
-  "row": 0,
-  "links": [
-    "feature:protection",
-    "test:verify-protection"
-  ],
-  "fields": {
-    "Title": "Humans decide protected changes",
-    "Canonical text": "Require a fresh decision on the exact rule, impact and base before editing its mapped code. Revisions supersede pending proposals. A denial never unlocks a file.",
-    "Related records": "feature:protection\ntest:verify-protection",
-    "Rule ID": "CTX-HUMAN-REVIEW",
-    "Business area": "Rule protection",
-    "Scope": "feature:protection",
-    "Status": "Proposed baseline",
-    "Protected paths": "src/api/protection.rs",
-    "Next verification": "Review the implementation and run tests/json-workspace.test.mjs"
-  },
   "editable": [
     "Title",
     "Canonical text",
     "Related records"
   ],
-  "title_field": "Title",
+  "fields": {
+    "Business area": "Rule protection",
+    "Canonical text": "Require a fresh decision on the exact rule, impact and base before editing its mapped code. Revisions supersede pending proposals. A denial never unlocks a file.",
+    "Next verification": "Review the implementation and run tests/json-workspace.test.mjs",
+    "Protected paths": "src/api/protection.rs",
+    "Related records": "feature:protection\ntest:verify-protection",
+    "Rule ID": "CTX-HUMAN-REVIEW",
+    "Scope": "feature:protection",
+    "Status": "Proposed baseline",
+    "Title": "Humans decide protected changes"
+  },
+  "history": [
+    {
+      "action": "approved",
+      "actor": "solo812",
+      "at": "2026-12-19T02:34:30.028918802Z",
+      "base_digest": "73bc8ea43cb56636a8a322b978712f7eb6aa027fe6951386db75c7223966c47c",
+      "field": "Canonical text",
+      "fingerprint": "c7b72f7ae8f04ba6fa640e57cabe5a40e0ee1884a720604227d0cfcb05994b5e",
+      "identity": "approval passcode",
+      "implications": "Every decision now needs an approval passcode, which signs the rule history and the edit permission. The first person to set a passcode is trusted. Approvals made with earlier 1.4 previews need a fresh decision. A rule now covers every file listed under “Implemented in” unless a reviewed ! line leaves one open. A pending review goes stale only when its own rule, linked records or files change. Updating linked features, operations or tests no longer cancels an approval.\n\nChecked by tests/json-workspace.test.mjs, tests/signatures.test.mjs and tests/consumer-journey.test.mjs, plus a real Claude session in a disposable lab. Two reviewers tried to forge an approval and could not.",
+      "key": "4cdac3afd6d6d9a0cb735316f0ba681b0c8440c23fe4d18be58013cdb482a74d",
+      "previous": "Require a fresh decision on the exact rule, impact and base before editing its mapped code. Revisions supersede pending proposals. A denial never unlocks a file.",
+      "reason": "Approvals were accepted from any local program that copied a browser’s headers, so an agent could approve its own change. The rule’s wording stays the same. This change to src/api/protection.rs makes the code live up to it. · Initial protection note",
+      "review_revision": 1,
+      "signature": "fe512509db6a93b224195b36777a4162c30b885d54f3141a9538182b95fac8eeab61864ec27fc05fc703ef427b7e321700ab96c98b4ab0bb939ba3d8708fb100",
+      "value": "Require a fresh decision on the exact rule, impact and base before editing its mapped code. Revisions supersede pending proposals. A denial never unlocks a file."
+    }
+  ],
+  "id": "business-rule:human-review",
+  "key": "human-review",
+  "kind": "business-rule",
+  "links": [
+    "feature:protection",
+    "test:verify-protection"
+  ],
+  "row": 0,
+  "source": "Repository",
+  "summary": "Require a fresh decision on the exact rule, impact and base before editing its mapped code. Revisions supersede pending proposals. A denial never unlocks a file.",
   "summary_field": "Canonical text",
-  "version": 1,
-  "history": []
+  "title": "Humans decide protected changes",
+  "title_field": "Title",
+  "version": 2
 }

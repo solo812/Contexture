@@ -8,7 +8,7 @@
   Reglas de negocio, funciones, pantallas, código y pruebas, enlazados entre sí y siempre a un clic.
 </p>
 <p align="center">
-  <a href="#empieza-en-tres-pasos"><img alt="Instalar Contexture" src="https://img.shields.io/badge/Instalar%20Contexture-075e59?style=for-the-badge" height="30"></a>
+  <a href="#empieza-en-tres-pasos"><img alt="Instalar Contexture" src="https://img.shields.io/badge/Instalar%20Contexture-075E59?style=for-the-badge" height="30"></a>
   <a href="https://contexture.tools/es/get-started/"><img alt="Documentación" src="https://img.shields.io/badge/Documentaci%C3%B3n-075E59?style=for-the-badge" height="30"></a>
   <a href="https://discord.gg/JH9fq9tNr"><img alt="Únete a Discord" src="https://img.shields.io/badge/%C3%9Anete%20a%20Discord-5865F2?style=for-the-badge&amp;logo=discord&amp;logoColor=white" height="30"></a>
   <a href="#contribuir"><img alt="Se aceptan PR" src="https://img.shields.io/badge/PRs-bienvenidos-2EA043?style=for-the-badge" height="30"></a>
@@ -99,6 +99,7 @@ Contexture es **local primero** y funciona con **cualquier stack**: el inspector
 El agente se detiene antes de editar un archivo protegido. Compara las dos versiones y revisa las consecuencias antes de aprobar o rechazar el cambio. [Harbor · Docker Compose](../../examples/real-estate/README.md)
 
 <a href="../../assets/screenshots/harbor-map.png"><img alt="Mapa del producto" src="../../assets/screenshots/harbor-map.png" width="350"></a>
+<a href="../../assets/screenshots/harbor-rule.png"><img alt="Regla de negocio bloqueada" src="../../assets/screenshots/harbor-rule.png" width="350"></a>
 <a href="../../assets/screenshots/harbor-review.png"><img alt="Revisión de la regla" src="../../assets/screenshots/harbor-review.png" width="350"></a>
 
 <a href="../../assets/screenshots/harbor-blade.png"><img alt="Inspector" src="../../assets/screenshots/harbor-blade.png" width="350"></a>

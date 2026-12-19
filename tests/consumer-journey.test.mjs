@@ -217,11 +217,15 @@ test('Harbor buyer, stakeholder, coding agent and synthetic reviewer complete on
     const readRule=()=>json(join(host,'contexture/products/node/business-rules/tour-01.json'));
     const original=readRule();
     const propose=(value,revision)=>send('protect',{id,version:original.version,revision,field:'Canonical text',value,
-      reason:'Clarify the cutoff at booking time.',implications:'Check the exact boundary and retain the shorter-time warning.'});
+      reason:'Buyers need more options for same-day visits.',implications:'Staff will have less time to prepare. Allow visits with exactly 12 hours of notice and keep existing appointments.'});
     const click=name=>page.getByRole('button',{name,exact:true}).click();
     const decide=async allow=>{
       await click(allow?'Approve change':'Deny change');
-      await page.getByLabel('Your name').fill('Synthetic Harbor reviewer');
+      if(await page.getByLabel('Your name').count()){
+        await page.getByLabel('Your name').fill('Synthetic Harbor reviewer');
+        await page.getByLabel('New approval passcode').fill('synthetic harbor phrase');
+        await page.getByLabel('Repeat passcode').fill('synthetic harbor phrase');
+      }else await page.getByLabel('Approval passcode').fill('synthetic harbor phrase');
       await page.getByLabel('Decision note').fill(allow?'Retains both boundary tests.':'Keep the 24-hour minimum.');
       await page.getByLabel('Owner token').fill(owner);
       await click(allow?'Confirm approval':'Confirm denial');
@@ -238,9 +242,27 @@ test('Harbor buyer, stakeholder, coding agent and synthetic reviewer complete on
     await page.getByRole('button',{name:'Open record'}).waitFor();
     await capture('connections');
     await page.goto(link);
+    await page.getByText('Buyers need more options for same-day visits.').waitFor();
+    await page.locator('.pr-subnav .nav-count:visible').filter({hasText:/^1$/}).first().waitFor();
+    await page.getByRole('button',{name:'Unlock',exact:true}).waitFor();
+    await capture('proposal');
+    await click('Rule');
+    await page.getByText('Review pending change',{exact:true}).waitFor();
+    await capture('rule');
+    await page.getByText('Change approvals needed',{exact:true}).first().click();
+    const queue=page.getByRole('region',{name:'Pending changes'});
+    await queue.getByRole('button',{name:/Minimum notice/}).waitFor();
+    assert.equal(await queue.getByRole('button').count(),1);
+    assert.equal(await page.locator('.pr-subnav .nav-count:visible').first().innerText(),'1');
+    assert.equal(await page.locator('.pr-subnav:visible').first().evaluate(b=>b.previousElementSibling?.querySelector('span')?.textContent),'Business rules');
+    await capture('approvals');
+    await queue.getByRole('button').click();
+    const selection=url=>Object.fromEntries(new URLSearchParams(new URL(url).hash.split('?')[1]));
+    assert.deepEqual(selection(page.url()),selection(link));
+    await click('View exact changes and evidence');
     await page.locator('.pr-compare del').first().waitFor();
     await page.getByText(source,{exact:true}).first().waitFor();
-    await capture('proposal');
+    await click('Done');
     await click('Revise proposal');
     await page.getByLabel('Implications and checks').fill('Check both booking and rescheduling at 12 hours.');
     await click('Submit for review');
@@ -260,17 +282,20 @@ test('Harbor buyer, stakeholder, coding agent and synthetic reviewer complete on
     assert.equal(latest.actor,'Synthetic Harbor reviewer');
     assert(Number.isFinite(Date.parse(latest.at)));
     assert.equal(latest.review_revision,3);
+    await page.getByRole('link',{name:'Contexture home'}).click();
+    await page.getByRole('heading',{name:'Choose a product'}).waitFor();
+    assert.equal(page.url(),new URL('/',link).href);
+    assert.equal(await page.locator('.product-choice').count(),2);
     assert.equal(hook('codex'),null);
     assert.equal(hook('claude'),null);
     assert.match(reviewLink('claude','apps/python/tours.py'),/product=python/);
     assert.equal(reviewLink('codex','contexture/products/node/business-rules/tour-01.json'),link);
 
-    // An edit to a linked operation invalidates permission. Restoring the exact
-    // reviewed operation makes the reviewed source change possible again.
+    // Updating the linked operation is part of the approved work.
     const related=join(host,'contexture/products/node/operations/tour.json');
     const prior=readFileSync(related);
     writeFileSync(related,JSON.stringify({...json(related),summary:'Changed booking flow.'}));
-    assert.match(hook('codex').systemMessage,/stale/);
+    assert.equal(hook('codex'),null);
     writeFileSync(related,prior);
     assert.equal(hook('codex'),null);
     const path=join(host,source);
@@ -297,7 +322,7 @@ test('Harbor buyer, stakeholder, coding agent and synthetic reviewer complete on
     assert.equal(readRule().evidence[0].sha256,plan.after);
     const report=script('apply','--root',host,'--product','node','--working-tree');
     assert.deepEqual(report.review,[]);
-    git('add','--',source,'contexture/products/node');
+    git('add','--',source,'contexture/products/node','contexture/approvers.json');
     const check=script('handbook','check','--root',host);
     assert.equal(check.blocked,false,JSON.stringify(check));
     git('commit','-qm','Simulate the reviewed message change');

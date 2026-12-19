@@ -15,8 +15,8 @@
 .pr-line small { font-size:13px; margin-left:auto }
 .pr-label,.pr-state { display:inline-flex; vertical-align:middle; gap:5px; color:#255a8b; background:#e7f2fd; padding:4px 9px; font-size:12px; font-weight:620; border-radius:6px }
 .pr-label { padding:2px 6px; margin-left:8px; font-size:11px }
-.pr-state[data-state=pending] { color:#865311; background:#fff3d6 }
-.pr-state[data-state=approved] { color:#096146; background:#dbf6ed }
+.pr-state[data-state=pending], .hb .hb-meta [data-locked=false] { color:#865311; background:#fff3d6; border-color:#eac989 }
+.pr-state[data-state=approved], .hb .hb-meta [data-locked=true] { color:#096146; background:#dbf6ed; border-color:#93d5bd }
 .pr-state[data-state=denied] { color:#9b242a; background:#ffebed }
 .pr-state[data-state=superseded] { color:var(--ink-2); background:var(--surface-sunken) }
 .pr-compare,.pr-scope { display:grid; grid-template-columns:repeat(2,minmax(0,1fr)); gap:12px }
@@ -70,3 +70,42 @@
 .pr-choices input { width:17px; height:17px; flex:none; accent-color:var(--primary) }
 .pr-choices code { display:block; font-size:13px; margin-top:4px; color:var(--ink) }
 .pr-choices span { min-width:0 }
+
+.pr-open{margin-top:14px}
+.pr-open p{margin:4px 0 8px}
+
+/* Rule-level decisions share the same header and current workspace. */
+.hb-nav .pr-subnav { padding-left:30px; gap:5px; font-size:12px; line-height:1.4 }
+.hb-nav .pr-subnav span:first-child { flex:1 }
+.navigation.hb-nav .pr-subnav > .nav-count:nth-child(2) { flex:none }
+.hb-nav .pr-subnav .nav-count,.pr-page h1 .nav-count { min-width:22px; text-align:center; padding:3px 6px; border-radius:20px; background:var(--primary-tint); color:var(--primary) }
+.pr-page h1 .nav-count { margin-left:12px; font-size:16px; vertical-align:middle }
+.hb .pr-lock { display:inline-flex; align-items:center; gap:7px; padding:8px 12px; margin-left:auto; border:1px solid; border-radius:9px; cursor:pointer; font-size:13px; text-align:left; text-transform:none; letter-spacing:normal }
+.hb .pr-lock-action { border-inline-start:1px solid; border-color:inherit; padding-inline-start:9px; margin-inline-start:3px; font-weight:550 }
+.hb .pr-lock .sr-only { position:absolute; width:1px; height:1px; overflow:hidden; clip-path:inset(50%); white-space:nowrap }
+.hb .pr-lock:enabled:hover { border-color:currentColor }
+.hb .pr-lock:focus-visible { outline-color:currentColor }
+.hb .pr-lock:disabled { opacity:.65; cursor:wait }
+.hb .pr-tabs { flex-wrap:wrap; align-items:center; padding:0; gap:4px; border-bottom:1px solid var(--border); font-size:14px }
+.hb .pr-tabs button { display:flex; align-items:center; gap:7px; color:var(--ink-2); padding:10px 12px; border-bottom:3px solid transparent }
+.hb .pr-tabs button[aria-pressed=true] { color:var(--primary); border-color:var(--primary) }
+.pr-dot { width:7px; height:7px; border-radius:50%; background:var(--primary) }
+.pr-notice,.pr-inline .text-button,.pr-related,.pr-before,.pr-before a { display:flex; flex-wrap:wrap; gap:8px; align-items:center }
+.pr-notice { color:var(--ink-2); font-size:14px; padding-block:6px }
+.pr-notice .text-button { display:inline-flex; align-items:center; gap:4px }
+.pr-inline { padding-top:10px; width:100%; max-width:900px; margin-inline:auto }
+.pr-inline .pr-preview,.pr-inline .pr-history { padding:18px 0 0 }
+.pr-inline h2 { flex:1 }
+.pr-story { gap:6px; max-width:78ch }
+.pr-story h3 { font-size:15px }
+.pr-story p { font-size:16px; color:var(--ink) }
+.pr-related { padding-block:6px; line-height:1.45 }
+.pr-history button { display:flex; align-items:center; text-align:left; flex-wrap:wrap; gap:10px; padding:12px; background:var(--surface); color:var(--ink); border:1px solid var(--border); border-radius:8px; cursor:pointer }
+.pr-history button[aria-pressed=true] { background:var(--primary-tint); border-color:#9bccbf }
+.pr-history small { margin-left:auto }
+@container (max-width:560px) {
+  .hb .pr-lock { margin-left:0 }
+  .hb .pr-tabs { gap:0; font-size:13px }
+  .hb .pr-tabs button { padding:10px 6px }
+  .pr-history small { margin-left:0 }
+}

@@ -3,7 +3,7 @@
   "kind": "decision",
   "key": "review-scope",
   "title": "Use protected rules",
-  "summary": "An owner chooses exact indexed paths on a written rule. Cover unchanged wording, mapping changes and direct rule-file edits.",
+  "summary": "An owner chooses exact indexed paths on a written rule. Every file listed as implementing the rule is covered with them. A reviewed ! line leaves one open. Cover unchanged wording, mapping changes and direct rule-file edits.",
   "source": "Repository",
   "row": 0,
   "links": [
@@ -12,12 +12,12 @@
   ],
   "fields": {
     "Title": "Use protected rules",
-    "Description": "An owner chooses exact indexed paths on a written rule. Cover unchanged wording, mapping changes and direct rule-file edits.",
+    "Description": "An owner chooses exact indexed paths on a written rule. Every file listed as implementing the rule is covered with them. A reviewed ! line leaves one open. Cover unchanged wording, mapping changes and direct rule-file edits.",
     "Related records": "feature:protection\nbusiness-rule:human-review",
-    "Date": "2026-12-16",
+    "Date": "2026-12-17",
     "Business area": "Rule protection",
     "Status": "Proposed for owner review",
-    "Rationale": "A broad feature lock obscures legitimate edits. Explicit paths let reviewers see the scope, but new or unlisted callers need inspection.",
+    "Rationale": "Protecting only the file that states a rule let a caller change its behavior unseen. Covering implementing files by default makes the gap a visible choice. New or unlisted callers still need inspection.",
     "Release": "1.4"
   },
   "editable": [

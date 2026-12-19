@@ -82,7 +82,7 @@ export function ContextActions({index, path, owner, reload, navigate, selected, 
         <label className="field">Reason<input required value={reason} onChange={e=>setReason(e.target.value)}/></label>
         {error && <Failure message={error}/>}</div><footer className="dialog-actions"><button className="button primary" disabled={busy}>Create record</button></footer></form> :
         <div className="dialog-body">{error && <Failure message={error}/>}
-          {owner && <button className="text-button" onClick={()=>{setMode(undefined);navigate({...clearedSelection,view:'guide',section:'reviews'});}}>Open protected rule reviews</button>}
+          {owner && <button className="text-button" onClick={()=>{setMode(undefined);navigate({...clearedSelection,view:'guide',section:'reviews'});}}>Change approvals needed</button>}
           {mode==='decisions' ? queues.map(q=><details key={q.name} open={q===queues[0]}><summary>{q.name} ({q.records.length})</summary>
             {!q.records.length && <p>No records meet this queue’s criteria in this worktree.</p>}<ul>{q.records.map(r=><li key={r.id}><button className="text-button" onClick={()=>visit(r.id)}>{r.title}</button></li>)}</ul></details>) :
           proposals.length===0 && baselines.length===0 ? <p>No pending standard proposals.</p> : <>

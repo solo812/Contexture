@@ -19,7 +19,7 @@ npm run docs --prefix web
 
 ## Write or translate documentation
 
-Choose a version on [contexture.tools](https://contexture.tools/) and follow **Edit this page**. Propose the change in a branch or fork and open a pull request to `main`. Edit the selected version’s Markdown. Earlier versions live under `web/docs/versions/`. Preserve their source revisions. Follow the [version and regeneration instructions](contexture-developer-guide.md#read-and-contribute-to-a-specific-version). Check the same topic in the current and previous versions.
+Choose a version on [contexture.tools](https://contexture.tools/) and follow **Edit this page**. Propose the change in a branch or fork and open a pull request to `main`. Edit the selected version’s Markdown. Earlier versions live under `web/docs/versions/`. Preserve their source revisions. For interactive guides, follow the [version and regeneration instructions](contexture-developer-guide.md#read-and-contribute-to-a-specific-version). Check the same topic in the current and previous versions.
 
 Keep [the English setup guide](docs/get-started/README.md) and the translated setup guides in `docs/get-started/` usable on GitHub. Each language also has a README under `docs/readme/` or at the root for English. Update all language links, the [guide index](docs/README.md) and the language names in [the renderer](web/docs/build.mjs). Keep commands, environment variables and actual UI labels intact. Test the sample and review the translation in context.
 
@@ -44,6 +44,6 @@ Set `CONTEXTURE_PLAYWRIGHT_MODULE` before running these commands. Check for skip
 | Refund and shared notification policy | `explorer-desktop.png`, `explorer-impact.png`, `explorer-callers.png` |
 | Fieldwork inspectors, test and report | `fieldwork-dispatch.png`, `fieldwork-billing.png`, `fieldwork-test.png`, `fieldwork-review.png` |
 
-Use the [green Contexture logo](plugins/contexture/skills/setup/inspector/contexture-inspect.svg) and the shared theme in `web/src/theme.css`.
+Use the [green Contexture C with the gold arrow](plugins/contexture/skills/setup/inspector/contexture-inspect.svg) everywhere. The portal and documentation share [one color theme](web/src/theme.css). Run `node tools/self.mjs refresh` to synchronize the portal logo and standalone guides. Run `node tools/self.mjs check` and `npm run docs --prefix web` before handoff. Use the developer guide’s capture workflow for changes to the visual examples.
 
 Read the [AGPL-3.0-only](LICENSE) before contributing. Only submit work you have the right to license. By submitting a contribution, you grant the maintainer a perpetual, worldwide, irrevocable, royalty-free, nonexclusive right to use, modify, distribute and sublicense it as part of Contexture under these or other terms. You retain ownership of your contribution.

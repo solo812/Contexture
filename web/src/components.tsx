@@ -19,7 +19,7 @@ const kindIcons = {
 };
 
 export function Brand() {
-  return <div className="brand"><img src={mark} alt="" width="32" height="32" />Contexture</div>;
+  return <a href="/" className="brand" aria-label="Contexture home"><img src={mark} alt="" width="32" height="32" />Contexture</a>;
 }
 
 export function TypeIcon({ kind }: {kind: Kind}) {

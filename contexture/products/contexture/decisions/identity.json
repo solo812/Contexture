@@ -2,8 +2,8 @@
   "id": "decision:identity",
   "kind": "decision",
   "key": "identity",
-  "title": "Name the reviewer and the trust boundary",
-  "summary": "Require a display name, note and owner credential when configured. Record server time and identity mode. A local browser is the fallback on tokenless workstations.",
+  "title": "Record the owner’s decision on the rule",
+  "summary": "Let the owner approve or deny the exact request on the rule without separate enrollment. Keep signed evidence for independent checks. A commit author never gains approval rights by appearing in history.",
   "source": "Repository",
   "row": 0,
   "links": [
@@ -11,13 +11,13 @@
     "business-rule:human-review"
   ],
   "fields": {
-    "Title": "Name the reviewer and the trust boundary",
-    "Description": "Require a display name, note and owner credential when configured. Record server time and identity mode. A local browser is the fallback on tokenless workstations.",
+    "Title": "Record the owner’s decision on the rule",
+    "Description": "Let the owner approve or deny the exact request on the rule without separate enrollment. Keep signed evidence for independent checks. A commit author never gains approval rights by appearing in history.",
     "Related records": "feature:protection\nbusiness-rule:human-review",
-    "Date": "2026-12-16",
+    "Date": "2026-12-18",
     "Business area": "Rule protection",
     "Status": "Proposed for owner review",
-    "Rationale": "The name is self-reported. Independent accounts, signatures and segregation of duties belong in an authenticated deployment.",
+    "Rationale": "People should be able to decide a change in the portal they already use. Evidence from the workspace identifies the service that recorded a decision. Teams that need individual identity checks must also control access to that service.",
     "Release": "1.4"
   },
   "editable": [

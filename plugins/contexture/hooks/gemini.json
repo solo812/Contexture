@@ -12,6 +12,19 @@
           }
         ]
       }
+    ],
+    "AfterTool": [
+      {
+        "matcher": "^run_shell_command$",
+        "hooks": [
+          {
+            "name": "contexture-verify",
+            "type": "command",
+            "command": "node \"${extensionPath}/skills/contexture-maintain/scripts/agent.mjs\" hook",
+            "timeout": 30000
+          }
+        ]
+      }
     ]
   }
 }

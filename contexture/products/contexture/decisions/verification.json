@@ -3,7 +3,7 @@
   "kind": "decision",
   "key": "verification",
   "title": "Check more than client compliance",
-  "summary": "Check protected paths before supported writes, compare the index to private receipts and audit the release against a trusted Git base.",
+  "summary": "Check protected files before supported writes and after every command, compare the index to signed receipts and audit each commit's signatures against a trusted Git base.",
   "source": "Repository",
   "row": 0,
   "links": [
@@ -12,12 +12,12 @@
   ],
   "fields": {
     "Title": "Check more than client compliance",
-    "Description": "Check protected paths before supported writes, compare the index to private receipts and audit the release against a trusted Git base.",
+    "Description": "Check protected files before supported writes and after every command, compare the index to signed receipts and audit each commit's signatures against a trusted Git base.",
     "Related records": "feature:protection\nbusiness-rule:human-review",
-    "Date": "2026-12-16",
+    "Date": "2026-12-17",
     "Business area": "Rule protection",
     "Status": "Proposed for owner review",
-    "Rationale": "Hooks can be disabled. Git metadata can be forged. Use independent branch controls for an untrusted contributor.",
+    "Rationale": "Hooks can be disabled, so the release audit verifies signatures without them. Use independent branch controls for an untrusted contributor.",
     "Release": "1.4"
   },
   "editable": [

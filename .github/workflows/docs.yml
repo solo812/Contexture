@@ -45,7 +45,7 @@ jobs:
             node distribution/package.mjs --check
           fi
       - run: npm ci --ignore-scripts --prefix web
-      - run: node --test tests/docs-versions.test.mjs tests/documentation.test.mjs tests/rebuild.test.mjs tests/project.test.mjs tests/version.test.mjs tests/await-npm.test.mjs tests/plugin-update.test.mjs tests/agent-hooks.test.mjs tests/test-explanations.test.mjs tests/trace.test.mjs tests/legacy-migration.test.mjs tests/legacy-cli.test.mjs
+      - run: node --test tests/deployment.test.mjs tests/docs-versions.test.mjs tests/documentation.test.mjs tests/rebuild.test.mjs tests/maintenance.test.mjs tests/project.test.mjs tests/version.test.mjs tests/await-npm.test.mjs tests/plugin-update.test.mjs tests/agent-hooks.test.mjs tests/test-explanations.test.mjs tests/trace.test.mjs tests/legacy-migration.test.mjs tests/legacy-cli.test.mjs
       - name: Exercise release packaging for software changes
         if: steps.scope.outputs.documentation != 'true'
         run: node --test tests/release-tag.test.mjs

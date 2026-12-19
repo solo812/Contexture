@@ -3,14 +3,13 @@
 }
 :root {
   color-scheme: light;
-  --ink: #202328;
   --quiet: #656c76;
   --sub: #4d5560;
   --line: #e3e5e8;
   --soft: #f6f7f8;
-  --brand: #e94e20;
-  --accent: #cb4017;
-  --warm: #fff0e9;
+  --brand: var(--primary);
+  --accent: var(--primary);
+  --warm: var(--primary-tint);
   --green: #188663;
   --sidebar: 232px;
   --mono: 'SFMono-Regular', Consolas, 'Liberation Mono', monospace;
@@ -75,7 +74,7 @@ button:hover:not(:disabled) {
   color: var(--accent);
 }
 :focus-visible {
-  outline: 3px solid #e7623866;
+  outline: 3px solid #075e5966;
   outline-offset: 3px;
 }
 svg {
@@ -220,15 +219,15 @@ a {
 .btn.primary {
   background: var(--brand);
   color: white;
-  border-color: #da461d;
+  border-color: var(--primary-hover);
   box-shadow:
     inset 0 1px 0 #ffffff30,
-    0 1px 2px #bc391220;
+    0 1px 2px #075e5920;
 }
 .btn.primary:hover:not(:disabled) {
-  background: #d3451c;
+  background: var(--primary-hover);
   color: white;
-  border-color: #c93e16;
+  border-color: var(--primary-hover);
 }
 .primary .lucide {
   stroke-width: 2.25;
@@ -349,12 +348,12 @@ a {
 }
 .nav.active,
 .nav.active:hover:not(:disabled) {
-  color: #c74118;
-  background: #ffeae0;
+  color: var(--primary-hover);
+  background: var(--primary-tint);
   font-weight: 600;
 }
 .nav.active svg {
-  color: #e95223;
+  color: var(--primary-hover);
   stroke-width: 2;
 }
 .navgroup h5 {
@@ -1611,7 +1610,7 @@ body:has(dialog[open]) {
   position: absolute;
   content: '';
   inset: -5px;
-  border: 1.5px solid #fa6b3a;
+  border: 1.5px solid var(--primary-hover);
   pointer-events: none;
   border-radius: 11px;
   box-shadow: 0 0 0 3px #f9754920;
@@ -2387,8 +2386,8 @@ p.error {
 }
 .row[aria-current='step'],
 .row[aria-current='step']:hover {
-  background: #fff5ef;
-  color: #b8401a;
+  background: var(--primary-tint);
+  color: var(--primary);
 }
 .branch {
   font-size: 12px;

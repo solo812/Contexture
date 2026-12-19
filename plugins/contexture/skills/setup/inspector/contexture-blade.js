@@ -20,10 +20,10 @@
 
   const scriptUrl = root.document?.currentScript?.src;
   const CSS = `
-    :host{all:initial;color-scheme:light}
+    :host{all:initial;color-scheme:light;--accent:#075e59}
     button,aside{position:fixed;z-index:2147483000;font:14px/1.55 system-ui,sans-serif;
       color:var(--ink);background:var(--paper);box-sizing:border-box;
-      --paper:#fff;--ink:#18283a;--muted:#536478;--edge:#dfe5ec;--accent:#076c66;--wash:#f5f8fb}
+      --paper:#fff;--ink:#18283a;--muted:#536478;--edge:#dfe5ec;--wash:#f5f8fb}
     [hidden]{display:none!important}
     button{cursor:pointer;border:0;padding:0}
     .request{position:static;background:var(--accent);color:var(--paper);border-radius:7px;padding:7px 12px;margin:8px 0;font-weight:600}
@@ -93,7 +93,7 @@
     li+li{margin-top:16px;position:relative}
     li+li:after{position:absolute;content:"↓";top:-20px;left:20px;color:var(--accent)}
     .gap{border-left:3px solid #db982d;padding:5px 10px;background:var(--wash)}
-    .ring{position:fixed;z-index:2147482999;border-radius:7px;outline:2px solid #e94e20;pointer-events:none}
+    .ring{position:fixed;z-index:2147482999;border-radius:7px;outline:2px solid var(--accent);pointer-events:none}
     .mark.warn{background:#a64008;box-shadow:0 0 0 3px #ffce9c}
     .boundary{border-radius:9px;padding:12px;background:var(--wash);margin:12px 0}
     .boundary.warn{background:#fff4e6;color:#873809}

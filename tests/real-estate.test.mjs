@@ -66,7 +66,9 @@ test('Harbor · both implementations agree with the live portal, inspector, agen
   const product='node', id='business-rule:tour-01';
   const call=(action,...args)=>JSON.parse(execFileSync(process.execPath,[agentPath,action,'--product',product,...args],{env,cwd:host}));
   const status=call('protection','--id',id);
-  assert.deepEqual(status.paths,['apps/node/api/tours.mjs']);
+  // The caller and the form can change the rule too. Shared presentation is left open on purpose.
+  assert.deepEqual(status.paths,['apps/node/api/tours.mjs','apps/node/api/server.mjs','shared/home.html']);
+  assert.deepEqual(status.open,['shared/market.mjs']);
   const row=JSON.parse(readFileSync(join(host,'contexture/products/node/business-rules/tour-01.json')));
   assert.equal(status.version,row.version);
   assert.equal(call('lookup','--id',id).results[0].fields['Canonical text'],row.summary);

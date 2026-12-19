@@ -1,5 +1,7 @@
 mod atlas;
+mod approvers;
 mod protection;
+mod rule_lock;
 mod usage;
 mod feedback;
 use std::{collections::HashMap, fs, net::SocketAddr, path::PathBuf, sync::Arc, time::Duration};
@@ -139,7 +141,9 @@ pub async fn serve(bind: SocketAddr) -> Result<()> {
         .route(&format!("{workspace}/catalog"), get(get_catalog))
         .route_layer(middleware::from_fn_with_state(state.clone(), require_agent));
     let owners = Router::new()
+        .route(&format!("{workspace}/context/rule-lock"), post(rule_lock::change))
         .route(&format!("{workspace}/context/protection/decide"), post(protection::decide))
+        .route(&format!("{workspace}/context/protection/approver"), post(approvers::enrol))
         .route(&format!("{workspace}/context/publication"),get(publication_policy).post(approve_publication))
         .route(workspace, post(attach))
         .route(&format!("{workspace}/context/decide"), post(decide_context))

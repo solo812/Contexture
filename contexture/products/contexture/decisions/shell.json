@@ -2,8 +2,8 @@
   "id": "decision:shell",
   "kind": "decision",
   "key": "shell",
-  "title": "Treat opaque commands conservatively",
-  "summary": "Permit simple read queries and use explicit edit targets. When a command cannot be scoped, check all protected rules.",
+  "title": "Check what each command did",
+  "summary": "Let commands run. Save the protected files first, compare them afterwards, put back an unapproved change and keep the attempted version. Report commits, merges in progress and late changes without undoing them.",
   "source": "Repository",
   "row": 0,
   "links": [
@@ -11,13 +11,13 @@
     "business-rule:pre-edit"
   ],
   "fields": {
-    "Title": "Treat opaque commands conservatively",
-    "Description": "Permit simple read queries and use explicit edit targets. When a command cannot be scoped, check all protected rules.",
+    "Title": "Check what each command did",
+    "Description": "Let commands run. Save the protected files first, compare them afterwards, put back an unapproved change and keep the attempted version. Report commits, merges in progress and late changes without undoing them.",
     "Related records": "feature:integration\nbusiness-rule:pre-edit",
-    "Date": "2026-12-16",
+    "Date": "2026-12-17",
     "Business area": "Coding clients",
     "Status": "Proposed for owner review",
-    "Rationale": "A shell command can write without revealing a destination. Conservative handling can hold legitimate builds and requires human supervision.",
+    "Rationale": "Refusing every unrecognized command stopped agents from testing approved work, and a list of safe commands could be tricked into running programs. Checking the effect is both easier to work with and harder to evade.",
     "Release": "1.4"
   },
   "editable": [

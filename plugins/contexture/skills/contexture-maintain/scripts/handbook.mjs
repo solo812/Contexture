@@ -1,4 +1,3 @@
-import {execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {existsSync,readFileSync,realpathSync} from 'node:fs';
 import {parseArgs,isDeepStrictEqual} from 'node:util';
@@ -6,6 +5,10 @@ import {pathToFileURL} from 'node:url';
 
 import {buildWork,generate,snapshot as source} from './apply.mjs';
 import {privateReviews,stagedProtection} from './protection.mjs';
+import {approversPath,digest as recordDigest,ruleLocked} from './signatures.mjs';
+import {git,mergeScope,reviewMerge,sourceOverlaps} from './merge.mjs';
+import {compare} from './audit.mjs';
+import {drift} from './drift.mjs';
 import {reviewPages} from '../../setup/scripts/workflows.mjs';
 
 const digest = data => createHash('sha256').update(data).digest('hex');
@@ -22,15 +25,6 @@ function sourcePath(path) {
     /\.(jsx?|tsx?|cs(html)?|html|css|vue|svelte|rs|md|go|py|mjs)$/i.test(path),
     'Expected a relative application source, test or documentation path.');
 }
-function git(root) {
-  const run = (...args) => execFileSync('git',['--literal-pathspecs','-C',root,...args],
-    {stdio:['ignore','pipe','pipe'],maxBuffer:8*1024*1024});
-  const text = (...args) => run(...args).toString().trimEnd();
-  requireValue(text('rev-parse','--show-prefix') === '', 'Choose the Git checkout root.');
-  const head = text('rev-parse','--verify','HEAD');
-  return {head, text, blob:(rev,path)=>run('cat-file','blob',rev+':'+path)};
-}
-
 function validateFeature(record) {
   requireValue(typeof record.id==='string' && slug.test(record.id) && record.title?.trim() &&
     record.summary?.trim() && Array.isArray(record.evidence) && record.evidence.length,
@@ -58,7 +52,7 @@ export function scan(root,feature,staged=false) {
 function parse(bytes) {
   try {return JSON.parse(bytes);} catch {throw Error('Invalid handbook JSON.');}
 }
-function snapshot(repo,rev) {
+export function snapshot(repo,rev) {
   const names = repo.text(...(rev ? ['ls-tree','-rz','--name-only',rev] : ['ls-files','-z']),
     '--','contexture/').split('\0').filter(Boolean);
   const read = path => parse(repo.blob(rev,path));
@@ -77,7 +71,7 @@ function snapshot(repo,rev) {
   for (const path of names) {
     // Inspector assets are not product records. Review the scoped map below
     // using the same staged snapshot as the rest of the product guide.
-    if (path===manifest||path.startsWith('contexture/inspector/')) continue;
+    if (path===manifest||path===approversPath||path.startsWith('contexture/inspector/')) continue;
     const index=path.match(/^contexture\/products\/([a-z0-9-]+)\/(frontend|backend|tests|documentation|catalog|trace-work|index|reference)\.json$/);
     if(index && products.includes(index[1])){read(path);continue}
     const match=recordPath.exec(path);
@@ -105,13 +99,71 @@ function snapshot(repo,rev) {
   return records;
 }
 
-export function check(root) {
+// The lightweight editing lock is distinct from a signed file grant. Check
+// the complete authored record, including any attempt to replace its digest.
+export function checkRuleLocks(product,prior,next,records,{deploy=false}={}){
+  const old=prior?.rule_locks??{},locks=next?.rule_locks??{};
+  const issues=[];
+  requireValue(locks && typeof locks==='object' && !Array.isArray(locks) &&
+    old && typeof old==='object' && !Array.isArray(old),'Invalid rule locks.');
+  for(const id of new Set([...Object.keys(old),...Object.keys(locks)])){
+    const lock=locks[id],previous=old[id];
+    const record=records.get('contexture/products/'+product+'/business-rules/'+id.slice(14)+'.json');
+    const history=lock?.history;
+    if(!/^business-rule:[A-Za-z0-9_-]+$/.test(id)||!Array.isArray(history)||!history.length||
+      history.some((e,i)=>typeof e?.locked!=='boolean'||(i && e.locked===history[i-1].locked)||!Number.isFinite(Date.parse(e.at)))||
+      (history.at(-1).locked?!/^[a-f0-9]{64}$/.test(lock.digest):lock.digest!==null)||
+      (previous&&!isDeepStrictEqual(previous.history,history.slice(0,previous.history.length)))){
+      issues.push({code:'invalid-rule-lock',product,id});continue;
+    }
+    if(lock.digest && (!record||record.id!==id||recordDigest(record)!==lock.digest))
+      issues.push({code:'locked-rule-changed',product,id});
+    // A signed decision can advance a locked rule's digest. File approvals
+    // and the first-parent audit verify that transition independently.
+    if(deploy && previous?.digest && history.length!==previous.history.length)
+      issues.push({code:'rule-lock-changed',product,id});
+  }
+  return issues;
+}
+
+// A reviewed evidence SHA refresh leaves the business decision intact.
+function changedRecord(repo,base,old,next){
+  if(isDeepStrictEqual(old,next))return false;
+  return !(old?.evidence&&next?.evidence&&isDeepStrictEqual(old,{...next,evidence:next.evidence.map((e,i)=>
+    ({...e,sha256:old.evidence[i]?.sha256}))}) && old.evidence.every(e=>e.sha256===digest(repo.blob(base,e.path))));
+}
+function needsDecision(old,next,review){
+  const id=(next??old)?.id;
+  if(!ruleLocked(old,review?.priorLocks?.[id]) && !ruleLocked(next,review?.locks?.[id]))return false;
+  const stored=review?.decisions?.[next?.id];
+  requireValue(stored===undefined||Array.isArray(stored),'Invalid rule decision list');
+  let cursor=next;
+  for(const receipt of (stored??[]).slice().reverse()){
+    if(receipt.inventory!==review.inventoryDigest||!isDeepStrictEqual(cursor,receipt.after))break;
+    cursor=receipt.before;
+    if(isDeepStrictEqual(cursor,old))return false;
+  }
+  return true;
+}
+
+export function check(root,options={}) {
   root=realpathSync(root);
   const repo=git(root);
+  const scope=mergeScope(repo,options);
+  const conflicts=[...new Set(repo.text('ls-files','--unmerged','-z').split('\0').filter(Boolean)
+    .map(row=>row.slice(row.indexOf('\t')+1)))];
+  if(conflicts.length){
+    const roots=repo.text('ls-tree','--name-only',repo.head,'--',manifest)?
+      Object.values(parse(repo.blob(repo.head,manifest)).roots??{}).flat():[];
+    const overlaps=scope?[...scope.paths,...sourceOverlaps(scope,roots).map(s=>s.path)]:[];
+    return {base:repo.head,blocked:true,conflicts,overlaps,
+      reason:'Resolve index conflicts and stage the candidate before rechecking both branches.'};
+  }
+  const index=scope?.paths.length||scope?.sources.length?repo.text('ls-files','--stage','-z'):null;
   const before=snapshot(repo,repo.head), after=snapshot(repo,'');
   const stale=[], confirmations=[], features=[];
   const config=parse(repo.blob('',manifest));
-  const staged=new Map(),reviews=new Map();
+  const staged=new Map(),reviews=new Map(),contexts=new Map();
   const tracked=new Set(repo.text('ls-files','-z','--','contexture/products').split('\0'));
   const maps=new Set(repo.text('ls-files','-z','--','contexture/inspector').split('\0'));
   if(config.roots)for(const product of config.products){
@@ -119,13 +171,27 @@ export function check(root) {
     requireValue(Array.isArray(roots)&&roots.length&&roots.every(r=>r==='.'||/^[a-zA-Z0-9_-]+(?:\/[a-zA-Z0-9_-]+)*$/.test(r)),'Invalid roots');
     const {layers,scan,providers}=source(root,{revision:repo.head,roots,staged:true});
     // The staged reference must be what a staged refresh would write.
-    const built=generate(root,{repo:config.repo,product,roots,manifest:config,layers,scan});
-    const referencePath='contexture/products/'+product+'/reference.json';
+    const dir='contexture/products/'+product+'/';
+    const stagedRecords=[...after].filter(([path])=>path.startsWith(dir)).map(([,r])=>r);
+    const built=generate(root,{repo:config.repo,product,roots,manifest:config,layers,scan,stagedRecords});
+    if(scope?.sources.length)contexts.set(product,{roots,authored:stagedRecords,reference:built.reference});
+    const indexPath=dir+'index.json';
+    const previous=repo.text('ls-tree','--name-only',repo.head,'--',indexPath)?parse(repo.blob(repo.head,indexPath)):null;
+    const candidate=tracked.has(indexPath)?parse(repo.blob('',indexPath)):null;
+    for(const issue of checkRuleLocks(product,previous,candidate,after))
+      stale.push({path:indexPath,reason:issue.code,id:issue.id});
+    if(scope?.paths.includes(indexPath)&&tracked.has(indexPath)&&
+        parse(repo.blob('',indexPath)).fingerprint!==digest(JSON.stringify(layers)))
+      stale.push({path:indexPath,reason:'merged inventory fingerprint changed'});
+    const referencePath=dir+'reference.json';
     if(tracked.has(referencePath)){
       // A portal edit turns a generated record into a written one. The next refresh drops the
       // generated copy, so that alone does not block a commit.
       const source=({pages,records,drift})=>({pages,drift,records:records.filter(r=>!tracked.has('contexture/products/'+product+'/'+r.kind+'s/'+r.key+'.json'))});
-      if(!isDeepStrictEqual(source(parse(repo.blob('',referencePath))),source(built.reference)))stale.push({path:referencePath,reason:'reference changed'});
+      const actual=parse(repo.blob('',referencePath));
+      const current=scope?.paths.includes(referencePath)?isDeepStrictEqual(actual,built.reference):
+        isDeepStrictEqual(source(actual),source(built.reference));
+      if(!current)stale.push({path:referencePath,reason:'reference changed'});
     }
     const workPath='contexture/products/'+product+'/trace-work.json';
     if(tracked.has(workPath)){
@@ -145,14 +211,31 @@ export function check(root) {
     }
     staged.set(product,new Map(files.map(f=>[f.path,f.digest])));
     const inventoryDigest=digest(JSON.stringify({files}));
-    const {decisions,protections}=privateReviews(root,config.repo,product);
-    reviews.set(product,{decisions,protections,inventoryDigest});
+    const {decisions,protections,rule_locks:choices}=privateReviews(root,config.repo,product);
+    reviews.set(product,{decisions,protections,inventoryDigest,choices,
+      priorLocks:previous?.rule_locks,locks:candidate?.rule_locks});
     for(const [key,files] of Object.entries(layers)){
       const path='contexture/products/'+product+'/'+key+'.json';
-      if(!isDeepStrictEqual(files,parse(repo.blob('',path))))stale.push({path,reason:'inventory changed'});
+      if(!tracked.has(path)||!isDeepStrictEqual(files,parse(repo.blob('',path))))stale.push({path,reason:'inventory changed'});
     }
   }
-  const protection=stagedProtection(repo,before,after,reviews);
+  const protection=stagedProtection(repo,before,after,reviews,{root:realpathSync(root),name:config.repo,product:config.products[0]});
+  const merge=scope&&reviewMerge(repo,scope,index,{staged,stale,contexts,after,reviewed:options.reviewed??[]});
+  // Once committed, HEAD vs index can be empty. Replay signed protections
+  // and check the original rule transition separately from later staged edits.
+  if(merge?.revision){
+    const findings=compare(root,merge.parents[0],merge.revision);
+    merge.unsigned=findings.filter(row=>!row.recorded);
+    for(const {path} of merge.records){
+      if(!path.includes('/business-rules/')||findings.some(row=>row.file===path))continue;
+      const base=merge.parents[0],old=scope.read(base,path);
+      const resolved=repo.text('ls-tree','--name-only',merge.revision,'--',path)?parse(repo.blob(merge.revision,path)):null;
+      if(changedRecord(repo,base,old,resolved)&&needsDecision(old,resolved,reviews.get(path.split('/')[2]))){
+        const change={base,path,before:old,after:resolved};
+        confirmations.push({...change,decisionKey:digest(JSON.stringify(change))});
+      }
+    }
+  }
   for (const path of new Set([...before.keys(),...after.keys()])) {
     const old=before.get(path)??null, next=after.get(path)??null;
     const product=path.split('/')[2];
@@ -162,29 +245,18 @@ export function check(root) {
       else try {sourcePath(e.path);sha=digest(repo.blob('',e.path));} catch {sha=null;}
       if(!sha||sha!==e.sha256)stale.push({path,source:e.path,reason:sha?'changed':'missing'});
     }
-    if(isDeepStrictEqual(old,next))continue;
-    // A reviewed evidence SHA refresh leaves the business decision intact.
-    // Its exact new digest was checked against the index above.
-    if(old?.evidence&&next?.evidence&&isDeepStrictEqual(old,{...next,evidence:next.evidence.map((e,i)=>
-      ({...e,sha256:old.evidence[i]?.sha256}))}) && old.evidence.every(e=>e.sha256===digest(repo.blob(repo.head,e.path))))continue;
+    if(!changedRecord(repo,repo.head,old,next))continue;
     if(path.includes('/features/'))features.push(path);
     if(!path.includes('/business-rules/')||protection.approved.has(path))continue;
-    const review=reviews.get(product);
-    const stored=review?.decisions?.[next?.id];
-    requireValue(stored===undefined||Array.isArray(stored),'Invalid rule decision list');
-    const receipts=stored??[];
-    let cursor=next;
-    for(const receipt of receipts.slice().reverse()){
-      if(receipt.inventory!==review.inventoryDigest||!isDeepStrictEqual(cursor,receipt.after))break;
-      cursor=receipt.before;
-      if(isDeepStrictEqual(cursor,old))break;
-    }
-    if(isDeepStrictEqual(cursor,old))continue;
+    if(!needsDecision(old,next,reviews.get(product)))continue;
     const change={base:repo.head,path,before:old,after:next};
     confirmations.push({...change,decisionKey:digest(JSON.stringify(change))});
   }
-  return {base:repo.head,features,stale,confirmations,protection:protection.blocked,
-    blocked:!!(stale.length||confirmations.length||protection.blocked.length)};
+  if(index!==null)requireValue(repo.text('ls-files','--stage','-z')===index&&repo.text('rev-parse','HEAD')===repo.head,
+    'The merge candidate changed during review. Recheck the index.');
+  return {base:repo.head,features,stale,confirmations,protection:protection.blocked,merge,
+    blocked:!!(stale.length||confirmations.length||protection.blocked.length||
+      merge?.unsigned?.length||merge?.records.some(row=>!row.reviewed)||merge?.sources.some(row=>!row.reviewed))};
 }
 
 export function history(root,product,id) {
@@ -209,10 +281,14 @@ export function history(root,product,id) {
 if (process.argv[1] && existsSync(process.argv[1]) && import.meta.url===pathToFileURL(realpathSync(process.argv[1])).href) {
   try {
     const {values:v,positionals:[command]}=parseArgs({allowPositionals:true,
-      options:{staged:{type:'boolean'},...Object.fromEntries(['root','map','product','feature'].map(k=>[k,{type:'string'}]))}});
-    requireValue(v.root && ['scan','check','history'].includes(command),'Choose scan, check or history and --root.');
+      options:{staged:{type:'boolean'},full:{type:'boolean'},reviewed:{type:'string',multiple:true},
+        ...Object.fromEntries(['root','map','product','feature','against','merge'].map(k=>[k,{type:'string'}]))}});
+    requireValue(v.root && ['scan','check','history','drift'].includes(command),'Choose scan, check, drift or history and --root.');
+    requireValue(command==='check'||!(v.against||v.merge||v.reviewed),'Use branch and review flags with check.');
+    requireValue(command==='drift'||!v.full,'Use --full with drift.');
+    requireValue(command!=='drift'||!v.staged,'Drift checks the working tree. Use check for staged files.');
     const result=command==='scan'?scan(v.root,parse(readFileSync(v.map)),v.staged):
-      command==='check'?check(v.root):history(v.root,v.product,v.feature);
+      command==='check'?check(v.root,v):command==='drift'?drift(v.root,v):history(v.root,v.product,v.feature);
     console.log(JSON.stringify(result,null,2));
     if(result.blocked) process.exitCode=2;
   } catch (error) {

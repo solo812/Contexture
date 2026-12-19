@@ -17,7 +17,7 @@
     "Date": "2026-12-16",
     "Business area": "Rule protection",
     "Status": "Proposed for owner review",
-    "Rationale": "Clarification must invalidate old consent. A changed neighbor or inventory makes a pending decision stale.",
+    "Rationale": "Clarification must invalidate old consent. A changed neighbor or covered file makes a pending decision stale. Unrelated work and index refreshes do not.",
     "Release": "1.4"
   },
   "editable": [

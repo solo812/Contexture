@@ -1,26 +1,18 @@
+@import './theme.css';
+
 :root {
   --sans: "Inter Variable", system-ui, -apple-system, BlinkMacSystemFont, "Segoe UI", sans-serif;
   font-family: var(--sans);
   -webkit-font-smoothing: antialiased;
   text-rendering: optimizeLegibility;
-  color: #18283a;
-  background: #f6f8fb;
+  color: var(--ink);
+  background: var(--canvas);
   font-size: 15px;
   line-height: 1.5;
   font-synthesis: none;
-  --canvas: #f6f8fb;
-  --surface: #fff;
-  --surface-sunken: #edf2f6;
-  --border: #dfe5ec;
-  --ink: #18283a;
-  --ink-2: #536478;
   --chrome: #fff;
-  --primary: #076c66;
-  --primary-tint: #def4ee;
   --line: var(--border);
-  --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
   --rail: 246px;
-  --primary-hover: #085953;
 }
 
 * { box-sizing: border-box; }
@@ -50,6 +42,8 @@ svg { flex: 0 0 auto; }
 .skip-link { z-index: 6; position: absolute; left: 14px; top: 10px; background: var(--surface); padding: 7px 14px; border-radius: 4px; }
 
 .brand {
+  text-decoration: none;
+  border-radius: 5px;
   display: flex;
   align-items: center;
   gap: 10px;
@@ -58,6 +52,7 @@ svg { flex: 0 0 auto; }
   letter-spacing: -.042em;
   font-weight: 700;
 }
+.brand:hover { color: var(--primary); }
 
 .product-choices {display:grid; gap:12px; margin:26px 0}
 .product-choice {display:grid; gap:4px}
@@ -123,7 +118,7 @@ svg { flex: 0 0 auto; }
 .nav-count { color: #68788c; font-size: 11px; font-weight: 500; font-variant-numeric: tabular-nums; }
 .navigation button[aria-current="page"] .nav-count { color: var(--primary); }
 .navigation button > span:nth-child(2) { flex: 1; min-width: 0; }
-.navigation button {
+.navigation button, .portal-resources a {
   position: relative;
   padding: 8px 11px 8px 13px;
   line-height: 1.38;
@@ -138,7 +133,10 @@ svg { flex: 0 0 auto; }
   align-items: center;
   gap: 10px;
 }
-.navigation button:hover { background: #f1f5f8; color: var(--ink); }
+.navigation button:hover, .portal-resources a:hover { background: #f1f5f8; color: var(--ink); }
+.portal-resources { border-top: 1px solid var(--line); padding-top: 10px; }
+.portal-resources a { text-decoration: none; }
+.portal-resources .nav-count { margin-left: auto; }
 /* Sections with no records wait behind one entry. */
 .nav-more { margin-top: 10px; display: grid; gap: 2px; }
 .nav-more > summary { display: flex; align-items: center; gap: 10px; padding: 9px 11px 9px 13px; border-radius: 6px; color: #465970; font-size: 13px; font-weight: 550; cursor: pointer; list-style: none; }
@@ -338,7 +336,7 @@ dialog::backdrop { background: #10182077; }
 .sidebar.compact + .workspace-main #main { scroll-margin-top: 56px; }
 .compact .sidebar-heading { padding: 0; }
 .compact .menu-toggle { min-width: 44px; height: 44px; padding-inline: 10px; font-size: 14px; }
-.compact .workspace-switch, .compact .navigation button { min-height: 44px; font-size: 14px; }
+.compact .workspace-switch, .compact .navigation button, .compact .portal-resources a { min-height: 44px; font-size: 14px; }
 .navigation-drawer {
   width: min(350px, 92vw);
   height: 100dvh;

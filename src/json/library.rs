@@ -268,10 +268,8 @@ pub async fn capture(pool: &Store, scope: Scope, digest: String, owner: bool) ->
 pub async fn edit(pool: &Store, scope: Scope, input: Edit) -> Result<Value> {
     pool.with(&scope, |d| {
         generated_rule(d.record(&input.id)?)?;
-        if d.record(&input.id)?["kind"] == "business-rule" {
-            return Err(Conflict(
-                "submit this rule as a proposal and explicitly confirm it in review",
-            ));
+        if d.rule_locked(d.record(&input.id)?) || input.field == "Protected paths" {
+            return Err(Conflict("Open the locked rule to review changes."));
         }
         if matches!(
             input.field.as_str(),
@@ -1072,7 +1070,7 @@ pub async fn propose(pool: &Store, scope: Scope, input: Edit, author: &str) -> R
         let record=d.record(&input.id)?;
         if author!="Owner" && !reader_allowed(record){return Err(Missing("record not found"))}
         generated_rule(record)?;
-        if protected(record) || input.field == "Protected paths" {
+        if d.rule_locked(record) || input.field == "Protected paths" {
             return Err(Conflict("open protected rule review to change this rule"))
         }
         if record["version"]!=input.version{return Err(Conflict("stale record"))}
@@ -1098,7 +1096,7 @@ pub async fn proposals(pool: &Store, scope: Scope, owner: bool) -> Result<Value>
         let mut baselines=vec![];
         for (id,record) in &d.records{
             if hidden.contains(id) || mentions_hidden(record, &hidden){continue}
-            if record["kind"]!="business-rule"||record["source"]!="Repository" {continue}
+            if !d.rule_locked(record)||record["source"]!="Repository" {continue}
             if d.private["decisions"][id].as_array().is_some_and(|a|a.iter().any(|r|r["before"].is_null()&&r["inventory"]==d.status.fingerprint)){continue}
             baselines.push(json!({"id":id,"title":record["title"],"text":record["summary"],"source":record["fields"]["Canonical source"],
                 "digest":hash(serde_json::to_vec(&(record,&d.status.fingerprint))?)}));
@@ -1129,7 +1127,7 @@ pub async fn decide(pool: &Store, scope: Scope, input: Decision) -> Result<Value
             let record = d.record(id)?.clone();
             if !input.accept
                 || input.id.is_some()
-                || record["kind"] != "business-rule"
+                || !d.rule_locked(&record)
                 || record["source"] != "Repository"
                 || input.digest
                     != Some(hash(serde_json::to_vec(&(&record, &d.status.fingerprint))?))

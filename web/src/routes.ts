@@ -29,6 +29,7 @@ export interface Route {
   direction?: Direction;
   edge?: string;
   review?: boolean;
+  ruleHistory?: boolean;
   feedback?: boolean;
   caseRecord?: string;
   /** Authenticated Atlas navigation and handbook selection. */
@@ -48,7 +49,7 @@ export interface Route {
 
 /** Selection state that must not carry over between sections or workspaces. */
 export const clearedSelection: Partial<Route> = {
-  review:undefined, feedback:undefined, criteria:undefined, sort:undefined, sourceSearch:undefined, node: undefined, query: undefined, filter: undefined, domain: undefined, tab: undefined, path: undefined,
+  review:undefined, ruleHistory:undefined, feedback:undefined, criteria:undefined, sort:undefined, sourceSearch:undefined, node: undefined, query: undefined, filter: undefined, domain: undefined, tab: undefined, path: undefined,
   handbookOperation: undefined, handbookFeature: undefined, handbookOrder: undefined,
   cursor: undefined, presentation: undefined, diagram: undefined,
   step: undefined, edge: undefined, caseRecord: undefined, section: undefined, id: undefined, only: undefined, facets: undefined,
@@ -98,6 +99,7 @@ function sessionRoute(): Route {
     depth: depth === 2 || depth === 3 ? depth : undefined,
     direction: directions.includes(direction) ? direction : undefined,
     edge: query.get('edge') ?? undefined,
+    ruleHistory: query.get('history') === '1',
     review: query.get('review') === '1',
     feedback: query.get('feedback') === '1',
     caseRecord: query.get('caseRecord') ?? undefined,
@@ -139,6 +141,7 @@ export function routeHash(route: Route): string {
   if (route.depth && route.depth !== 1) params.set('depth', String(route.depth));
   if (route.direction && route.direction !== 'both') params.set('direction', route.direction);
   if (route.edge) params.set('edge', route.edge);
+  if (route.ruleHistory) params.set('history','1');
   if (route.review) params.set('review','1');
   if (route.feedback) params.set('feedback','1');
   if (route.caseRecord) params.set('caseRecord', route.caseRecord);

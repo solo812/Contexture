@@ -1,0 +1,12 @@
+{
+  "approvers": [
+    {
+      "added_at": "2026-12-19T02:34:29.870106761Z",
+      "iterations": 600000,
+      "key": "4cdac3afd6d6d9a0cb735316f0ba681b0c8440c23fe4d18be58013cdb482a74d",
+      "name": "solo812",
+      "salt": "6fec7c7ce833945f412ef45efa5ae31b"
+    }
+  ],
+  "format": "contexture-approvers/1"
+}

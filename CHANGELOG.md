@@ -2,7 +2,13 @@
 
 ## 1.4 (unreleased)
 
+- Only locked rules need approval. Save unlocked rules directly. Lock and unlock a written rule without a passcode. Review proposals and history on the rule, and see the pending count under Business rules.
+- Add an opt-in [deployment audit](docs/deployment.md) for consuming applications, with a standalone script, GitHub Action and Azure Pipelines template.
+
 - Protect critical rules before mapped edits. Compare revisions in the portal, require a human decision, retain approval history and check staged changes and releases.
+- Sign protected file decisions with an approval passcode. The hook, staged check and release audit reject anything unsigned. Approvals from earlier 1.4 previews need a fresh decision.
+- Protect every file that implements a rule, in every worktree of a registered repository. Put `!` before a path to leave it open.
+- Let agents run tests, builds and Git. Undo an unapproved change to a protected file and keep a copy of the attempt.
 - Browse a light product map, inspect linked rules in running apps and discuss requests with priority, replies and owner completion.
 - Explain supported test declarations and assertions separately from runner observations.
 - Run Harbor on Node and Python, with 100 synthetic listings per product, an isolated guide, agent launchers and browser verification.

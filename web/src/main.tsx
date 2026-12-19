@@ -153,7 +153,8 @@ function Portal({ session }: { session: WorkspaceIndex }) {
   const landing = (!window.location.hash || bareExplorer) && workspaces.length > 0;
   const current = route.scope ? workspaces.find(item => sameScope(item.scope, route.scope)) : landing ? undefined : workspaces[0];
   const handbook = Boolean(current?.has_context);
-  const context = useContextData(route.view !== 'atlas' && handbook && current ? workspacePath(current.scope) : undefined,route.capture);
+  const context = useContextData(route.view !== 'atlas' && handbook && current ? workspacePath(current.scope) : undefined,route.capture,!scoped,
+    route.section==='reviews' ? 'queue' : route.review ? route.id : undefined);
   const searchIndex=useMemo(()=>context.index && handbookFields(context.index),[context.index]);
   const view: View = handbook ? 'guide' : route.view === 'guide' ? 'operations' : route.view;
   const effectiveRoute = { ...route, view, scope: current?.scope ?? route.scope };

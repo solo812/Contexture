@@ -1,0 +1,31 @@
+{
+  "id": "decision:branding",
+  "kind": "decision",
+  "key": "branding",
+  "title": "Use one Contexture logo and color theme",
+  "summary": "Show the green C with its gold arrow in the portal, inspector, documentation, client listings and demos. Generate web copies from the inspector SVG and share the portal theme with every documentation build.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:navigation"
+  ],
+  "fields": {
+    "Title": "Use one Contexture logo and color theme",
+    "Description": "Show the green C with its gold arrow in the portal, inspector, documentation, client listings and demos. Generate web copies from the inspector SVG and share the portal theme with every documentation build.",
+    "Related records": "feature:navigation",
+    "Date": "2026-12-18",
+    "Business area": "Navigation",
+    "Status": "Proposed for owner review",
+    "Rationale": "Independent drawings and copied palettes caused older branding to return. Validate the shared artwork and refresh the illustrative screenshots when it changes.",
+    "Release": "1.4"
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": []
+}

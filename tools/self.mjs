@@ -6,8 +6,11 @@ import {fileURLToPath} from 'node:url';
 import {execFileSync} from 'node:child_process';
 import {apply} from '../plugins/contexture/skills/contexture-maintain/scripts/apply.mjs';
 import {guide} from '../plugins/contexture/skills/contexture-maintain/scripts/reference.mjs';
+import {pathsOf} from '../plugins/contexture/skills/contexture-maintain/scripts/signatures.mjs';
 import {guard} from '../plugins/contexture/skills/contexture-maintain/scripts/protection.mjs';
 import {synchronize} from '../distribution/version.mjs';
+import {syncGuidePages} from './guide-pages.mjs';
+import {archiveOnBump} from '../web/docs/versions.mjs';
 
 const root=realpathSync(fileURLToPath(new URL('../',import.meta.url)));
 const cli=join(root,'plugins/contexture/skills/contexture-maintain/scripts/agent.mjs');
@@ -34,8 +37,11 @@ if(action==='lookup'||action==='record'){
     console.log([item.id+' · '+item.title+' ('+item.fields.Status+')',item.summary,item.fields.Rationale,''].join('\n'));
   }
 }else if(action==='refresh'){
+  archiveOnBump(root);
+  syncGuidePages({write:true});
   console.log(JSON.stringify(apply(options),null,2));
 }else if(action==='check'){
+  syncGuidePages();
   const {v:model}=synchronize(root);
   const scratch=realpathSync(mkdtempSync(join(tmpdir(),'ctx-self-')));
   try{
@@ -60,7 +66,7 @@ if(action==='lookup'||action==='record'){
             throw Error('Recheck the assertion at '+c.path+':'+c.line+' in '+row.id);
         }
       }
-      for(const path of (row.fields['Protected paths']||'').split('\n').filter(Boolean))
+      for(const path of row.kind==='business-rule'?pathsOf(row):[])
         if(!inventory.has(path))throw Error('Missing protected file '+path);
     }
     for(const id of ['business-rule:human-review','business-rule:test-evidence','business-rule:workspace-privacy','decision:review-scope'])

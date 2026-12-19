@@ -65,7 +65,7 @@ export function pluginInfo(source,manual){
     codex.interface?.defaultPrompt?.[0]==='$contexture:document-product','Missing setup or default documentation action');
   for(const required of [
     logo,'hooks/gemini.json',
-    ...['agent','apply','reference','directory','handbook','preflight','protection','audit','evidence','test-explanations','todo','usage'].map(s=>'skills/contexture-maintain/scripts/'+s+'.mjs'),
+    ...['agent','apply','reference','directory','drift','handbook','merge','preflight','protection','audit','deployment','signatures','evidence','test-explanations','todo','usage'].map(s=>'skills/contexture-maintain/scripts/'+s+'.mjs'),
     ...['analysis/package.json','analysis/package-lock.json','scripts/inspector.mjs','scripts/upgrade.mjs','scripts/embed.mjs','scripts/verify.mjs','inspector/ContextureEmbedding.cs','inspector/releases.json','scripts/analyze.mjs','scripts/workflows.mjs','inspection.md',
       'inspector/contexture.css','inspector/contexture-blade.js','inspector/contexture-inspect.svg','inspector/build.mjs'].map(p=>'skills/setup/'+p),
     'skills/setup/scripts/hosting.mjs','skills/setup/agents/openai.yaml','skills/document-product/scripts/document-product.mjs','skills/document-product/agents/openai.yaml',
@@ -369,6 +369,9 @@ export async function rebuild(args){
   }
   const manual=join(app,guide);
   requireThat(text(manual).startsWith(marker),'Missing guide header');
+  // The release manager imports installPlugins without the source-only docs renderer.
+  const {syncGuidePages}=await import('./guide-pages.mjs');
+  syncGuidePages();
   const info=pluginInfo(join(app,'plugins/contexture'),text(manual));
   verifyMarketplaces(app);
   console.log('Contexture '+info.version+' → '+host+' ('+manifest.products.join(', ')+')');

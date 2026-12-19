@@ -3,7 +3,7 @@
   "kind": "decision",
   "key": "grants",
   "title": "Limit the edit window",
-  "summary": "Allow mapped work until the reviewed base changes or 24 hours elapse. A mapping change by itself grants no code edit.",
+  "summary": "Allow mapped work until the reviewed base changes or 24 hours elapse. Keep the grant when linked features, operations or tests are updated. A mapping change by itself grants no code edit.",
   "source": "Repository",
   "row": 0,
   "links": [
@@ -12,12 +12,12 @@
   ],
   "fields": {
     "Title": "Limit the edit window",
-    "Description": "Allow mapped work until the reviewed base changes or 24 hours elapse. A mapping change by itself grants no code edit.",
+    "Description": "Allow mapped work until the reviewed base changes or 24 hours elapse. Keep the grant when linked features, operations or tests are updated. A mapping change by itself grants no code edit.",
     "Related records": "feature:protection\nbusiness-rule:human-review",
-    "Date": "2026-12-16",
+    "Date": "2026-12-17",
     "Business area": "Rule protection",
     "Status": "Proposed for owner review",
-    "Rationale": "A bounded implementation window accommodates repeated edits and expires. The reviewer approves the proposed behavior. Independent review of the resulting diff is still needed.",
+    "Rationale": "Updating linked descriptions is part of finishing approved work, and cancelling the grant made agents undo their own documentation. Linked rules stay bound. Independent review of the resulting diff is still needed.",
     "Release": "1.4"
   },
   "editable": [

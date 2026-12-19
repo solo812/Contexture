@@ -4,9 +4,9 @@ These 75 questions cover the same fictional market in the Node and Python apps. 
 
 **December 17, 2026** · All 75 checks passed in each implementation. The first pass on Node found 49 of 50 rules in the six suggestions. The question about an unlisted home missed its rule, and the minimum notice rule ranked fifth. After the search changes, 39 of 50 rules appeared first and all 50 appeared within the top four on each app. Minimum notice moved to first and eligible inventory appeared fourth. These figures apply to the questions below.
 
-The protection workflow originally required typing repository paths and choosing the same action twice. The first click now opens a draft with linked files to choose from. A reviewer still needs to check whether that list covers every place the business rule applies.
+Use **Lock** on a written rule to prevent accidental edits. On the locked rule, choose **Review → Protect files** and select the linked files. A reviewer still needs to check whether that list covers every place the business rule applies.
 
-Screenshots from the Node walkthrough show [the full question and suggested answers](../assets/screenshots/harbor-question.png), [file selection for the price rule](../assets/screenshots/harbor-protect.png) and [all five protected rules after review](../assets/screenshots/harbor-protected.png).
+Screenshots from the Node walkthrough show [the full question and suggested answers](../assets/screenshots/harbor-question.png), [file selection for the price rule](../assets/screenshots/harbor-protect.png) and [the pending approval queue](../assets/screenshots/harbor-protected.png).
 
 ## Find a policy in Contexture
 
@@ -144,14 +144,14 @@ Enter Contexture through **Guide ↗** in each market. Changes below are made on
 |---|---|---|---|
 | 66 | Who owns the private tour cutoff and what is its authority? | Search Minimum notice → Business rule → Ownership and authority | The Showing desk owns it under the Harbor demonstration policy. |
 | 67 | Why did the team start accepting exactly one day of notice? | Minimum notice → Rationale | The old exclusive cutoff rejected a buyer who gave exactly a full day of notice. |
-| 68 | What would change if we relaxed notice? | Minimum notice → Protected · Review changes → Linked records | Review the Private showings feature, Schedule a showing operation, previous decision and 24-hour test. The protected file implements the tour check. Recheck both sides of the boundary. |
+| 68 | What would change if we relaxed notice? | Minimum notice → Rule → linked features and tests | Review the Private showings feature, Schedule a showing operation, previous decision and 24-hour test. The protected file implements the tour check. Recheck both sides of the boundary. |
 | 69 | Is the 24-hour test proof of a successful run? | Search “A full day of notice” and open both Test and Source analysis | No. The authored test expects HTTP 200 at 24 hours. Source analysis identifies the status check. Neither record has a run receipt in the fresh guide. |
 | 70 | How can I flag a problem for the team without changing the rule? | Minimum notice → Requests → Must change → High → Send request, then Requests in the sidebar | The high-priority thread appears in the inbox. The protected wording remains in effect. |
-| 71 | Which policies already need permission? | Rule reviews → Protected rules | Each fresh product protects Reviewed catalog wins, Minimum notice and Direct route survives. |
-| 72 | Can I discover coverage by searching for a protected file? | Search rule reviews for tours | Yes. The tour implementation leads to Minimum notice. The catalog and Classic rules are filtered out. |
-| 73 | Can I lock the maximum price boundary and the privacy of saved homes without typing file paths? | Search Inclusive ceiling and Browser storage, open each Business rule → Protect rule → Primary implementation → Submit for review | Yes. The review shows the existing rule, proposed file, reason and checks. Each protection takes effect only after separate approval. |
-| 74 | Does approving protection also give an agent permission to edit the implementation? | Read Files linked to this rule and the approval, then open Rule reviews | No. Each product now has five protected rules. Both configured pre-edit hooks still deny edits to the newly mapped files and give a review link. |
-| 75 | If someone tries to remove a protection, can I refuse and recover who decided what? | Browser storage → Propose change → Protected paths → clear → Submit → Deny change → reload → Earlier revisions | Yes. The removal warning precedes the decision. The original mapping survives denial, and the history retains the reviewer, time, note and prior approval. |
+| 71 | Which policies already need permission? | Business rules → open each rule → Changes to this rule require approval | Each fresh product protects Reviewed catalog wins, Minimum notice and Direct route survives. |
+| 72 | Where can I see which changes need my approval? | Business rules → Change approvals needed | The count includes only protected rules with a pending change. A selected request opens on its rule. |
+| 73 | Can I lock the maximum price boundary and the privacy of saved homes without typing file paths? | Search Inclusive ceiling and Browser storage, open each Business rule → Lock → Review → Protect files → Primary implementation → Submit for review | Yes. The review shows the existing rule, proposed file, reason and checks. Each protection takes effect only after separate approval. |
+| 74 | Does approving protection also give an agent permission to edit the implementation? | Read Files linked to this rule and the approval, then check Change approvals needed | No. Each product now has five protected rules. Both configured pre-edit hooks still deny edits to the newly mapped files and give a review link. |
+| 75 | If someone tries to remove a protection, can I refuse and recover who decided what? | Browser storage → Propose change → Protected paths → clear → Submit → Deny change → reload → History → select the earlier approval | Yes. The removal warning precedes the decision. The original mapping survives denial, and the history retains the reviewer, time, note and prior approval. |
 
 ## Reproduce the review
 

@@ -9,7 +9,7 @@ export const archive='web/docs/versions';
 export const languages=['en','es','pt-BR','fr','de','ja','zh-CN'];
 export const setup=id=>'docs/get-started/'+(id==='en'?'README':id)+'.md';
 export const topics=new Map(languages.map(id=>[setup(id),id==='en'?'get-started':id+'/get-started']));
-for(const name of ['showcases','community','releases','manual-install','operations'])topics.set('docs/'+name+'.md',name);
+for(const name of ['showcases','community','releases','manual-install','operations','deployment','change-approvals'])topics.set('docs/'+name+'.md',name);
 topics.set('docs/README.md','guides');
 topics.set('examples/monorepo/README.md','fieldwork');
 export const interactive=new Map([
@@ -89,7 +89,7 @@ export function editions(dir=root){
   const latest=current(dir);
   const older=existsSync(join(dir,archive))?readdirSync(join(dir,archive)).filter(v=>!v.startsWith('.')):[];
   if(!versionPattern.test(latest)||older.some(v=>!versionPattern.test(v)||newer(v,latest)>=0))throw Error('Invalid documentation version.');
-  const result=[latest,...older.sort((a,b)=>newer(b,a))].map(version=>{
+  return [latest,...older.sort((a,b)=>newer(b,a))].map(version=>{
     const live=version===latest;
     const prefix=live?'':archive+'/'+version+'/';
     const revision=live?'main':readFileSync(join(dir,prefix,'revision.txt'),'utf8').trim();
@@ -100,19 +100,6 @@ export function editions(dir=root){
     if(!files.has(setup('en'))||!files.has('docs/README.md'))throw Error('Incomplete documentation for '+version);
     return {version,live,prefix,revision,files};
   });
-  // Keep preview URLs available without changing the stable landing page.
-  // Only pages with their own draft source override the stable instructions.
-  const preview=join(dir,'web/docs/preview');
-  if(existsSync(preview))for(const version of readdirSync(preview).sort((a,b)=>newer(b,a))){
-    if(!versionPattern.test(version)||newer(version,latest)<=0)continue;
-    const prefix='web/docs/preview/'+version+'/';
-    const files=new Map(result[0].files);
-    for(const file of interactive.keys()){
-      if(existsSync(join(dir,prefix,file.replace(/\.html$/,'.md'))))files.set(file,file);
-    }
-    result.push({version,live:false,preview:true,prefix,revision:'main',files});
-  }
-  return result;
 }
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){
   const [, ,command,ref]=process.argv;

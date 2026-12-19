@@ -14,7 +14,7 @@ export function localJson(root,path){
 
 export const guideKinds=['feature','operation','screen','business-rule','architecture-rule','agent-rule','job','document','test','decision','todo'];
 
-function* guideRecords(root,product){
+export function* guideRecords(root,product){
   for(const kind of guideKinds){
     const dir='contexture/products/'+product+'/'+kind+'s';
     const folder=join(root,dir);
@@ -35,11 +35,11 @@ const featureOf=record=>record.kind==='feature'?record.id:
 
 // One entry per record of the merged view (authored and generated), plus the pages
 // mapped in the inspector. With evidence, authored evidence is checked against the checkout.
-export function directory(root,manifest,product,summary=false,{evidence=false}={}){
+export function directory(root,manifest,product,summary=false,{evidence=false,workingDigest}={}){
   const roots=manifest.roots[product];
   const config=localJson(root,'contexture/inspector/'+product+'/inspector.json');
   // Digests cost a full read of the product; only hooks and single-record lookups need them.
-  const layers=summary||evidence?inventory(root,'HEAD',roots,false,true):null;
+  const layers=summary||evidence?inventory(root,'HEAD',roots,false,true,undefined,workingDigest):null;
   const files=layers?Object.values(layers).flat():[];
   const reviews=config&&layers?reviewPages(config,files):[];
   const pages=[];
@@ -181,22 +181,42 @@ export function governs(root,index,target){
     records:related.slice(0,12).map(i=>({id:i.id,kind:i.kind,title:i.title,guidePath:i.guidePath}))};
 }
 
+export function fileChanges(product,previous,index){
+  const edits=new Map();
+  if(previous.fingerprint===index.fingerprint)return edits;
+  if(!previous.inputs)throw Error('Missing file baseline');
+  for(const path of new Set([...Object.keys(previous.inputs),...Object.keys(index.inputs)])){
+    if(previous.inputs[path]===index.inputs[path])continue;
+    const change=!Object.hasOwn(index.inputs,path)?'removed':Object.hasOwn(previous.inputs,path)?'modified':'added';
+    edits.set(path,{product,path,change});
+  }
+  return edits;
+}
+
+// Explicit mappings are useful even on records without evidence hashes.
+export function mappedPaths(record){
+  const fields=record.fields??{};
+  const paths=new Set((record.evidence??[]).map(e=>e.path));
+  for(const name of [...fileFields,'Files','Implemented in','Tests','Protected paths','Canonical source','Source location']){
+    for(const row of lines(fields[name]))paths.add(row.split(' · ')[0].split('#')[0].replace(/:\d+$/,'').trim());
+  }
+  if(fields.Criteria){
+    try{for(const c of JSON.parse(fields.Criteria))if(c?.path)paths.add(c.path)}catch{}
+  }
+  return paths;
+}
+
 // Intersect the turn's net edits with evidence that still needs attention.
 // Resolving one stale reference must never reopen another on the same record.
 export function changes(root,product,previous,index){
-  const edits=new Map(),mapped=new Set(),rows=[];
-  if(previous.fingerprint!==index.fingerprint){
-    if(!previous.inputs)throw Error('Missing file baseline');
-    for(const path of new Set([...Object.keys(previous.inputs),...Object.keys(index.inputs)])){
-      if(previous.inputs[path]===index.inputs[path])continue;
-      const change=!Object.hasOwn(index.inputs,path)?'removed':Object.hasOwn(previous.inputs,path)?'modified':'added';
-      edits.set(path,{product,path,change});
-    }
+  const edits=fileChanges(product,previous,index),mapped=new Set(),rows=[];
+  if(edits.size){
     for(const {guidePath,record} of guideRecords(root,product)){
-      for(const {path,sha256} of record.evidence||[]){
+      for(const path of mappedPaths(record)){
         if(!edits.has(path))continue;
         mapped.add(path);
-        if(index.inputs[path]!==sha256)rows.push({...edits.get(path),id:record.id,guidePath});
+        const anchors=(record.evidence??[]).filter(e=>e.path===path);
+        if(!anchors.length||anchors.some(e=>index.inputs[path]!==e.sha256))rows.push({...edits.get(path),id:record.id,guidePath});
       }
     }
   }

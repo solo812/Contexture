@@ -84,7 +84,7 @@ function PathList({ title, icon: Icon, items }: { title: string; icon: typeof Sc
 }
 
 /** What a rule says and where it lives: wording, feature, screens, code, tests and its rule page. */
-export function RuleReference({ record, index, open }: { record: ContextRecord; index: ContextIndex; open: Open }) {
+export function RuleReference({ record, index, open, technical=false }: { technical?:boolean; record: ContextRecord; index: ContextIndex; open: Open }) {
   const wording = record.fields['Canonical text']?.trim();
   const near = index.neighbors(record);
   const features = near.filter(item => item.kind === 'feature');
@@ -94,7 +94,7 @@ export function RuleReference({ record, index, open }: { record: ContextRecord; 
   const code = listed(record.fields['Implemented in']).map(path => ({ path, name: '' }));
   const tests = listed(record.fields.Tests).map(testEntry);
   const source = record.fields['Canonical source']?.trim();
-  return <>
+  if (!technical) return <>
     {wording && <section className="hb-block"><h3>Rule wording</h3><blockquote className="hb-wording hb-wording-full">{wording}</blockquote></section>}
     <section className="hb-block hb-rule-where">
       <h3><Boxes size={16} aria-hidden="true" /> Feature</h3>
@@ -105,6 +105,8 @@ export function RuleReference({ record, index, open }: { record: ContextRecord; 
           <button className="text-button" onClick={() => open(screen)}>{screen.title}</button>
           {screen.fields.Route && <code>{screen.fields.Route}</code>}</li>)}</ul></>}
     </section>
+  </>;
+  return <>
     {code.length > 0 && <PathList title="Implemented in" icon={FileCode2} items={code} />}
     {tests.length > 0 && <PathList title="Tests" icon={TestTube2} items={tests} />}
     {!code.length && !tests.length && !traced(index, record) && <p className="hb-note">No code or test cites this rule yet.</p>}

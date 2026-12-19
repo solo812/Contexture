@@ -1,0 +1,31 @@
+{
+  "id": "decision:documentation",
+  "kind": "decision",
+  "key": "documentation",
+  "title": "Publish versioned documentation from main",
+  "summary": "Root the public site at contexture.tools. Link the portal logo to the local product picker. Open the installed release’s guides from the sidebar. Offer a version picker and a link to propose edits on each page. Preserve retired Markdown and link every README to its language. Publish documentation-only changes from main without a software release. Keep the existing release checks on mixed changes.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:navigation"
+  ],
+  "fields": {
+    "Title": "Publish versioned documentation from main",
+    "Description": "Root the public site at contexture.tools. Link the portal logo to the local product picker. Open the installed release’s guides from the sidebar. Offer a version picker and a link to propose edits on each page. Preserve retired Markdown and link every README to its language. Publish documentation-only changes from main without a software release. Keep the existing release checks on mixed changes.",
+    "Related records": "feature:navigation",
+    "Date": "2026-12-18",
+    "Business area": "Navigation",
+    "Status": "Proposed for owner review",
+    "Rationale": "Readers need instructions for their installed version. A correction through a pull request can target an older guide without changing the latest instructions.",
+    "Release": "1.4"
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": []
+}

@@ -6,6 +6,7 @@ import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
 import {randomBytes} from 'node:crypto';
 import {createServer} from 'node:net';
+import {createHash} from 'node:crypto';
 import {once} from 'node:events';
 import {setTimeout as delay} from 'node:timers/promises';
 import {apply,entry} from '../plugins/contexture/skills/contexture-maintain/scripts/apply.mjs';
@@ -79,7 +80,8 @@ test('protected authority survives revision, denial, indirect writes and a fresh
   const details=()=>request('/protection?id='+encodeURIComponent(id));
   const draft={id,version:1,revision:0,field,value:current(rule).summary,reason:'Fix the profile display.',
     implications:'Keep incoming profiles separate. Run the recovery regression.'};
-  const decision={accept:true,reviewer:'Synthetic reviewer',note:'Checked recovery behavior.'};
+  const passcode='synthetic review phrase';
+  const decision={accept:true,reviewer:'Synthetic reviewer',passcode,note:'Checked recovery behavior.'};
   assert.equal((await details()).credential_required,true);
   assert.deepEqual((await details()).related.map(r=>r.id),['feature:accounts','feature:authority']);
   assert.equal(guard(root,[source])[0].state,'required');
@@ -95,10 +97,22 @@ test('protected authority survives revision, denial, indirect writes and a fresh
   save(rule,original);git('add',rule);
   const {revision,implications,...ordinary}=draft;
   await request('/proposals',ordinary,agent,409);
-  await request('/protection',{...draft,field:'Protected paths',value:'../private.txt'},agent,422);
+  for(const value of ['../private.txt',source+'\u0085','!'+source])
+    await request('/protection',{...draft,field:'Protected paths',value},agent,422);
   const one=await request('/protection',draft,agent);
   const approve={...one,...decision};
   await request('/protection/decide',approve,agent,403);
+  // No approver exists yet, so even the owner credential cannot decide.
+  assert.equal((await request('/protection/decide',approve,owner,403)).code,'approver_setup');
+  await request('/protection/approver',{name:decision.reviewer,passcode},agent,403);
+  await request('/protection/approver',{name:decision.reviewer,passcode:'too short'},owner,422);
+  await request('/protection/approver',{name:decision.reviewer,passcode});
+  await request('/protection/approver',{name:'Second reviewer',passcode},owner,403);
+  await request('/protection/approver',{name:'Second reviewer',passcode:'another review phrase',
+    sponsor:decision.reviewer,sponsor_passcode:passcode});
+  assert.equal((await request('/protection/decide',{...approve,passcode:'a wrong review phrase'},owner,403)).code,'approver_required');
+  assert.deepEqual((await details()).approvers,['Synthetic reviewer','Second reviewer']);
+  assert.doesNotMatch(readFileSync(join(root,'contexture/approvers.json'),'utf8'),/review phrase/);
   const endpoint=base+'/api/v1/workspaces/example/'+report.worktree+'/portal/context/protection/decide';
   assert.equal((await fetch(endpoint,{method:'POST',headers:{'Content-Type':'application/json'},body:JSON.stringify(approve)})).status,403);
   await request('/protection',draft,agent,409);
@@ -130,10 +144,22 @@ test('protected authority survives revision, denial, indirect writes and a fresh
   assert.deepEqual(guard(root,[source]),[]);
   assert.equal(guard(root,[rule])[0].state,'review-only');
   const recovered=current(feature);
-  save(feature,{...recovered,summary:'Recovery retired.'});
-  assert.equal(guard(root,[source])[0].state,'stale');
+  // Updating a linked description is part of finishing the approved work.
+  save(feature,{...recovered,summary:'Recovery describes the approved change.'});
+  assert.deepEqual(guard(root,[source]),[]);
   save(feature,recovered);
-  writeFileSync(join(root,source),'// reviewed implementation');git('add',source,rule,feature);
+  // A state file that claims an approval is worth nothing without the signature.
+  const stateFile=join(tmp,'private',createHash('sha256').update('/api/v1/workspaces/example/'+report.worktree+'/portal').digest('hex'),'private.json');
+  const genuine=readFileSync(stateFile,'utf8');
+  for(const forge of [row=>{row.expires_at+=86400},row=>{row.signature='0'.repeat(128)},row=>{delete row.signature}]){
+    const forged=JSON.parse(genuine);
+    forge(forged.protections[id].at(-1));
+    writeFileSync(stateFile,JSON.stringify(forged));
+    assert.equal(guard(root,[source])[0].state,'unverified');
+  }
+  writeFileSync(stateFile,genuine);
+  assert.deepEqual(guard(root,[source]),[]);
+  writeFileSync(join(root,source),'// reviewed implementation');git('add',source,rule,feature,'contexture/approvers.json');
   apply({root,staged:true});git('add','contexture');
   const checked=check(root);
   assert.equal(checked.blocked,false,JSON.stringify(checked));
@@ -167,17 +193,54 @@ test('local browser approval coordinates two linked rules on the same protected 
   for(const key of ['route','api']){
     const approval=await request('/protection',{id:'business-rule:'+key,field:'Canonical text',value:'Keep the API active.',
       version:1,revision:0,reason:'Hide the navigation link only.',implications:'Test the direct route and API.'},agent);
-    const body=JSON.stringify({...approval,accept:true,reviewer:'Synthetic reviewer',note:'Checked both entry points.'});
+    const decision={...approval,accept:true,reviewer:'Synthetic reviewer',passcode:'synthetic review phrase',note:'Checked both entry points.'};
+    const body=JSON.stringify(decision);
     const headers={'Content-Type':'application/json'};
     assert.equal((await fetch(endpoint,{method:'POST',headers,body})).status,403);
     headers.Origin=base;
     headers['Sec-Fetch-Site']='same-origin';
+    if(key==='route'){
+      // A local program can copy every browser header. It still cannot decide.
+      assert.equal((await fetch(endpoint,{method:'POST',headers,body})).status,403);
+      const setup=JSON.stringify({name:'Synthetic reviewer',passcode:decision.passcode});
+      assert.equal((await fetch(endpoint.replace(/decide$/,'approver'),{method:'POST',headers,body:setup})).status,200);
+    }
+    for(const passcode of ['','synthetic review phrasf'])
+      assert.equal((await fetch(endpoint,{method:'POST',headers,body:JSON.stringify({...decision,passcode})})).status,403);
     assert.equal((await fetch(endpoint,{method:'POST',headers,body})).status,200);
     assert.equal(guard(root,[source]).length,key==='route'?1:0);
   }
   assert.deepEqual(guard(root,[source]),[]);
+  // Work has started on the shared file and the index follows it. A decision on
+  // the second rule must still count, and unrelated work must not cancel a review.
+  writeFileSync(join(root,source),'// first reviewed step');
+  apply({root,workingTree:true});
+  const again=await request('/protection',{id:'business-rule:api',field:'Canonical text',value:'Keep the API active for partners.',
+    version:2,revision:1,reason:'Name the partners.',implications:'Check partner access.'},agent);
+  writeFileSync(join(root,'src/Features/Accounts/Profile.test.js'),'// unrelated test work');
+  apply({root,workingTree:true});
+  assert.equal((await request('/protection?id=business-rule%3Aapi',undefined,agent)).revisions[0].stale,false);
+  const headers={'Content-Type':'application/json',Origin:base,'Sec-Fetch-Site':'same-origin'};
+  assert.equal((await fetch(endpoint,{method:'POST',headers,body:JSON.stringify({...again,accept:true,
+    reviewer:'Synthetic reviewer',passcode:'synthetic review phrase',note:'Partners are in scope.'})})).status,200);
+  assert.deepEqual(guard(root,[source]).map(r=>r.id),['business-rule:route'],'the linked rule changed, so its own approval needs a fresh look');
+  git('restore','src/Features/Accounts/Profile.test.js');
+  const renewed=await request('/protection',{id:'business-rule:route',field:'Canonical text',value:'Keep the API active.',
+    version:2,revision:1,reason:'Confirm against the partner wording.',implications:'Test the direct route and API.'},agent);
+  assert.equal((await fetch(endpoint,{method:'POST',headers,body:JSON.stringify({...renewed,accept:true,
+    reviewer:'Synthetic reviewer',passcode:'synthetic review phrase',note:'Still correct.'})})).status,200);
+  assert.deepEqual(guard(root,[source]),[]);
+  // Every approval in the chain must be genuine, not only the latest.
+  const stateFile=join(tmp,'private',createHash('sha256').update('/api/v1/workspaces/example/'+report.worktree+'/portal').digest('hex'),'private.json');
+  const genuine=readFileSync(stateFile,'utf8'),broken=JSON.parse(genuine);
+  broken.protections['business-rule:api'][0].signature='0'.repeat(128);
+  writeFileSync(stateFile,JSON.stringify(broken));
+  assert(guard(root,[source]).some(r=>r.id==='business-rule:api'));
+  writeFileSync(stateFile,genuine);
+  assert.deepEqual(guard(root,[source]),[]);
   writeFileSync(join(root,source),'// hide navigation only');git('add',source);
   apply({root,staged:true});git('add','contexture');
+  assert.deepEqual(check(root).protection,[]);
   assert.equal(check(root).blocked,false);
 });
 
@@ -200,7 +263,7 @@ test('Git application refreshes only staged source and detects drift',t=>{
   assert.equal(apply({root}).changed,0);
 });
 
-test('the API persists owner edits and requires a distinct, current rule proposal',async t=>{
+test('unlocked owner edits save directly and optional agent suggestions respect the current version',async t=>{
   const fixture=host(t);
   const {root,git}=fixture;
   git('add','contexture');git('commit','-qm','first snapshot');
@@ -217,9 +280,11 @@ test('the API persists owner edits and requires a distinct, current rule proposa
   assert.equal(check(root).blocked,false);
   // The owner can make more than one reviewed decision before one Git commit.
   const draft={...edit,id:'business-rule:access',field:'Canonical text',value:'Invited members only.'};
+  await request('/edit',draft,agent,403);
+  assert.equal((await request('/edit',{...draft,value:'Account holders only.'})).version,2);
   await request('/edit',draft,owner,409);
-  const proposal=await request('/proposals',draft,agent);
-  const other=await request('/proposals',{...draft,value:'Another decision.'},agent);
+  const proposal=await request('/proposals',{...draft,version:2},agent);
+  const other=await request('/proposals',{...draft,version:2,value:'Another decision.'},agent);
   const acceptance={id:proposal.id,accept:true,reason:'Checked the exact wording.'};
   await request('/decide',acceptance,agent,403);
   assert.equal((await request('/decide',acceptance)).state,'accepted');
@@ -234,28 +299,32 @@ test('the API persists owner edits and requires a distinct, current rule proposa
   assert.equal(book.records.find(r=>r.id===edit.id).summary,edit.value);
   assert.equal((await restart.request('/captures/'+first.capture)).records[0].version,1);
   const record=JSON.parse(readFileSync(join(root,'contexture/products/portal/business-rules/access.json')));
-  assert.equal(record.history[0].previous,'Members only.');
-  assert.equal(record.version,2);
+  assert.equal(record.history[0].previous,'Account holders only.');
+  assert.equal(record.history[1].previous,'Members only.');
+  assert.equal(record.version,3);
   git('add','contexture');
   assert.equal(check(root).blocked,false);
   writeFileSync(join(root,'contexture/products/portal/business-rules/access.json'),JSON.stringify({...record,summary:'Unconfirmed'}));
   git('add','contexture');
-  assert.equal(check(root).confirmations.length,1);
+  assert.deepEqual(check(root).confirmations,[]);
   await restart.stop();
 });
 
-test('an imported baseline requires the owner to confirm the exact record',async t=>{
+test('only an imported locked baseline requires a decision',async t=>{
   const fixture=host(t);
   const {git,root}=fixture;
   const dir=join(root,'contexture/products/portal/business-rules');
   mkdirSync(dir);
-  const rule=entry('business-rule','access','Access','Members only.',['feature:accounts']);
+  const rule=entry('business-rule','access','Access','Members only.',['feature:accounts'],{'Protected paths':'src/Features/Accounts/Profile.cs'});
   writeFileSync(join(dir,'access.json'),JSON.stringify(rule));
+  writeFileSync(join(dir,'guests.json'),JSON.stringify(entry('business-rule','guests','Guests','Visitors welcome.')));
   git('add','contexture');
   process.env.CONTEXTURE_STATE_DIR=join(fixture.tmp,'private');
   t.after(()=>{delete process.env.CONTEXTURE_STATE_DIR;});
   const {request,stop}=await start(t,fixture);
-  const {baselines:[first]}=await request('/proposals');
+  const {baselines}=await request('/proposals');
+  assert.deepEqual(baselines.map(r=>r.id),[rule.id]);
+  const [first]=baselines;
   const confirmation={baseline:first.id,digest:first.digest,accept:true,reason:'Verified against the source.'};
   assert.equal(check(root).confirmations.length,1);
   await request('/decide',confirmation,agent,403);
@@ -284,7 +353,7 @@ test('brief lookups keep the reader outcome separate from technical guidance and
   assert.equal(brief.source_reconciliation,'Check the changed rule.');
 });
 
-test('agent memory is scoped, versioned and reversible, with review for rule changes',async t=>{
+test('agent memory is scoped, versioned and reversible on unlocked rules',async t=>{
   const fixture=host(t);
   const {request,base}=await start(t,fixture);
   const before=(await request()).records.find(r=>r.id==='feature:accounts');
@@ -314,10 +383,8 @@ test('agent memory is scoped, versioned and reversible, with review for rule cha
   assert.equal((await request('/lookup',{id:memory.id,brief:true,capture:brief.capture},agent)).agent_context,memory.value);
   const rule=await request('/create',{kind:'business-rule',key:'invite',title:'Invitation',summary:'Only invited members.',reason:'Fixture'});
   const draft={...memory,id:rule.id,version:1};
-  await request('/edit',draft,owner,409);
-  const proposal=await request('/proposals',draft,agent);
   assert.equal((await lookup(rule.id)).agent_context,null);
-  await request('/decide',{id:proposal.id,accept:true,reason:'Checked.'});
+  await request('/edit',draft);
   assert.equal((await lookup(rule.id)).agent_context,memory.value);
   assert.equal((await lookup(rule.id)).outcome,'Only invited members.');
 });
@@ -705,6 +772,17 @@ test('product map to protected review, revision, denial and exact browser approv
       await page.screenshot({path:join(process.env.CONTEXTURE_SCREENSHOT_DIR,file+'.png')});
     }
   };
+  const checkLockStyle=async locked=>{
+    const lock=page.locator('.pr-lock');
+    const ink=locked?'rgb(9, 97, 70)':'rgb(134, 83, 17)';
+    const fill=locked?'rgb(219, 246, 237)':'rgb(255, 243, 214)';
+    await lock.hover();
+    const colors=await lock.evaluate(b=>[getComputedStyle(b).backgroundColor,
+      ...[b,b.querySelector('strong'),b.querySelector('svg'),b.querySelector('.pr-lock-action')].map(e=>getComputedStyle(e).color)]);
+    assert.deepEqual(colors,[fill,ink,ink,ink,ink]);
+    await page.mouse.move(0,0);
+    assert.equal(await lock.evaluate(b=>getComputedStyle(b).backgroundColor),fill);
+  };
   const go=async(section,extras={})=>page.goto(base+'/#guide?'+new URLSearchParams({
     repo:'example',worktree:fixture.report.worktree,product:'portal',section,...extras,
   }));
@@ -715,12 +793,22 @@ test('product map to protected review, revision, denial and exact browser approv
   await page.getByLabel('Find a record on the map').fill('Minimum notice');
   await page.getByRole('button',{name:/Minimum notice/}).click();
   await click('Open record');
-  await click('Protected · Review changes');
+  await page.locator('.pr-subnav .nav-count:visible').filter({hasText:/^1$/}).first().waitFor();
+  await page.getByRole('button',{name:'Unlock',exact:true}).waitFor();
+  await checkLockStyle(true);
+  await click('Review');
+  const approve=page.getByRole('button',{name:'Approve change',exact:true});
+  await approve.waitFor();
+  assert.equal(await approve.isEnabled(),true);
   assert.match(page.url(),/review=1/);
   await page.reload();
   await page.getByText('Allow more same-day visits.').waitFor();
+  assert.equal(await page.locator('.pr-inline details').count(),0);
+  assert.doesNotMatch(await page.locator('.pr-inline').innerText(),/Profile.cs|Fingerprint/);
+  await click('View exact changes and evidence');
   assert.equal(await page.locator('.pr-compare del').textContent(),'24');
   assert.equal(await page.locator('.pr-compare ins').textContent(),'12');
+  await click('Done');
   await capture('review');
   await click('Revise proposal');
   const effects=page.getByRole('textbox',{name:'Implications and checks'});
@@ -728,16 +816,23 @@ test('product map to protected review, revision, denial and exact browser approv
   await effects.fill('Also check the exact 12-hour boundary.');
   await click('Submit for review');
   await page.getByText('Revision 2',{exact:true}).waitFor();
+  await click('History');
   await page.getByText('Superseded').waitFor();
+  await click('Review');
   const decide=async accept=>{
     await click(accept?'Approve change':'Deny change');
-    await page.getByLabel('Your name').fill('Fixture reviewer');
+    if(await page.getByLabel('Your name').count()){
+      await page.getByLabel('Your name').fill('Fixture reviewer');
+      await page.getByLabel('New approval passcode').fill('fixture review phrase');
+      await page.getByLabel('Repeat passcode').fill('fixture review phrase');
+    }else await page.getByLabel('Approval passcode').fill('fixture review phrase');
     await page.getByLabel('Decision note').fill('Synthetic decision for this revision.');
     await page.getByLabel('Owner token').fill(owner);
     await click(accept?'Confirm approval':'Confirm denial');
     await page.getByText((accept?'Approved':'Denied')+' by Fixture reviewer').first().waitFor();
   };
   await decide(false);
+  await page.locator('.pr-subnav .nav-count:visible').filter({hasText:/^0$/}).first().waitFor();
   assert.equal((await request('/protection?id='+id)).revisions[0].state,'denied');
   await request('/protection',{...draft,revision:2},agent);
   await page.setViewportSize({width:390,height:844});
@@ -746,8 +841,44 @@ test('product map to protected review, revision, denial and exact browser approv
   await page.getByText('Revision 3',{exact:true}).waitFor();
   await capture('review-mobile');
   await decide(true);
-  await click('Open rule');
+  await click('Rule');
   await page.getByText(value,{exact:true}).first().waitFor();
+  await request('/protection',{...draft,version:2,revision:3,value:original},agent);
+  await click('Review');
+  await page.getByRole('button',{name:'Reload',exact:true}).click();
+  await page.getByText('Revision 4',{exact:true}).waitFor();
+  await click('Unlock');
+  await page.getByRole('button',{name:'Lock',exact:true}).waitFor();
+  await page.getByText('No approval needed',{exact:true}).waitFor();
+  assert.equal(await approve.count(),0);
+  await checkLockStyle(false);
+  await capture('rule-unlocked');
+  assert.equal(await page.getByLabel('Approval passcode').count(),0);
+  assert.equal((await request('/protection?id='+id)).revisions[0].state,'superseded');
+  await page.reload();
+  await page.getByText('No approval needed',{exact:true}).waitFor();
+  await click('History');
+  await page.getByText('Rule unlocked',{exact:true}).waitFor();
+  await click('Rule');
+  await click('Edit rule');
+  const edit=page.getByRole('dialog');
+  await edit.getByLabel('Canonical text').fill('Allow same-day visits.');
+  await edit.locator('textarea').last().fill('The showing desk now offers same-day appointments.');
+  await click('Review diff');
+  await click('Save change');
+  await edit.waitFor({state:'hidden'});
+  await page.locator('.hb-wording-full').filter({hasText:'Allow same-day visits.'}).waitFor();
+  const lockedResponse=page.waitForResponse(r=>r.url().endsWith('/context/rule-lock'));
+  await click('Lock');
+  const savedLock=await lockedResponse;
+  assert.ok(savedLock.ok(),await savedLock.text());
+  await page.getByRole('button',{name:'Unlock',exact:true}).waitFor();
+  await checkLockStyle(true);
+  await click('History');
+  await page.getByText('Rule locked',{exact:true}).waitFor();
+  await click('Review');
+  await page.getByRole('button',{name:'Propose change',exact:true}).waitFor();
+  assert.equal(await approve.count(),0);
   await go('map');
   await page.locator('.map-lines path').first().waitFor();
   await capture('map-mobile');
@@ -762,9 +893,76 @@ test('product map to protected review, revision, denial and exact browser approv
   await explanation.getByText('Limits').waitFor();
   await explanation.getByText('Execution').waitFor();
   await capture('test-mobile');
+  const docs=page.getByRole('link',{name:/^Documentation/});
+  const version=JSON.parse(readFileSync('manifest.json')).version;
+  const checkNavigation=async()=>{
+    assert.equal(await docs.getAttribute('href'),'https://contexture.tools/v/'+version+'/guides/');
+    assert.equal(await docs.getAttribute('target'),'_blank');
+    assert.match(await docs.getAttribute('rel'),/noreferrer/);
+    assert.equal(await page.locator('.sidebar .brand:visible').last().getAttribute('href'),'/');
+  };
+  await click('Menu');
+  await checkNavigation();
+  await page.getByRole('dialog').getByRole('link',{name:'Contexture home'}).click();
+  await page.locator('.map-lines path').first().waitFor();
+  assert.equal(new URLSearchParams(new URL(page.url()).hash.split('?')[1]).get('section'),'map');
   await page.setViewportSize({width:1440,height:900});
+  await go('tests');
+  await page.locator('.hb-rows').getByRole('button',{name:/public display/}).click();
+  await page.getByRole('region',{name:'Test explanation'}).waitFor();
   await capture('test');
+  await checkNavigation();
+  await page.getByRole('link',{name:'Contexture home'}).locator('img').click();
+  await page.locator('.map-lines path').first().waitFor();
+  assert.equal(new URLSearchParams(new URL(page.url()).hash.split('?')[1]).get('section'),'map');
 
   assert.deepEqual(errors,[]);
   assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0);
+});
+
+test('owners can lock a written rule without signing a decision, preserving evidence and prior proposals',async t=>{
+  const fixture=host(t);
+  const {root,tmp,git}=fixture;
+  const dir='contexture/products/portal',name=dir+'/business-rules/access.json';
+  mkdirSync(join(root,dir,'business-rules'));
+  const rule=entry('business-rule','access','Access','Members only.',['feature:accounts']);
+  writeFileSync(join(root,name),JSON.stringify(rule));
+  git('remote','add','origin','git@github.com:Example/Store.git');
+  git('add','contexture');git('commit','-qm','original rule');
+  const published=git('rev-parse','HEAD').toString().trim();
+  git('update-ref','refs/remotes/origin/main',published);
+  git('symbolic-ref','refs/remotes/origin/HEAD','refs/remotes/origin/main');
+  git('commit','--allow-empty','-qm','unrelated work');
+  const state=process.env.CONTEXTURE_STATE_DIR;
+  process.env.CONTEXTURE_STATE_DIR=join(tmp,'private');
+  t.after(()=>{if(state===undefined)delete process.env.CONTEXTURE_STATE_DIR;else process.env.CONTEXTURE_STATE_DIR=state});
+  const {request}=await start(t,fixture);
+  const read=async()=>(await request()).records.find(r=>r.id===rule.id);
+  await read();
+  apply({root});
+  assert.equal((await read()).beforeCommit,'https://github.com/Example/Store/commit/'+published);
+  const toggle={id:rule.id,version:1,locked:true,sequence:0};
+  const draft={id:rule.id,version:1,field:'Canonical text',value:'Members and guests.',reason:'Guest passes.'};
+  const proposal=await request('/proposals',draft,agent);
+  await request('/rule-lock',toggle,agent,403);
+  await request('/rule-lock',{...toggle,id:'feature:accounts'},owner,409);
+  await request('/rule-lock',toggle);
+  await request('/rule-lock',toggle,owner,409);
+  await request('/proposals',draft,agent,409);
+  const decision={id:proposal.id,accept:true,reason:'Confirm guest access.'};
+  await request('/decide',decision,owner,409);
+  assert.equal((await read()).ruleLock.locked,true);
+  assert.deepEqual(JSON.parse(readFileSync(join(root,name))),rule);
+  apply({root});
+  git('add','contexture');
+  assert.deepEqual(check(root).stale.filter(i=>i.reason.includes('lock')),[]);
+  git('commit','-qm','lock access');
+  writeFileSync(join(root,name),JSON.stringify({...rule,summary:'Everyone.'}));
+  git('add',name);
+  assert(check(root).stale.some(i=>i.reason==='locked-rule-changed'));
+  writeFileSync(join(root,name),JSON.stringify(rule));
+  await request('/rule-lock',{...toggle,locked:false,sequence:1});
+  assert.deepEqual((await read()).ruleLock.history.map(e=>e.locked),[true,false]);
+  assert.equal((await request('/decide',decision)).state,'accepted');
+  assert.equal((await read()).beforeCommit,undefined);
 });

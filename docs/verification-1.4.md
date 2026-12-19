@@ -9,7 +9,7 @@
 | Ask the agent about tests | The MCP server returned a source explanation, expected HTTP result, failure meaning and limits. It distinguished a static observation from an authored test without a recorded run. |
 | Resolve a question | An owner opened a high-priority request from the Node inspector. An agent replied through the plugin. The owner closed it. The edit remained blocked. |
 | Review before editing | The generated Codex and Claude hooks returned the same scoped link. A reviewer revised and denied a proposed reduction to 12 hours. The rule stayed unchanged. A third revision clarified the existing 24-hour cutoff. The browser recorded the decision, reviewer name, timestamp and revision. |
-| Check the scope | The approved Node path became editable. The Python path and direct rule edits stayed blocked. Changing a linked operation made the approval stale. |
+| Check the scope | The approved Node path became editable. The Python path and direct rule edits stayed blocked. Updating the linked operation left the approval in place. |
 | Verify implementation and audit | After a Node warning change, the 23-hour request showed the new warning and 24 hours still succeeded. The test reviewed matching evidence, refreshed the guide, and checked the staged snapshot. The portable audit accepted the reviewed commit and rejected an unreviewed follow-up, even across the full two-commit range. |
 
 ## Stakeholder walkthrough on December 17
@@ -17,6 +17,16 @@
 The [75 questions and answers](harbor-stakeholder-review.md) cover product policy, buyer actions and review decisions. Both apps passed the same walkthrough. Each of the 50 full policy questions surfaced the governing record in the first four results. Opening it revealed the expected wording. The test starts in the market and enters the portal through **Guide ↗**. It uses the rendered interface for answers and calls the local hooks separately to confirm enforcement.
 
 The temporary reviewer protected **Inclusive ceiling** and **Browser storage**, bringing the count from three to five in each test product. Both edit hooks still required permission after the mapping approval. Denying a removal kept the original protection and recorded both decisions. The running Compose project retained its own data.
+
+## Check the rule page
+
+The disposable workspace in `tests/json-workspace.test.mjs` exercises the owner’s **Lock** and **Unlock** controls, including reload and a pending decision. Open **History** to see each change. **Business rules → Change approvals needed** shows the outstanding count. Select one to open **Review** on the rule. The test checks that declining a request removes it from the count. Unlocking a pending rule closes the request. The owner can edit directly and relocking never reopens it. It separately verifies that an agent cannot set a lock and a manual edit to a locked record fails the staged check.
+
+## Protection fixes on December 17
+
+An independent review showed that a local program could approve a change by copying browser headers, that linked worktrees were not covered, that a caller could change a protected rule, and that agents could not run tests. The fixes sign each decision with a passcode, judge an edit by the checkout that owns the file, cover every implementing file, and check what a command did instead of refusing it.
+
+A real Claude Code session then completed the whole change in a disposable Harbor lab. It proposed both products' rules, waited, edited both apps after two passcode approvals, passed 14 of 14 contracts on each, updated the linked records and committed. The release audit matched both signed approvals. Two rounds of adversarial review followed. No forged approval was accepted. The reviewers did find more than 30 defects, mostly in the new command check, including ways to hide a commit and cases that moved a person's own work aside. Those that could hide a change or lose work were fixed, and [command-gate.test.mjs](../tests/command-gate.test.mjs) and [signatures.test.mjs](../tests/signatures.test.mjs) cover them. Codex and Gemini were checked with their documented event formats only. Windows was not tested.
 
 ## Additional local checks
 
@@ -40,6 +50,6 @@ Both test files must pass with zero skips. Without the Playwright variable the b
 
 ## Limits
 
-The test feeds client-shaped events into real hook commands. It does not run paid model sessions or establish that a particular client has hooks enabled. It opens the inspector shadow root only inside the isolated test browser. All approvals are synthetic, with a disposable owner credential. Display names remain self-reported. A local administrator can bypass local controls. Enforce an independent review in shared delivery workflows.
+The test feeds client-shaped events into real hook commands. It does not run paid model sessions or establish that a particular client has hooks enabled. It opens the inspector shadow root only inside the isolated test browser. All approvals are synthetic, with a disposable passcode and owner credential. A local administrator can bypass local controls. Enforce an independent review in shared delivery workflows.
 
 Source hashes locate evidence. Recheck quoted excerpts, callers and business meaning separately. This run covers local synthetic data only. It gives no assurance for production privacy, regulated data, load capacity or customer deployments.

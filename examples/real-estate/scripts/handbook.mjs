@@ -75,7 +75,9 @@ export function seed(root,product){
         fields.Tests=testPath+' · '+name;
       }
       if(i===0 && p.prior){
-        fields['Protected paths']=sourcePath;
+        // Cover the API, its caller and the form. Leave shared presentation open.
+        const open=files.filter(f=>['shared/market.mjs','shared/search.html'].includes(f));
+        fields['Protected paths']=[sourcePath,...open.map(f=>'!'+f)].join('\n');
         fields.Rationale=p.reason;
         links.push('decision:'+key);
         write(entry('decision',key,title,p.reason,[feature,rules[i]],{

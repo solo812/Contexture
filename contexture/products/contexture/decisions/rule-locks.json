@@ -1,0 +1,31 @@
+{
+  "id": "decision:rule-locks",
+  "kind": "decision",
+  "key": "rule-locks",
+  "title": "Review decisions on the rule",
+  "summary": "Show unlocked rules in light amber and locked rules in green. The owner switches states on the rule. Show its history and review on the rule. Only locked rules need approval. Owners save unlocked rules directly. Unlocking closes a pending request without approving it. Earlier file protections start locked until an owner chooses otherwise.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:protection"
+  ],
+  "fields": {
+    "Title": "Review decisions on the rule",
+    "Description": "Show unlocked rules in light amber and locked rules in green. The owner switches states on the rule. Show its history and review on the rule. Only locked rules need approval. Owners save unlocked rules directly. Unlocking closes a pending request without approving it. Earlier file protections start locked until an owner chooses otherwise.",
+    "Related records": "feature:protection",
+    "Date": "2026-12-18",
+    "Business area": "Rule protection",
+    "Status": "Proposed for owner review",
+    "Rationale": "The person responsible for the rule should be able to prevent an accidental edit and understand the impact of a proposed change without reading implementation details.",
+    "Release": "1.4"
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": []
+}

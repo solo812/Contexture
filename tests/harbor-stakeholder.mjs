@@ -48,9 +48,10 @@ export async function policies(page,capture){
   for(const phrase of ['Owner Showing desk','Authority Harbor demonstration policy',
     'An exclusive cutoff rejected a buyer who gave exactly one full day of notice.'])
     assert.ok((await text(page)).includes(phrase),phrase); // 66–67
-  await button(page,'Protected · Review changes').click();
-  await visible(page,'Protected rule');
-  for(const label of ['Private showings','Schedule a showing','Minimum notice Decision','A full day of notice is enough','tours.'])
+  await button(page,'Review').click();
+  await visible(page,'File changes require approval');
+  await button(page,'Rule').click();
+  for(const label of ['Private showings','Schedule a showing','A full day of notice is enough'])
     assert.ok((await text(page)).includes(label),label); // 68
   const title='TOUR-01 A full day of notice is enough';
   await find(page,'A full day of notice',title,'Test');
@@ -186,22 +187,15 @@ export async function govern(page,product,{owner,reviewLink,hook},capture){
   await summary.click();
   await link(page,'View business-rule:tour-01').click();
   await visible(main(page),rows[40][3]);
-  await button(page,'Protected · Review changes').waitFor();
-  await nav('Rule reviews');
-  const protectedList=main(page).locator('section').filter({hasText:'Protected rules'});
-  const protectedCount=async n=>{
-    await protectedList.getByRole('heading',{name:new RegExp('Protected rules\\s*'+n)}).waitFor();
-    assert.equal(await protectedList.getByRole('button').count(),n);
+  await button(page,'Review').waitFor();
+  const noApprovals=async()=>{
+    await nav('Change approvals needed');
+    await visible(main(page),'No protected rules are waiting for approval.');
+    assert.equal(await main(page).locator('.pr-list button').count(),0);
   };
-  await protectedCount(3);
-  for(const title of ['Reviewed catalog wins','Minimum notice','Direct route survives'])await visible(protectedList,title);
-  const filter=page.getByLabel('Search rule reviews');
-  await filter.fill('tours');
-  assert.equal(await protectedList.getByRole('button').count(),1);
-  await visible(protectedList,'Minimum notice');
-  await filter.clear();
+  await noApprovals();
   const submit=async(reason,checks)=>{
-    await page.getByLabel('Reason',{exact:true}).fill(reason);
+    await page.getByLabel('Why this change',{exact:true}).fill(reason);
     await page.getByLabel('Implications and checks').fill(checks);
     await click('Submit for review');
     await button(page,'Deny change').waitFor();
@@ -211,7 +205,11 @@ export async function govern(page,product,{owner,reviewLink,hook},capture){
   const reviewer='Synthetic Harbor owner';
   const decide=async(accept,note)=>{
     await click(accept?'Approve change':'Deny change');
-    await page.getByLabel('Your name').fill(reviewer);
+    if(await page.getByLabel('Your name').count()){
+      await page.getByLabel('Your name').fill(reviewer);
+      await page.getByLabel('New approval passcode').fill('synthetic harbor phrase');
+      await page.getByLabel('Repeat passcode').fill('synthetic harbor phrase');
+    }else await page.getByLabel('Approval passcode').fill('synthetic harbor phrase');
     await page.getByLabel('Decision note').fill(note);
     await page.getByLabel('Owner token').fill(owner);
     await button(page,accept?'Confirm approval':'Confirm denial').click();
@@ -229,47 +227,62 @@ export async function govern(page,product,{owner,reviewLink,hook},capture){
   for(const [rule,path,reason,checks] of locks){
     assert.equal(hook('codex',path),null);
     await find(page,rule,rule);
-    await click('Protect rule');
+    await click('Lock');
+    await button(page,'Unlock').waitFor();
+    await click('Review');
+    await click('Protect files');
     await visible(page,'Request protection');
     const choice=page.getByRole('checkbox',{name:/Primary implementation/});
     await choice.check();
     const files=page.getByLabel(/^Protected files/);
     assert.equal(await files.inputValue(),path);
+    // Every implementing file is covered together. Leaving one open is explicit.
+    const others=page.locator('.pr-choices input:not(:checked)');
+    assert.equal(await others.count(),0);
+    let mapping=path;
+    if(rule==='Inclusive ceiling'){
+      await page.getByRole('checkbox',{name:new RegExp(sharedPath.replaceAll('.','\\.'))}).uncheck();
+      mapping+='\n!'+sharedPath;
+      assert.equal(await files.inputValue(),mapping);
+    }
     assert.match(await text(page),/whole file.*does not approve a code change/);
     const draft=page.locator('.pr-draft');
     assert.match(await draft.innerText(),/No previous value/);
     if(capture && rule==='Inclusive ceiling')await capture('protect');
     await submit(reason,checks);
-    assert.equal(await page.locator('.pr-compare ins').first().innerText(),path);
-    await visible(page,'Not protected · Current rule');
+    await click('View exact changes and evidence');
+    assert.equal(await page.locator('.pr-compare ins').first().innerText(),mapping);
+    if(mapping!==path)await visible(page,'Left open (1)');
+    await click('Done');
     assert.equal(hook('codex',path),null);
     await decide(true,approval);
-    await visible(page,'Protected · Current rule');
+    await click('Rule');
+    await visible(page,'Changes to this rule require approval.');
     checkHooks(path,rule==='Inclusive ceiling'?'search-04':'saved-01');
-    await click('Rule reviews');
+    await noApprovals();
   }
-  await protectedCount(5);
-  await main(page).getByRole('heading',{name:/Latest decisions\s*2/}).waitFor();
   if(capture)await capture('protected');
-  await protectedList.getByRole('button',{name:/Browser storage/}).click();
+  await find(page,'Browser storage','Browser storage');
+  await click('Review');
   await click('Propose change');
   await page.getByLabel('Change to').selectOption({label:'Protected paths'});
   await page.getByRole('checkbox',{name:/Primary implementation/}).uncheck();
   await submit('Test removal of the shortlist safeguard.','Check whether the saved IDs would still be protected.');
-  await visible(page,'Approval removes protection for this rule.');
+  await visible(page,'Approval removes the file mapping. The rule stays locked until an owner unlocks it.');
   checkHooks(sharedPath,'saved-01');
   const note='Retain the privacy safeguard.';
   await decide(false,note);
   await page.reload();
   await visible(page,'Denied by '+reviewer);
   await visible(page,note);
-  await visible(page,'Protected · Current rule');
-  await page.locator('.pr-history summary').first().click();
+  await click('History');
+  await page.locator('.pr-history button').filter({hasText:'Approved'}).first().click();
   await visible(page,'Approved by '+reviewer);
   await visible(page,approval);
-  assert.match(await page.locator('.pr-history').innerText(),/shared\/market\.mjs/);
+  await click('View exact changes and evidence');
+  assert.match(await page.getByRole('dialog').innerText(),/shared\/market\.mjs/);
+  await click('Done');
   if(capture)await capture('denied-removal');
   checkHooks(sharedPath,'saved-01');
-  await click('Rule reviews');
-  await protectedCount(5);
+  await noApprovals();
 }

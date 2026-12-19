@@ -20,10 +20,8 @@
 </p>
 
 <p align="center">
-  <a href="../../assets/screenshots/oceanside-real-estate-inspector.png"><img src="../../assets/screenshots/oceanside-real-estate-inspector.png" width="820" alt="Illustration mit Contexture-Markierungen an Navigation, Suche, der Angebotsliste und jedem der drei Häuser. Der Inspektor erklärt die 24-Stunden-Vorlaufregel."></a>
+  <a href="../../assets/diagrams/before-after.svg"><img src="../../assets/diagrams/before-after.svg" width="820" alt="Vorher: Die Regeln sind über sieben Markdown-Dateien verstreut, Programmierassistenten handeln nach dem, was sie gerade lesen, und eine unbeabsichtigte Regeländerung geht in einem Pull Request mit 15.204 Zeilen unter. Nachher, mit Contexture: Bei einer gesperrten Regel muss der Agent erst fragen, und ein Mensch gibt frei oder lehnt ab. Eine Änderung an einer entsperrten Regel läuft weiter und wird zur Information angezeigt."></a>
 </p>
-
-<p align="center"><sub>Fahre in deiner App über eine Seite, einen Abschnitt oder einen Button, um die Regeln, den Code und die Tests dahinter zu sehen. Diese Illustration zeigt alle Inspektionspunkte gleichzeitig.</sub></p>
 
 ## Das Problem
 
@@ -126,9 +124,15 @@ Prüfe die Einträge, committe `contexture/`, und deine Teamkollegen erhalten mi
 
 ## Sehen, was eine Aktion bewirkt
 
-Die Illustration oben auf dieser Seite zeigt die fiktive App Oceanside Realty. Ein Käufer möchte morgen um 10 Uhr ein Haus besichtigen. Jetzt ist es heute 10 Uhr. **Warum kann der Makler diesen Termin nicht buchen?**
+In diesem fiktiven Beispiel möchte ein Käufer morgen um 10 Uhr ein Haus besichtigen. Jetzt ist es heute 10 Uhr. **Warum kann der Makler diesen Termin nicht buchen?**
 
 Mit dem Schalter **blendest du Kontexthinweise ein oder aus**. Fahre über die Angebotsliste, um die Regeln für die ganze Gruppe zu sehen, oder untersuche **Schedule a showing** auf einer einzelnen Karte. Der Inspektor nennt die Regel **Minimum notice**, zeigt, dass Produkt und Regel sich widersprechen, und verlinkt auf Code und Tests.
+
+<p align="center">
+  <a href="../../assets/screenshots/oceanside-real-estate-inspector.png"><img src="../../assets/screenshots/oceanside-real-estate-inspector.png" width="720" alt="Illustration mit Contexture-Markierungen an Navigation, Suche, der Angebotsliste und jedem der drei Häuser. Der Inspektor erklärt die 24-Stunden-Vorlaufregel."></a>
+</p>
+
+<p align="center"><sub>Diese Illustration zeigt alle Inspektionspunkte gleichzeitig. In der App erscheint jedes Symbol beim Darüberfahren. Wähle das Bild aus, um es zu vergrößern.</sub></p>
 
 ### Was prüft der Server?
 

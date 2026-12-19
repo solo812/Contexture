@@ -21,10 +21,8 @@
 
 
 <p align="center">
-  <a href="../../assets/screenshots/oceanside-real-estate-inspector.png"><img src="../../assets/screenshots/oceanside-real-estate-inspector.png" width="820" alt="Ilustración con los marcadores de Contexture en la navegación, la búsqueda, el grupo de anuncios y cada una de las tres viviendas. El inspector explica la regla de 24 horas de antelación."></a>
+  <a href="../../assets/diagrams/before-after.svg"><img src="../../assets/diagrams/before-after.svg" width="820" alt="Antes: las reglas están repartidas en siete archivos Markdown, los agentes de programación actúan según lo que leen y un cambio de regla no intencionado se pierde en un pull request de 15 204 líneas. Después, con Contexture: una regla bloqueada obliga al agente a pedir permiso y una persona aprueba o rechaza, mientras que un cambio en una regla sin bloquear sigue adelante y se muestra a título informativo."></a>
 </p>
-
-<p align="center"><sub>Pasa el cursor sobre cualquier página, sección o botón de tu aplicación para ver las reglas, el código y las pruebas que hay detrás. Esta ilustración muestra todos los puntos de inspección a la vez.</sub></p>
 
 ## El problema
 
@@ -127,9 +125,15 @@ Revisa los registros, haz commit de `contexture/` y tus compañeros tendrán el 
 
 ## Mira qué hace una acción
 
-La ilustración del principio de esta página es la aplicación ficticia Oceanside Realty. Un comprador quiere visitar una vivienda mañana a las 10:00. Hoy son las 10:00. **¿Por qué el agente no puede reservar esa hora?**
+En este ejemplo ficticio, un comprador quiere visitar una vivienda mañana a las 10:00. Hoy son las 10:00. **¿Por qué el agente no puede reservar esa hora?**
 
 Usa el interruptor para **activar o desactivar las pistas de contexto**. Pasa el cursor sobre los anuncios para ver las reglas de todo el grupo, o inspecciona **Schedule a showing** en una sola tarjeta. El inspector nombra la regla **Minimum notice**, muestra que el producto y la regla no coinciden y enlaza con el código y las pruebas.
+
+<p align="center">
+  <a href="../../assets/screenshots/oceanside-real-estate-inspector.png"><img src="../../assets/screenshots/oceanside-real-estate-inspector.png" width="720" alt="Ilustración con los marcadores de Contexture en la navegación, la búsqueda, el grupo de anuncios y cada una de las tres viviendas. El inspector explica la regla de 24 horas de antelación."></a>
+</p>
+
+<p align="center"><sub>Esta ilustración muestra todos los puntos de inspección a la vez. En la aplicación, pasa el cursor para ver cada icono. Selecciona la imagen para ampliarla.</sub></p>
 
 ### ¿Qué comprueba el servidor?
 

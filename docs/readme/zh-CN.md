@@ -20,10 +20,8 @@
 </p>
 
 <p align="center">
-  <a href="../../assets/screenshots/oceanside-real-estate-inspector.png"><img src="../../assets/screenshots/oceanside-real-estate-inspector.png" width="820" alt="示意图展示了导航、搜索、房源列表以及三套房源上的 Contexture 标记。检查器说明了提前 24 小时预约的规则。"></a>
+  <a href="../../assets/diagrams/before-after.svg"><img src="../../assets/diagrams/before-after.svg" width="820" alt="使用前：规则散落在七个 Markdown 文件中，编程助手按照碰巧读到的内容行事，一次无意的规则改动淹没在 15,204 行的拉取请求里。使用 Contexture 之后：锁定的规则要求智能体先提出申请，由人批准或拒绝；未锁定规则的改动照常进行，并作为参考信息展示。"></a>
 </p>
-
-<p align="center"><sub>将鼠标悬停在应用中的任意页面、区块或按钮上，即可查看其背后的规则、代码和测试。此示意图同时展示了所有检查点。</sub></p>
 
 ## 问题所在
 
@@ -125,9 +123,15 @@ npx @solo812/contexture doctor
 
 ## 看清一个操作会做什么
 
-页面顶部的示意图展示的是虚构的 Oceanside Realty 应用。一位买家想在明天上午 10 点看房，而现在是今天上午 10 点。**为什么智能体约不了这个时间？**
+在这个虚构的例子中，一位买家想在明天上午 10 点看房，而现在是今天上午 10 点。**为什么智能体约不了这个时间？**
 
 使用开关**打开或关闭上下文提示**。将鼠标悬停在房源列表上可查看整组规则，也可以检查单张卡片上的 **Schedule a showing**。检查器会指出 **Minimum notice** 规则，显示产品行为与规则不一致，并链接到相关代码和测试。
+
+<p align="center">
+  <a href="../../assets/screenshots/oceanside-real-estate-inspector.png"><img src="../../assets/screenshots/oceanside-real-estate-inspector.png" width="720" alt="示意图展示了导航、搜索、房源列表以及三套房源上的 Contexture 标记。检查器说明了提前 24 小时预约的规则。"></a>
+</p>
+
+<p align="center"><sub>此示意图同时展示了所有检查点。在应用中，悬停即可显示各个图标。点击图片可放大。</sub></p>
 
 ### 服务器如何判断能否预约？
 

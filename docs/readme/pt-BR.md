@@ -20,10 +20,8 @@
 </p>
 
 <p align="center">
-  <a href="../../assets/screenshots/oceanside-real-estate-inspector.png"><img src="../../assets/screenshots/oceanside-real-estate-inspector.png" width="820" alt="Ilustração com marcadores do Contexture na navegação, na busca, no grupo de imóveis e em cada uma das três casas. O inspetor explica a regra de 24 horas de antecedência."></a>
+  <a href="../../assets/diagrams/before-after.svg"><img src="../../assets/diagrams/before-after.svg" width="820" alt="Antes: as regras ficam espalhadas em sete arquivos Markdown, os agentes de programação agem com base no que leem e uma mudança de regra não intencional se perde em um pull request de 15.204 linhas. Depois, com o Contexture: uma regra bloqueada faz o agente pedir permissão e uma pessoa aprova ou recusa, enquanto a mudança em uma regra desbloqueada segue em frente e é mostrada para informação."></a>
 </p>
-
-<p align="center"><sub>Passe o mouse sobre qualquer página, seção ou botão do seu aplicativo para ver as regras, o código e os testes por trás dele. Esta ilustração mostra todos os pontos de inspeção juntos.</sub></p>
 
 ## O problema
 
@@ -126,9 +124,15 @@ Revise os registros, faça commit de `contexture/`, e seus colegas recebem o mes
 
 ## Veja o que uma ação faz
 
-A ilustração no topo desta página é o aplicativo fictício Oceanside Realty. Um comprador quer visitar um imóvel amanhã às 10h. Agora são 10h de hoje. **Por que o agente não consegue agendar esse horário?**
+Neste exemplo fictício, um comprador quer visitar um imóvel amanhã às 10h. Agora são 10h de hoje. **Por que o agente não consegue agendar esse horário?**
 
 Use o botão para **ativar ou desativar as dicas de contexto**. Passe o mouse sobre a lista de imóveis para ver as regras do grupo inteiro, ou inspecione **Schedule a showing** em um único card. O inspetor indica a regra **Minimum notice**, mostra que o produto e a regra divergem e leva ao código e aos testes.
+
+<p align="center">
+  <a href="../../assets/screenshots/oceanside-real-estate-inspector.png"><img src="../../assets/screenshots/oceanside-real-estate-inspector.png" width="720" alt="Ilustração com marcadores do Contexture na navegação, na busca, no grupo de imóveis e em cada uma das três casas. O inspetor explica a regra de 24 horas de antecedência."></a>
+</p>
+
+<p align="center"><sub>Esta ilustração mostra todos os pontos de inspeção juntos. No aplicativo, passe o mouse para revelar cada ícone. Selecione a imagem para ampliá-la.</sub></p>
 
 ### O que o servidor verifica?
 

@@ -20,10 +20,8 @@
 </p>
 
 <p align="center">
-  <a href="assets/screenshots/oceanside-real-estate-inspector.png"><img src="assets/screenshots/oceanside-real-estate-inspector.png" width="820" alt="Illustration showing Contexture markers on navigation, search, the listings group and each of three homes. The inspector explains the 24-hour notice rule."></a>
+  <a href="assets/diagrams/before-after.svg"><img src="assets/diagrams/before-after.svg" width="820" alt="Before: rules are spread across seven Markdown files, coding agents act on whatever they read, and an unintended rule change hides in a 15,204-line pull request. After, with Contexture: a locked rule makes the agent ask first and a person approves or denies, while a change to an unlocked rule goes ahead and is shown for information."></a>
 </p>
-
-<p align="center"><sub>Hover any page, section or button in your app to see the rules, code and tests behind it. This illustration shows all inspection points together.</sub></p>
 
 ## The problem
 
@@ -126,9 +124,15 @@ Review the records, commit `contexture/`, and your teammates get the same guide 
 
 ## See what an action does
 
-The illustration at the top of this page is the fictional Oceanside Realty app. A buyer wants to tour a home at 10 a.m. tomorrow. It's 10 a.m. today. **Why can't the agent book that time?**
+In the fictional Oceanside Realty app, a buyer wants to tour a home at 10 a.m. tomorrow. It's 10 a.m. today. **Why can't the agent book that time?**
 
 Use the toggle to **turn context hints on or off**. Hover over the listings to see the rules for the whole group, or inspect **Schedule a showing** on a single card. The inspector names the **Minimum notice** rule, shows that the product and the rule disagree, and links to the code and tests.
+
+<p align="center">
+  <a href="assets/screenshots/oceanside-real-estate-inspector.png"><img src="assets/screenshots/oceanside-real-estate-inspector.png" width="720" alt="Illustration showing Contexture markers on navigation, search, the listings group and each of three homes. The inspector explains the 24-hour notice rule."></a>
+</p>
+
+<p align="center"><sub>This illustration shows all inspection points together. In the app, hover to reveal each icon. Select the image to enlarge it.</sub></p>
 
 ### What happens on the server?
 

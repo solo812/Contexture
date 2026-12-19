@@ -20,10 +20,8 @@
 </p>
 
 <p align="center">
-  <a href="../../assets/screenshots/oceanside-real-estate-inspector.png"><img src="../../assets/screenshots/oceanside-real-estate-inspector.png" width="820" alt="Illustration des repères Contexture sur la navigation, la recherche, le groupe d’annonces et chacune des trois maisons. L’inspecteur explique la règle du préavis de 24 heures."></a>
+  <a href="../../assets/diagrams/before-after.svg"><img src="../../assets/diagrams/before-after.svg" width="820" alt="Avant : les règles sont éparpillées dans sept fichiers Markdown, les agents de programmation agissent selon ce qu’ils lisent, et un changement de règle involontaire se perd dans une pull request de 15 204 lignes. Après, avec Contexture : une règle verrouillée oblige l’agent à demander l’autorisation et une personne approuve ou refuse, tandis qu’un changement sur une règle non verrouillée se poursuit et s’affiche pour information."></a>
 </p>
-
-<p align="center"><sub>Survolez une page, une section ou un bouton de votre application pour voir les règles, le code et les tests qui se cachent derrière. Cette illustration montre tous les points d’inspection à la fois.</sub></p>
 
 ## Le problème
 
@@ -126,9 +124,15 @@ Relisez les fiches, commitez `contexture/`, et vos collègues obtiennent le mêm
 
 ## Voir ce que fait une action
 
-L’illustration en haut de cette page montre l’application fictive Oceanside Realty. Un acheteur veut visiter une maison demain à 10 h. Il est 10 h aujourd’hui. **Pourquoi l’agent ne peut-il pas réserver ce créneau ?**
+Dans cet exemple fictif, un acheteur veut visiter une maison demain à 10 h. Il est 10 h aujourd’hui. **Pourquoi l’agent ne peut-il pas réserver ce créneau ?**
 
 Utilisez l’interrupteur pour **activer ou désactiver les repères de contexte**. Survolez les annonces pour voir les règles de tout le groupe, ou inspectez **Schedule a showing** sur une seule carte. L’inspecteur nomme la règle **Minimum notice**, montre que le produit et la règle divergent, et renvoie au code et aux tests.
+
+<p align="center">
+  <a href="../../assets/screenshots/oceanside-real-estate-inspector.png"><img src="../../assets/screenshots/oceanside-real-estate-inspector.png" width="720" alt="Illustration des repères Contexture sur la navigation, la recherche, le groupe d’annonces et chacune des trois maisons. L’inspecteur explique la règle du préavis de 24 heures."></a>
+</p>
+
+<p align="center"><sub>Cette illustration montre tous les points d’inspection à la fois. Dans l’application, survolez un élément pour faire apparaître son icône. Sélectionnez l’image pour l’agrandir.</sub></p>
 
 ### Que vérifie le serveur ?
 

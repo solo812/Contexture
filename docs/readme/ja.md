@@ -20,10 +20,8 @@
 </p>
 
 <p align="center">
-  <a href="../../assets/screenshots/oceanside-real-estate-inspector.png"><img src="../../assets/screenshots/oceanside-real-estate-inspector.png" width="820" alt="ナビゲーション、検索、物件一覧グループ、3 件の物件それぞれに表示される Contexture のマーカー。インスペクターが 24 時間前までの予約ルールを説明している説明図。"></a>
+  <a href="../../assets/diagrams/before-after.svg"><img src="../../assets/diagrams/before-after.svg" width="820" alt="導入前: ルールは 7 つの Markdown ファイルに散らばり、コーディングエージェントはたまたま読んだ内容に従って動き、意図しないルール変更は 15,204 行のプルリクエストに埋もれます。Contexture の導入後: ロックされたルールではエージェントがまず許可を求め、人が承認または却下します。ロックされていないルールの変更はそのまま進み、参考情報として表示されます。"></a>
 </p>
-
-<p align="center"><sub>アプリのページ、セクション、ボタンにカーソルを合わせると、その背後にあるルール、コード、テストが表示されます。この説明図では、すべての調査ポイントをまとめて表示しています。</sub></p>
 
 ## 課題
 
@@ -126,9 +124,15 @@ Contexture を使って「Save booking」操作をドキュメント化してく
 
 ## 操作が何をするのかを確かめる
 
-ページ冒頭の説明図は、架空のアプリ Oceanside Realty です。購入希望者が明日の午前 10 時に物件を内覧したいと考えています。今は今日の午前 10 時です。**なぜエージェントはその時間を予約できないのでしょうか？**
+この架空の例では、購入希望者が明日の午前 10 時に物件を内覧したいと考えています。今は今日の午前 10 時です。**なぜエージェントはその時間を予約できないのでしょうか？**
 
 トグルで**コンテキストヒントのオン・オフ**を切り替えます。物件一覧にカーソルを合わせるとグループ全体のルールが、個々のカードで **Schedule a showing** を調べるとその操作のルールが表示されます。インスペクターは **Minimum notice** ルールの名前を示し、製品とルールが食い違っていることを指摘し、コードとテストへのリンクを表示します。
+
+<p align="center">
+  <a href="../../assets/screenshots/oceanside-real-estate-inspector.png"><img src="../../assets/screenshots/oceanside-real-estate-inspector.png" width="720" alt="ナビゲーション、検索、物件一覧グループ、3 件の物件それぞれに表示される Contexture のマーカー。インスペクターが 24 時間前までの予約ルールを説明している説明図。"></a>
+</p>
+
+<p align="center"><sub>この説明図では、すべての調査ポイントをまとめて表示しています。実際のアプリでは、カーソルを合わせると各アイコンが表示されます。画像を選択すると拡大できます。</sub></p>
 
 ### サーバーは何を確認するのか
 

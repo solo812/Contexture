@@ -1,0 +1,118 @@
+# Manage Contexture
+
+Run commands from the application’s Git root. For a new application, [start with installation](get-started/README.md). Replace `x.x` with a [published release tag](https://github.com/solo812/Contexture/releases).
+
+[Unversioned handbook](#first-upgrade-from-an-unversioned-handbook) · [Backups](#back-up-and-recover) · [Change versions](#upgrade-or-downgrade) · [Uninstall](#uninstall)
+
+## Start and stop services
+
+For an npm installation, run the command for the task you need.
+
+| Task | Command |
+| --- | --- |
+| Find the portal URL | `npx @solo812/contexture status` |
+| Check both services and data formats | `npx @solo812/contexture doctor` |
+| Stop | `npx @solo812/contexture stop` |
+| Start | `npx @solo812/contexture start` |
+| Restart | `npx @solo812/contexture restart` |
+
+## Run another checkout
+
+For a second checkout of the same app, choose a distinct Compose project and an available port on its first install. The application name stays in the shared config. For unattended first installs in a new app, set `CONTEXTURE_NAME` as well.
+
+```bash
+CONTEXTURE_COMPOSE_PROJECT=helloworld-preview CONTEXTURE_PORT=4781 \
+  npx @solo812/contexture install
+```
+
+## First upgrade from an unversioned handbook
+
+If `contexture/manifest.json` has `"format": "contexture/1"` and no `schemaVersion`, keep `contexture/products/<product>/` and `contexture/inspector/<product>/` in place. No old release folder or npm registration is required. Skip the empty handbook initialization.
+
+**With npm**, preview the migration from the application Git root.
+
+```bash
+npx @solo812/contexture migrate --dry-run x.x
+```
+
+Expect `legacy: true`, the registered products and the migration steps from `0.14` through `1.0` to your chosen release. Stop the old service using its original launcher and pause handbook writers. Keep the same checkout and private state location. Then run the upgrade.
+
+```bash
+npx @solo812/contexture update x.x
+```
+
+**Without npm**, download the new bundle and follow [manual steps 1–3](manual-install.md) using the original state directory and portal port. Preview from the new bundle.
+
+```bash
+node "$bundle/distribution/manage.mjs" plan "${bundle##*/}"
+```
+
+Stop the old service and pause writers. After reviewing the plan, run the migration and continue with [manual steps 5–6](manual-install.md#5-start-both-services-and-check-readiness).
+
+```bash
+node "$bundle/distribution/manage.mjs" migrate "${bundle##*/}"
+```
+
+Restart the host development build to regenerate inspector assets. Check both product links and the inspector before resuming edits. The shared release pin and handbook schema can now be reviewed together in Git.
+
+## Back up and recover
+
+For npm installations, preview a release transition and create a private snapshot before making changes. The backup command prints the snapshot path.
+
+```bash
+npx @solo812/contexture migrate --dry-run
+npx @solo812/contexture backup
+```
+
+To restore, use the numeric folder name from the backup path in place of the example. Restore replaces the current handbook and private state after taking a safety copy. Use the matching installed version.
+
+```bash
+npx @solo812/contexture restore 1797383681602
+```
+
+## Upgrade or downgrade
+
+Pause handbook writers first. Replace `x.x` with a published release tag. For npm installations, choose **one** command.
+
+**Upgrade to latest**
+
+```bash
+npx @solo812/contexture update
+```
+
+**Upgrade to a specific version**
+
+```bash
+npx @solo812/contexture update x.x
+```
+
+**Downgrade to a specific version**
+
+```bash
+npx @solo812/contexture downgrade x.x
+```
+
+For manual installations, save the old bundle path with `old=$bundle`, download and extract the target using [manual steps 1–2](manual-install.md), then reuse step 3. Run the migration from the **newer** of the two bundles. Choose `engine=$old` for a downgrade. Review the plan before applying it.
+
+```bash
+engine=$bundle  # For a downgrade, change this line to engine=$old
+docker compose --env-file /dev/null -f "$old/compose.yaml" stop
+node "$engine/distribution/manage.mjs" plan "${bundle##*/}"
+```
+
+```bash
+node "$engine/distribution/manage.mjs" migrate "${bundle##*/}" &&
+  docker compose --env-file /dev/null -f "$bundle/compose.yaml" up -d --wait
+```
+
+Repeat the readiness and agent steps for the selected release. The [developer guide](../contexture-developer-guide.md#packaged-installations) covers backups, recovery and the reanalysis backlog. Agent hooks never download releases.
+
+## Uninstall
+
+Remove this checkout's Compose deployment and local registration. The command preserves the handbook, private state, backups, downloaded files and shared agent integrations.
+
+```bash
+npx @solo812/contexture uninstall
+```
+
+For manual deployments, use the existing shell settings and run `docker compose --env-file /dev/null -f "$bundle/compose.yaml" down`.

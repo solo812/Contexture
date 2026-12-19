@@ -23,7 +23,8 @@ jobs:
         with:
           node-version: 22
           package-manager-cache: false
-      - name: Check release version and migration chain first
+      - name: Check version, archive and change scope
+        id: scope
         env:
           # A rewritten branch may no longer contain the previous remote SHA.
           BASE_SHA: ${{ github.event.pull_request.base.sha || (github.event.forced && 'HEAD^') || github.event.before }}
@@ -35,11 +36,19 @@ jobs:
           node distribution/version.mjs --check
           node tools/self.mjs check
           if [[ -n "$BASE_SHA" ]] && git rev-parse --verify -q "$BASE_SHA^{commit}" >/dev/null; then
+            node web/docs/versions.mjs --check "$BASE_SHA"
             node plugins/contexture/skills/contexture-maintain/scripts/audit.mjs --base "$BASE_SHA"
           fi
-          node distribution/package.mjs --check
+          if [[ "$GITHUB_EVENT_NAME" == pull_request ]] && node web/docs/releases.mjs "$BASE_SHA"; then
+            echo "documentation=true" >> "$GITHUB_OUTPUT"
+          else
+            node distribution/package.mjs --check
+          fi
       - run: npm ci --ignore-scripts --prefix web
-      - run: node --test tests/documentation.test.mjs tests/rebuild.test.mjs tests/project.test.mjs tests/release-tag.test.mjs tests/version.test.mjs tests/await-npm.test.mjs tests/plugin-update.test.mjs tests/agent-hooks.test.mjs tests/test-explanations.test.mjs tests/trace.test.mjs tests/legacy-migration.test.mjs tests/legacy-cli.test.mjs
+      - run: node --test tests/docs-versions.test.mjs tests/documentation.test.mjs tests/rebuild.test.mjs tests/project.test.mjs tests/version.test.mjs tests/await-npm.test.mjs tests/plugin-update.test.mjs tests/agent-hooks.test.mjs tests/test-explanations.test.mjs tests/trace.test.mjs tests/legacy-migration.test.mjs tests/legacy-cli.test.mjs
+      - name: Exercise release packaging for software changes
+        if: steps.scope.outputs.documentation != 'true'
+        run: node --test tests/release-tag.test.mjs
       - run: npm run build --prefix web
 
   rust:

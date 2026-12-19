@@ -1,0 +1,15 @@
+/* Shared by the portal, public documentation, offline guides and design library. */
+:root {
+  color-scheme: light;
+  --canvas: #f6f8fb;
+  --surface: #fff;
+  --surface-sunken: #edf2f6;
+  --border: #dfe5ec;
+  --ink: #18283a;
+  --ink-2: #536478;
+  --primary: #075e59;
+  --primary-tint: #def4ee;
+  --primary-hover: #004c48;
+  --on-dark: #99e2d7;
+  --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+}

@@ -8,7 +8,8 @@
   业务规则、功能、页面、代码和测试相互关联，一键即达。
 </p>
 <p align="center">
-  <a href="#三步快速上手"><img alt="安装 Contexture" src="https://img.shields.io/badge/安装%20Contexture-C34116?style=for-the-badge" height="30"></a>
+  <a href="#三步快速上手"><img alt="安装 Contexture" src="https://img.shields.io/badge/安装%20Contexture-075e59?style=for-the-badge" height="30"></a>
+  <a href="https://contexture.tools/zh-CN/get-started/"><img alt="使用文档" src="https://img.shields.io/badge/%E4%BD%BF%E7%94%A8%E6%96%87%E6%A1%A3-075E59?style=for-the-badge" height="30"></a>
   <a href="https://discord.gg/JH9fq9tNr"><img alt="加入 Discord" src="https://img.shields.io/badge/加入%20Discord-5865F2?style=for-the-badge&amp;logo=discord&amp;logoColor=white" height="30"></a>
   <a href="#参与贡献"><img alt="欢迎提交 PR" src="https://img.shields.io/badge/PR-欢迎提交-2EA043?style=for-the-badge" height="30"></a>
 </p>

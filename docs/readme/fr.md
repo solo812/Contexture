@@ -8,7 +8,8 @@
   Règles métier, fonctionnalités, écrans, code et tests, reliés entre eux et toujours à portée de clic.
 </p>
 <p align="center">
-  <a href="#démarrer-en-trois-étapes"><img alt="Installer Contexture" src="https://img.shields.io/badge/Installer%20Contexture-C34116?style=for-the-badge" height="30"></a>
+  <a href="#démarrer-en-trois-étapes"><img alt="Installer Contexture" src="https://img.shields.io/badge/Installer%20Contexture-075e59?style=for-the-badge" height="30"></a>
+  <a href="https://contexture.tools/fr/get-started/"><img alt="Documentation" src="https://img.shields.io/badge/Documentation-075E59?style=for-the-badge" height="30"></a>
   <a href="https://discord.gg/JH9fq9tNr"><img alt="Rejoindre Discord" src="https://img.shields.io/badge/Rejoindre%20Discord-5865F2?style=for-the-badge&amp;logo=discord&amp;logoColor=white" height="30"></a>
   <a href="#contribuer"><img alt="PR bienvenues" src="https://img.shields.io/badge/PR-bienvenues-2EA043?style=for-the-badge" height="30"></a>
 </p>

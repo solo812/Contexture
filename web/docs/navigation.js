@@ -48,3 +48,12 @@ function highlight() {
 }
 window.addEventListener('scroll', highlight, { passive: true });
 highlight();
+
+const picker = document.querySelector('.picker select');
+picker.addEventListener('change', () => {
+  const target = picker.selectedOptions[0].dataset.url;
+  if (target) window.location.assign(target);
+});
+window.addEventListener('pageshow', () => {
+  picker.value = picker.querySelector('option[selected]').value;
+});

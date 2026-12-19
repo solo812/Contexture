@@ -24,6 +24,10 @@
     "digest": "303eeac4d01d802c9e0acdbe4749baf4954c1d90046f466450fe03cf8dc21854"
   },
   {
+    "path": "tests/docs-versions.test.mjs",
+    "digest": "f4b564d70563e0f941e4b893dad103402e6821a948816948637027c3eee5e95f"
+  },
+  {
     "path": "tests/documentation.test.mjs",
     "digest": "5957029794721739d21c206f5dabcf109aad7a1d42f99d71ea9f3903f53c5fcd"
   },
@@ -129,7 +133,7 @@
   },
   {
     "path": "tests/project.test.mjs",
-    "digest": "0fabf7e20481559bea4d3f66721e9ab8dc14010f906e3dfcd6ff2deb645c4d88"
+    "digest": "ce64c248b87602d46fa5e1419ec435fec3935f8fc84b387d3f272e471b055a8e"
   },
   {
     "path": "tests/reader_smoke.mjs",

@@ -344,6 +344,10 @@
     "digest": "6fb8bb69fc6f36cdf26bb1b4e806588b2893ecf9a940be692cadbdbddc025257"
   },
   {
+    "path": "web/src/theme.css",
+    "digest": "adb8b3572a86bdeaa21984769e6fdb828851688dc871a315bae0c42f35ce37d0"
+  },
+  {
     "path": "web/src/workspace-shell.tsx",
     "digest": "6e33a4ce275f6bc522756b7806e7ab6df12a94ce139eae8c42978c062efdbbc5"
   },

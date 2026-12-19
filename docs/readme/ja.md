@@ -8,7 +8,8 @@
   業務ルール、機能、画面、コード、テストがつながり、いつでもワンクリックで確認できます。
 </p>
 <p align="center">
-  <a href="#3ステップではじめる"><img alt="Contexture をインストール" src="https://img.shields.io/badge/Contexture%20%E3%82%92%E3%82%A4%E3%83%B3%E3%82%B9%E3%83%88%E3%83%BC%E3%83%AB-C34116?style=for-the-badge" height="30"></a>
+  <a href="#3ステップではじめる"><img alt="Contexture をインストール" src="https://img.shields.io/badge/Contexture%20%E3%82%92%E3%82%A4%E3%83%B3%E3%82%B9%E3%83%88%E3%83%BC%E3%83%AB-075e59?style=for-the-badge" height="30"></a>
+  <a href="https://contexture.tools/ja/get-started/"><img alt="ドキュメント" src="https://img.shields.io/badge/%E3%83%89%E3%82%AD%E3%83%A5%E3%83%A1%E3%83%B3%E3%83%88-075E59?style=for-the-badge" height="30"></a>
   <a href="https://discord.gg/JH9fq9tNr"><img alt="Discord に参加" src="https://img.shields.io/badge/Discord%20%E3%81%AB%E5%8F%82%E5%8A%A0-5865F2?style=for-the-badge&amp;logo=discord&amp;logoColor=white" height="30"></a>
   <a href="#開発に参加する"><img alt="PR 歓迎" src="https://img.shields.io/badge/PR-%E6%AD%93%E8%BF%8E-2EA043?style=for-the-badge" height="30"></a>
 </p>

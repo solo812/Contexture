@@ -8,7 +8,8 @@
   Geschäftsregeln, Funktionen, Ansichten, Code und Tests – miteinander verknüpft und immer nur einen Klick entfernt.
 </p>
 <p align="center">
-  <a href="#in-drei-schritten-loslegen"><img alt="Contexture installieren" src="https://img.shields.io/badge/Contexture%20installieren-C34116?style=for-the-badge" height="30"></a>
+  <a href="#in-drei-schritten-loslegen"><img alt="Contexture installieren" src="https://img.shields.io/badge/Contexture%20installieren-075e59?style=for-the-badge" height="30"></a>
+  <a href="https://contexture.tools/de/get-started/"><img alt="Dokumentation" src="https://img.shields.io/badge/Dokumentation-075E59?style=for-the-badge" height="30"></a>
   <a href="https://discord.gg/JH9fq9tNr"><img alt="Discord beitreten" src="https://img.shields.io/badge/Discord%20beitreten-5865F2?style=for-the-badge&amp;logo=discord&amp;logoColor=white" height="30"></a>
   <a href="#mitwirken"><img alt="PRs willkommen" src="https://img.shields.io/badge/PRs-willkommen-2EA043?style=for-the-badge" height="30"></a>
 </p>

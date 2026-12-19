@@ -14,6 +14,20 @@ const guide = file => 'docs/get-started/' + file;
 // Always check the current sources, even on a fresh clone or after a guide edit.
 test.before(() => execFileSync(process.execPath, ['web/docs/build.mjs']));
 
+test('the public site uses the green inspector logo, README artwork and shared theme',()=>{
+  const source='plugins/contexture/skills/setup/inspector/contexture-inspect.svg';
+  const mark=read(source);
+  const theme=read('web/src/theme.css');
+  assert.ok(mark.includes('#075e59')&&mark.includes('#ffc556'));
+  assert.ok(theme.includes('--primary: #075e59'));
+  assert.equal(read('target/docs/assets/contexture-inspect.svg'),mark);
+  assert.ok(read('target/docs/web/docs/style.css').startsWith(theme));
+  for(const file of pages)assert.ok(read(readme(file)).includes(source));
+  assert.ok(!existsSync('assets/contexture.svg'));
+  assert.ok(!existsSync('target/docs/assets/contexture.svg'));
+  assert.match(read('target/docs/index.html'),/<img src="assets\/contexture-inspect.svg"/);
+});
+
 test('each language has a README, a runnable guide and reciprocal language links', () => {
   assert.ok(translations.length > 0);
   assert.deepEqual(readdirSync('docs/get-started').filter(f => f.endsWith('.md')).sort(), pages.slice().sort());
@@ -64,6 +78,9 @@ test('all READMEs share the screenshot tour and the Discord invite in the commun
   const tour = screenshots(read('README.md'));
   for (const file of pages) {
     const body = read(readme(file));
+    const route=file==='README.md'?'':file.slice(0,-3)+'/get-started/';
+    assert.ok(body.includes('href="https://contexture.tools/'+route+'"'),file+' must link to its hosted guide');
+    assert.ok(existsSync('target/docs/'+route+'index.html'));
     assert.deepEqual(screenshots(body), tour, file);
     const buttons = [...body.matchAll(/<a href="(https:\/\/discord\.gg\/[^"]+)">\s*<img\b/g)];
     assert.ok(buttons.length, 'Missing Discord button in ' + file);
@@ -96,7 +113,20 @@ test('rendered pages keep local links and section targets valid under a path pre
     const path = resolve(root, file);
     const html = read(path);
     assert.doesNotMatch(html, /\[object Object\]|file:\/\/|\/Users\//);
-    for (const [, link] of html.matchAll(/(?:src|href)="([^"]+)"/g)) {
+    const preview=file.startsWith('docs/')||file.startsWith('v/1.4/');
+    const version=file.startsWith('v/')?file.split('/')[1]:preview?'1.4':json('manifest.json').version;
+    const options=[...html.matchAll(/<option value="([^"]+)" data-url="([^"]+)"( selected="")?>/g)];
+    assert.deepEqual(options.filter(m=>m[3]).map(m=>m[1]),[version],file);
+    assert.equal(options[0][1],json('manifest.json').version);
+    assert.ok(html.includes('aria-label="Documentation version"'));
+    assert.ok(html.includes('class="sidebar"'));
+    assert.ok(html.includes('assets/contexture-inspect.svg'));
+    const editable=html.match(/href="https:\/\/github.com\/solo812\/Contexture\/edit\/main\/([^"]+)"/)?.[1];
+    assert.ok(editable?.endsWith('.md')&&existsSync(editable),file+' has no editable source');
+    if(preview&&file.includes('docs/'))assert.ok(editable.startsWith('web/docs/preview/1.4/docs/'));
+    if(!preview&&version!==json('manifest.json').version)assert.ok(editable.startsWith('web/docs/versions/'+version+'/'));
+    for(const [,v,url] of options)assert.ok(resolve(dirname(path),url).startsWith(resolve(root,'v',v)+'/'));
+    for (const [, link] of html.matchAll(/(?:src|href|data-url)="([^"]+)"/g)) {
       if (/^https?:/.test(link)) continue;
       const [relative, id] = link.split('#');
       const target = relative ? resolve(dirname(path), relative) : path;
@@ -105,6 +135,36 @@ test('rendered pages keep local links and section targets valid under a path pre
     }
   }
 });
+
+test('switching documentation versions keeps the page and locale, with an explicit missing-topic fallback',
+  {skip:!process.env.CONTEXTURE_PLAYWRIGHT_MODULE},async t=>{
+    const {chromium}=await import(process.env.CONTEXTURE_PLAYWRIGHT_MODULE);
+    const browser=await chromium.launch({channel:'chrome'});
+    t.after(()=>browser.close());
+    const page=await browser.newPage();
+    page.setDefaultTimeout(4000);
+    const picker=page.getByLabel('Documentation version');
+    for(const width of [1366,390,320]){
+      await page.setViewportSize({width,height:844});
+      await page.goto(pathToFileURL(resolve('target/docs/es/get-started/index.html')).href);
+      assert.equal(await picker.inputValue(),json('manifest.json').version);
+      await picker.selectOption('1.2');
+      await page.waitForURL('**/v/1.2/es/get-started/index.html');
+      assert.equal(await picker.inputValue(),'1.2');
+      await page.getByRole('navigation').getByText('All guides').click();
+      assert.ok(page.url().endsWith('/v/1.2/guides/index.html'));
+      assert.ok((await page.getByText('Edit this page').getAttribute('href')).endsWith('/web/docs/versions/1.2/docs/README.md'));
+      await picker.selectOption('1.4');
+      await page.waitForURL('**/v/1.4/guides/index.html');
+      await page.getByRole('navigation').getByText('Merge review').click();
+      await page.getByRole('button',{name:'Keep B'}).click();
+      assert.ok((await page.locator('.note:visible').innerText()).includes('Window change lost'));
+      assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+      assert.match(await picker.locator('option[value="1.2"]').innerText(),/All guides/);
+      await picker.selectOption('1.2');
+      await page.waitForURL('**/v/1.2/guides/index.html');
+    }
+  });
 
 test('setup works on desktop and phone with a language switch and code copying',
   { skip: !process.env.CONTEXTURE_PLAYWRIGHT_MODULE }, async t => {
@@ -136,8 +196,8 @@ test('setup works on desktop and phone with a language switch and code copying',
       await page.locator('summary').click();
       await page.getByRole('link', { name: 'Español' }).click();
       await page.getByRole('heading', { name: 'Primeros pasos con Contexture' }).waitFor();
-      for (const link of ['Showcases', 'Guides', 'Releases', 'Community']) {
-        await page.getByRole('navigation').getByText(link).click();
+      for (const link of ['Showcases', 'All guides', 'Releases', 'Community']) {
+        await page.getByRole('navigation').getByRole('link',{name:link,exact:true}).click();
         assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth), link);
       }
     }

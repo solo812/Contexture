@@ -2,6 +2,24 @@ name: Release
 on:
   push:
     branches: [main]
+    # A mixed push still runs the full release pipeline. Keep in sync with the documentation check.
+    paths-ignore:
+      - README.md
+      - CONTRIBUTING.md
+      - CHANGELOG.md
+      - SECURITY.md
+      - contexture-developer-guide.md
+      - docs/**
+      - web/docs/**
+      - web/src/theme.css
+      - assets/screenshots/**
+      - assets/contexture.svg
+      - examples/monorepo/README.md
+      - tests/docs-versions.test.mjs
+      - tests/project.test.mjs
+      - .github/workflows/pages.yml
+      - .github/workflows/docs.yml
+      - .github/workflows/release.yml
 
 permissions:
   contents: read

@@ -1,0 +1,190 @@
+<!doctype html>
+<!-- Generated from contexture-developer-guide.md by tools/guide-pages.mjs. Implementation SHA-256 e1eba739558e0d284f6d799ce2d82ab01e3d0dce90eace2f42edabe4309112ac -->
+<html lang="en">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>How file fingerprints work · Contexture</title>
+<style>/* Shared by the portal, public documentation, offline guides and design library. */
+:root {
+  color-scheme: light;
+  --canvas: #f6f8fb;
+  --surface: #fff;
+  --surface-sunken: #edf2f6;
+  --border: #dfe5ec;
+  --ink: #18283a;
+  --ink-2: #536478;
+  --primary: #075e59;
+  --primary-tint: #def4ee;
+  --primary-hover: #004c48;
+  --on-dark: #99e2d7;
+  --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+}
+* { box-sizing: border-box }
+:root { --muted:var(--ink-2); --line:var(--border); --accent:var(--primary);
+  font: 16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif; color:#404957; background:white }
+body,figure,h1,h2,p { margin:0 }
+.wrap { width:min(1100px,91%); margin:auto }
+header { border-bottom:1px solid var(--line) }
+header .wrap,.brand,nav,footer,figcaption,.controls,.original,.result,.result>div { display:flex; align-items:center }
+header .wrap,figcaption,footer,.result { justify-content:space-between }
+.brand { font-size:22px; font-weight:720; letter-spacing:-.05em; color:var(--ink); gap:9px }
+.brand svg { width:32px; height:32px }
+a { color:var(--accent); text-underline-offset:.2em }
+nav { gap:22px }
+nav a { padding:22px 0; font-size:15px; font-weight:550; border-bottom:3px solid transparent }
+nav a,aside a { color:var(--muted); text-decoration:none }
+nav a:hover,aside a:hover,[aria-current] { color:var(--accent); border-color:var(--primary) }
+:focus-visible { outline:3px solid var(--primary); outline-offset:3px }
+main.wrap { display:grid; grid-template-columns:minmax(0,1fr) 218px; gap:7%; padding:56px 0 }
+article { min-width:0; overflow-wrap:anywhere }
+h1,h2,strong { color:var(--ink) }
+h1,h2 { line-height:1.14; text-wrap:balance; font-weight:720 }
+h1 { font-size:clamp(2rem,3.8vw,3.15rem); letter-spacing:-.053em }
+h2 { font-size:1.7rem; letter-spacing:-.035em; margin-top:42px; padding-top:34px; border-top:1px solid var(--line) }
+p { margin-top:16px }
+.lead { font-size:1.16rem; color:var(--muted); max-width:70ch }
+aside { position:sticky; top:34px; align-self:start; font-size:14px; margin-top:7px }
+aside strong { display:block; margin-bottom:13px }
+aside a { display:block; border-left:2px solid var(--line); padding:7px 0 7px 15px; line-height:1.45 }
+code { font:.9em/1.55 ui-monospace,SFMono-Regular,Consolas,monospace }
+article>section p code { color:var(--ink); background:var(--surface-sunken); padding:.1em .3em; border-radius:4px }
+pre { padding:18px 20px; background:var(--ink); color:white; border-radius:10px; overflow:auto; margin:20px 0 0 }
+figure { margin-top:30px; border:1px solid #d8dee5; border-radius:16px; background:var(--canvas); padding:22px 26px 18px }
+figcaption { font-size:1.14rem; letter-spacing:-.02em }
+figcaption span { font-size:12px; letter-spacing:.045em; color:var(--accent); font-weight:650; text-transform:uppercase }
+.original { gap:6px; font-size:14px; color:var(--muted); flex-wrap:wrap; margin:7px 0 18px }
+.original span:first-child { font-weight:600; margin-right:6px }
+.original code { margin-left:auto }
+.fork { display:grid; grid-template-columns:1fr 1fr; gap:16px }
+.branch { border:1px solid var(--line); background:white; padding:14px 18px; border-radius:10px }
+.branch strong { color:var(--primary); font-size:14px }
+.branch div { color:var(--ink); font-weight:600; font-size:1.1rem }
+.branch code,details { color:var(--muted); font-size:13px }
+.join { display:block; width:100%; height:32px; color:#97a5b5 }
+.controls { gap:5px; justify-content:center; flex-wrap:wrap; margin:0 0 14px }
+button { background:white; color:#414c5b; cursor:pointer; line-height:1.4; font-family:inherit; font-size:14px; font-weight:600;
+  padding:9px 15px; border-radius:8px; border:1px solid var(--line); min-height:40px }
+button:hover { border-color:var(--accent) }
+button[aria-pressed=true] { color:white; background:var(--accent); border-color:var(--accent) }
+.result { padding:15px 20px; background:var(--ink); border-radius:11px; color:white; gap:12px; flex-wrap:wrap }
+.result>div { align-items:start; flex-direction:column }
+.result strong { color:white; font-size:1.14rem }
+.result code { color:var(--on-dark); font-size:1rem }
+small { font-size:13px; color:#c8d1df; margin-bottom:2px }
+.note { margin:14px 0 8px; font-size:15px }
+.note b { color:var(--ink) }
+summary { cursor:pointer; width:fit-content; font-weight:550; padding:5px 0 }
+details pre { margin-top:8px; padding:12px 16px }
+details p { margin:8px 0 4px }
+.hash { font-size:13px; overflow-wrap:anywhere }
+footer { padding:22px 0 36px; font-size:14px; border-top:1px solid var(--line); color:var(--muted); flex-wrap:wrap; gap:12px }
+@media(max-width:900px){
+  main.wrap { display:block; max-width:730px; padding:36px 0 }
+  aside { display:none }
+}
+@media(max-width:540px){
+  header .wrap { flex-direction:column; align-items:start; padding-top:14px }
+  nav a { padding:13px 0 11px }
+  .lead { font-size:1.03rem }
+  figure { padding:15px 13px; margin-top:22px }
+  figcaption { align-items:start; gap:2px; flex-direction:column-reverse }
+  figcaption span { font-size:10px }
+  .original { margin-bottom:12px; gap:3px }
+  .original code { width:100% }
+  .fork { gap:8px }
+  .branch { padding:9px; min-width:0 }
+  .branch div { font-size:14px }
+  .branch code { font-size:12px }
+  .controls:has(button:nth-child(4)) { display:grid; grid-template-columns:1fr 1fr }
+  button { padding:7px 10px; font-size:13px; min-height:40px }
+  .result { padding:12px 14px }
+  .result code { font-size:13px }
+  .result strong { font-size:15px }
+  h2 { margin-top:30px; padding-top:28px; font-size:1.5rem }
+}
+@media print {
+  header,aside,.controls { display:none }
+  main.wrap { display:block }
+  pre { white-space:pre-wrap; overflow-wrap:anywhere }
+  figure,pre { break-inside:avoid }
+  .result,pre { print-color-adjust:exact }
+}
+</style>
+</head>
+<body>
+<header><div class="wrap"><div class="brand"><svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32" role="img" aria-label="Contexture">
+  <rect x="1" y="1" width="30" height="30" rx="9" fill="#075e59" stroke="white" stroke-width="2"/>
+  <path d="M21 9a8.6 8.6 0 1 0 0 14" fill="none" stroke="white" stroke-width="3.3" stroke-linecap="round"/>
+  <path d="m15 16 5-3.6v2.2h5v2.8h-5v2.2Z" fill="#ffc556"/>
+</svg>
+Contexture</div>
+<nav aria-label="Guides"><a href="file-fingerprints.html" aria-current="page">File fingerprints</a><a href="merge-review.html">Merge review</a></nav></div></header>
+<main class="wrap">
+<article>
+<h1>How file fingerprints work</h1>
+<p class="lead">Contexture compares the bytes saved on disk with the last source inventory. A timestamp helps decide when to read a file. A SHA-256 fingerprint tells you whether its contents still match.</p>
+<figure><figcaption><strong>Refund policy</strong> <span>Interactive example</span></figcaption><div class="original"><span>Last inventory</span> 7 days <span>·</span> $1 fee <code>8fb7021b66d6…</code></div><div class="controls" role="group" aria-label="Choose a file change"><button type="button" aria-pressed="true" aria-controls="result-0">Edit the fee</button><button type="button" aria-pressed="false" aria-controls="result-1">Touch only</button><button type="button" aria-pressed="false" aria-controls="result-2">Restore time</button><button type="button" aria-pressed="false" aria-controls="result-3">Revert</button></div><div aria-live="polite"><section id="result-0"><div class="result"><div><small>Current file</small><strong>7 days <span>·</span> $2 fee</strong></div><div><small>SHA-256</small><code>c574185e3053…</code></div></div><p class="note"><b>Contents changed.</b> The fee changed from $1 to $2. Review the affected rule and tests before updating the inventory.</p><details><summary>View exact bytes and full SHA-256</summary><pre><code>// Booking
+const days = 7;
+
+// Conditions
+// Payment
+
+const fee = 2;
+</code></pre><p>UTF-8 with LF line endings and a final newline</p><code class="hash">c574185e30533c24fe4a811450cd5bdd20e9ff956b9f4f3316f9f88ac9c62f3c</code></details></section>
+<section id="result-1" hidden><div class="result"><div><small>Current file</small><strong>7 days <span>·</span> $1 fee</strong></div><div><small>SHA-256</small><code>8fb7021b66d6…</code></div></div><p class="note"><b>Same contents.</b> The modification time changed. Reading the bytes again yields the saved fingerprint.</p><details><summary>View exact bytes and full SHA-256</summary><pre><code>// Booking
+const days = 7;
+
+// Conditions
+// Payment
+
+const fee = 1;
+</code></pre><p>UTF-8 with LF line endings and a final newline</p><code class="hash">8fb7021b66d625a8a8ecbd6c6cd3a415ef98424267b9f1dd28c70ab131f3bcad</code></details></section>
+<section id="result-2" hidden><div class="result"><div><small>Current file</small><strong>7 days <span>·</span> $2 fee</strong></div><div><small>SHA-256</small><code>c574185e3053…</code></div></div><p class="note"><b>Contents changed.</b> The fee changed, but the modification time was restored. A full read still detects the new bytes.</p><details><summary>View exact bytes and full SHA-256</summary><pre><code>// Booking
+const days = 7;
+
+// Conditions
+// Payment
+
+const fee = 2;
+</code></pre><p>UTF-8 with LF line endings and a final newline</p><code class="hash">c574185e30533c24fe4a811450cd5bdd20e9ff956b9f4f3316f9f88ac9c62f3c</code></details></section>
+<section id="result-3" hidden><div class="result"><div><small>Current file</small><strong>7 days <span>·</span> $1 fee</strong></div><div><small>SHA-256</small><code>8fb7021b66d6…</code></div></div><p class="note"><b>Same contents.</b> The saved bytes match again. A snapshot cannot reconstruct the temporary edit.</p><details><summary>View exact bytes and full SHA-256</summary><pre><code>// Booking
+const days = 7;
+
+// Conditions
+// Payment
+
+const fee = 1;
+</code></pre><p>UTF-8 with LF line endings and a final newline</p><code class="hash">8fb7021b66d625a8a8ecbd6c6cd3a415ef98424267b9f1dd28c70ab131f3bcad</code></details></section></div></figure>
+<section><h2 id="what-gets-a-fingerprint">What gets a fingerprint</h2>
+<p>Contexture reads eligible source, test and documentation files under each product’s registered roots. It hashes the exact bytes, including whitespace and line endings. The resulting 64 hexadecimal characters identify that version of the contents. Identical bytes produce the same fingerprint, even after a rename. The inventory tracks the path separately.</p>
+<p>The four layer files under <code>contexture/products/PRODUCT/</code> pair paths with their SHA-256 digests. They are <code>frontend.json</code>, <code>backend.json</code>, <code>tests.json</code> and <code>documentation.json</code>. The fingerprint in <code>index.json</code> covers the serialized layers. Source files stay untouched. An authored evidence hash describes the version someone reviewed. Updating the inventory leaves that claim open if the evidence no longer matches.</p></section>
+<section><h2 id="when-files-are-read">When files are read</h2>
+<p>The prompt hook, <code>impact</code> and ordinary <code>drift</code> enumerate Git paths and check device, inode, size, modification time and change time. A cache hit reuses a digest. A miss reads the contents. A shared path is hashed once per scan. Touching a file can cause a read without changing the result.</p>
+<p>The private cache at <code>$(git rev-parse --absolute-git-dir)/contexture-file-hashes-v1.json</code> stores paths, metadata and hashes. It can be deleted between runs. A missing or corrupt cache costs a fresh read. The enabled prompt hook flags earlier differences separately. Stop reads the bytes again and pauses automatic refresh when it would absorb pre-existing changes in that product. Staged validation reads the Git index independently.</p></section>
+<section><h2 id="check-a-manual-save">Check a manual save</h2>
+<p>Use Node 20 or newer at the root of an applied checkout. Set <code>AGENT</code> to the absolute installed path of <code>skills/contexture-maintain/scripts/agent.mjs</code>. The first command checks all products. The second reads every eligible file in the example product. Neither requires a running service or edits source or guide files.</p>
+<pre tabindex="0"><code>SCRIPTS="$(dirname "$AGENT")"
+node "$SCRIPTS/handbook.mjs" drift --root .
+node "$SCRIPTS/handbook.mjs" drift --root . --full --product bookings</code></pre>
+<p>Check <code>stats.hashed</code> and <code>stats.reused</code> for the amount of work. Each entry in <code>changes</code> shows an added, modified or removed path and candidate record IDs. Inspect the diff even if no ID is listed. The report keeps <code>staleEvidence</code> and <code>stalePages</code> separate. Exit 2 means differences remain, 1 means validation could not finish and 0 means the mapped checks passed.</p>
+<p>To verify, edit a mapped file outside an agent session and run both commands. Restore the original bytes and repeat. Expect the path to disappear from <code>changes</code>. Review older evidence separately. Inspect any inconsistent index before refreshing it. Retry if a file changed during the read.</p></section>
+<section><h2 id="what-the-check-can-miss">What the check can miss</h2>
+<p>Fast checks can miss a change when every metadata field stays identical. Use <code>--full</code> for an independent read. Set <code>CONTEXTURE_FULL_SCAN=1</code> in the client environment to do this on prompts and impact checks too. A scan observes the saved state at read time. It cannot identify the editor, see unsaved buffers or reconstruct an edit reverted between scans.</p>
+<p>The working tree includes tracked files and eligible non-ignored new files. Each product supports up to 20,000 eligible paths. The scanner skips files over 512 KiB, binary content with null bytes, links and excluded paths such as generated, hidden, vendor and credential-like files. Inspect the extension and path filters in <code>apply.mjs</code> before assuming coverage. Use the staged check for delivery.</p></section>
+</article>
+<aside><strong>On this page</strong><a href="#what-gets-a-fingerprint">What gets a fingerprint</a><a href="#when-files-are-read">When files are read</a><a href="#check-a-manual-save">Check a manual save</a><a href="#what-the-check-can-miss">What the check can miss</a></aside>
+</main>
+<footer class="wrap">Contexture developer guide <span>Related guide &nbsp; <a href="merge-review.html">Merge review</a></span></footer>
+<script>const buttons=document.querySelectorAll('.controls button');
+for(const button of buttons){
+  button.addEventListener('click',()=>{
+    for(const option of buttons){
+      option.setAttribute('aria-pressed',String(option===button));
+      document.getElementById(option.getAttribute('aria-controls')).hidden=option!==button;
+    }
+  });
+}
+</script>
+</body>
+</html>

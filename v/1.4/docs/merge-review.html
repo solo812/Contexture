@@ -1,0 +1,140 @@
+<!doctype html>
+<html lang="en"><head><meta charSet="utf-8"/><meta name="viewport" content="width=device-width, initial-scale=1"/><link rel="preload" as="image" href="../../../assets/contexture-inspect.svg"/><title>When two branches change one file · Contexture 1.4</title><link rel="icon" href="../../../assets/contexture-inspect.svg"/><link rel="stylesheet" href="../../../web/docs/style.css"/><style>@scope (article.interactive) {
+* { box-sizing: border-box }
+:root { --muted:var(--ink-2); --line:var(--border); --accent:var(--primary);
+  font: 16px/1.65 -apple-system,BlinkMacSystemFont,"Segoe UI",system-ui,sans-serif; color:#404957; background:white }
+body,figure,h1,h2,p { margin:0 }
+.wrap { width:min(1100px,91%); margin:auto }
+header { border-bottom:1px solid var(--line) }
+header .wrap,.brand,nav,footer,figcaption,.controls,.original,.result,.result>div { display:flex; align-items:center }
+header .wrap,figcaption,footer,.result { justify-content:space-between }
+.brand { font-size:22px; font-weight:720; letter-spacing:-.05em; color:var(--ink); gap:9px }
+.brand svg { width:32px; height:32px }
+a { color:var(--accent); text-underline-offset:.2em }
+nav { gap:22px }
+nav a { padding:22px 0; font-size:15px; font-weight:550; border-bottom:3px solid transparent }
+nav a,aside a { color:var(--muted); text-decoration:none }
+nav a:hover,aside a:hover,[aria-current] { color:var(--accent); border-color:var(--primary) }
+:focus-visible { outline:3px solid var(--primary); outline-offset:3px }
+main.wrap { display:grid; grid-template-columns:minmax(0,1fr) 218px; gap:7%; padding:56px 0 }
+article { min-width:0; overflow-wrap:anywhere }
+h1,h2,strong { color:var(--ink) }
+h1,h2 { line-height:1.14; text-wrap:balance; font-weight:720 }
+h1 { font-size:clamp(2rem,3.8vw,3.15rem); letter-spacing:-.053em }
+h2 { font-size:1.7rem; letter-spacing:-.035em; margin-top:42px; padding-top:34px; border-top:1px solid var(--line) }
+p { margin-top:16px }
+.lead { font-size:1.16rem; color:var(--muted); max-width:70ch }
+aside { position:sticky; top:34px; align-self:start; font-size:14px; margin-top:7px }
+aside strong { display:block; margin-bottom:13px }
+aside a { display:block; border-left:2px solid var(--line); padding:7px 0 7px 15px; line-height:1.45 }
+code { font:.9em/1.55 ui-monospace,SFMono-Regular,Consolas,monospace }
+article>section p code { color:var(--ink); background:var(--surface-sunken); padding:.1em .3em; border-radius:4px }
+pre { padding:18px 20px; background:var(--ink); color:white; border-radius:10px; overflow:auto; margin:20px 0 0 }
+figure { margin-top:30px; border:1px solid #d8dee5; border-radius:16px; background:var(--canvas); padding:22px 26px 18px }
+figcaption { font-size:1.14rem; letter-spacing:-.02em }
+figcaption span { font-size:12px; letter-spacing:.045em; color:var(--accent); font-weight:650; text-transform:uppercase }
+.original { gap:6px; font-size:14px; color:var(--muted); flex-wrap:wrap; margin:7px 0 18px }
+.original span:first-child { font-weight:600; margin-right:6px }
+.original code { margin-left:auto }
+.fork { display:grid; grid-template-columns:1fr 1fr; gap:16px }
+.branch { border:1px solid var(--line); background:white; padding:14px 18px; border-radius:10px }
+.branch strong { color:var(--primary); font-size:14px }
+.branch div { color:var(--ink); font-weight:600; font-size:1.1rem }
+.branch code,details { color:var(--muted); font-size:13px }
+.join { display:block; width:100%; height:32px; color:#97a5b5 }
+.controls { gap:5px; justify-content:center; flex-wrap:wrap; margin:0 0 14px }
+button { background:white; color:#414c5b; cursor:pointer; line-height:1.4; font-family:inherit; font-size:14px; font-weight:600;
+  padding:9px 15px; border-radius:8px; border:1px solid var(--line); min-height:40px }
+button:hover { border-color:var(--accent) }
+button[aria-pressed=true] { color:white; background:var(--accent); border-color:var(--accent) }
+.result { padding:15px 20px; background:var(--ink); border-radius:11px; color:white; gap:12px; flex-wrap:wrap }
+.result>div { align-items:start; flex-direction:column }
+.result strong { color:white; font-size:1.14rem }
+.result code { color:var(--on-dark); font-size:1rem }
+small { font-size:13px; color:#c8d1df; margin-bottom:2px }
+.note { margin:14px 0 8px; font-size:15px }
+.note b { color:var(--ink) }
+summary { cursor:pointer; width:fit-content; font-weight:550; padding:5px 0 }
+details pre { margin-top:8px; padding:12px 16px }
+details p { margin:8px 0 4px }
+.hash { font-size:13px; overflow-wrap:anywhere }
+footer { padding:22px 0 36px; font-size:14px; border-top:1px solid var(--line); color:var(--muted); flex-wrap:wrap; gap:12px }
+@media(max-width:900px){
+  main.wrap { display:block; max-width:730px; padding:36px 0 }
+  aside { display:none }
+}
+@media(max-width:540px){
+  header .wrap { flex-direction:column; align-items:start; padding-top:14px }
+  nav a { padding:13px 0 11px }
+  .lead { font-size:1.03rem }
+  figure { padding:15px 13px; margin-top:22px }
+  figcaption { align-items:start; gap:2px; flex-direction:column-reverse }
+  figcaption span { font-size:10px }
+  .original { margin-bottom:12px; gap:3px }
+  .original code { width:100% }
+  .fork { gap:8px }
+  .branch { padding:9px; min-width:0 }
+  .branch div { font-size:14px }
+  .branch code { font-size:12px }
+  .controls:has(button:nth-child(4)) { display:grid; grid-template-columns:1fr 1fr }
+  button { padding:7px 10px; font-size:13px; min-height:40px }
+  .result { padding:12px 14px }
+  .result code { font-size:13px }
+  .result strong { font-size:15px }
+  h2 { margin-top:30px; padding-top:28px; font-size:1.5rem }
+}
+@media print {
+  header,aside,.controls { display:none }
+  main.wrap { display:block }
+  pre { white-space:pre-wrap; overflow-wrap:anywhere }
+  figure,pre { break-inside:avoid }
+  .result,pre { print-color-adjust:exact }
+}
+
+}</style><script src="../../../web/docs/guide-pages.js" defer=""></script><script src="../../../web/docs/navigation.js" defer=""></script></head><body><header><div class="wrap"><a class="brand" href="../get-started/index.html"><img src="../../../assets/contexture-inspect.svg" width="32" height="32" alt=""/>Contexture</a><span class="section-name">Documentation</span><a class="github" href="https://github.com/solo812/Contexture" aria-label="GitHub"><svg xmlns="http://www.w3.org/2000/svg" width="21" height="21" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-github" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"></path><path d="M9 18c-4.51 2-5-2-7-2"></path></svg></a></div></header><main class="wrap"><nav class="sidebar" aria-label="Documentation"><label class="picker">Documentation version<select aria-label="Documentation version"><option value="1.4" data-url="merge-review.html" selected="">1.4 · Preview</option><option value="1.3" data-url="../../1.3/guides/index.html">1.3 · All guides</option><option value="1.2" data-url="../../1.2/guides/index.html">1.2 · All guides</option><option value="0.14.2" data-url="../../0.14.2/guides/index.html">0.14.2 · All guides</option></select></label><div class="group"><strong>Set up</strong><a href="../get-started/index.html">Get started</a><a href="../manual-install/index.html">Manual install</a><a href="../operations/index.html">Operations</a></div><div class="group"><strong>Guides</strong><a href="../guides/index.html">All guides</a><a href="file-fingerprints.html">File fingerprints</a><a href="merge-review.html" aria-current="page">Merge review</a></div><div class="group"><strong>Examples</strong><a href="../fieldwork/index.html">Fieldwork</a><a href="../showcases/index.html">Showcases</a></div><div class="group"><strong>Project</strong><a href="../releases/index.html">Releases</a><a href="../community/index.html">Community</a></div><a class="edit" href="https://github.com/solo812/Contexture/edit/main/contexture-developer-guide.md" title="Propose a change in a pull request"><svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-github" aria-hidden="true"><path d="M15 22v-4a4.8 4.8 0 0 0-1-3.5c3 0 6-2 6-5.5.08-1.25-.27-2.48-1-3.5.28-1.15.28-2.35 0-3.5 0 0-1 0-3 1.5-2.64-.5-5.36-.5-8 0C6 2 5 2 5 2c-.3 1.15-.3 2.35 0 3.5A5.403 5.403 0 0 0 4 9c0 3.5 3 5.5 6 5.5-.39.49-.68 1.05-.85 1.65-.17.6-.22 1.23-.15 1.85v4"></path><path d="M9 18c-4.51 2-5-2-7-2"></path></svg>Edit this page<svg xmlns="http://www.w3.org/2000/svg" width="14" height="14" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a></nav><aside><strong>On this page</strong><a href="#find-the-overlap">Find the overlap</a><a href="#validate-the-behavior">Validate the behavior</a><a href="#run-the-staged-check">Run the staged check</a><a href="#rebuild-and-recheck">Rebuild and recheck</a><a href="#limits-and-verification">Limits and verification</a></aside><article class="interactive"><h1>When two branches change one file</h1><p class="lead">Neither branch can predict the merged file’s hash. Contexture hashes the staged result and flags the rules and tests to recheck against both branches’ requirements.</p><figure><figcaption><strong>Refund policy</strong> <span>Interactive example</span></figcaption><div class="original"><span>Common base</span> 7 days <span>·</span> $1 fee <code>8fb7021b66d6…</code></div><div class="fork"><div class="branch"><strong>Branch A</strong><div>14 days <span>·</span> $1 fee</div><code>0427e7d44f4b…</code></div><div class="branch"><strong>Branch B</strong><div>7 days <span>·</span> $2 fee</div><code>c574185e3053…</code></div></div><svg class="join" viewBox="0 0 400 32" preserveAspectRatio="none" aria-hidden="true"><path d="M98 0v4q0 10 10 10h184q10 0 10-10V0M200 14v18" fill="none" stroke="currentColor" stroke-width="1.5"/></svg><div class="controls" role="group" aria-label="Choose a merge result"><button type="button" aria-pressed="true" aria-controls="result-0">Both edits</button><button type="button" aria-pressed="false" aria-controls="result-1">Keep A</button><button type="button" aria-pressed="false" aria-controls="result-2">Keep B</button></div><div aria-live="polite"><section id="result-0"><div class="result"><div><small>Staged result</small><strong>14 days <span>·</span> $2 fee</strong></div><div><small>SHA-256</small><code>2ab860707af6…</code></div></div><p class="note"><b>Review required.</b> A refund on day 10 costs $2. Check both boundaries and the fee before accepting this result.</p><details><summary>View exact bytes and full SHA-256</summary><pre><code>// Booking
+const days = 14;
+
+// Conditions
+// Payment
+
+const fee = 2;
+</code></pre><p>UTF-8 with LF line endings and a final newline</p><code class="hash">2ab860707af636a0eb3dcf3c7ffa1545b2e9e5dbf63f86160cf61441828a8e07</code></details></section>
+<section id="result-1" hidden><div class="result"><div><small>Staged result</small><strong>14 days <span>·</span> $1 fee</strong></div><div><small>SHA-256</small><code>0427e7d44f4b…</code></div></div><p class="note"><b>Fee change lost.</b> A refund on day 10 costs $1. This version lost the $2 fee from branch B.</p><details><summary>View exact bytes and full SHA-256</summary><pre><code>// Booking
+const days = 14;
+
+// Conditions
+// Payment
+
+const fee = 1;
+</code></pre><p>UTF-8 with LF line endings and a final newline</p><code class="hash">0427e7d44f4bc05faebe3a2f4ac3a533c477241b06521d8ae7a7128a36e7e7f3</code></details></section>
+<section id="result-2" hidden><div class="result"><div><small>Staged result</small><strong>7 days <span>·</span> $2 fee</strong></div><div><small>SHA-256</small><code>c574185e3053…</code></div></div><p class="note"><b>Window change lost.</b> A refund on day 10 is denied. This version lost the 14-day window from branch A.</p><details><summary>View exact bytes and full SHA-256</summary><pre><code>// Booking
+const days = 7;
+
+// Conditions
+// Payment
+
+const fee = 2;
+</code></pre><p>UTF-8 with LF line endings and a final newline</p><code class="hash">c574185e30533c24fe4a811450cd5bdd20e9ff956b9f4f3316f9f88ac9c62f3c</code></details></section></div></figure><section><h2 id="find-the-overlap">Find the overlap</h2><p>Contexture finds the common base and compares it with each branch tip. It flags a path changed differently on both sides, even when Git merged it cleanly or someone chose one entire parent. A one-sided edit or identical final entries on the two branches do not create this extra review.</p>
+<p>In an applied product, <code>merge.sources</code> lists overlapping source, test and documentation paths under its roots. Each entry names the product, staged SHA-256 and candidate records. A shared path gets a separate review for each product. Git object IDs identify the branch versions. Contexture computes its own digest from the staged contents independently of the working-tree cache.</p>
+<p>Read <code>resolution</code> as a comparison with the original versions. A value of <code>combined</code> means the candidate differs from both parents and the base. It can still omit a requirement. The other values are <code>left</code>, <code>right</code>, <code>base</code>, <code>deleted</code> and <code>excluded</code>. A missing or excluded file has no current source hash. Check the removal or coverage gap explicitly.</p></section>
+<section><h2 id="validate-the-behavior">Validate the behavior</h2><p>Start with the reported files, direct mappings, linked business rules and tests. Inspect the callers and any unmapped code too. Contexture rechecks evidence hashes and quoted assertions against the staged files and flags affected rule wording that differs from its canonical page. A fresh inventory alone cannot establish that the implementation satisfies a rule.</p>
+<p>For example, branch A extends the refund window from 7 to 14 days. Branch B raises the fee from $1 to $2. Check that a refund on day 10 is allowed and costs $2. Also test the last eligible day and the first ineligible day. Execute the tests against the candidate and record the results separately. If the two requirements disagree, ask the owner to decide.</p>
+<p>For guide JSON, <code>merge.records</code> shows the changes on each side and the fields that differ from the result. If A moves the denial assertion from line 270 to 284 and B changes its expected outcome in <code>tests/verify-stakeholder.json</code>, preserve both changes and verify the actual assertion. The checker compares criteria by key. A changed assertion or range still blocks after acknowledgement.</p></section>
+<section><h2 id="run-the-staged-check">Run the staged check</h2><p>Use Node 20 or newer from the applied checkout root. Set <code>AGENT</code> to the absolute installed path of <code>skills/contexture-maintain/scripts/agent.mjs</code>. During a two-parent merge or while the merge commit is HEAD, run the first check. The other commands show alternative ways to select the original tips.</p>
+<pre tabindex="0"><code>SCRIPTS="$(dirname "$AGENT")"
+node "$SCRIPTS/handbook.mjs" check --root .
+# Before a squash commit with the combined result staged
+node "$SCRIPTS/handbook.mjs" check --root . --against "$OTHER_TIP"
+# After later commits, check the current index against an earlier merge
+node "$SCRIPTS/handbook.mjs" check --root . --merge "$MERGE_SHA"</code></pre>
+<p>Resolve any <code>conflicts</code> and inspect <code>overlaps</code>. When the candidate is staged, compare both <code>merge.parents</code> with <code>merge.base</code>. For each affected record inspect <code>changed</code> and <code>differentInResult</code>. Preserve stable IDs, history and owner decisions. Never splice approval signatures.</p></section>
+<section><h2 id="rebuild-and-recheck">Rebuild and recheck</h2><p>The checker rebuilds expected layers, reference data and trace inputs in memory. The list in <code>merge.regenerate</code> identifies overlapping generated paths. Resolve invalid JSON first. Preserve claims, findings and history in <code>trace-work.json</code>. Changed work there also appears by task ID. For stale indexes run staged apply for each affected product, inspect the output and include the reviewed result in the candidate.</p>
+<pre tabindex="0"><code>node "$SCRIPTS/apply.mjs" --root . --product bookings --staged
+# Once the reviewed files are staged, obtain the current review keys
+node "$SCRIPTS/handbook.mjs" check --root .
+# After reconciling this example's single affected entry
+node "$SCRIPTS/handbook.mjs" check --root . --reviewed "$REVIEW_KEY"</code></pre>
+<p>Repeat the same branch selector when needed. Supply <code>--reviewed</code> once per individually reconciled source or record using its returned <code>reviewKey</code>. A key binds the path, base, parents and exact index, plus the product for shared sources. Any staged edit invalidates the key. The acknowledgement lasts for that invocation only. It cannot approve a rule or clear stale evidence, missing owner decisions or unsigned protected changes.</p>
+<p>Exit 2 means review remains, 1 means the check could not finish and 0 means the mapped checks passed. After a merge commit inspect <code>merge.unsigned</code> and rule confirmations against the first parent. The enabled Stop hook reports an active merge or new merge at HEAD during the turn and pauses automatic refresh on an overlap. This local check cannot prevent an independent Git commit.</p></section>
+<section><h2 id="limits-and-verification">Limits and verification</h2><p>Use full Git history and a single common base. Review merges with more than two parents in pairs. Detection follows the same path on each branch. Check renames and related changes across different paths separately. Inspect both tips before a squash or rebase erases their relationship.</p>
+<p>In the software checkout run <code>node --test tests/maintenance.test.mjs</code> for clean and conflicted merges, dropped changes, stale indexes, moved assertions, signature checks and shared-product reviews in disposable repositories.</p></section></article><footer><a href="https://github.com/solo812/Contexture/edit/main/contexture-developer-guide.md">Propose a change on GitHub<svg xmlns="http://www.w3.org/2000/svg" width="16" height="16" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" class="lucide lucide-arrow-up-right" aria-hidden="true"><path d="M7 7h10v10"></path><path d="M7 17 17 7"></path></svg></a><a href="https://github.com/solo812/Contexture/blob/main/contexture-developer-guide.md">Source · 1.4</a></footer></main></body></html>

@@ -29,7 +29,7 @@ export const policies = {
       ['No hidden pages','Return the entire matching set in the sample. Do not cap or paginate results.'],
       ['Whole-dollar prices','Show asking prices in US dollars without cents.'],
       ['At-a-glance facts','Include bedroom count, bathroom count and finished square feet on each card.'],
-      ['Location context','Show the neighborhood and Harbor Springs next to the street address.'],
+      ['Location context','Show the neighborhood and Oceanside next to the street address.'],
       ['Direct navigation','Open the matching home detail from either the picture or address on its card.'],
       ['Count after filtering','Report the visible number of homes after search and saved-home filtering.'],
       ['Reset empty results','Offer a route back to the full catalog when no homes match.']

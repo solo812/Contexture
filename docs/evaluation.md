@@ -4,7 +4,7 @@ Start in a disposable checkout. Use synthetic records with the same dependencies
 
 ## Choose two decisions worth protecting
 
-Use the [Harbor demonstration](../examples/real-estate/README.md) first. Then select two comparable decisions in the consuming application.
+Use the [Oceanside Realty demonstration](../examples/real-estate/README.md) first. Then select two comparable decisions in the consuming application.
 
 | Decision | What to capture | What would disprove it |
 | --- | --- | --- |
@@ -31,7 +31,7 @@ For a service with no screens, link each operation to jobs, endpoints, rules and
 
 ## Decide whether to expand
 
-1. **Isolated evaluation.** Run the [verified journey](verification-1.4.md). Record cold startup, steady-state memory, disk growth and recovery time on the proposed host. For a Compose trial use `docker compose --env-file .lab/compose.env ps` and `docker stats --no-stream` for the three named Harbor containers. Size the deployment from the measurements. A single laptop run gives no capacity guarantee.
+1. **Isolated evaluation.** Run the [verified journey](verification-1.4.md). Record cold startup, steady-state memory, disk growth and recovery time on the proposed host. For a Compose trial use `docker compose --env-file .lab/compose.env ps` and `docker stats --no-stream` for the three named Oceanside Realty containers. Size the deployment from the measurements. A single laptop run gives no capacity guarantee.
 2. **Development integration.** Preview changes to existing agent instructions. Protect exact files, exercise shell and unsupported tool cases, check the staged result, audit Git history in trusted CI and require a separate human reviewer. Test interruptions, stale credentials, retries and simultaneous branches. Rehearse a [backup and restore](operations.md#back-up-and-recover) in isolation before broadly sharing the installation. Review [licensing](../LICENSE) with the appropriate owner before combining or distributing software.
 3. **Optional staff access.** Design a separate publication boundary for approved procedures with independent authentication, permissions and revocation. Test that drafts, code, administrative credentials, developer comments, attachments and private evidence remain unreachable. Never publish a raw development guide directly to staff. An operational assistant connector and automatic production deployment are outside this trial.
 

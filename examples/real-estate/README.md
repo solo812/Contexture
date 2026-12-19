@@ -1,6 +1,8 @@
-# Harbor • real estate in two architectures
+# Oceanside Realty
 
-Try Contexture against a disposable home search website. The Node app renders JSON in the browser. The Python app renders HTML on the server. Both use the same synthetic catalog, templates, 16 local [illustrative photos](photos/README.md), CSS and HTTP test suite. Each implements its own search, catalog authority, tour and legacy policies. The sample clock stays at June 12, 2026, 10 am UTC.
+Oceanside Realty is a fictional real estate app for trying Contexture. The demo repository key is `oceanside-realty`. Pick the `node` or `python` product to trace the same business rule through two different implementations.
+
+The Node app renders JSON in the browser. The Python app renders HTML on the server. Both use the same synthetic catalog, templates, 16 local [illustrative photos](photos/README.md), CSS and HTTP test suite. Each implements its own search, catalog authority, tour and legacy policies. The sample clock stays at June 12, 2026, 10 am UTC.
 
 ## Start locally
 
@@ -19,7 +21,7 @@ Preparation creates one isolated Git fixture with a synthetic baseline commit in
 | --- | --- |
 | [Node client](http://127.0.0.1:24980/) | Save a listing, visit **Saved**, search by street and sort by price. |
 | [Python server](http://127.0.0.1:24981/) | Inspect the HTML with JavaScript disabled. Cards still render. Interactive features use JavaScript. |
-| [Harbor portal](http://127.0.0.1:24982/) | Select either product. Use **Guide** in the application to jump directly to that product’s map. |
+| [Oceanside Realty portal](http://127.0.0.1:24982/) | Select either product. Use **Guide** in the application to jump directly to that product’s map. |
 
 Expect 100 listings and 34 open houses. Each product has 10 authored features, 10 operations, 100 [rule statements](scripts/policies.mjs), three protected rules with simulated decision histories, three screens and 14 [HTTP contracts](shared/tests/market.test.mjs). Contexture also generates source groups and analyzes the test declarations. A test can have both a written criterion and a generated source explanation. The demonstration histories are illustrative and grant no edit permission.
 
@@ -42,9 +44,9 @@ node scripts/agent.mjs codex node
 node scripts/agent.mjs claude python
 ```
 
-The final two commands start your own installed and signed-in clients and can incur usage charges. Use one at a time. Review local project trust, MCP and hook prompts in the client. The generated `.codex`, `.claude` and `.mcp.json` files point at the local plugin and a Docker MCP bridge named `contexture_harbor`. The launcher sets the product, state and portal scope. Override `CONTEXTURE_CODEX_BIN` for a custom Codex CLI. In a new session try
+The final two commands start your own installed and signed-in clients and can incur usage charges. Use one at a time. Review local project trust, MCP and hook prompts in the client. The generated `.codex`, `.claude` and `.mcp.json` files point at the local plugin and a Docker MCP bridge named `contexture_oceanside_realty`. The launcher sets the product, state and portal scope. Override `CONTEXTURE_CODEX_BIN` for a custom Codex CLI. In a new session try
 
-> Use the Harbor guide. Explain which price source wins, then propose letting buyers book a showing with 23 hours of notice. Show me the exact rule, affected behaviors, tests and review link. Wait for my decision before editing.
+> Use the Oceanside Realty guide. Explain which price source wins, then propose letting buyers book a showing with 23 hours of notice. Show me the exact rule, affected behaviors, tests and review link. Wait for my decision before editing.
 
 A direct edit to `apps/node/api/tours.mjs` or `apps/python/tours.py` should prompt a review for the corresponding product. So do `server.mjs` or `server.py` and `shared/home.html`, because they implement the same rule. The form is shared, so changing it needs an approval from both products. `shared/market.mjs` is left open on purpose, to show that choice. Agents can run the contracts and other commands freely. A missing client hook or a separate editor can escape the local check. Retain independent review. It has no organization identity service or remote access controls.
 
@@ -60,7 +62,7 @@ Open the returned link. Your first approval asks you to choose a passcode, which
 
 ## What verification covers
 
-Use the [75 stakeholder questions and answers](../../docs/harbor-stakeholder-review.md) to walk through either market and its **Guide ↗** link. To replay both walkthroughs with isolated approval records, follow the [Chrome setup](../../docs/verification-1.4.md#repeat-it) and run `node --test tests/consumer-journey.test.mjs` at the software root. The test opens a fresh market, finds policies by full question, submits a request and protects two additional rules in each temporary product. The synthetic decisions never enter your running lab.
+Use the [75 stakeholder questions and answers](../../docs/oceanside-realty-stakeholder-review.md) to walk through either market and its **Guide ↗** link. To replay both walkthroughs with isolated approval records, follow the [Chrome setup](../../docs/verification-1.4.md#repeat-it) and run `node --test tests/consumer-journey.test.mjs` at the software root. The test opens a fresh market, finds policies by full question, submits a request and protects two additional rules in each temporary product. The synthetic decisions never enter your running lab.
 
 `node scripts/verify.mjs` compares both running APIs, loads gallery assets, checks private files are unavailable, verifies generated inspector maps and portal records, runs the 14 HTTP contracts twice and exercises real local MCP calls plus representative Claude and Codex hook payloads. A failed check exits nonzero. This checks a fresh baseline, so intentional edits may change the result. It never submits a human decision or runs a model.
 
@@ -70,6 +72,8 @@ For native CI, build the Contexture binary in the software checkout and run `nod
 
 ## Resume or reset
 
-Compose binds to loopback. Before the initial preparation, set `HARBOR_NODE`, `HARBOR_PYTHON` and `HARBOR_PORT` to change application and portal ports. Open the literal `127.0.0.1` origins because the inspector checks the configured addresses. Use `docker compose --env-file .lab/compose.env ps` and `docker compose --env-file .lab/compose.env logs --tail 30` to diagnose startup issues.
+**Upgrading from 1.4 or earlier** — A prepared lab keeps its original repository key, Compose project, environment variables and client configuration. Use the matching release to run or stop it. To try Oceanside Realty, stop the old project with its original Compose file, keep the entire old lab as a backup and prepare a fresh one. Avoid changing repository keys inside an existing handbook. The renamed demo uses a separate list of saved homes in the browser.
+
+Compose binds to loopback. Before the initial preparation, set `OCEANSIDE_REALTY_NODE`, `OCEANSIDE_REALTY_PYTHON` and `OCEANSIDE_REALTY_PORT` to change application and portal ports. Open the literal `127.0.0.1` origins because the inspector checks the configured addresses. Use `docker compose --env-file .lab/compose.env ps` and `docker compose --env-file .lab/compose.env logs --tail 30` to diagnose startup issues.
 
 Stop with `docker compose --env-file .lab/compose.env down`. Application files and guide edits remain under `.lab/host`, conversations and review state in `.lab/state`, and lab-only agent registration in `.lab/config`. Browser favorites belong to each origin’s local storage. To reset or use a new schema, stop the project, move the entire ignored `.lab` directory outside the checkout for safekeeping and repeat the initial commands. Restore a backup only to its original absolute path with the matching software version. The worktree key depends on that path.

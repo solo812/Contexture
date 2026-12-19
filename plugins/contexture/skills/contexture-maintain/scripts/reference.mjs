@@ -386,17 +386,24 @@ function assign(files,roots,pageKeys,ruleFeature,citations){
 
 // Authored records: every JSON record under the product folder except placeholders
 // the refresh used to write. Paths are checked so a link can never redirect a read.
-export function authoredRecords(dir){
+export function authoredRecords(dir,{strict=false}={}){
   const records=[],managed=[];
   if(!lstatSync(dir,{throwIfNoEntry:false})?.isDirectory())return {records,managed};
   if(realpathSync(dir)!==dir)throw Error('Unexpected link in Contexture data');
-  for(const entry of readdirSync(dir,{withFileTypes:true}).filter(e=>e.isDirectory()).sort((a,b)=>order(a.name,b.name))){
+  const entries=readdirSync(dir,{withFileTypes:true});
+  if(strict&&entries.some(e=>e.isSymbolicLink()))throw Error('Unexpected link in Contexture data');
+  for(const entry of entries.filter(e=>e.isDirectory()).sort((a,b)=>order(a.name,b.name))){
     const folder=join(dir,entry.name);
     for(const name of readdirSync(folder).filter(n=>n.endsWith('.json')).sort(order)){
       const file=join(folder,name);
       const stat=lstatSync(file);
       if(!stat.isFile())throw Error('Unexpected link in Contexture data');
       const value=JSON.parse(readFileSync(file));
+      if(strict&&(value?.id!==value?.kind+':'+value?.key||entry.name!==value?.kind+'s'||name!==value?.key+'.json'||
+        !Number.isInteger(value?.version)||value.version<1||!Array.isArray(value.editable)||
+        !Array.isArray(value?.links)||!value.links.every(id=>typeof id==='string')||
+        !value.fields||typeof value.fields!=='object'||Array.isArray(value.fields)))
+        throw Error('Invalid record in '+entry.name+'/'+name);
       if(typeof value?.id!=='string'||typeof value.kind!=='string')continue;
       (value.managed?managed:records).push({record:value,file,folder:entry.name});
     }
@@ -670,6 +677,11 @@ export function guide(root,product){
   const dir=join(root,'contexture','products',product);
   const reference=readReference(dir,product);
   const {records:mine,managed}=authoredRecords(dir);
+  return {product,reference,records:mergeRecords(root,reference,mine,managed)};
+}
+
+// An audit uses the freshly rebuilt view even when the saved copy is missing or stale.
+export function mergeRecords(root,reference,mine,managed=[]){
   const merged=new Map();
   for(const {record,file} of mine)merged.set(record.id,{...record,guidePath:file.slice(root.length+1)});
   // An older host without reference.json still shows its source-map features.
@@ -696,7 +708,7 @@ export function guide(root,product){
     const r=merged.get(id);
     if(r&&!r.generated)merged.set(id,{...r,links:unique([...(r.links||[]),...extra])});
   }
-  return {product,reference,records:[...merged.values()].sort((a,b)=>order(a.id,b.id))};
+  return [...merged.values()].sort((a,b)=>order(a.id,b.id));
 }
 
 export function ruleIdOf(record){

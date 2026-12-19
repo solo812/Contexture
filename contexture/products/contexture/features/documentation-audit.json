@@ -1,0 +1,37 @@
+{
+  "id": "feature:documentation-audit",
+  "kind": "feature",
+  "key": "documentation-audit",
+  "title": "Audit product documentation",
+  "summary": "Check each product guide against the current checkout. See missing coverage, stale evidence and unfinished reviews by product. Owners can let a hotfix proceed while keeping the findings visible.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:ownership",
+    "feature:navigation",
+    "business-rule:decision-authority",
+    "business-rule:test-evidence",
+    "decision:documentation-audit",
+    "test:verify-documentation-audit"
+  ],
+  "fields": {
+    "Title": "Audit product documentation",
+    "Description": "Check each product guide against the current checkout. See missing coverage, stale evidence and unfinished reviews by product. Owners can let a hotfix proceed while keeping the findings visible.",
+    "Related records": "feature:ownership\nfeature:navigation\nbusiness-rule:decision-authority\nbusiness-rule:test-evidence\ndecision:documentation-audit\ntest:verify-documentation-audit",
+    "Business area": "Product knowledge ownership",
+    "Implemented in": "plugins/contexture/skills/contexture-maintain/scripts/product-audit.mjs\nplugins/contexture/skills/contexture-maintain/scripts/apply.mjs\nplugins/contexture/skills/contexture-maintain/scripts/reference.mjs\nsrc/api.rs\nsrc/api/documentation.rs\nweb/src/guide-views.tsx\nweb/src/audit-override.tsx\ntools/rebuild.mjs",
+    "Tests": "tests/product-audit.test.mjs\ntests/json-workspace.test.mjs\ntests/rebuild.test.mjs",
+    "Entry point": "$contexture:audit-product",
+    "Owner control": "Coverage → Documentation audit. The override persists for this product and checkout until the owner restores checks.",
+    "Review limits": "A cited review describes the checked scope. Reviewers still compare behavior and external sources. Approval and execution evidence remain independent."
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": []
+}

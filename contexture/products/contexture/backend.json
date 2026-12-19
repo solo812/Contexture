@@ -1,7 +1,7 @@
 [
   {
     "path": "src/api.rs",
-    "digest": "f8e89c68debc220f81a21b01f93cf34ce18fc927389b85f1026437a6c7b76172"
+    "digest": "9e18b99673a485813dee78310075270b931cdfc599b76058c072f64d55b7e3f0"
   },
   {
     "path": "src/api/approvers.rs",
@@ -10,6 +10,10 @@
   {
     "path": "src/api/atlas.rs",
     "digest": "ad378fa2da012ff5cc9ddad1406db2d658a8e667237f221ab85ac8732532d205"
+  },
+  {
+    "path": "src/api/documentation.rs",
+    "digest": "3dd7b2ec49f71a00d4ba76d14d06561dc8b576fbe895059f7614657cd2416475"
   },
   {
     "path": "src/api/feedback.rs",
@@ -61,7 +65,7 @@
   },
   {
     "path": "src/main.rs",
-    "digest": "136a0666e1a499f8f3ed9f6e9ea8e2517ec3a0e5447658bd3a0566483017fa6f"
+    "digest": "0a764d02ececff722ffea956458533d24198e6615d8b3662c5702f03dd4115f5"
   },
   {
     "path": "src/mcp.rs",

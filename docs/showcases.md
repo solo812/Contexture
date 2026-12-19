@@ -1,6 +1,14 @@
-# Two questions to try with Contexture
+# Three questions to try with Contexture
 
 Start with a decision someone needs to make. Check the rule, trace the actual condition and identify the test that would settle the question.
+
+## A showing exactly 24 hours away
+
+**Should the calendar offer 10 AM tomorrow if it’s 10 AM today?** Yes. The example rule, TOUR-01, requires at least 24 hours of notice. A calendar that requires *more than* 24 hours would hide a valid slot before the request ever reached the server.
+
+![At 24 hours the minimum notice check passes. The tour API returns HTTP 200.](../assets/screenshots/oceanside-real-estate-backend.png)
+
+Choose a time to see the request, the comparison and the server’s response. This demonstration uses a listed home and times offered by the [Oceanside Realty sample](../examples/real-estate/README.md). It sends no bookings. The [form](../examples/real-estate/shared/market.mjs) submits the home ID and hours of notice to `POST /api/tours`. Both [Node](../examples/real-estate/apps/node/api/tours.mjs) and [Python](../examples/real-estate/apps/python/tours.py) reject fewer than 24 hours. The [browser test](../tests/consumer-journey.test.mjs) verifies that 23 hours returns 422 and exactly 24 returns 200.
 
 ## The $500 refund
 

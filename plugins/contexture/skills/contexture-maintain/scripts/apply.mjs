@@ -20,9 +20,11 @@ const classify=path=> /(^|\/)(tests?|specs?|e2e|__tests__)(\/|\.)|\.(spec|test)\
   /\.[mc]?[jt]s$/i.test(path)&&!/(^|\/)(api|server|backend)\//i.test(path)?'frontend':'backend';
 
 export const sourceCandidate=path=>path!=='contexture-developer-guide.md'&&path.length<=400&&!skip.test(path)&&extensions.test(path);
+export const validRoots=roots=>Array.isArray(roots)&&roots.length>0&&roots.length<=16&&
+  roots.every(r=>typeof r==='string'&&(r==='.'||(!skip.test(r+'/')&&r.split('/').every(s=>/^[a-zA-Z0-9_-]+$/.test(s)))));
 
 // visit(path,layer,bytes) sees each included file once, so callers never read twice.
-export function inventory(root,revision,roots,staged,workingTree=false,visit,workingDigest){
+export function inventory(root,revision,roots,staged,workingTree=false,visit,workingDigest,skipped){
   root=realpathSync(root);
   const git=(args,input)=>execFileSync('git',['--literal-pathspecs','-C',root,...args],{input,env:{...process.env,...honest},maxBuffer:64*1024*1024});
   const rows=git(workingTree?['ls-files','-z','--cached','--others','--exclude-standard','--',...roots]:staged?['ls-files','--stage','-z','--',...roots]:
@@ -32,7 +34,10 @@ export function inventory(root,revision,roots,staged,workingTree=false,visit,wor
     const tab=row.indexOf('\t'),path=workingTree?row:row.slice(tab+1);
     const [mode,type,ref]=row.slice(0,tab).split(' ');
     requireThat(!staged||ref==='0','Resolve index conflicts before assessment');
-    if((!workingTree&&!/^100(644|755)$/.test(mode))||!sourceCandidate(path))continue;
+    if((!workingTree&&!/^100(644|755)$/.test(mode))||!sourceCandidate(path)){
+      skipped?.('filtered',path);
+      continue;
+    }
     files.push({path,oid:staged?type:ref});
   }
   requireThat((files.length>0||workingDigest)&&files.length<=20000,'Select source roots with 1 to 20,000 eligible files');
@@ -45,7 +50,10 @@ export function inventory(root,revision,roots,staged,workingTree=false,visit,wor
         continue;
       }
       const bytes=diskBytes(root,path);
-      if(!bytes||bytes.includes(0))continue;
+      if(!bytes||bytes.includes(0)){
+        skipped?.(bytes?'binary':'unavailable',path);
+        continue;
+      }
       const layer=classify(path);
       layers[layer].push({path,digest:sha(bytes)});
       visit?.(path,layer,bytes);
@@ -260,9 +268,9 @@ export function generate(root,{repo,product,roots,manifest,layers,scan,data=join
   if(keep.length)built=run([...authored,...keep.map(m=>strip(m.record))]);
   return {...built,managed,keep:new Set(keep.map(m=>m.record.id)),groups:reference.traceGroups(built,layers)};
 }
-export function snapshot(root,{revision,roots,staged=false,workingTree=false}){
+export function snapshot(root,{revision,roots,staged=false,workingTree=false,skipped}){
   const scan=reference.scanner();
-  const layers=inventory(root,revision,roots,staged,workingTree,scan.visit);
+  const layers=inventory(root,revision,roots,staged,workingTree,scan.visit,undefined,skipped);
   return {layers,scan,providers:discover(root,revision,staged,workingTree,layers)};
 }
 // The source map now lives in reference.json. A placeholder the refresh wrote is removed;
@@ -341,7 +349,7 @@ function refresh({root,repo,product,include=[],staged=false,workingTree=false,in
   requireThat(typeof repo==='string'&&slug.test(repo)&&typeof product==='string'&&slug.test(product)&&
     (!old||old.repo===repo),'Supply matching --repo and --product keys');
   const roots=include.length?include:old?.roots[product]||['.'];
-  requireThat(roots.length<=16&&roots.every(r=>r==='.'||(!skip.test(r+'/')&&r.split('/').every(s=>/^[a-zA-Z0-9_-]+$/.test(s)))),'Use ordinary relative source roots');
+  requireThat(validRoots(roots),'Use ordinary relative source roots');
   requireThat(!old?.roots[product]||isDeepStrictEqual(old.roots[product],roots),'Review changed source roots in the manifest first');
   const {layers,scan,providers}=snapshot(root,{revision,roots,staged,workingTree});
   const fingerprint=sha(JSON.stringify(layers));

@@ -3,7 +3,7 @@
   "kind": "decision",
   "key": "stakeholder",
   "title": "Verify how a stakeholder finds and protects a rule",
-  "summary": "Use full questions and visible answers in both Harbor apps. Favor matching rule wording and rationale on behavior questions. Label source analysis separately. Offer evidence-based file choices with no first-use selection. Verify approval and denied removal in temporary workspaces.",
+  "summary": "Use full questions and visible answers in both Oceanside Realty apps. Favor matching rule wording and rationale on behavior questions. Label source analysis separately. Offer evidence-based file choices with no first-use selection. Verify approval and denied removal in temporary workspaces.",
   "source": "Repository",
   "row": 0,
   "links": [
@@ -15,7 +15,7 @@
   ],
   "fields": {
     "Title": "Verify how a stakeholder finds and protects a rule",
-    "Description": "Use full questions and visible answers in both Harbor apps. Favor matching rule wording and rationale on behavior questions. Label source analysis separately. Offer evidence-based file choices with no first-use selection. Verify approval and denied removal in temporary workspaces.",
+    "Description": "Use full questions and visible answers in both Oceanside Realty apps. Favor matching rule wording and rationale on behavior questions. Label source analysis separately. Offer evidence-based file choices with no first-use selection. Verify approval and denied removal in temporary workspaces.",
     "Related records": "feature:navigation\nfeature:protection\nfeature:examples\nbusiness-rule:human-review\ntest:verify-stakeholder",
     "Date": "2026-12-17",
     "Business area": "Consumer verification",

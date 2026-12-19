@@ -8,10 +8,10 @@
   Regras de negócio, funcionalidades, telas, código e testes, conectados entre si e sempre a um clique de distância.
 </p>
 <p align="center">
-  <a href="#comece-em-três-passos"><img alt="Instalar o Contexture" src="https://img.shields.io/badge/Instalar%20o%20Contexture-075E59?style=for-the-badge" height="30"></a>
-  <a href="https://contexture.tools/pt-BR/get-started/"><img alt="Documentação" src="https://img.shields.io/badge/Documenta%C3%A7%C3%A3o-075E59?style=for-the-badge" height="30"></a>
+  <a href="#comece-em-três-passos"><img alt="Instalar o Contexture" src="https://img.shields.io/badge/Instalar%20o%20Contexture-285DCD?style=for-the-badge" height="30"></a>
+  <a href="https://contexture.tools/pt-BR/get-started/"><img alt="Documentação" src="https://img.shields.io/badge/Documenta%C3%A7%C3%A3o-285DCD?style=for-the-badge" height="30"></a>
   <a href="https://discord.gg/JH9fq9tNr"><img alt="Entrar no Discord" src="https://img.shields.io/badge/Entrar%20no%20Discord-5865F2?style=for-the-badge&amp;logo=discord&amp;logoColor=white" height="30"></a>
-  <a href="#contribua"><img alt="PRs bem-vindos" src="https://img.shields.io/badge/PRs-bem--vindos-2EA043?style=for-the-badge" height="30"></a>
+  <a href="#contribua"><img alt="PRs bem-vindos" src="https://img.shields.io/badge/PRs-bem--vindos-122D70?style=for-the-badge" height="30"></a>
 </p>
 
 <p align="center">
@@ -94,30 +94,40 @@ Tudo isso é criado e gerenciado direto no produto. Sem precisar de código.
 
 O Contexture é **local-first** e funciona com **qualquer stack**: o inspetor é JavaScript puro sobre HTML, carrega apenas em builds de desenvolvimento e nunca vai para produção. Seu aplicativo funciona exatamente igual com o Contexture parado.
 
-## Regras protegidas no Harbor
+## Regras protegidas no Oceanside Realty
 
-O agente para antes de editar um arquivo protegido. Compare as versões e confira os efeitos antes de aprovar ou recusar a alteração. [Harbor · Docker Compose](../../examples/real-estate/README.md)
+O agente para antes de editar um arquivo protegido. Compare as versões e confira os efeitos antes de aprovar ou recusar a alteração. [Oceanside Realty · Docker Compose](../../examples/real-estate/README.md)
 
-<a href="../../assets/screenshots/harbor-map.png"><img alt="Mapa do produto" src="../../assets/screenshots/harbor-map.png" width="350"></a>
-<a href="../../assets/screenshots/harbor-rule.png"><img alt="Regra de negócio bloqueada" src="../../assets/screenshots/harbor-rule.png" width="350"></a>
-<a href="../../assets/screenshots/harbor-review.png"><img alt="Revisão da regra" src="../../assets/screenshots/harbor-review.png" width="350"></a>
+<a href="../../assets/screenshots/oceanside-realty-map.png"><img alt="Mapa do produto" src="../../assets/screenshots/oceanside-realty-map.png" width="350"></a>
+<a href="../../assets/screenshots/oceanside-realty-rule.png"><img alt="Regra de negócio bloqueada" src="../../assets/screenshots/oceanside-realty-rule.png" width="350"></a>
+<a href="../../assets/screenshots/oceanside-realty-review.png"><img alt="Revisão da regra" src="../../assets/screenshots/oceanside-realty-review.png" width="350"></a>
 
-<a href="../../assets/screenshots/harbor-blade.png"><img alt="Inspetor" src="../../assets/screenshots/harbor-blade.png" width="350"></a>
-<a href="../../assets/screenshots/harbor-generated.png"><img alt="Testes" src="../../assets/screenshots/harbor-generated.png" width="350"></a>
+<a href="../../assets/screenshots/oceanside-realty-blade.png"><img alt="Inspetor" src="../../assets/screenshots/oceanside-realty-blade.png" width="350"></a>
+<a href="../../assets/screenshots/oceanside-realty-generated.png"><img alt="Testes" src="../../assets/screenshots/oceanside-realty-generated.png" width="350"></a>
 
-## Aplicativo de exemplo Contoso Real Estate com o Contexture
+## Aplicativo de exemplo Oceanside Real Estate com o Contexture
 
 Neste exemplo fictício, um comprador quer visitar um imóvel amanhã às 10h. Agora são 10h de hoje. **Por que o agente não consegue agendar esse horário?**
 
 Use o botão para **ativar ou desativar as dicas de contexto**. Passe o mouse sobre a lista de imóveis para ver as regras do grupo inteiro, ou inspecione **Schedule a showing** em um único card.
 
 <p align="center">
-  <a href="../../assets/screenshots/contoso-inspector.png"><img src="../../assets/screenshots/contoso-inspector.png" width="720" alt="Ilustração com marcadores do Contexture na navegação, na busca, no grupo de imóveis e em cada uma das três casas. O inspetor explica a regra de 24 horas de antecedência."></a>
+  <a href="../../assets/screenshots/oceanside-real-estate-inspector.png"><img src="../../assets/screenshots/oceanside-real-estate-inspector.png" width="720" alt="Ilustração com marcadores do Contexture na navegação, na busca, no grupo de imóveis e em cada uma das três casas. O inspetor explica a regra de 24 horas de antecedência."></a>
 </p>
 
 <p align="center"><sub>Esta ilustração mostra todos os pontos de inspeção juntos. No aplicativo, passe o mouse para revelar cada ícone. Selecione a imagem para ampliá-la.</sub></p>
 
-**A regra permite exatamente 24 horas de antecedência, mas o calendário esconde esse horário.** O inspetor mostra a divergência e permite que qualquer pessoa a relate. Em **Test coverage**, um desenvolvedor vê que nenhum teste cobre a ação e adiciona um para esse horário exato. A próxima sessão de agente recebe a mesma regra, a mesma lacuna e o novo teste.
+### O que o servidor verifica?
+
+O calendário pode ocultar um horário válido antes que a solicitação chegue ao servidor. A regra **Minimum notice** liga esse horário ao código de agendamento e aos testes.
+
+<p align="center">
+  <a href="https://contexture.tools/showcases/#a-showing-exactly-24-hours-away"><img src="../../assets/screenshots/oceanside-real-estate-backend.png" width="720" alt="A API recusa 23 horas de antecedência com HTTP 422 e aceita exatamente 24 horas com HTTP 200."></a>
+</p>
+
+A API recusa 23 horas de antecedência com HTTP 422 e aceita exatamente 24 horas com HTTP 200.
+
+[Experimentar os três horários](https://contexture.tools/showcases/#a-showing-exactly-24-hours-away) · Ver o código [Node](../../examples/real-estate/apps/node/api/tours.mjs) / [Python](../../examples/real-estate/apps/python/tours.py) · [Teste de limite](../../tests/consumer-journey.test.mjs)
 
 ## Por dentro do portal do Contexture
 
@@ -128,8 +138,8 @@ O inspetor responde a perguntas enquanto você usa o aplicativo. No portal, voc�
 Em **Business Operations**, filtre por área funcional, papel ou tela para encontrar **Book a visit**. Abra **Minimum notice** em **Business rules** para ver o texto aprovado e todas as operações que ela governa.
 
 <p align="center">
-  <a href="../../assets/screenshots/contoso-operations.png"><img src="../../assets/screenshots/contoso-operations.png" width="350" alt="Contoso Real Estate · Operações de negócio"></a>
-  <a href="../../assets/screenshots/contoso-business-rules.png"><img src="../../assets/screenshots/contoso-business-rules.png" width="350" alt="Contoso Real Estate · Regras de negócio"></a><br>
+  <a href="../../assets/screenshots/oceanside-real-estate-operations.png"><img src="../../assets/screenshots/oceanside-real-estate-operations.png" width="350" alt="Oceanside Real Estate · Operações de negócio"></a>
+  <a href="../../assets/screenshots/oceanside-real-estate-business-rules.png"><img src="../../assets/screenshots/oceanside-real-estate-business-rules.png" width="350" alt="Oceanside Real Estate · Regras de negócio"></a><br>
   <sub>Operações de negócio &nbsp; · &nbsp; Regras de negócio</sub>
 </p>
 
@@ -138,8 +148,8 @@ Em **Business Operations**, filtre por área funcional, papel ou tela para encon
 **Screens and placements** conecta **My listings** ao fluxo de agendamento. **Feature explorer** mostra que agendar e reagendar compartilham as mesmas duas regras. Uma mudança no prazo de antecedência precisa de testes para ambos.
 
 <p align="center">
-  <a href="../../assets/screenshots/contoso-screens.png"><img src="../../assets/screenshots/contoso-screens.png" width="350" alt="Contoso Real Estate · Telas e componentes"></a>
-  <a href="../../assets/screenshots/contoso-features.png"><img src="../../assets/screenshots/contoso-features.png" width="350" alt="Contoso Real Estate · Explorador de funcionalidades"></a><br>
+  <a href="../../assets/screenshots/oceanside-real-estate-screens.png"><img src="../../assets/screenshots/oceanside-real-estate-screens.png" width="350" alt="Oceanside Real Estate · Telas e componentes"></a>
+  <a href="../../assets/screenshots/oceanside-real-estate-features.png"><img src="../../assets/screenshots/oceanside-real-estate-features.png" width="350" alt="Oceanside Real Estate · Explorador de funcionalidades"></a><br>
   <sub>Telas e componentes &nbsp; · &nbsp; Explorador de funcionalidades</sub>
 </p>
 
@@ -148,7 +158,7 @@ Em **Business Operations**, filtre por área funcional, papel ou tela para encon
 Em **Agent tasks**, escreva uma pergunta sobre reduzir o prazo de antecedência e anexe o registro **Minimum notice** para incluir suas evidências. Com um provedor configurado, execute a tarefa uma vez ou sempre que o registro mudar e depois revise o resultado.
 
 <p align="center">
-  <a href="../../assets/screenshots/contoso-tasks.png"><img src="../../assets/screenshots/contoso-tasks.png" width="460" alt="Contoso Real Estate · Tarefas para agentes"></a><br>
+  <a href="../../assets/screenshots/oceanside-real-estate-tasks.png"><img src="../../assets/screenshots/oceanside-real-estate-tasks.png" width="460" alt="Oceanside Real Estate · Tarefas para agentes"></a><br>
   <sub>Tarefas para agentes</sub>
 </p>
 

@@ -8,10 +8,10 @@
   Business rules, features, screens, code and tests, linked together and always one click away.
 </p>
 <p align="center">
-  <a href="#get-started-in-three-steps"><img alt="Install Contexture" src="https://img.shields.io/badge/Install%20Contexture-075E59?style=for-the-badge" height="30"></a>
-  <a href="https://contexture.tools/"><img alt="Documentation" src="https://img.shields.io/badge/Documentation-075E59?style=for-the-badge" height="30"></a>
+  <a href="#get-started-in-three-steps"><img alt="Install Contexture" src="https://img.shields.io/badge/Install%20Contexture-285DCD?style=for-the-badge" height="30"></a>
+  <a href="https://contexture.tools/"><img alt="Documentation" src="https://img.shields.io/badge/Documentation-285DCD?style=for-the-badge" height="30"></a>
   <a href="https://discord.gg/JH9fq9tNr"><img alt="Join Discord" src="https://img.shields.io/badge/Join%20Discord-5865F2?style=for-the-badge&amp;logo=discord&amp;logoColor=white" height="30"></a>
-  <a href="#contributing"><img alt="PRs welcome" src="https://img.shields.io/badge/PRs-welcome-2EA043?style=for-the-badge" height="30"></a>
+  <a href="#contributing"><img alt="PRs welcome" src="https://img.shields.io/badge/PRs-welcome-122D70?style=for-the-badge" height="30"></a>
 </p>
 
 <p align="center">
@@ -98,25 +98,25 @@ Contexture is **local-first** and works with **any stack**: the inspector is pla
 
 **Only locked rules need approval.** Choose **Lock** to protect a rule from accidental changes. **Unlock** lets the rule evolve. Neither action requires a passcode.
 
-In the Harbor demo, the showing desk needs to decide whether buyers can book with 12 hours of notice instead of 24. **Business rules → Change approvals needed** opens the list of outstanding decisions. Select a rule to see the proposal, who it affects and what to check. **History** keeps earlier decisions on the same page.
+In the Oceanside Realty demo, the showing desk needs to decide whether buyers can book with 12 hours of notice instead of 24. **Business rules → Change approvals needed** opens the list of outstanding decisions. Select a rule to see the proposal, who it affects and what to check. **History** keeps earlier decisions on the same page.
 
-[![A locked Harbor business rule with the proposed notice period, business impact, and approval controls](assets/screenshots/harbor-review.png)](assets/screenshots/harbor-review.png)
+[![A locked Oceanside Realty business rule with the proposed notice period, business impact, and approval controls](assets/screenshots/oceanside-realty-review.png)](assets/screenshots/oceanside-realty-review.png)
 
 [How rule approvals work](docs/change-approvals.md) · [Where approver names come from](docs/change-approvals.md#who-can-approve-a-change) · [Check the guide before deployment](docs/deployment.md)
 
 The product map groups real connections by business area. From the development inspector, **New request** opens a private thread for a question, enhancement or required change. Agents can reply. Owners prioritize and close the work. Open **Tests** to see what each recognized case checks, where an assertion can fail and which results remain unverified.
 
-| [Product map](assets/screenshots/harbor-map.png) | [Business rule](assets/screenshots/harbor-rule.png) |
+| [Product map](assets/screenshots/oceanside-realty-map.png) | [Business rule](assets/screenshots/oceanside-realty-rule.png) |
 | --- | --- |
-| ![Harbor business areas and links](assets/screenshots/harbor-map.png) | ![Current wording, lock status and the pending request for a showing](assets/screenshots/harbor-rule.png) |
-| [Inspector in a running app](assets/screenshots/harbor-blade.png) | [Test explanation](assets/screenshots/harbor-generated.png) |
-| ![Live listing search with rule filter](assets/screenshots/harbor-blade.png) | ![Source checks and limits on a showing test](assets/screenshots/harbor-generated.png) |
+| ![Oceanside Realty business areas and links](assets/screenshots/oceanside-realty-map.png) | ![Current wording, lock status and the pending request for a showing](assets/screenshots/oceanside-realty-rule.png) |
+| [Inspector in a running app](assets/screenshots/oceanside-realty-blade.png) | [Test explanation](assets/screenshots/oceanside-realty-generated.png) |
+| ![Live listing search with rule filter](assets/screenshots/oceanside-realty-blade.png) | ![Source checks and limits on a showing test](assets/screenshots/oceanside-realty-generated.png) |
 
 **Where protection applies.** Enable the local agent integration and the client's hooks. Set an approval passcode before agents start, and commit `contexture/approvers.json`. List every file that implements a rule, including shared services. A separate editor, an unsupported tool or an unlisted caller can bypass a local hook. Use the [staged and release checks](contexture-developer-guide.md#verify-the-implementation-and-release) plus independent merge review. Never share the passcode with an agent.
 
-## Run Harbor in Docker
+## Run Oceanside Realty in Docker
 
-[Harbor](examples/real-estate/README.md) ships the same fictional market as a Node client-rendered app and a Python server-rendered app. Each product includes 100 listings, 34 open houses, 10 authored features, 100 rules and three protected decisions with simulated histories. The development inspector, Codex and Claude launchers and MCP bridge point to a disposable Git workspace.
+[Oceanside Realty](examples/real-estate/README.md) ships the same fictional market as a Node client-rendered app and a Python server-rendered app. Each product includes 100 listings, 34 open houses, 10 authored features, 100 rules and three protected decisions with simulated histories. The development inspector, Codex and Claude launchers and MCP bridge point to a disposable Git workspace.
 
 From the software checkout, use Node 22.14+, Git and Docker Compose v2. Run preparation once.
 
@@ -131,19 +131,29 @@ Open [Node](http://127.0.0.1:24980/), [Python](http://127.0.0.1:24981/) and the 
 
 To open a demonstration review directly from the same directory, run `node scripts/agent.mjs protect node --input "$PWD/notice-proposal.json"` on a fresh lab. The resulting link opens a pending proposal for the Node product. The original rule stays in place until a human decides.
 
-## Sample Contoso Real Estate application using Contexture
+## Sample Oceanside Real Estate application using Contexture
 
 In this fictional example, a buyer wants to tour a home at 10 a.m. tomorrow. It's 10 a.m. today. **Why can't the agent book that time?**
 
 Use the toggle to **turn context hints on or off**. Hover over the listings to see the rules for the whole group, or inspect **Schedule a showing** on a single card.
 
 <p align="center">
-  <a href="assets/screenshots/contoso-inspector.png"><img src="assets/screenshots/contoso-inspector.png" width="720" alt="Illustration showing Contexture markers on navigation, search, the listings group and each of three homes. The inspector explains the 24-hour notice rule."></a>
+  <a href="assets/screenshots/oceanside-real-estate-inspector.png"><img src="assets/screenshots/oceanside-real-estate-inspector.png" width="720" alt="Illustration showing Contexture markers on navigation, search, the listings group and each of three homes. The inspector explains the 24-hour notice rule."></a>
 </p>
 
 <p align="center"><sub>This illustration shows all inspection points together. In the app, hover to reveal each icon. Select the image to enlarge it.</sub></p>
 
-**The rule allows exactly 24 hours' notice, but the calendar hides that slot.** The inspector shows the discrepancy and lets anyone report it. Under **Test coverage**, a developer sees that no test covers the action and adds one for that exact time. The next agent session gets the same rule, the same gap and the new test.
+### What happens on the server?
+
+The calendar in the illustration asks for *more than* 24 hours. The **Minimum notice** rule says *at least* 24 hours. Follow the rule into the booking code to see what the server would do if the request reached it.
+
+<p align="center">
+  <a href="https://contexture.tools/showcases/#a-showing-exactly-24-hours-away"><img src="assets/screenshots/oceanside-real-estate-backend.png" width="720" alt="The booking API rejects 23 hours of notice with HTTP 422 and accepts exactly 24 hours with HTTP 200."></a>
+</p>
+
+The booking API rejects 23 hours of notice with HTTP 422 and accepts exactly 24 with HTTP 200. A test at 25 hours alone would miss the calendar bug.
+
+[Try all three times](https://contexture.tools/showcases/#a-showing-exactly-24-hours-away) · [Node code](examples/real-estate/apps/node/api/tours.mjs) · [Python code](examples/real-estate/apps/python/tours.py) · [Boundary test](tests/consumer-journey.test.mjs)
 
 ## Inside the Contexture portal
 
@@ -154,8 +164,8 @@ The inspector answers questions while you use the app. In the portal, you write 
 In **Business Operations**, filter by functional area, role or screen to find **Book a visit**. Open **Minimum notice** in **Business rules** to see the approved wording and every operation it governs.
 
 <p align="center">
-  <a href="assets/screenshots/contoso-operations.png"><img src="assets/screenshots/contoso-operations.png" width="350" alt="Contoso Real Estate · Business operations"></a>
-  <a href="assets/screenshots/contoso-business-rules.png"><img src="assets/screenshots/contoso-business-rules.png" width="350" alt="Contoso Real Estate · Business rules"></a><br>
+  <a href="assets/screenshots/oceanside-real-estate-operations.png"><img src="assets/screenshots/oceanside-real-estate-operations.png" width="350" alt="Oceanside Real Estate · Business operations"></a>
+  <a href="assets/screenshots/oceanside-real-estate-business-rules.png"><img src="assets/screenshots/oceanside-real-estate-business-rules.png" width="350" alt="Oceanside Real Estate · Business rules"></a><br>
   <sub>Business operations &nbsp; · &nbsp; Business rules</sub>
 </p>
 
@@ -164,8 +174,8 @@ In **Business Operations**, filter by functional area, role or screen to find **
 **Screens and placements** connects **My listings** to the booking workflow. **Feature explorer** shows that scheduling and rescheduling share the same two rules. A change to the notice period needs tests for both.
 
 <p align="center">
-  <a href="assets/screenshots/contoso-screens.png"><img src="assets/screenshots/contoso-screens.png" width="350" alt="Contoso Real Estate · Screens and placements"></a>
-  <a href="assets/screenshots/contoso-features.png"><img src="assets/screenshots/contoso-features.png" width="350" alt="Contoso Real Estate · Feature explorer"></a><br>
+  <a href="assets/screenshots/oceanside-real-estate-screens.png"><img src="assets/screenshots/oceanside-real-estate-screens.png" width="350" alt="Oceanside Real Estate · Screens and placements"></a>
+  <a href="assets/screenshots/oceanside-real-estate-features.png"><img src="assets/screenshots/oceanside-real-estate-features.png" width="350" alt="Oceanside Real Estate · Feature explorer"></a><br>
   <sub>Screens and placements &nbsp; · &nbsp; Feature explorer</sub>
 </p>
 
@@ -174,13 +184,13 @@ In **Business Operations**, filter by functional area, role or screen to find **
 In **Agent tasks**, draft a question about shortening the notice period and attach the **Minimum notice** record to include its evidence. With a provider configured, run the task once or whenever the record changes, then review the result.
 
 <p align="center">
-  <a href="assets/screenshots/contoso-tasks.png"><img src="assets/screenshots/contoso-tasks.png" width="460" alt="Contoso Real Estate · Agent tasks"></a><br>
+  <a href="assets/screenshots/oceanside-real-estate-tasks.png"><img src="assets/screenshots/oceanside-real-estate-tasks.png" width="460" alt="Oceanside Real Estate · Agent tasks"></a><br>
   <sub>Agent tasks</sub>
 </p>
 
 ### Your agent, already briefed
 
-The plugin starts a local, read-only [Model Context Protocol (MCP) server](contexture-developer-guide.md#cli-mcp-and-http-reference). Ask your coding agent:
+[Connect Claude Code, Codex or Gemini CLI](docs/mcp/README.md) to Contexture’s read-only Model Context Protocol (MCP) server. Try asking your agent about a documented rule.
 
 > *Which features use the minimum notice rule, and what tests cover them?*
 
@@ -191,6 +201,8 @@ It finds the relevant records, source excerpts and test evidence on its own, wit
 Imagine the team changes the minimum notice from 24 hours to 12. A product owner updates **Minimum notice** once. Everyone who opens **Schedule a showing** or **Reschedule a showing** follows the link to the same decision. A developer checks both calendars, and a coding agent uses that rule to propose tests for the new cutoff.
 
 With automatic refresh enabled, each commit updates the links between rules, code and tests. When the app and the guide disagree, anyone inspecting the feature can flag the difference for review. The team decides whether to change the behavior or the rule.
+
+Run [Audit product](contexture-developer-guide.md#audit-the-product-guide) with `$contexture:audit-product` to check every registered product for omitted features, stale descriptions, broken links and outdated evidence. Ask it to repair verified gaps if you want edits. An owner can override documentation checks for a hotfix in **Coverage**. The report keeps the outstanding work visible.
 
 ### From one developer to a large organization
 

@@ -113,7 +113,17 @@ function DiagramView({source,title,viewKey,steps,links}:{
     let active=true;
     if (source.length>30000 || /%%\{|^---|^\s*click\s/im.test(source)) {setFailed(true);return;}
     void import('mermaid').then(async ({default:mermaid})=>{
-      mermaid.initialize({startOnLoad:false,securityLevel:'strict',flowchart:{htmlLabels:false},htmlLabels:false,suppressErrorRendering:true,fontSize:16});
+      // The SVG is displayed as an image, so it cannot inherit the portal's CSS variables.
+      const theme=getComputedStyle(document.documentElement);
+      const color=(name:string)=>theme.getPropertyValue(name).trim();
+      mermaid.initialize({
+        startOnLoad:false,securityLevel:'strict',flowchart:{htmlLabels:false},htmlLabels:false,suppressErrorRendering:true,fontSize:16,
+        look:'classic',theme:'base',themeVariables:{
+          primaryColor:color('--primary-tint'),primaryBorderColor:color('--primary'),primaryTextColor:color('--ink'),
+          lineColor:color('--ink-2'),secondaryColor:color('--surface-sunken'),tertiaryColor:color('--canvas'),
+          noteBkgColor:color('--surface-sunken'),noteBorderColor:color('--ink-2'),noteTextColor:color('--ink'),
+        },
+      });
       const {svg}=await mermaid.render('diagram'+id,source);
       const doc=new DOMParser().parseFromString(svg,'image/svg+xml');
       const box=(doc.documentElement.getAttribute('viewBox') || '').trim().split(/[\s,]+/).map(Number);

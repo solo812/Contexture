@@ -8,10 +8,10 @@
   业务规则、功能、页面、代码和测试相互关联，一键即达。
 </p>
 <p align="center">
-  <a href="#三步快速上手"><img alt="安装 Contexture" src="https://img.shields.io/badge/安装%20Contexture-075E59?style=for-the-badge" height="30"></a>
-  <a href="https://contexture.tools/zh-CN/get-started/"><img alt="使用文档" src="https://img.shields.io/badge/%E4%BD%BF%E7%94%A8%E6%96%87%E6%A1%A3-075E59?style=for-the-badge" height="30"></a>
+  <a href="#三步快速上手"><img alt="安装 Contexture" src="https://img.shields.io/badge/安装%20Contexture-285DCD?style=for-the-badge" height="30"></a>
+  <a href="https://contexture.tools/zh-CN/get-started/"><img alt="使用文档" src="https://img.shields.io/badge/%E4%BD%BF%E7%94%A8%E6%96%87%E6%A1%A3-285DCD?style=for-the-badge" height="30"></a>
   <a href="https://discord.gg/JH9fq9tNr"><img alt="加入 Discord" src="https://img.shields.io/badge/加入%20Discord-5865F2?style=for-the-badge&amp;logo=discord&amp;logoColor=white" height="30"></a>
-  <a href="#参与贡献"><img alt="欢迎提交 PR" src="https://img.shields.io/badge/PR-欢迎提交-2EA043?style=for-the-badge" height="30"></a>
+  <a href="#参与贡献"><img alt="欢迎提交 PR" src="https://img.shields.io/badge/PR-欢迎提交-122D70?style=for-the-badge" height="30"></a>
 </p>
 
 <p align="center">
@@ -94,30 +94,40 @@ Contexture 生成并维护**一份保存在 Git 中的共享产品手册**，由
 
 Contexture **本地优先**，适用于**任何技术栈**：检查器是基于 HTML 的纯 JavaScript，只在开发构建中加载，绝不会进入生产环境。即使停止 Contexture，你的应用也完全照常运行。
 
-## Harbor 的受保护规则
+## Oceanside Realty 的受保护规则
 
-在编辑受保护文件前，智能体会暂停操作。请先对比变更前后的规则并查看影响，再批准或拒绝该变更。 [Harbor · Docker Compose](../../examples/real-estate/README.md)
+在编辑受保护文件前，智能体会暂停操作。请先对比变更前后的规则并查看影响，再批准或拒绝该变更。 [Oceanside Realty · Docker Compose](../../examples/real-estate/README.md)
 
-<a href="../../assets/screenshots/harbor-map.png"><img alt="产品关系图" src="../../assets/screenshots/harbor-map.png" width="350"></a>
-<a href="../../assets/screenshots/harbor-rule.png"><img alt="已锁定的业务规则" src="../../assets/screenshots/harbor-rule.png" width="350"></a>
-<a href="../../assets/screenshots/harbor-review.png"><img alt="规则审核" src="../../assets/screenshots/harbor-review.png" width="350"></a>
+<a href="../../assets/screenshots/oceanside-realty-map.png"><img alt="产品关系图" src="../../assets/screenshots/oceanside-realty-map.png" width="350"></a>
+<a href="../../assets/screenshots/oceanside-realty-rule.png"><img alt="已锁定的业务规则" src="../../assets/screenshots/oceanside-realty-rule.png" width="350"></a>
+<a href="../../assets/screenshots/oceanside-realty-review.png"><img alt="规则审核" src="../../assets/screenshots/oceanside-realty-review.png" width="350"></a>
 
-<a href="../../assets/screenshots/harbor-blade.png"><img alt="检查器" src="../../assets/screenshots/harbor-blade.png" width="350"></a>
-<a href="../../assets/screenshots/harbor-generated.png"><img alt="测试" src="../../assets/screenshots/harbor-generated.png" width="350"></a>
+<a href="../../assets/screenshots/oceanside-realty-blade.png"><img alt="检查器" src="../../assets/screenshots/oceanside-realty-blade.png" width="350"></a>
+<a href="../../assets/screenshots/oceanside-realty-generated.png"><img alt="测试" src="../../assets/screenshots/oceanside-realty-generated.png" width="350"></a>
 
-## 在 Contoso Real Estate 示例应用中使用 Contexture
+## 在 Oceanside Real Estate 示例应用中使用 Contexture
 
 在这个虚构的例子中，一位买家想在明天上午 10 点看房，而现在是今天上午 10 点。**为什么智能体约不了这个时间？**
 
 使用开关**打开或关闭上下文提示**。将鼠标悬停在房源列表上可查看整组规则，也可以检查单张卡片上的 **Schedule a showing**。
 
 <p align="center">
-  <a href="../../assets/screenshots/contoso-inspector.png"><img src="../../assets/screenshots/contoso-inspector.png" width="720" alt="示意图展示了导航、搜索、房源列表以及三套房源上的 Contexture 标记。检查器说明了提前 24 小时预约的规则。"></a>
+  <a href="../../assets/screenshots/oceanside-real-estate-inspector.png"><img src="../../assets/screenshots/oceanside-real-estate-inspector.png" width="720" alt="示意图展示了导航、搜索、房源列表以及三套房源上的 Contexture 标记。检查器说明了提前 24 小时预约的规则。"></a>
 </p>
 
 <p align="center"><sub>此示意图同时展示了所有检查点。在应用中，悬停即可显示各个图标。点击图片可放大。</sub></p>
 
-**规则允许提前整整 24 小时预约，但日历却隐藏了这个时段。** 检查器揭示了这处不一致，任何人都可以报告。在 **Test coverage** 下，开发者发现没有测试覆盖这个操作，于是针对这个确切时间补上一个测试。下一个智能体会话会拿到同样的规则、同样的缺口，以及这个新测试。
+### 服务器如何判断能否预约？
+
+日历可能会隐藏本可预约的时段，导致请求根本没有发到服务器。通过 **Minimum notice** 规则，可以找到该时段对应的预约代码和测试。
+
+<p align="center">
+  <a href="https://contexture.tools/showcases/#a-showing-exactly-24-hours-away"><img src="../../assets/screenshots/oceanside-real-estate-backend.png" width="720" alt="提前 23 小时预约时，API 拒绝请求并返回 HTTP 422。提前整整 24 小时时，API 接受请求并返回 HTTP 200。"></a>
+</p>
+
+提前 23 小时预约时，API 拒绝请求并返回 HTTP 422。提前整整 24 小时时，API 接受请求并返回 HTTP 200。
+
+[试试三个预约时段](https://contexture.tools/showcases/#a-showing-exactly-24-hours-away) · 查看代码 [Node](../../examples/real-estate/apps/node/api/tours.mjs) / [Python](../../examples/real-estate/apps/python/tours.py) · [边界测试](../../tests/consumer-journey.test.mjs)
 
 ## Contexture 门户一览
 
@@ -128,8 +138,8 @@ Contexture **本地优先**，适用于**任何技术栈**：检查器是基于 
 在 **Business Operations** 中，按功能领域、角色或页面筛选，找到 **Book a visit**。在 **Business rules** 中打开 **Minimum notice**，查看已批准的措辞以及它约束的每一个业务操作。
 
 <p align="center">
-  <a href="../../assets/screenshots/contoso-operations.png"><img src="../../assets/screenshots/contoso-operations.png" width="350" alt="Contoso Real Estate · 业务操作"></a>
-  <a href="../../assets/screenshots/contoso-business-rules.png"><img src="../../assets/screenshots/contoso-business-rules.png" width="350" alt="Contoso Real Estate · 业务规则"></a><br>
+  <a href="../../assets/screenshots/oceanside-real-estate-operations.png"><img src="../../assets/screenshots/oceanside-real-estate-operations.png" width="350" alt="Oceanside Real Estate · 业务操作"></a>
+  <a href="../../assets/screenshots/oceanside-real-estate-business-rules.png"><img src="../../assets/screenshots/oceanside-real-estate-business-rules.png" width="350" alt="Oceanside Real Estate · 业务规则"></a><br>
   <sub>业务操作 &nbsp; · &nbsp; 业务规则</sub>
 </p>
 
@@ -138,8 +148,8 @@ Contexture **本地优先**，适用于**任何技术栈**：检查器是基于 
 **Screens and placements** 将 **My listings** 与预约工作流程关联起来。**Feature explorer** 显示预约和改约共用同样的两条规则。修改提前预约时长时，两者都需要测试。
 
 <p align="center">
-  <a href="../../assets/screenshots/contoso-screens.png"><img src="../../assets/screenshots/contoso-screens.png" width="350" alt="Contoso Real Estate · 页面与组件"></a>
-  <a href="../../assets/screenshots/contoso-features.png"><img src="../../assets/screenshots/contoso-features.png" width="350" alt="Contoso Real Estate · 功能浏览器"></a><br>
+  <a href="../../assets/screenshots/oceanside-real-estate-screens.png"><img src="../../assets/screenshots/oceanside-real-estate-screens.png" width="350" alt="Oceanside Real Estate · 页面与组件"></a>
+  <a href="../../assets/screenshots/oceanside-real-estate-features.png"><img src="../../assets/screenshots/oceanside-real-estate-features.png" width="350" alt="Oceanside Real Estate · 功能浏览器"></a><br>
   <sub>页面与组件 &nbsp; · &nbsp; 功能浏览器</sub>
 </p>
 
@@ -148,7 +158,7 @@ Contexture **本地优先**，适用于**任何技术栈**：检查器是基于 
 在 **Agent tasks** 中，起草一个关于缩短提前预约时长的问题，并附上 **Minimum notice** 记录以带上其依据。配置提供商后，可以运行一次任务，或在记录变更时自动运行，然后审核结果。
 
 <p align="center">
-  <a href="../../assets/screenshots/contoso-tasks.png"><img src="../../assets/screenshots/contoso-tasks.png" width="460" alt="Contoso Real Estate · 智能体任务"></a><br>
+  <a href="../../assets/screenshots/oceanside-real-estate-tasks.png"><img src="../../assets/screenshots/oceanside-real-estate-tasks.png" width="460" alt="Oceanside Real Estate · 智能体任务"></a><br>
   <sub>智能体任务</sub>
 </p>
 

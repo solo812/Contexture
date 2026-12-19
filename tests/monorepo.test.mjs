@@ -153,7 +153,7 @@ test(
     t.after(() => browser.close());
     const captures = process.env.CONTEXTURE_CAPTURE_DIR;
     // Leave room for both the sample form and the inspector in the screenshots.
-    const page = await browser.newPage({ viewport: { width: captures ? 1500 : 1300, height: 900 } });
+    const page = await browser.newPage({ viewport: { width: captures ? 1600 : 1300, height: 900 } });
     page.setDefaultTimeout(5000);
     const errors = [];
     page.on('pageerror', (e) => errors.push(e.message));
@@ -198,7 +198,7 @@ test(
         await page.screenshot({
           path: join(captures, 'fieldwork-' + key + '.png'),
           animations: 'disabled',
-          clip: { x: 380, y: 0, width: 1120, height: 900 },
+          clip: { x: 430, y: 0, width: 1170, height: 900 },
         });
       }
       if (key === 'dispatch') {

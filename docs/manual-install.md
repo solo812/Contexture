@@ -109,8 +109,14 @@ claude plugin install contexture@contexture-local --scope local
 
 **Gemini CLI**
 
+Gemini CLI and Claude Code read the same hook filename but expect different events. Create a separate extension with the release’s Gemini hooks before linking it.
+
 ```bash
-gemini extensions link "$PWD/$bundle/plugins/contexture"
+node --input-type=module -e '
+  const bundle = process.argv[1]
+  const {geminiExtension} = await import("./" + bundle + "/distribution/manage.mjs")
+  geminiExtension(bundle + "/plugins/contexture", bundle)
+' "$bundle" && gemini extensions link "$PWD/$bundle/gemini"
 ```
 
-[Document your first feature](get-started/README.md#4-document-your-first-feature) · [Manage a manual installation](operations.md#upgrade-or-downgrade)
+[Verify the MCP connection](mcp/README.md#check-the-connection) · [Connect another client](mcp/README.md#connect-another-local-mcp-client) · [Document your first feature](get-started/README.md#4-document-your-first-feature) · [Manage a manual installation](operations.md#upgrade-or-downgrade)

@@ -14,12 +14,18 @@ const guide = file => 'docs/get-started/' + file;
 // Always check the current sources, even on a fresh clone or after a guide edit.
 test.before(() => execFileSync(process.execPath, ['web/docs/build.mjs']));
 
-test('the portal, inspector, docs and README use one green mark and theme',()=>{
+test('the portal, inspector, docs and README use the Facet mark and shared theme',()=>{
   const source='plugins/contexture/skills/setup/inspector/contexture-inspect.svg';
   const mark=read(source);
   const theme=read('web/src/theme.css');
-  assert.ok(mark.includes('#075e59')&&mark.includes('#ffc556'));
-  assert.ok(theme.includes('--primary: #075e59'));
+  for(const color of ['#3FA9F5','#56E1E8','#5C58ED','#122D70']){
+    assert.ok(mark.includes(color)&&theme.includes(color));
+  }
+  assert.doesNotMatch(mark,/stroke=/);
+  const primary=theme.match(/--primary: (#[a-f0-9]{6});/i)[1];
+  const inspector=read('plugins/contexture/skills/setup/inspector/contexture-blade.js');
+  assert.ok(inspector.includes('--accent:'+primary));
+  assert.ok(inspector.includes('--highlight:'+theme.match(/--violet: (#[a-f0-9]{6});/i)[1]));
   assert.equal(read('web/src/contexture-mark.svg'),mark);
   assert.equal(read('target/docs/assets/contexture-inspect.svg'),mark);
   assert.ok(read('web/src/style.css').includes("@import './theme.css'"));
@@ -82,14 +88,18 @@ test('all READMEs share the screenshot tour and the Discord invite in the commun
   assert.ok(invite, 'Missing Discord invitation');
   const screenshots = body => new Set(body.match(/assets\/screenshots\/[\w-]+\.png/g));
   const tour = screenshots(read('README.md'));
-  assert.ok(tour.has('assets/screenshots/harbor-rule.png'));
-  assert.match(read('README.md'),/!\[A locked Harbor business rule[^\]]*\]\(assets\/screenshots\/harbor-review\.png\)/);
+  assert.ok(tour.has('assets/screenshots/oceanside-realty-rule.png'));
+  const ui='assets/screenshots/oceanside-real-estate-inspector.png';
+  const backend='assets/screenshots/oceanside-real-estate-backend.png';
+  assert.ok(tour.has(ui)&&tour.has(backend));
+  assert.match(read('README.md'),/!\[A locked Oceanside Realty business rule[^\]]*\]\(assets\/screenshots\/oceanside-realty-review\.png\)/);
   for (const file of pages) {
     const body = read(readme(file));
     const route=file==='README.md'?'':file.slice(0,-3)+'/get-started/';
     assert.ok(body.includes('href="https://contexture.tools/'+route+'"'),file+' must link to its hosted guide');
     assert.ok(existsSync('target/docs/'+route+'index.html'));
     assert.deepEqual(screenshots(body), tour, file);
+    assert.ok(body.indexOf(ui)<body.indexOf(backend));
     const buttons = [...body.matchAll(/<a href="(https:\/\/discord\.gg\/[^"]+)">\s*<img\b/g)];
     assert.ok(buttons.length, 'Missing Discord button in ' + file);
     for (const [, url] of buttons) assert.equal(url, invite, file);
@@ -112,9 +122,10 @@ test('release versions agree with the canonical manifest', () => {
 
 test('rendered pages keep local links and section targets valid under a path prefix', () => {
   const root = resolve('target/docs');
-  for(const topic of ['change-approvals','deployment']){
+  for(const topic of ['mcp','change-approvals','deployment']){
     const html=read(resolve(root,topic,'index.html'));
-    assert.ok(html.includes('docs/'+topic+'.md'),topic+' needs a PR link');
+    const source=topic==='mcp'?'docs/mcp/README.md':'docs/'+topic+'.md';
+    assert.ok(html.includes('edit/main/'+source),topic+' needs a PR link');
     assert.ok(read(resolve(root,'guides/index.html')).includes('../'+topic+'/'));
   }
   for(const file of ['file-fingerprints.html','merge-review.html']){
@@ -245,4 +256,36 @@ test('setup works on desktop and phone with a language switch and code copying',
       }
     }
     assert.deepEqual(errors, []);
+  });
+
+test('the showing simulator matches the Node rule and works with a keyboard on narrow screens',
+  {skip:!process.env.CONTEXTURE_PLAYWRIGHT_MODULE},async t=>{
+    const {tour}=await import('../examples/real-estate/apps/node/api/tours.mjs');
+    const {chromium}=await import(process.env.CONTEXTURE_PLAYWRIGHT_MODULE);
+    const browser=await chromium.launch({channel:'chrome'});
+    t.after(()=>browser.close());
+    const page=await browser.newPage({offline:true,deviceScaleFactor:2});
+    page.setDefaultTimeout(4000);
+    await page.goto(pathToFileURL(resolve('target/docs/showcases/index.html')).href);
+    const demo=page.getByRole('group',{name:'Showing notice simulator'});
+    await demo.waitFor();
+    if(process.env.CONTEXTURE_CAPTURE_DIR){
+      await page.setViewportSize({width:1440,height:1024});
+      const size=await page.addStyleTag({content:'.tour-rule{width:720px;padding:30px}'});
+      await demo.screenshot({path:resolve(process.env.CONTEXTURE_CAPTURE_DIR,'oceanside-real-estate-backend.png')});
+      await size.evaluate(el=>el.remove());
+    }
+    for(const width of [1440,390,320]){
+      await page.setViewportSize({width,height:900});
+      const option=hours=>demo.getByRole('radio',{name:new RegExp(hours+' hours')});
+      await option(24).click();
+      for(const [key,hours] of [['ArrowLeft',23],['ArrowRight',24],['ArrowRight',48]]){
+        await page.keyboard.press(key);
+        assert.ok(await option(hours).isChecked());
+        const [status]=tour([{id:'H001'}],{id:'H001',hours});
+        assert.equal(await demo.locator('.tr-example:visible .tr-info').last().textContent(),'HTTP '+status);
+        assert.ok(await demo.evaluate(el=>el.scrollWidth<=el.clientWidth));
+        assert.ok(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth));
+      }
+    }
   });

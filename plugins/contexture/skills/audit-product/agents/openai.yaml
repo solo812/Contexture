@@ -1,0 +1,4 @@
+interface:
+  display_name: "Audit product"
+  short_description: "Check every guide against code and tests"
+  default_prompt: "$contexture:audit-product"

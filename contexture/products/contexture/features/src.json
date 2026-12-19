@@ -17,7 +17,10 @@
     "Title": "Workspace service and portal",
     "Description": "The local API, browser and MCP readers project records for a specific repository, product and worktree.",
     "Related records": "feature:protection\nfeature:requests\nfeature:evidence\nfeature:navigation\nfeature:ownership",
-    "Business area": "Source organization"
+    "Business area": "Source organization",
+    "Execution paths": "The portal renders flowcharts and sequences locally with Mermaid. Flowchart boxes open step evidence. Text steps and source remain available if rendering fails.",
+    "Implemented in": "web/src/atlas-detail.tsx\nweb/src/diagram-reader.tsx\nweb/src/theme.css",
+    "Tests": "tests/explorer.test.mjs"
   },
   "editable": [
     "Title",

@@ -60,6 +60,10 @@ test('Both standalone bundles embed the same fixtures and the tour embeds the ac
   const embedded = JSON.parse(north.match(/id="workspace">([\s\S]*?)<\/script>/)[1]);
   assert.deepEqual(embedded, d);
   const tour = saved('FD-Maintain-tour.html');
+  for (const page of [tour, saved('index.html')]) {
+    assert.ok(page.includes(read('../../web/src/theme.css')));
+    assert.ok(page.includes(read('../../plugins/contexture/skills/setup/inspector/contexture-inspect.svg')));
+  }
   const slides = JSON.parse(tour.match(/const slides=(.*);/)[1]);
   assert.equal(slides.length, 13);
   for (const [i, { id, title, role, caption }] of json('tour').entries()) {

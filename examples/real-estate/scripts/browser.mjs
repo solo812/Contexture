@@ -10,7 +10,7 @@ const browser=await chromium.launch({channel:'chrome'});
 try{
   for(const product of ['node','python']){
     const origin='http://127.0.0.1:'+ports[product];
-    const page=await browser.newPage({viewport:{width:product==='node'?1440:395,height:930}});
+    const page=await browser.newPage({viewport:{width:320,height:800}});
     page.setDefaultTimeout(8000);
     // Expose the inspector's shadow root in this disposable test page only.
     await page.addInitScript(()=>{
@@ -23,6 +23,14 @@ try{
     page.on('pageerror',error=>errors.push(error.message));
     await page.goto(origin+'/');
     await page.getByText('100 homes',{exact:true}).waitFor();
+    const logo=page.getByRole('link',{name:'Oceanside Realty home',exact:true});
+    await logo.waitFor();
+    assert.match(await page.title(),/Oceanside Realty/);
+    // The last letters must remain clickable beside the floating inspector.
+    await page.locator('[data-contexture-blade]').waitFor({state:'attached'});
+    const box=await logo.boundingBox();
+    await logo.click({trial:true,position:{x:box.width-3,y:box.height/2}});
+    await page.setViewportSize({width:product==='node'?1440:395,height:930});
     const card=page.locator('article[data-id="H001"]');
     assert.ok(await card.locator('img').evaluate(async img=>{await img.decode();return img.naturalWidth>300;}));
     await card.getByRole('button',{name:'Save 124 Woodland Way'}).click();
@@ -56,6 +64,7 @@ try{
     const url=new URL(await link.getAttribute('href'));
     assert.equal(url.origin,'http://127.0.0.1:'+ports.portal);
     const target=new URLSearchParams(url.hash.split('?')[1]);
+    assert.equal(target.get('repo'),'oceanside-realty');
     assert.equal(target.get('worktree'),worktree);
     assert.equal(target.get('product'),product);
     assert.equal(target.get('id'),'business-rule:tour-01');

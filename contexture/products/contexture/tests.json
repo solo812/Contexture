@@ -21,7 +21,7 @@
   },
   {
     "path": "tests/consumer-journey.test.mjs",
-    "digest": "4c7d454a4d3ba91fe831ec19f9adb9ba9c823dcbf022b28bb445cea53730a933"
+    "digest": "13aba5470125af83ad489334bc34fc44daf948d517df6cccfca46706bbe90fad"
   },
   {
     "path": "tests/context_site_test.py",
@@ -41,11 +41,11 @@
   },
   {
     "path": "tests/explorer-fixture.mjs",
-    "digest": "4ab372133d63a70a8a889f0c3a6644e118d92a3d9d92bba7c21f7f4cacde47fb"
+    "digest": "3e591b42b5dbaaa46b3696a4f9cee476aecb325f786787d4d44688715d161812"
   },
   {
     "path": "tests/explorer.test.mjs",
-    "digest": "f585f1e91c3015003d7e10b64f9119bb88c7782c9dac7480c2a77c0884302ec1"
+    "digest": "44352219d891e71cd0331a8d885991429ca6754a71cdc13f63796548b56b9c48"
   },
   {
     "path": "tests/feedback.test.mjs",
@@ -69,7 +69,7 @@
   },
   {
     "path": "tests/fixtures/inspector/index.html",
-    "digest": "afcc4160e4dcf05907c2b0ad317d0075d5ba6d6f0c1a84e307ca13088f31c1c1"
+    "digest": "463e15ba8567db63a140714b3122dba699da6913ec753e1a7de0cc069158b229"
   },
   {
     "path": "tests/fixtures/owner-model.mjs",
@@ -84,16 +84,12 @@
     "digest": "e7b76359f03a053781141f23e758854084446f9b176826d8cbd1aa129cb7765a"
   },
   {
-    "path": "tests/harbor-stakeholder.mjs",
-    "digest": "f8619b63fad81a4ca82c8bfd0f4c3dbfde4847d86f37dddbc5337f78f0d1280b"
-  },
-  {
     "path": "tests/inspector.test.mjs",
-    "digest": "164dd98928252d1fe87a3049cae3e34b2c68cffbb301c3883abc0d78630044fa"
+    "digest": "7cdc33e99666ebff385cd09c6b6350e211c85c8ea40b9bdc731cdcf0718d2fc8"
   },
   {
     "path": "tests/json-workspace.test.mjs",
-    "digest": "80e774159a889cbdff239c1cc344275effe0bc53f472840669919a896485d37d"
+    "digest": "8dc44e1795e999512297f87ae0bc976a186d8b9ee89e3c7c99505a277d963ed5"
   },
   {
     "path": "tests/legacy-cli.test.mjs",
@@ -109,7 +105,15 @@
   },
   {
     "path": "tests/monorepo.test.mjs",
-    "digest": "f5d42fa79b0bb7edc17ee26dce253a794e54eb90a24259331e3c3e29cb113f63"
+    "digest": "e668a3ca510b539efb3dd029b4319b5fff3f6bdf96162f67c3b587f352aa26b3"
+  },
+  {
+    "path": "tests/oceanside-real-estate-screens.mjs",
+    "digest": "5fc7889796902e269433788e87ec14029b0935f5ca7f967d9d64990435b48ccf"
+  },
+  {
+    "path": "tests/oceanside-realty-stakeholder.mjs",
+    "digest": "49f4bd9dd2d9fdb43e012c95b2c8c729600e40d78448190017c0c18fb1f6c6ba"
   },
   {
     "path": "tests/onboarding.test.mjs",
@@ -144,8 +148,12 @@
     "digest": "95fddf3e908d4065d373738a1d0aaf8954f8c12c2ce060af62c15ce6232d147f"
   },
   {
+    "path": "tests/product-audit.test.mjs",
+    "digest": "36e381ef6504843542a0e2fa95db92cb884489621edc68e1f88d8a11fc368b44"
+  },
+  {
     "path": "tests/project.test.mjs",
-    "digest": "4f0a4b453b9d1509c080d5136499c5bf826ac9f432e15fda4331bb742b1944d8"
+    "digest": "74eba2634b8a4ff9f1c915c688f4a3df692d1492a38b1793fa154ad4a4f061ba"
   },
   {
     "path": "tests/reader_smoke.mjs",
@@ -153,11 +161,11 @@
   },
   {
     "path": "tests/real-estate.test.mjs",
-    "digest": "072f274da36debe1e3c322b7b724e843376e0233410e28a24722474ea2df5054"
+    "digest": "f69e4e1a57cffd5318aa5a5ab758c2147ce3bb03208973f3a33bdf866d7c82f9"
   },
   {
     "path": "tests/rebuild.test.mjs",
-    "digest": "2fbb6a922bd560e4e0bdd51bc3d192379b95a093ddc5280657132b30639bb9ec"
+    "digest": "c9cb045dfb4b74eba440aa61077c802f125ba64267c7ee24370fad316ff09495"
   },
   {
     "path": "tests/reference.test.mjs",

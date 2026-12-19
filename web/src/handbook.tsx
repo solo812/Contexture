@@ -1082,7 +1082,9 @@ export function Handbook({ data, route, navigate, scope, path, owner, scoped }: 
       {where.unknown && <p className="feedback warning" role="status">The linked record is not in this context in this checkout. It may have been renamed or removed.</p>}
       {['work','in-flight','ideas'].includes(where.section) && <nav className="hb-reader-switch" aria-label="Work collections">{['work','in-flight','ideas'].map(id=>{const tab=sectionFor(id)!;return <button key={id} aria-pressed={id===where.section} onClick={()=>navigate({...clearedSelection,view:'guide',section:id})}>{tab.label} ({index.byKind.get(tab.kind)?.length || 0})</button>;})}</nav>}
       {route.tab==='relationships' && selected ? <NeighborhoodPage record={selected} index={index} route={route} navigate={navigate}/>
-        : coveragePage ? <CoveragePage index={index} status={guide} ledgers={pool} path={path} open={record=>navigate(openTarget(record))}/> : asDocument ? <>
+        : coveragePage ? <CoveragePage index={index} status={guide} ledgers={pool} path={path}
+            ownerProduct={owner && !scoped && !route.capture && !path.includes('/preview/') ? scope.product : undefined}
+            open={record=>navigate(openTarget(record))}/> : asDocument ? <>
         {(pool.length>1 || filtered) && toolbar}
         {hits.length ? <StartHere records={hits.map(hit => hit.record)} index={index} navigate={navigate} /> : nothing}
       </> : (

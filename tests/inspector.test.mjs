@@ -278,6 +278,7 @@ test('Vite serves the opted-in app, places the icon and omits production assets'
   const section=page.locator('section');
   const overview=page.getByRole('button',{name:'Open page context'});
   const hover=page.getByRole('switch',{name:'Contexture hover'});
+  await page.getByText(release,{exact:true}).waitFor();
   const initial=await overview.boundingBox();
   const content=await section.boundingBox();
   await overview.click();
@@ -372,6 +373,10 @@ test('Vite serves the opted-in app, places the icon and omits production assets'
   const mark=page.getByRole('button',{name:'Inspect Order panel'});
   await mark.waitFor();
   assert.equal(await mark.evaluate(el=>getComputedStyle(el).borderRadius),'9px');
+  const highlight=page.locator('.ring');
+  assert.ok(await highlight.isVisible());
+  assert.equal(await highlight.evaluate(el=>getComputedStyle(el).outlineColor),'rgb(92, 88, 237)');
+  assert.equal(await highlight.evaluate(el=>getComputedStyle(el).pointerEvents),'none');
   const box=await section.boundingBox(),icon=await mark.boundingBox();
   assert.equal(icon.y,box.y+5);
   assert.equal(icon.x+icon.width,box.x+box.width-5);
@@ -921,3 +926,128 @@ test('a host build publishes usage only for a product whose reference has a surf
   writeFileSync(file,JSON.stringify({...config,notOurs:[{path:'/vendor/*'}]}));
   assert.throws(build,/exactly a path and a reason/);
 });
+
+test('inspector shows its release and docks on either edge until pulled back out',
+  {skip:!process.env.CONTEXTURE_PLAYWRIGHT_MODULE},async t=>{
+    const {chromium}=await import(process.env.CONTEXTURE_PLAYWRIGHT_MODULE);
+    const browser=await chromium.launch({channel:'chrome'});
+    t.after(()=>browser.close());
+    const page=await browser.newPage({viewport:{width:1080,height:640},hasTouch:true});
+    page.setDefaultTimeout(4000);
+    const origin='http://localhost:4242';
+    const assets=resolve(setup,'../inspector');
+    await page.route('**/*',route=>{
+      const path=new URL(route.request().url()).pathname;
+      if(path==='/contexture-blade.js'||path==='/contexture-inspect.svg')
+        return route.fulfill({path:join(assets,path)});
+      return route.fulfill({contentType:'text/html',body:`<!doctype html><body style="height:200vh">
+        <img src="/contexture-inspect.svg" style="position:fixed;inset:0;width:100%;height:100%" alt="">
+        <script src="/contexture-blade.js" data-ctx-version="${release}" data-ctx-origins="${origin}"
+          data-ctx-portal="http://localhost:4780" data-ctx-repo="demo"
+          data-ctx-product="sample" data-ctx-worktree="local"></script>`});
+    });
+    await page.addInitScript(()=>{
+      const attach=Element.prototype.attachShadow;
+      Element.prototype.attachShadow=function(options){return attach.call(this,{...options,mode:'open'})};
+    });
+    // Existing rightmost positions must keep their switch and preference.
+    await page.context().addCookies([{name:'ctx_demo_sample',value:'0,1,0',url:origin}]);
+    await page.goto(origin);
+    const icon=page.getByRole('button',{name:'Open page context'});
+    const toggle=page.getByRole('switch',{name:'Contexture hover'});
+    const label=page.getByText(release,{exact:true});
+    const paint=()=>page.evaluate(()=>new Promise(done=>requestAnimationFrame(()=>requestAnimationFrame(done))));
+    const drag=async (x,y)=>{
+      const box=await icon.boundingBox();
+      await page.mouse.move(box.x+box.width/2,box.y+box.height/2);
+      await page.mouse.down();
+      await page.mouse.move(x,y,{steps:12});
+      await page.mouse.up();
+    };
+    const checkEdge=async side=>{
+      await paint();
+      const box=await icon.boundingBox();
+      assert.deepEqual([box.width,box.height],[22,20]);
+      if (side==='left') assert.equal(box.x,0);
+      else assert.equal(box.x+box.width,await page.evaluate(()=>document.documentElement.clientWidth));
+      assert.equal(await toggle.isVisible(),false);
+      assert.equal(await label.isVisible(),false);
+      assert.ok(await icon.locator('img').isVisible());
+      assert.ok(box.y>=0 && box.y+box.height<=page.viewportSize().height);
+      return box;
+    };
+    assert.equal(await label.evaluate(el=>getComputedStyle(el).fontSize),'10px');
+    const sw=await toggle.boundingBox(),number=await label.boundingBox();
+    assert.ok(number.y>=sw.y+sw.height);
+    assert.ok(Math.abs((number.x+number.width/2)-(sw.x+sw.width/2))<1);
+    const switchColors=()=>toggle.evaluate(el=>[getComputedStyle(el).backgroundColor,
+      getComputedStyle(el,'::before').backgroundColor]);
+    assert.equal(await toggle.isChecked(),false);
+    assert.deepEqual(await switchColors(),['rgb(82, 101, 139)','rgb(255, 255, 255)']);
+    await drag(1,320);
+    const left=await checkEdge('left');
+    await drag(left.width/2+4,500);
+    const lower=await checkEdge('left');
+    assert.ok(lower.y>left.y);
+    const bottomGap=640-lower.y-lower.height;
+    await page.goto(origin+'/another-page');
+    assert.deepEqual(await checkEdge('left'),lower);
+    await icon.click();
+    await page.getByRole('button',{name:'Close Contexture'}).waitFor();
+    await page.keyboard.press('Escape');
+    await checkEdge('left');
+    await page.setViewportSize({width:320,height:568});
+    assert.equal((await checkEdge('left')).y,568-lower.height-bottomGap);
+    await page.setViewportSize({width:320,height:90});
+    assert.equal((await checkEdge('left')).y,0);
+    await icon.press('ArrowLeft');
+    await page.setViewportSize({width:320,height:568});
+    assert.equal((await checkEdge('left')).y,568-lower.height-bottomGap);
+    await drag(11,1);
+    assert.equal((await checkEdge('left')).y,0);
+    await drag(11,567);
+    assert.equal((await checkEdge('left')).y,568-lower.height);
+    await drag(11,80);
+    const upper=await checkEdge('left');
+    await page.setViewportSize({width:320,height:480});
+    assert.equal((await checkEdge('left')).y,upper.y);
+    await page.setViewportSize({width:320,height:568});
+    await checkEdge('left');
+    await drag(140,240);
+    assert.equal(await toggle.isChecked(),false);
+    await toggle.click();
+    await page.mouse.move(150,380);
+    assert.deepEqual(await switchColors(),['rgb(86, 225, 232)','rgb(16, 32, 75)']);
+    await drag(319,300);
+    const pinned=await checkEdge('right');
+    await page.evaluate(()=>{scrollTo(0,180);history.pushState(null,'','/next');});
+    assert.deepEqual(await checkEdge('right'),pinned);
+    await page.reload();
+    await page.setViewportSize({width:768,height:360});
+    const resized=await checkEdge('right');
+    assert.equal(360-resized.y-resized.height,568-pinned.y-pinned.height);
+    const session=await page.context().newCDPSession(page);
+    await session.send('Emulation.setPageScaleFactor',{pageScaleFactor:2});
+    await paint();
+    const zoomed=await icon.boundingBox();
+    const view=await page.evaluate(()=>({right:visualViewport.offsetLeft+visualViewport.width,
+      top:visualViewport.offsetTop,bottom:visualViewport.offsetTop+visualViewport.height}));
+    assert.equal(zoomed.x+zoomed.width,view.right);
+    assert.ok(zoomed.y>=view.top && zoomed.y+zoomed.height<=view.bottom);
+    await session.send('Emulation.setPageScaleFactor',{pageScaleFactor:1});
+    assert.deepEqual(await checkEdge('right'),resized);
+    await icon.press('ArrowLeft');
+    assert.ok(await toggle.isChecked());
+    assert.ok(await label.isVisible());
+    await icon.press('ArrowRight');
+    await icon.press('ArrowRight');
+    const right=await checkEdge('right');
+    const touch=(type,x)=>session.send('Input.dispatchTouchEvent',{type,
+      touchPoints:type==='touchEnd'?[]:[{x,y:right.y+right.height/2}]});
+    await touch('touchStart',right.x+right.width/2);
+    await touch('touchMove',400);
+    await touch('touchEnd');
+    await label.waitFor();
+    assert.ok(await toggle.isChecked());
+    assert.equal(await page.getByRole('button',{name:'Close Contexture'}).count(),0);
+  });

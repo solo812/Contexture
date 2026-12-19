@@ -8,7 +8,7 @@ import { clearedSelection, type Navigate, type Route } from './routes';
 import { isProtected } from './protection';
 import './product-map.css';
 
-const palette = ['#067e79', '#5775d7', '#cb6936', '#9760be', '#2487aa', '#9c7924', '#ce5576', '#588a43', '#526483', '#75717d'];
+const palette = ['var(--primary)', 'var(--violet)', '#cb6936', '#9760be', '#1775a4', '#9c7924', '#ce5576', '#588a43', '#526483', '#75717d'];
 const limit = 220;
 const ranks = ['operation', 'feature', 'business-rule', 'screen', 'job', 'gap'];
 const rank = (record: ContextRecord) => ranks.includes(record.kind) ? ranks.indexOf(record.kind) : ranks.length;
@@ -142,7 +142,7 @@ function Diagram({ groups, index, focus, selectGroup, select }: {
           {!labeled && segments.length <= 12 && <>
             <line x1={x} x2={cx} y1={y} y2={cy} stroke={data.color}/>
             <circle cx={x} cy={y} r={11} fill="white" stroke={data.color} />
-            <text x={x} y={y+4} fontSize="11" textAnchor="middle" fill={data.color}>{groups.findIndex(group => group.name === data.name)+1}</text>
+            <text x={x} y={y+4} fontSize="11" textAnchor="middle" fill="var(--ink)">{groups.findIndex(group => group.name === data.name)+1}</text>
           </>}
         </g>;
       })}
@@ -151,7 +151,7 @@ function Diagram({ groups, index, focus, selectGroup, select }: {
         <line x1={x} y1={y} x2={dot.rx} y2={dot.ry} stroke={dot.color} strokeOpacity=".7" />
         <foreignObject x={x - (side===1 ? 0 : 137)} y={y-21} width={137} height={42}>
           <div className="map-callout" style={{borderColor:hovered === dot.record ? dot.color : undefined}}>
-            <small style={{color:dot.color}}>{recordKind(dot.record)}</small>
+            <small style={{color:'var(--ink-2)'}}>{recordKind(dot.record)}</small>
             <span>{dot.record.title}</span>
           </div>
         </foreignObject>

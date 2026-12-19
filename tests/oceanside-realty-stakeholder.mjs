@@ -1,10 +1,10 @@
-// Use Harbor's visible navigation and rendered answers. Only the disposable
+// Use Oceanside Realty's visible navigation and rendered answers. Only the disposable
 // fixture may provide credentials for the write portion of this walkthrough.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {confirmDecision} from './fixtures/decision.mjs';
 
-const rows=readFileSync(new URL('../docs/harbor-stakeholder-review.md',import.meta.url),'utf8')
+const rows=readFileSync(new URL('../docs/oceanside-realty-stakeholder-review.md',import.meta.url),'utf8')
   .split('\n').filter(line=>/^\| \d+ \|/.test(line))
   .map(line=>line.slice(2,-2).split(' | '));
 const button=(page,name)=>page.getByRole('button',{name,exact:true});
@@ -46,7 +46,7 @@ export async function policies(page,capture){
     ranks.push(rank);
   }
   await find(page,'Minimum notice','Minimum notice');
-  for(const phrase of ['Owner Showing desk','Authority Harbor demonstration policy',
+  for(const phrase of ['Owner Showing desk','Authority Oceanside Realty demonstration policy',
     'An exclusive cutoff rejected a buyer who gave exactly one full day of notice.'])
     assert.ok((await text(page)).includes(phrase),phrase); // 66–67
   await button(page,'Review').click();
@@ -62,6 +62,7 @@ export async function policies(page,capture){
   await visible(page,'No run evidence from source analysis.');
   assert.match(await text(page),/response status equals 200/); // 69
   if(capture) {
+    await capture('generated');
     const input=page.getByRole('combobox',{name:'Search the workspace'});
     await input.fill(rows[40][1]);
     await page.getByRole('option',{name:/Minimum notice.*Business rule.*24 hours/i}).waitFor();
@@ -203,14 +204,14 @@ export async function govern(page,product,{owner,reviewLink,hook},capture){
     assert((await text(page)).includes(reason));
     assert((await text(page)).includes(checks));
   };
-  const reviewer='Synthetic Harbor owner';
+  const reviewer='Synthetic Oceanside Realty owner';
   const decide=async(accept,note)=>{
     await click(accept?'Approve change':'Deny change');
     if(await page.getByLabel('Your name').count()){
       await page.getByLabel('Your name').fill(reviewer);
-      await page.getByLabel('New approval passcode').fill('synthetic harbor phrase');
-      await page.getByLabel('Repeat passcode').fill('synthetic harbor phrase');
-    }else await page.getByLabel('Approval passcode').fill('synthetic harbor phrase');
+      await page.getByLabel('New approval passcode').fill('synthetic oceanside realty phrase');
+      await page.getByLabel('Repeat passcode').fill('synthetic oceanside realty phrase');
+    }else await page.getByLabel('Approval passcode').fill('synthetic oceanside realty phrase');
     await page.getByLabel('Decision note').fill(note);
     await page.getByLabel('Owner token').fill(owner);
     await confirmDecision(page,accept);

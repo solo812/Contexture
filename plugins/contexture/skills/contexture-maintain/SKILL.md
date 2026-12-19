@@ -5,6 +5,8 @@ description: Update the guide and save feature to-dos.
 
 # Keep the product guide current
 
+For a complete documentation audit across areas, rules, guides and code maps, follow [Audit product](../audit-product/SKILL.md). Keep its findings separate from signed approval and deployment checks.
+
 Use for a maintenance request, a feature change or a pre-commit review in an opted-in host. Respect the host's instructions, permissions and designated authorities. The plugin runs locally with Node 20 or later. The apply command writes reviewed scope and source indexes to the selected host. No command stages or commits files.
 
 For a new installation, complete [hosting setup](../setup/SKILL.md) after registering the products. For tracing or resuming work, follow [Coordinate a Git product guide assessment](tracing.md). Check existing context providers before dispatch and reconcile each finding before filing it.

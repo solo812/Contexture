@@ -1,4 +1,4 @@
-# Harbor stakeholder review
+# Oceanside Realty stakeholder review
 
 These 75 questions cover the same fictional market in the Node and Python apps. The demo uses June 12, 2026 as its market date. The first 50 answers describe policy. Questions 51–65 describe observed buyer behavior. Questions 66–75 cover evidence, feedback and protection.
 
@@ -6,11 +6,11 @@ These 75 questions cover the same fictional market in the Node and Python apps. 
 
 Use **Lock** on a written rule to prevent accidental edits. On the locked rule, choose **Review → Protect files** and select the linked files. A reviewer still needs to check whether that list covers every place the business rule applies.
 
-Screenshots from the Node walkthrough show [the full question and suggested answers](../assets/screenshots/harbor-question.png), [file selection for the price rule](../assets/screenshots/harbor-protect.png) and [the pending approval queue](../assets/screenshots/harbor-protected.png).
+Screenshots from the Node walkthrough show [the full question and suggested answers](../assets/screenshots/oceanside-realty-question.png), [file selection for the price rule](../assets/screenshots/oceanside-realty-protect.png) and [the pending approval queue](../assets/screenshots/oceanside-realty-protected.png).
 
 ## Find a policy in Contexture
 
-Choose a Harbor product, paste the full question into **Search the workspace**, then select the named **Business rule**. The answer is under **Rule wording**. The browser check requires the right rule in the first six suggestions and reads the open record. A matching title by itself does not pass.
+Choose an Oceanside Realty product, paste the full question into **Search the workspace**, then select the named **Business rule**. The answer is under **Rule wording**. The browser check requires the right rule in the first six suggestions and reads the open record. A matching title by itself does not pass.
 
 ### Listing authority
 
@@ -116,7 +116,7 @@ A private tour and a public event can coexist on one listing. The tour still has
 
 ## Shop as a buyer
 
-Start at the Harbor home page. Run these steps in order in a fresh browser for each app.
+Start at the Oceanside Realty home page. Run these steps in order in a fresh browser for each app.
 
 | # | Stakeholder question | Where to look | Observed answer |
 |---|---|---|---|
@@ -132,7 +132,7 @@ Start at the Harbor home page. Run these steps in order in a fresh browser for e
 | 60 | When was that house built and how much parking does it have? | Scroll to the facts under the description | It is a 2016 modern farmhouse with one parking space. |
 | 61 | When can I see this property without a private booking? | Read the open house notice | Saturday, June 13, 2026, from 13:00 to 15:00 UTC. |
 | 62 | Can I inspect the kitchen and living room without losing my chosen tour? | Choose 48 hours, activate both interior thumbnails, then Exterior | Yes. The photos change and the 48-hour selection stays in place. |
-| 63 | What happens if I try the 23-hour option? | Request a private tour → 23 h → Schedule a showing | Harbor asks for at least 24 hours of notice and lets me try again. |
+| 63 | What happens if I try the 23-hour option? | Request a private tour → 23 h → Schedule a showing | Oceanside Realty asks for at least 24 hours of notice and lets me try again. |
 | 64 | Can I immediately retry at exactly 24 hours? | Choose 24 h and submit again | Yes. The confirmation names H001 and 24 hours and says this is a simulation. |
 | 65 | Does my shortlist survive a reload and can I undo a save? | Heart → Saved → reload → heart | H001 remains the only saved home after reload. Removing it empties the shortlist and resets the count. |
 
@@ -142,7 +142,7 @@ Enter Contexture through **Guide ↗** in each market. Changes below are made on
 
 | # | Stakeholder question | Where to look | Observed answer |
 |---|---|---|---|
-| 66 | Who owns the private tour cutoff and what is its authority? | Search Minimum notice → Business rule → Ownership and authority | The Showing desk owns it under the Harbor demonstration policy. |
+| 66 | Who owns the private tour cutoff and what is its authority? | Search Minimum notice → Business rule → Ownership and authority | The Showing desk owns it under the Oceanside Realty demonstration policy. |
 | 67 | Why did the team start accepting exactly one day of notice? | Minimum notice → Rationale | The old exclusive cutoff rejected a buyer who gave exactly a full day of notice. |
 | 68 | What would change if we relaxed notice? | Minimum notice → Rule → linked features and tests | Review the Private showings feature, Schedule a showing operation, previous decision and 24-hour test. The protected file implements the tour check. Recheck both sides of the boundary. |
 | 69 | Is the 24-hour test proof of a successful run? | Search “A full day of notice” and open both Test and Source analysis | No. The authored test expects HTTP 200 at 24 hours. Source analysis identifies the status check. Neither record has a run receipt in the fresh guide. |
@@ -158,9 +158,9 @@ Enter Contexture through **Guide ↗** in each market. Changes below are made on
 Follow the [browser setup](verification-1.4.md#repeat-it). From the software checkout, run the following command and check that both tests pass with zero skips.
 
 ```sh
-node --test --test-name-pattern='Harbor stakeholder' tests/consumer-journey.test.mjs
+node --test --test-name-pattern='Oceanside Realty stakeholder' tests/consumer-journey.test.mjs
 ```
 
-The [browser walkthrough](../tests/harbor-stakeholder.mjs) reads the first 50 questions and expected answers from this page. It uses the market, its Guide link, the search box, suggested records, inbox and review screens. The remaining checks use buyer interactions and visible labels, values and messages. For edit enforcement it also passes representative edit requests to the configured Codex and Claude hook commands. No model session participates.
+The [browser walkthrough](../tests/oceanside-realty-stakeholder.mjs) reads the first 50 questions and expected answers from this page. It uses the market, its Guide link, the search box, suggested records, inbox and review screens. The remaining checks use buyer interactions and visible labels, values and messages. For edit enforcement it also passes representative edit requests to the configured Codex and Claude hook commands. No model session participates.
 
-The price mapping covers `apps/node/api/search.mjs` or `apps/python/search.py`. The shortlist mapping covers `shared/market.mjs`. The suite checks these paths before, during and after approval. Each product gets its own temporary repository, so changes to shared files in a single multi-product repository need separate cross-product review. The tests discard the reviewer credential, proposals and mappings. They leave the three original protections in the running Harbor demo untouched.
+The price mapping covers `apps/node/api/search.mjs` or `apps/python/search.py`. The shortlist mapping covers `shared/market.mjs`. The suite checks these paths before, during and after approval. Each product gets its own temporary repository, so changes to shared files in a single multi-product repository need separate cross-product review. The tests discard the reviewer credential, proposals and mappings. They leave the three original protections in the running Oceanside Realty demo untouched.

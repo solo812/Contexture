@@ -5,6 +5,8 @@ description: Trace a product rule to its code and tests.
 
 # Contexture
 
+For a whole-guide freshness or completeness audit, use [Audit product](../audit-product/SKILL.md). It checks all registered products, reports what remains unverified and repairs supported gaps when requested.
+
 For a request to implement a phase of Contexture’s own redesign, use [Deliver a redesign phase](../deliver-redesign/SKILL.md) from the software repository. Treat prototype records and screenshots as design examples only.
 
 For a background request use **Product explorer → Agent tasks** in the authorized workspace. Check the owner’s selected model, effort, transport and exact product. The owner can run a one-off task or subscribe to selected confirmed record changes. Keep provider keys on the service. Review sensitive data before sending any input. The read-only MCP server and session hook cannot dispatch tasks. A suggested change requires separate approval.

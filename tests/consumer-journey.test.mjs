@@ -1,4 +1,4 @@
-// End-to-end proof on a fresh Harbor repository. All people, messages, credentials,
+// End-to-end proof on a fresh Oceanside Realty repository. All people, messages, credentials,
 // approval clicks and commits below belong exclusively to the synthetic fixture.
 import test from 'node:test';
 import assert from 'node:assert/strict';
@@ -107,18 +107,18 @@ async function fixture(t){
     assert(!data.error && !data.result.isError,JSON.stringify(data.error||data.result));
     return data.result.structuredContent;
   }
-  await call('initialize',{protocolVersion:'2025-03-26',capabilities:{},clientInfo:{name:'harbor-qa',version:'1'}});
+  await call('initialize',{protocolVersion:'2025-03-26',capabilities:{},clientInfo:{name:'oceanside-realty-qa',version:'1'}});
   await call('notifications/initialized',{},true);
   const lookup=(product,id)=>call('tools/call',{name:'get_product_context',arguments:{
-    workspace:{repo:'harbor',worktree,product},lookup:{id,tests:true}}});
+    workspace:{repo:'oceanside-realty',worktree,product},lookup:{id,tests:true}}});
   const git=(...args)=>execFileSync('git',['-c','core.hooksPath=/dev/null','-c','commit.gpgsign=false',
-    '-c','user.name=Harbor QA','-c','user.email=qa@example.invalid',...args],{cwd:host,
+    '-c','user.name=Oceanside Realty QA','-c','user.email=qa@example.invalid',...args],{cwd:host,
       env:{...env,GIT_CONFIG_GLOBAL:'/dev/null',GIT_CONFIG_NOSYSTEM:'1'},encoding:'utf8'}).trim();
   const script=(command,...args)=>JSON.parse(execFileSync(process.execPath,[join(dirname(agentPath),command+'.mjs'),...args],{cwd:host,env}));
   return {host,app,launchApp,agent,send,hook,reviewLink,lookup,owner,git,cleanup,script};
 }
 
-test('Harbor buyer, stakeholder, coding agent and synthetic reviewer complete one protected change',
+test('Oceanside Realty buyer, stakeholder, coding agent and synthetic reviewer complete one protected change',
   {skip:!process.env.CONTEXTURE_PLAYWRIGHT_MODULE,timeout:90000},async t=>{
     const {host,app,launchApp,agent,send,hook,reviewLink,lookup,owner,git,cleanup,script}=await fixture(t);
     const [stopNode]=await Promise.all(['node','python'].map(launchApp));
@@ -137,7 +137,7 @@ test('Harbor buyer, stakeholder, coding agent and synthetic reviewer complete on
     const capture=async name=>{
       if(!process.env.CONTEXTURE_SCREENSHOT_DIR)return;
       mkdirSync(process.env.CONTEXTURE_SCREENSHOT_DIR,{recursive:true});
-      await page.screenshot({path:join(process.env.CONTEXTURE_SCREENSHOT_DIR,'harbor-'+name+'.png')});
+      await page.screenshot({path:join(process.env.CONTEXTURE_SCREENSHOT_DIR,'oceanside-realty-'+name+'.png')});
     };
     const link=reviewLink('codex');
     assert.equal(reviewLink('claude'),link);
@@ -223,14 +223,14 @@ test('Harbor buyer, stakeholder, coding agent and synthetic reviewer complete on
     const decide=async allow=>{
       await click(allow?'Approve change':'Deny change');
       if(await page.getByLabel('Your name').count()){
-        await page.getByLabel('Your name').fill('Synthetic Harbor reviewer');
-        await page.getByLabel('New approval passcode').fill('synthetic harbor phrase');
-        await page.getByLabel('Repeat passcode').fill('synthetic harbor phrase');
-      }else await page.getByLabel('Approval passcode').fill('synthetic harbor phrase');
+        await page.getByLabel('Your name').fill('Synthetic Oceanside Realty reviewer');
+        await page.getByLabel('New approval passcode').fill('synthetic oceanside realty phrase');
+        await page.getByLabel('Repeat passcode').fill('synthetic oceanside realty phrase');
+      }else await page.getByLabel('Approval passcode').fill('synthetic oceanside realty phrase');
       await page.getByLabel('Decision note').fill(allow?'Retains both boundary tests.':'Keep the 24-hour minimum.');
       await page.getByLabel('Owner token').fill(owner);
       await confirmDecision(page,allow);
-      await page.getByText((allow?'Approved':'Denied')+' by Synthetic Harbor reviewer').first().waitFor();
+      await page.getByText((allow?'Approved':'Denied')+' by Synthetic Oceanside Realty reviewer').first().waitFor();
     };
     assert.equal(propose(original.summary.replaceAll('24','12'),0).portal,link);
     const mapLink=link.slice(0,link.indexOf('&section='))+'&section=map';
@@ -280,7 +280,7 @@ test('Harbor buyer, stakeholder, coding agent and synthetic reviewer complete on
     assert.deepEqual(revisions.map(r=>r.state),['approved','denied','superseded']);
     assert.equal(readRule().summary,wording);
     const latest=readRule().history[0];
-    assert.equal(latest.actor,'Synthetic Harbor reviewer');
+    assert.equal(latest.actor,'Synthetic Oceanside Realty reviewer');
     assert(Number.isFinite(Date.parse(latest.at)));
     assert.equal(latest.review_revision,3);
     await page.getByRole('link',{name:'Contexture home'}).click();
@@ -338,9 +338,9 @@ test('Harbor buyer, stakeholder, coding agent and synthetic reviewer complete on
   });
 
 for(const product of ['node','python']){
-  test('Harbor stakeholder answers 75 questions and protects two rules in '+product,
+  test('Oceanside Realty stakeholder answers 75 questions and protects two rules in '+product,
     {skip:!process.env.CONTEXTURE_PLAYWRIGHT_MODULE,timeout:120000},async t=>{
-      const {buyers,policies,govern}=await import('./harbor-stakeholder.mjs');
+      const {buyers,policies,govern}=await import('./oceanside-realty-stakeholder.mjs');
       const workspace=await fixture(t);
       await workspace.launchApp(product);
       const {chromium}=await import(process.env.CONTEXTURE_PLAYWRIGHT_MODULE);

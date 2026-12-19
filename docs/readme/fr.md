@@ -8,10 +8,10 @@
   Règles métier, fonctionnalités, écrans, code et tests, reliés entre eux et toujours à portée de clic.
 </p>
 <p align="center">
-  <a href="#démarrer-en-trois-étapes"><img alt="Installer Contexture" src="https://img.shields.io/badge/Installer%20Contexture-075E59?style=for-the-badge" height="30"></a>
-  <a href="https://contexture.tools/fr/get-started/"><img alt="Documentation" src="https://img.shields.io/badge/Documentation-075E59?style=for-the-badge" height="30"></a>
+  <a href="#démarrer-en-trois-étapes"><img alt="Installer Contexture" src="https://img.shields.io/badge/Installer%20Contexture-285DCD?style=for-the-badge" height="30"></a>
+  <a href="https://contexture.tools/fr/get-started/"><img alt="Documentation" src="https://img.shields.io/badge/Documentation-285DCD?style=for-the-badge" height="30"></a>
   <a href="https://discord.gg/JH9fq9tNr"><img alt="Rejoindre Discord" src="https://img.shields.io/badge/Rejoindre%20Discord-5865F2?style=for-the-badge&amp;logo=discord&amp;logoColor=white" height="30"></a>
-  <a href="#contribuer"><img alt="PR bienvenues" src="https://img.shields.io/badge/PR-bienvenues-2EA043?style=for-the-badge" height="30"></a>
+  <a href="#contribuer"><img alt="PR bienvenues" src="https://img.shields.io/badge/PR-bienvenues-122D70?style=for-the-badge" height="30"></a>
 </p>
 
 <p align="center">
@@ -94,30 +94,40 @@ Tout se rédige et se gère directement dans le produit. Aucun code requis.
 
 Contexture est **local-first** et fonctionne avec **n’importe quelle stack** : l’inspecteur est du JavaScript simple sur du HTML, ne se charge que dans les builds de développement et n’est jamais livré en production. Votre application fonctionne exactement de la même façon quand Contexture est arrêté.
 
-## Règles protégées dans Harbor
+## Règles protégées dans Oceanside Realty
 
-L’agent s’arrête avant de modifier un fichier protégé. Comparez les versions et examinez les conséquences avant d’approuver ou de refuser la modification. [Harbor · Docker Compose](../../examples/real-estate/README.md)
+L’agent s’arrête avant de modifier un fichier protégé. Comparez les versions et examinez les conséquences avant d’approuver ou de refuser la modification. [Oceanside Realty · Docker Compose](../../examples/real-estate/README.md)
 
-<a href="../../assets/screenshots/harbor-map.png"><img alt="Carte du produit" src="../../assets/screenshots/harbor-map.png" width="350"></a>
-<a href="../../assets/screenshots/harbor-rule.png"><img alt="Règle métier verrouillée" src="../../assets/screenshots/harbor-rule.png" width="350"></a>
-<a href="../../assets/screenshots/harbor-review.png"><img alt="Examen de la règle" src="../../assets/screenshots/harbor-review.png" width="350"></a>
+<a href="../../assets/screenshots/oceanside-realty-map.png"><img alt="Carte du produit" src="../../assets/screenshots/oceanside-realty-map.png" width="350"></a>
+<a href="../../assets/screenshots/oceanside-realty-rule.png"><img alt="Règle métier verrouillée" src="../../assets/screenshots/oceanside-realty-rule.png" width="350"></a>
+<a href="../../assets/screenshots/oceanside-realty-review.png"><img alt="Examen de la règle" src="../../assets/screenshots/oceanside-realty-review.png" width="350"></a>
 
-<a href="../../assets/screenshots/harbor-blade.png"><img alt="Inspecteur" src="../../assets/screenshots/harbor-blade.png" width="350"></a>
-<a href="../../assets/screenshots/harbor-generated.png"><img alt="Tests" src="../../assets/screenshots/harbor-generated.png" width="350"></a>
+<a href="../../assets/screenshots/oceanside-realty-blade.png"><img alt="Inspecteur" src="../../assets/screenshots/oceanside-realty-blade.png" width="350"></a>
+<a href="../../assets/screenshots/oceanside-realty-generated.png"><img alt="Tests" src="../../assets/screenshots/oceanside-realty-generated.png" width="350"></a>
 
-## Exemple : l’application Contoso Real Estate avec Contexture
+## Exemple : l’application Oceanside Real Estate avec Contexture
 
 Dans cet exemple fictif, un acheteur veut visiter une maison demain à 10 h. Il est 10 h aujourd’hui. **Pourquoi l’agent ne peut-il pas réserver ce créneau ?**
 
 Utilisez l’interrupteur pour **activer ou désactiver les repères de contexte**. Survolez les annonces pour voir les règles de tout le groupe, ou inspectez **Schedule a showing** sur une seule carte.
 
 <p align="center">
-  <a href="../../assets/screenshots/contoso-inspector.png"><img src="../../assets/screenshots/contoso-inspector.png" width="720" alt="Illustration des repères Contexture sur la navigation, la recherche, le groupe d’annonces et chacune des trois maisons. L’inspecteur explique la règle du préavis de 24 heures."></a>
+  <a href="../../assets/screenshots/oceanside-real-estate-inspector.png"><img src="../../assets/screenshots/oceanside-real-estate-inspector.png" width="720" alt="Illustration des repères Contexture sur la navigation, la recherche, le groupe d’annonces et chacune des trois maisons. L’inspecteur explique la règle du préavis de 24 heures."></a>
 </p>
 
 <p align="center"><sub>Cette illustration montre tous les points d’inspection à la fois. Dans l’application, survolez un élément pour faire apparaître son icône. Sélectionnez l’image pour l’agrandir.</sub></p>
 
-**La règle autorise un préavis de 24 heures pile, mais le calendrier masque ce créneau.** L’inspecteur montre l’écart et permet à chacun de le signaler. Sous **Test coverage**, un développeur constate qu’aucun test ne couvre l’action et en ajoute un pour cette heure précise. La session d’agent suivante reçoit la même règle, la même lacune et le nouveau test.
+### Que vérifie le serveur ?
+
+Le calendrier peut masquer un créneau valide avant même que le serveur reçoive la demande. La règle **Minimum notice** relie ce créneau au code de réservation et aux tests.
+
+<p align="center">
+  <a href="https://contexture.tools/showcases/#a-showing-exactly-24-hours-away"><img src="../../assets/screenshots/oceanside-real-estate-backend.png" width="720" alt="L’API refuse un préavis de 23 heures avec le code HTTP 422 et accepte exactement 24 heures avec le code HTTP 200."></a>
+</p>
+
+L’API refuse un préavis de 23 heures avec le code HTTP 422 et accepte exactement 24 heures avec le code HTTP 200.
+
+[Essayer les trois créneaux](https://contexture.tools/showcases/#a-showing-exactly-24-hours-away) · Voir le code [Node](../../examples/real-estate/apps/node/api/tours.mjs) / [Python](../../examples/real-estate/apps/python/tours.py) · [Test de la valeur limite](../../tests/consumer-journey.test.mjs)
 
 ## Dans le portail Contexture
 
@@ -128,8 +138,8 @@ L’inspecteur répond aux questions pendant que vous utilisez l’application. 
 Dans **Business Operations**, filtrez par domaine fonctionnel, rôle ou écran pour trouver **Book a visit**. Ouvrez **Minimum notice** dans **Business rules** pour voir la formulation approuvée et toutes les opérations qu’elle régit.
 
 <p align="center">
-  <a href="../../assets/screenshots/contoso-operations.png"><img src="../../assets/screenshots/contoso-operations.png" width="350" alt="Contoso Real Estate · Opérations métier"></a>
-  <a href="../../assets/screenshots/contoso-business-rules.png"><img src="../../assets/screenshots/contoso-business-rules.png" width="350" alt="Contoso Real Estate · Règles métier"></a><br>
+  <a href="../../assets/screenshots/oceanside-real-estate-operations.png"><img src="../../assets/screenshots/oceanside-real-estate-operations.png" width="350" alt="Oceanside Real Estate · Opérations métier"></a>
+  <a href="../../assets/screenshots/oceanside-real-estate-business-rules.png"><img src="../../assets/screenshots/oceanside-real-estate-business-rules.png" width="350" alt="Oceanside Real Estate · Règles métier"></a><br>
   <sub>Opérations métier &nbsp; · &nbsp; Règles métier</sub>
 </p>
 
@@ -138,8 +148,8 @@ Dans **Business Operations**, filtrez par domaine fonctionnel, rôle ou écran p
 **Screens and placements** relie **My listings** au processus de réservation. **Feature explorer** montre que la planification et la replanification partagent les deux mêmes règles. Un changement du délai de préavis exige des tests pour les deux.
 
 <p align="center">
-  <a href="../../assets/screenshots/contoso-screens.png"><img src="../../assets/screenshots/contoso-screens.png" width="350" alt="Contoso Real Estate · Écrans et composants"></a>
-  <a href="../../assets/screenshots/contoso-features.png"><img src="../../assets/screenshots/contoso-features.png" width="350" alt="Contoso Real Estate · Explorateur de fonctionnalités"></a><br>
+  <a href="../../assets/screenshots/oceanside-real-estate-screens.png"><img src="../../assets/screenshots/oceanside-real-estate-screens.png" width="350" alt="Oceanside Real Estate · Écrans et composants"></a>
+  <a href="../../assets/screenshots/oceanside-real-estate-features.png"><img src="../../assets/screenshots/oceanside-real-estate-features.png" width="350" alt="Oceanside Real Estate · Explorateur de fonctionnalités"></a><br>
   <sub>Écrans et composants &nbsp; · &nbsp; Explorateur de fonctionnalités</sub>
 </p>
 
@@ -148,7 +158,7 @@ Dans **Business Operations**, filtrez par domaine fonctionnel, rôle ou écran p
 Dans **Agent tasks**, rédigez une question sur la réduction du délai de préavis et joignez la fiche **Minimum notice** pour inclure ses preuves. Avec un fournisseur configuré, lancez la tâche une fois ou à chaque modification de la fiche, puis examinez le résultat.
 
 <p align="center">
-  <a href="../../assets/screenshots/contoso-tasks.png"><img src="../../assets/screenshots/contoso-tasks.png" width="460" alt="Contoso Real Estate · Tâches des agents"></a><br>
+  <a href="../../assets/screenshots/oceanside-real-estate-tasks.png"><img src="../../assets/screenshots/oceanside-real-estate-tasks.png" width="460" alt="Oceanside Real Estate · Tâches des agents"></a><br>
   <sub>Tâches des agents</sub>
 </p>
 

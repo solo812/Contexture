@@ -37,9 +37,9 @@ function clients(lab,host,env){
   save(join(host,'.claude/settings.json'),{hooks});
   const bridge=join(lab,'mcp.cjs');
   cpSync(join(software,'distribution/mcp.cjs'),bridge);
-  save(join(host,'.mcp.json'),{mcpServers:{contexture_harbor:{command:'node',args:[bridge]}}});
-  save(join(host,'.codex/config.toml'),'[mcp_servers.contexture_harbor]\ncommand = "node"\nargs = ['+JSON.stringify(bridge)+']\n');
-  const manual='# Harbor demo\n\nWork on one product, node or python. Shared templates affect both. Use get_product_context on the contexture_harbor MCP server and the local guide before changing a rule. '+
+  save(join(host,'.mcp.json'),{mcpServers:{contexture_oceanside_realty:{command:'node',args:[bridge]}}});
+  save(join(host,'.codex/config.toml'),'[mcp_servers.contexture_oceanside_realty]\ncommand = "node"\nargs = ['+JSON.stringify(bridge)+']\n');
+  const manual='# Oceanside Realty demo\n\nWork on one product, node or python. Shared templates affect both. Use get_product_context on the contexture_oceanside_realty MCP server and the local guide before changing a rule. '+
     'From this directory run node '+quote(agentPath)+' lookup --product node --id business-rule:tour-01 (or select python). '+
     'Use protection, protect and feedback through the same script. Share review links and wait for a human. Never approve a proposal yourself. '+
     'Do not use live listings, personal information or credentials. The HTTP contracts in shared/tests run against the selected app only.\n';
@@ -60,12 +60,12 @@ export function prepare(output,ports={node:24980,python:24981,portal:24982}){
   const info={host,ports,worktree,version};
   save(join(lab,'lab.json'),info);
   save(join(lab,'compose.env'),[
-    'HARBOR_NODE='+ports.node,'HARBOR_PYTHON='+ports.python,'HARBOR_PORT='+ports.portal,
-    'HARBOR_TREE='+worktree,'HARBOR_UID='+(process.getuid?.()??65532),'HARBOR_GID='+(process.getgid?.()??65532),''
+    'OCEANSIDE_REALTY_NODE='+ports.node,'OCEANSIDE_REALTY_PYTHON='+ports.python,'OCEANSIDE_REALTY_PORT='+ports.portal,
+    'OCEANSIDE_REALTY_TREE='+worktree,'OCEANSIDE_REALTY_UID='+(process.getuid?.()??65532),'OCEANSIDE_REALTY_GID='+(process.getgid?.()??65532),''
   ].join('\n'));
   const env=environment(lab);
   const git=(...args)=>execFileSync('git',['-c','core.hooksPath=/dev/null','-c','commit.gpgsign=false',
-    '-c','user.name=Harbor Fixture','-c','user.email=harbor@example.invalid',...args],{
+    '-c','user.name=Oceanside Realty Fixture','-c','user.email=oceanside-realty@example.invalid',...args],{
       cwd:host,env:{...env,GIT_CONFIG_GLOBAL:'/dev/null',GIT_CONFIG_NOSYSTEM:'1'},encoding:'utf8'
     }).trim();
   git('init','--quiet','--template=','-b','fixture');
@@ -87,21 +87,21 @@ export function prepare(output,ports={node:24980,python:24981,portal:24982}){
     mkdirSync(inspector,{recursive:true});
     for(const file of ['build.mjs','contexture.css','contexture-blade.js','contexture-inspect.svg'])
       cpSync(join(plugin,'skills/setup/inspector',file),join(inspector,file));
-    save(join(inspector,'package.json'),{name:'harbor-inspector-'+product,private:true,version:version+'.0',type:'commonjs'});
+    save(join(inspector,'package.json'),{name:'oceanside-realty-inspector-'+product,private:true,version:version+'.0',type:'commonjs'});
     save(join(inspector,'inspector.json'),{repo:settings.repo,product,portal,enabled:true,
       origins:['http://127.0.0.1:'+ports[product]],routes:routes()});
     execFileSync(process.execPath,[join(inspector,'build.mjs'),'--development'],{cwd:host,env});
   }
   // Synthetic HEAD only inside this newly-created fixture, required for change checks.
   git('add','--','apps','shared','photos','contexture','AGENTS.md','CLAUDE.md','.gitignore');
-  git('commit','--quiet','-m','Simulate reviewed Harbor baseline');
+  git('commit','--quiet','-m','Simulate reviewed Oceanside Realty baseline');
   const reports=products.map(product=>apply({root:host,product,workingTree:true}));
   if(reports.some(r=>r.changed||r.review.length))throw Error('The generated fixture has unresolved drift.');
   return info;
 }
 
 if(import.meta.url===pathToFileURL(process.argv[1]||'').href){
-  const ports={node:Number(process.env.HARBOR_NODE||24980),python:Number(process.env.HARBOR_PYTHON||24981),
-    portal:Number(process.env.HARBOR_PORT||24982)};
+  const ports={node:Number(process.env.OCEANSIDE_REALTY_NODE||24980),python:Number(process.env.OCEANSIDE_REALTY_PYTHON||24981),
+    portal:Number(process.env.OCEANSIDE_REALTY_PORT||24982)};
   console.log(prepare(join(example,'.lab'),ports));
 }

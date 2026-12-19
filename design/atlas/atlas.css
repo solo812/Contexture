@@ -3,10 +3,10 @@
 }
 :root {
   color-scheme: light;
-  --quiet: #656c76;
-  --sub: #4d5560;
-  --line: #e3e5e8;
-  --soft: #f6f7f8;
+  --quiet: var(--ink-2);
+  --sub: var(--ink-2);
+  --line: var(--border);
+  --soft: var(--canvas);
   --brand: var(--primary);
   --accent: var(--primary);
   --warm: var(--primary-tint);
@@ -74,7 +74,7 @@ button:hover:not(:disabled) {
   color: var(--accent);
 }
 :focus-visible {
-  outline: 3px solid #075e5966;
+  outline: 3px solid color-mix(in srgb, var(--primary) 40%, transparent);
   outline-offset: 3px;
 }
 svg {
@@ -222,7 +222,7 @@ a {
   border-color: var(--primary-hover);
   box-shadow:
     inset 0 1px 0 #ffffff30,
-    0 1px 2px #075e5920;
+    0 1px 2px color-mix(in srgb, var(--primary) 13%, transparent);
 }
 .btn.primary:hover:not(:disabled) {
   background: var(--primary-hover);
@@ -1407,7 +1407,7 @@ body:has(dialog[open]) {
 .shopbar {
   height: 65px;
   padding: 0 4%;
-  background: #123b3c;
+  background: var(--navy);
   color: white;
   gap: 9px;
 }
@@ -1416,7 +1416,7 @@ body:has(dialog[open]) {
   letter-spacing: -0.5px;
 }
 .shopbar > span:not(.avatar) {
-  color: #cbd9d9;
+  color: var(--border);
   margin-left: 20px;
   border-left: 1px solid #ffffff45;
   padding-left: 22px;
@@ -1434,22 +1434,22 @@ body:has(dialog[open]) {
 }
 .shopbar .avatar {
   margin-left: 6px;
-  background: #dff3b9;
-  color: #25463b;
+  background: var(--cyan);
+  color: var(--navy);
   border: none;
 }
 .shopcontent {
   max-width: 808px;
   padding: 32px 40px 44px;
   margin: auto;
-  color: #1d342f;
+  color: var(--ink);
 }
 .shopcontent > .byline {
   margin-bottom: 17px;
   gap: 6px;
 }
 .shopcontent h1 {
-  color: #1d342f;
+  color: var(--ink);
   font-size: 29px;
 }
 .shopcontent > p {
@@ -1508,7 +1508,7 @@ body:has(dialog[open]) {
   border: 0;
   flex: 1;
   padding: 0;
-  color: #1b2d2c;
+  color: var(--ink);
   font-size: 15px;
   font-weight: 530;
 }
@@ -1516,8 +1516,8 @@ body:has(dialog[open]) {
   outline: none;
 }
 .currency:focus-within {
-  border-color: #47837d;
-  box-shadow: 0 0 0 2px #47837d28;
+  border-color: var(--primary);
+  box-shadow: 0 0 0 2px #285dcd28;
 }
 .quick {
   display: flex;
@@ -1530,13 +1530,13 @@ body:has(dialog[open]) {
   padding: 3px 7px;
   border: 1px solid var(--line);
   border-radius: 5px;
-  color: #405754;
+  color: var(--ink-2);
 }
 .quick button[aria-pressed='true'],
 .quick button:hover {
-  background: #e3f2ee;
-  color: #165b50;
-  border-color: #b0d2ca;
+  background: var(--primary-tint);
+  color: var(--primary);
+  border-color: var(--primary-border);
 }
 .payment,
 .shopactions {
@@ -1567,15 +1567,15 @@ body:has(dialog[open]) {
 }
 .btn.store {
   color: white;
-  background: #134843;
-  border: 1px solid #153d38;
+  background: var(--primary);
+  border: 1px solid var(--navy);
   padding: 0 20px;
   height: 42px;
   gap: 12px;
 }
 .btn.store:hover:not(:disabled) {
   color: white;
-  background: #1b5a54;
+  background: var(--primary-hover);
 }
 .target {
   position: relative;

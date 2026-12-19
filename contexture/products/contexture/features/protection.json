@@ -18,7 +18,7 @@
     "Related records": "business-rule:human-review\ntest:verify-protection\ndecision:stakeholder\ntest:verify-stakeholder",
     "Business area": "Rule protection",
     "Implemented in": "src/api/protection.rs\nweb/src/protection.tsx\nsrc/api/approvers.rs\nplugins/contexture/skills/contexture-maintain/scripts/signatures.mjs\nplugins/contexture/skills/contexture-maintain/scripts/protection.mjs\nplugins/contexture/skills/contexture-maintain/scripts/audit.mjs",
-    "Tests": "tests/json-workspace.test.mjs\ntests/harbor-stakeholder.mjs\ntests/consumer-journey.test.mjs\ntests/signatures.test.mjs\ntests/command-gate.test.mjs"
+    "Tests": "tests/json-workspace.test.mjs\ntests/oceanside-realty-stakeholder.mjs\ntests/consumer-journey.test.mjs\ntests/signatures.test.mjs\ntests/command-gate.test.mjs"
   },
   "editable": [
     "Title",

@@ -38,10 +38,10 @@ export function pluginInfo(source,manual){
     requireThat(!/(^|\/)\.env|\.pem$|\.key$/.test(relative),'Refusing a private file in the plugin');
     digest.update(relative+'\0').update(readFileSync(join(source,relative))).update('\0');
   }
-  for(const name of ['contexture','contexture-maintain','document-product','setup','deliver-redesign']){
+  for(const name of ['contexture','contexture-maintain','document-product','audit-product','setup','deliver-redesign']){
     requireThat(list.includes('skills/'+name+'/SKILL.md'),'Incomplete plugin, missing '+name);
   }
-  for(const script of ['apply','trace','handbook','agent','directory','todo']){
+  for(const script of ['apply','trace','handbook','agent','directory','todo','product-audit']){
     requireThat(list.includes('skills/contexture-maintain/scripts/'+script+'.mjs'),'Incomplete plugin, missing '+script);
   }
   const skills=list.filter(p=>/^skills\/[^/]+\/SKILL\.md$/.test(p)).map(p=>p.split('/')[1]);
@@ -69,6 +69,7 @@ export function pluginInfo(source,manual){
     ...['analysis/package.json','analysis/package-lock.json','scripts/inspector.mjs','scripts/upgrade.mjs','scripts/embed.mjs','scripts/verify.mjs','inspector/ContextureEmbedding.cs','inspector/releases.json','scripts/analyze.mjs','scripts/workflows.mjs','inspection.md',
       'inspector/contexture.css','inspector/contexture-blade.js','inspector/contexture-inspect.svg','inspector/build.mjs'].map(p=>'skills/setup/'+p),
     'skills/setup/scripts/hosting.mjs','skills/setup/agents/openai.yaml','skills/document-product/scripts/document-product.mjs','skills/document-product/agents/openai.yaml',
+    'skills/audit-product/scripts/audit-product.mjs','skills/audit-product/agents/openai.yaml',
     'skills/deliver-redesign/agents/openai.yaml','skills/contexture/references/assessment.md',
     'skills/contexture/references/drafts.md','skills/contexture/references/workbook-evidence.md','skills/contexture/references/handbook-authoring.md',
     ...['discover_product','markdown_handbook','workbook_evidence','workbook_tables','build_handbook','capture_coverage','operation_review','scheduled_jobs','product_diagrams'].map(s=>'skills/contexture/scripts/'+s+'.py'),'skills/contexture-maintain/tracing.md','hooks/session-start.sh','hooks/post-commit.sh','hooks/hooks.json','.mcp.json']){
@@ -85,7 +86,7 @@ export function pluginInfo(source,manual){
     ['SessionStart','UserPromptSubmit','PreToolUse','Stop'].every(event=>hooks?.[event]?.some(
       rule=>rule.hooks?.some(h=>h.command?.includes('/contexture-maintain/scripts/agent.mjs')))),
     'Incomplete plugin, check skills, hooks and MCP registration');
-  for(const skill of ['setup','document-product','deliver-redesign']){
+  for(const skill of ['setup','document-product','audit-product','deliver-redesign']){
     requireThat(text(join(source,'skills',skill,'agents/openai.yaml')).includes('$contexture:'+skill),
       'Missing client prompt for '+skill);
   }

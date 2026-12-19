@@ -167,10 +167,10 @@ function LocationMap() {
         <text transform="translate(17 118) rotate(-19)">Harbor Dr</text>
         <text transform="translate(213 127) rotate(-19)">Lake St</text>
       </g>
-      <circle cx="173" cy="86" r="25" fill="#16776e" opacity=".13" />
+      <circle cx="173" cy="86" r="25" fill="var(--primary)" opacity=".13" />
       <path
         d="M173 87c-2-3-16-17-16-29a16 16 0 1132 0c0 12-14 26-16 29Z"
-        fill="#066b67"
+        fill="var(--primary)"
         filter="url(#fdshadow)"
         stroke="white"
         strokeWidth="2.5"
@@ -183,8 +183,8 @@ function FDLogo() {
   return (
     <div className="fdlogo">
       <svg width="32" height="32" viewBox="0 0 32 32" aria-hidden>
-        <rect width="32" height="32" fill="#69e3c2" rx="8" />
-        <path fill="#103e40" d="M8 7h18l-3 5H8zm0 7h13l-3 5H8zm0 7h8l-3 5H8z" />
+        <rect width="32" height="32" fill="var(--cyan)" rx="8" />
+        <path fill="var(--navy)" d="M8 7h18l-3 5H8zm0 7h13l-3 5H8zm0 7h8l-3 5H8z" />
       </svg>
       FD Maintain
     </div>

@@ -3,9 +3,11 @@
 ## Set up your application
 
 - **[Install Contexture](get-started/README.md)** — start Docker services, verify the installation and document your first feature.
+- [Connect your coding agent via MCP](mcp/README.md) and check that Claude Code, Codex or Gemini CLI can find your rules and test results.
 - [Install without npm](manual-install.md) — download a release and configure Compose and agent integrations yourself.
 - [Manage Contexture](operations.md) — run another checkout, change versions, migrate a handbook or restore a backup.
 - [Lock a rule or decide a change](change-approvals.md) on its business rule page.
+- [Audit the product guide](../contexture-developer-guide.md#audit-the-product-guide) and review missing or outdated evidence across products.
 - [Check rules before deployment](deployment.md) with a standalone script, GitHub Actions or Azure DevOps.
 
 ## Explore the product

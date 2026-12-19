@@ -115,7 +115,7 @@ Rider's host wrapper serializes heavy work with `lockf`. The shell in Contexture
 | `~/.config/contexture/bin/contexture` | Current user's release CLI and default MCP executable. Add this bin directory to PATH for short commands. |
 | `~/.config/contexture/` | By default the installed tools and private local decision state. Never serve, commit or copy these into the marketplace. |
 
-The project uses one local marketplace name, one user CLI and one default service port. Codex registration is user-level. Claude installation targets the host at local scope. Rebuilding a different checkout can change the active marketplace and binary. For another worktree of the same host, select an unused loopback port with `CONTEXTURE_PORT=4781 "$CTX/contexture.rebuild.sh" --native --codex-only`. The rebuild registers that port under the user configuration directory in `contexture/ports/<checkout-hash>`. Start Codex or run the CLI inside that host. The client uses its current directory to select the port. From elsewhere set `CONTEXTURE_URL=http://127.0.0.1:4781` explicitly. For an external launcher set `CONTEXTURE_HOST_ROOT` or `CONTEXTURE_PORT=4781`. Confirm the exact worktree key before reading or writing. Active conversations may keep earlier tools in memory. Restart them after a refresh. Let the client show any required trust prompts.
+The project uses one local marketplace name, one user CLI and one default service port. Codex registration is user-level. Claude installation targets the host at local scope. Rebuilding a different checkout can change the active marketplace and binary. For another worktree of the same host, select an unused loopback port with `CONTEXTURE_PORT=4781 "$CTX/contexture.rebuild.sh" --native --codex-only`. The rebuild registers that port under the user configuration directory in `contexture/ports/<checkout-hash>`. Start Codex or run the CLI inside that host. The client uses its current directory to select the port. From elsewhere set `CONTEXTURE_URL=http://127.0.0.1:4781` explicitly. For the portal launcher, `tools/open_contexture.py`, set `CONTEXTURE_HOST_ROOT` or `CONTEXTURE_PORT=4781`. Confirm the exact worktree key before reading or writing. Active conversations may keep earlier tools in memory. Restart them after a refresh. Let the client show any required trust prompts.
 
 ### Reload the plugin during development
 
@@ -124,6 +124,33 @@ When both clients are installed, use `CONTEXTURE_HOST_ROOT="$APP" "$CTX/contextu
 For this local Codex integration, reload after every plugin change. Install once with `"$CTX/contexture.rebuild.sh" --codex-only`, then from the software checkout use `node tools/watch-codex.mjs start`. The watcher stays in the background for the current login. It watches the trusted checkout's `plugins/contexture/` tree, groups rapid saves, checks the skill index and reloads a changed build through the Codex-only installer. It checks the guide again when saved. It never starts a documentation run or updates application data. No Git hook or login item is installed.
 
 Use `node tools/watch-codex.mjs status` or `node tools/watch-codex.mjs stop` from the same checkout. The start command prints the log location under the host's local marketplace directory. Inspect the latest verified version there and compare it with `"$CTX/contexture.rebuild.sh" --codex-only --dry-run`. An invalid package, different software branch, disabled plugin or switched marketplace prevents automatic installation. Correct the problem and save again. Restart the watcher after logout or a deliberate checkout change. Rebuild manually for changes to the Rust service or installer outside the plugin folder. Use a fresh thread if an existing one retains an earlier skill list.
+
+### Connect an MCP client to a source build
+
+For npm and downloaded releases, use the [MCP setup guide](https://github.com/solo812/Contexture/blob/main/docs/mcp/README.md). Those clients launch the server inside Docker. The commands here use the **source build’s installed CLI** and a running service for the consuming Git checkout.
+
+The native CLI carries its workspace setup and refresh scripts. If `attach --apply` fails with a missing `signatures.mjs` in a temporary directory, rebuild or update the CLI to 1.5 or later. Verify `"$CLI" --version` and retry the original command in the same checkout.
+
+The Codex and Claude Code plugins already include the MCP server. To add both to an applied host with a running service, run `CONTEXTURE_HOST_ROOT="$APP" "$CTX/contexture.rebuild.sh" --plugins-only`. Use `--claude-only` or `--codex-only` for one client. Open a fresh session in the host and [verify a workspace lookup](#read-product-context-over-mcp). Skip manual registration when the plugin supplies the tools.
+
+For **MCP alone**, configure a local stdio server with the absolute path to `$CLI` as the executable, `mcp` as its only argument and `$APP` as its working directory. This gives the client read tools without installing skills or hooks. Choose the example for your client.
+
+In [Claude Code](https://code.claude.com/docs/en/mcp), register it privately for this checkout from the host root.
+
+```sh
+claude mcp add --scope local --transport stdio contexture -- "$CLI" mcp
+```
+
+In a trusted [Codex project](https://developers.openai.com/codex/mcp/), add this table to `.codex/config.toml`. Replace both paths with absolute paths on your machine. Keep machine-specific paths out of shared settings.
+
+```toml
+[mcp_servers.contexture]
+command = "/absolute/home/.config/contexture/bin/contexture"
+args = ["mcp"]
+cwd = "/absolute/path/to/app"
+```
+
+If the client cannot start the MCP process inside the host, set `CONTEXTURE_URL` in the server environment to the correct loopback origin, for example `http://127.0.0.1:4781`. This overrides worktree routing for every lookup. Keep the owner interface private and use only clients authorized to receive the guide’s contents.
 
 ### Plugin and skills index
 
@@ -137,11 +164,12 @@ Both clients receive the README logo. Export `plugins/contexture/skills/setup/in
 |---|---|---|
 | `setup` | Choose hosting and optional source analysis, UI markers and a host-owned inspector build. | Send `$contexture:setup` in the client checkout. |
 | `document-product` | Start or resume every registered product from the current working tree, backend first. Compare linked workbook tabs, trace evidence and complete opted-in UI inspection. | Select **Document product** and send it alone. |
+| `audit-product` | Check every area, feature, rule, document and source map against the current checkout and account for unverified work. | “$contexture:audit-product Find stale claims, repair verified gaps and show what still needs review.” |
 | `contexture` | Discover the application, assess an operation, retrieve scoped evidence, compile a product guide or turn a requested change into a reviewable proposal. | “/contexture assess the customer profile. Trace the save button through authorization, validation and async results.” |
 | `contexture-maintain` | Review protected paths, discuss requests, refresh Git indexes, coordinate tracing, check manual edits and reconcile branch changes. | “Check both branches’ changes to appointment rules and tests against the merged source. Flag missing evidence and owner decisions.” |
 | `deliver-redesign` | Implement or review one phase in the Contexture software checkout, with evidence for its acceptance criteria. | Send `$contexture:deliver-redesign Implement P01 from contexture_redesign.md` in the software checkout. |
 
-The redesign skill reads the software checkout's `contexture_redesign.md` and `design/atlas/snapshot/inventory.json`. These design files stay with the software sources. A client installation and the generated guide alone cannot run this development workflow. The default plugin action remains **Document product**. For a discrepancy, the four host skills use `skills/contexture/references/assessment.md` to separate owner intent, the actual path and proof of each outcome. A proposal never grants execution rights.
+The redesign skill reads the software checkout's `contexture_redesign.md` and `design/atlas/snapshot/inventory.json`. These design files stay with the software sources. A client installation and the generated guide alone cannot run this development workflow. The default plugin action remains **Document product**. For a discrepancy, the host skills use `skills/contexture/references/assessment.md` to separate owner intent, the actual path and proof of each outcome. A proposal never grants execution rights.
 
 For **/contexture change**, describe the actor, action, current outcome, desired outcome and reason. Include the copied placement link if available. Ask for a proposal and impact analysis before implementation. An agent should identify the affected callers and test gaps, respect the host's own rules, and return a scoped portal URL.
 
@@ -178,7 +206,7 @@ For a locked rule, `Protected paths` lists the exact indexed files with approval
 
 ### Agent and API contract
 
-From an enabled checkout, use the installed `agent.mjs` for either Docker or native hosting. The examples below use an initial synthetic Harbor rule. Replace the values with those returned by the actual lookup. Supply a JSON file from an authorized location outside tracked application code.
+From an enabled checkout, use the installed `agent.mjs` for either Docker or native hosting. The examples below use an initial synthetic Oceanside Realty rule. Replace the values with those returned by the actual lookup. Supply a JSON file from an authorized location outside tracked application code.
 
 ```sh
 node "$AGENT" protection --product node --id business-rule:tour-01
@@ -272,7 +300,7 @@ Only the owner changes an existing priority or sets `status` to `open`, `in-prog
 
 ## Read the product map and test explanations
 
-**Search the workspace** accepts a full question. Try “Can I schedule a tour with less than one day's notice?” in Harbor. The six suggestions preview visible wording and protection, and distinguish authored tests from source analysis. Use arrow keys and Enter to open a suggestion or press Enter without selecting one for all results. Reopen the same query by clicking the field. The server gives extra weight to rules when at least two terms of a behavioral question match the title, wording or rationale. It recognizes a trailing question mark or common English question starters. An exact ID, path, title or alias still takes priority. Search matches words and can miss synonyms. Open the record to check the actual conditions and exceptions. Try shorter terms or browse the feature if needed.
+**Search the workspace** accepts a full question. Try “Can I schedule a tour with less than one day's notice?” in Oceanside Realty. The six suggestions preview visible wording and protection, and distinguish authored tests from source analysis. Use arrow keys and Enter to open a suggestion or press Enter without selecting one for all results. Reopen the same query by clicking the field. The server gives extra weight to rules when at least two terms of a behavioral question match the title, wording or rationale. It recognizes a trailing question mark or common English question starters. An exact ID, path, title or alias still takes priority. Search matches words and can miss synonyms. Open the record to check the actual conditions and exceptions. Try shorter terms or browse the feature if needed.
 
 **Product map** uses links from the visible guide. Group by business area or record type, choose a band to narrow the list and select a record to follow its connections. A double ring marks protection. Shared and unassigned groups expose missing or ambiguous ownership. Large diagrams sample at most 220 nodes across 40 groups. Use the searchable directory for the full record set. The guide sections `map`, `tests`, `decisions`, `reviews` and `feedback` are addressable through the same scoped `#guide` fragment.
 
@@ -282,7 +310,7 @@ For the native CLI use `CONTEXTURE_PRODUCT=node contexture context --tests --id 
 
 ## Run the consumer checks and self guide
 
-In the **software checkout**, follow [Harbor setup](examples/real-estate/README.md) to start both synthetic markets. Use `node scripts/verify.mjs` in that example after Compose is healthy. The check exercises both HTTP implementations, inspector, local hook commands and MCP. [Browser verification](docs/verification-1.4.md) covers the separate reviewer journey. The [75 stakeholder questions](docs/harbor-stakeholder-review.md) include the expected answers and navigation. With the browser environment configured, run `node --test tests/consumer-journey.test.mjs` at the root. Expect both stakeholder runs and the protected-change journey to pass without skips. Each uses temporary data, including the synthetic approvals and denials. Fieldwork remains the independent shared-code monorepo. Use the [evaluation guide](docs/evaluation.md) to plan an isolated pilot, assess authority, protect old routes, verify recovery and decide whether to expand. Examples never need production data or a live model call.
+In the **software checkout**, follow [Oceanside Realty setup](examples/real-estate/README.md) to start both synthetic markets. New labs use repository `oceanside-realty`, products `node` and `python`, and the `contexture_oceanside_realty` MCP server. Keep an older lab with its original release and prepare a fresh one for 1.5. Use `node scripts/verify.mjs` in that example after Compose is healthy. The check exercises both HTTP implementations, inspector, local hook commands and MCP. [Browser verification](docs/verification-1.4.md) covers the separate reviewer journey. The [75 stakeholder questions](docs/oceanside-realty-stakeholder-review.md) include the expected answers and navigation. With the browser environment configured, run `node --test tests/consumer-journey.test.mjs` at the root. Expect both stakeholder runs and the protected-change journey to pass without skips. Each uses temporary data, including the synthetic approvals and denials. Fieldwork remains the independent shared-code monorepo. Use the [evaluation guide](docs/evaluation.md) to plan an isolated pilot, assess authority, protect old routes, verify recovery and decide whether to expand. Examples never need production data or a live model call.
 
 ```sh
 node tools/self.mjs lookup "human review"
@@ -330,7 +358,9 @@ Snapshots live under `$XDG_CONFIG_HOME/contexture/recovery/<checkout-hash>/<time
 
 Run `npx @solo812/contexture doctor` to validate the project, Compose config, versions and HTTP readiness. Use `migrate --dry-run [version]` to list planned steps without changing the host. Use `backup` to snapshot this checkout and `restore TIMESTAMP` to restore a matching-version snapshot after another safety backup. Stop external writers first. `uninstall` removes the project containers, network and placement registration. Shared clients, knowledge, state, backups and release directories remain.
 
-Packaged clients use Node to resolve the current physical Git root, select exactly one running API by worktree and service labels, and start `docker exec -i` for MCP over standard I/O. If multiple or no instances match, check the checkout and run status. No host binary is installed. Native commands elsewhere in this guide are for source builds. The client marketplace is per user. Docker deployments can run different versions, while client registrations use the last installed release. The script uses `contexture-release` for Codex and Claude Code. The unmodified manual bundle uses `contexture-local`. Do not replace another checkout's marketplace without checking its owner. Gemini CLI links the bundled extension. Session hooks never fetch or install releases. The optional source watcher below is for contributors.
+The installer checks `codex --version`, `claude --version` and `gemini --version` in its shell. For detected clients it installs the Codex plugin for your user, installs Claude Code’s plugin locally for the host and links a Gemini CLI extension. The npm install uses the `contexture-release` marketplace. The unmodified manual bundle uses `contexture-local`. Docker deployments can run different versions, while shared client registrations use the last installed release. Check marketplace ownership before replacing one. Session hooks never fetch or install releases.
+
+Packaged clients use Node to resolve the physical Git root, select exactly one running API by worktree and service labels, and start `docker exec -i` for MCP over standard I/O. No host binary is installed. Use the [client setup and checks](https://github.com/solo812/Contexture/blob/main/docs/mcp/README.md) to verify registration or copy the stdio settings from `contexture/<version>/plugins/contexture/.mcp.json` into another local client. Start a new session in the application and [verify the connection](#read-product-context-over-mcp) separately from `doctor`.
 
 Atlas refreshes the active projection when the tab becomes visible and every 30 seconds while visible. The API, MCP product-context search and Atlas share weighted matching for exact IDs, governing paths, titles, newline-separated `Aliases`, word endings and single-edit title typos. The bounded in-memory token index reuses unchanged text by digest, rebuilds on demand after restart and has no binary files. Source projections remain filtered by access. Atlas also supports partial IDs and route navigation.
 
@@ -498,6 +528,52 @@ The inspector checks each development page against the product index while peopl
 - Use `"enabled":false` in `inspector.json` to switch off the inspector together with this check.
 
 The formats and limits are in [usage coverage](docs/usage-coverage.md).
+
+### Audit the product guide
+
+Choose **Audit product** in an applied checkout or send `$contexture:audit-product`. The skill reviews every registered product. Ask for repairs explicitly to update supported claims and regenerate affected maps. The default is read-only. No hook, commit or deployment depends on this optional audit.
+
+With Git and Node 20 or newer, run the installed helper from the application checkout. No server or setup interview is needed. Use the installed plugin's absolute path if the local bundle has an older release.
+
+```sh
+AUDIT="$BUNDLE/plugins/contexture/skills/audit-product/scripts/audit-product.mjs"
+umask 077
+work=$(mktemp -d)
+node "$AUDIT" > "$work/before.json"
+```
+
+Expect exit 2 on the first review. Keep the JSON even when the command returns nonzero. Use `--inspect` for counts and the first eight findings per product. The full report includes all `findings`, `inputs` and `checks`. Keep it outside the checkout. It contains private paths, record IDs, coverage details and any review notes you add. Delete the local copies when no longer needed.
+
+The helper reads eligible working files including uncommitted edits, rebuilds all four layers, the reference and trace plan in memory, and compares them with the saved guide. It checks links, rule wording, test criteria and exact assertion lines, evidence hashes and excerpts, migration tasks, inspector placements and reported usage gaps. Missing data, unfinished traces and unresolved disagreements stay visible even after a refresh. Generated test explanations are grouped by file, with every case ID in its batch. One shared file can affect several products. Review its applicability in each one.
+
+Compare `counts.checkedByArea` with `counts.areas`. An absent checked count means zero. The report prioritizes conflicts, broken links and stale assertions. When an operation and a rule share a behavior scenario, the helper checks its ID, target, level, assertion, test location and explicit scope before using the same excerpt. A matching excerpt establishes a written mapping only.
+
+Check the product roots and `counts.skipped` against the actual repository. Filtered paths include unsupported extensions and excluded directories. Unavailable paths include links, removed and oversized files. Binary content is counted separately. The scanner cannot see unsaved buffers, ignored untracked files or remote provider changes. Check external sources, entry points, callers, exceptions, diagrams, tests and unassigned work yourself. Confirm what the assertions prove and report actual test runs separately. A scanner warning requires investigation. Never advance a hash or invent an operation to clear a finding.
+
+#### Verify and resume
+
+Copy the detailed report to `"$work/review.json"`. Add a `review` object to each check as you reconcile it. For example, a reviewer of a fictional booking rule could add `{"status":"checked","basis":"The handler rejects an expired reservation before writing.","citations":["app/book.go:68","app/book_test.go:42"]}`. Cite nonblank lines in the product inputs, including at least one mapped file when present and every primary path in a trace batch. Record a `gap` or `blocked` status and a specific `basis` for outstanding work. Check the final `scope` row against omitted entry points, exclusions, shared code and live authorities. Keep decisions with the owner.
+
+```sh
+node "$AUDIT" --reviews "$work/review.json" > "$work/after.json"
+```
+
+Use a fresh output path. Revisit changed or removed subjects, `recheck` rows and unresolved traces. A new scan recomputes totals, checks fingerprints and cited file bytes and repeats a successful scan for stability. Local notes are unsigned. Their accuracy, the relevance of cited lines and changes outside the indexed scope still require independent judgment. Use only your own reviewed worksheet. Compare counts, remaining findings and test results before reporting completion.
+
+| Result | Meaning |
+|---|---|
+| `reviewed` · exit 0 | Each scoped check has a cited review and no automated finding remains. |
+| `overridden` · exit 0 | The owner allows outstanding documentation work. Report the gaps and override explicitly. |
+| `incomplete` · exit 2 | At least one product still needs review or correction without an override. |
+| `error` · exit 1 | The audit could not run reliably. Check registration, invalid files, working tree changes and private state. Repair the problem and retry. |
+
+#### Override documentation checks for a hotfix
+
+In the live guide, an owner opens **Coverage → Documentation audit → Override documentation checks**. Enter an optional reason and select **Turn on override**. Supply the owner token when configured. The setting applies to that product in this checkout until the owner selects **Restore documentation checks → Turn off override**. It survives restarts, source changes and refreshes. It has no timer. An override never clears findings, approves rule changes, weakens existing commit or deployment checks, or hides an audit error. Read the JSON status even on exit 0.
+
+The service keeps the toggle history in `documentation-override.json` under the private workspace directory, outside Git. Use the same hosting configuration or `CONTEXTURE_STATE_DIR` for the service and helper. Protect local write access to that directory. Other clones have independent settings. Reload Coverage after a concurrent change. If the control is missing, verify owner access, a live workspace and matching portal and API builds.
+
+For a disposable verification run `node --test tests/product-audit.test.mjs` from the software checkout. Build the service and web portal, then run `node --test --test-name-pattern="documentation override" tests/json-workspace.test.mjs` with the browser configuration below. Check that enabling the override preserves the findings, an agent cannot change it and turning it off restores the incomplete result.
 
 ### Start and resume backend tracing
 
@@ -671,6 +747,7 @@ Both views use `web/src/workspace-shell.tsx`. Keep shared navigation styles in t
 Use a matching JSON service and portal build. One registered workspace opens its **Product guide**. With several products, pick one under **Choose a product**. Each also has an **Investigate in Product explorer** link. Sections with no records sit behind **Add more**. The desktop launcher also accepts `CONTEXTURE_PRODUCT` to select one registered product by key. From Product guide, **Product explorer** returns to current records. It requires all three scope keys. For example, the disposable fixture uses `#atlas?repo=sample&worktree=local&product=commerce&section=operations&id=operation%3Arefund&path=held&step=3`. Replace the keys with those from `GET /api/v1/workspaces`. Preview and customer sessions cannot access this workspace. Choose **Product guide** for historical snapshots. Installing the Codex plugin alone does not upgrade a running portal.
 
 - **Operations and Features** show the decision, implementation and test outcomes separately. Select a path, open a step and inspect its evidence, source freshness and other uses. Switch between map, list and Mermaid. When a reviewed boundary identifies a specific rule version and current implementation line, **View impact** compares the authored operators for a chosen actor and proposed limit. It cannot simulate a live job or change policy. A static path cannot establish that a worker ran. Use Escape to return. Keep diagram and excerpt downloads private.
+- **Mermaid** draws the selected path in the browser using the portal colors. Select a flowchart box to open the step’s evidence. Choose **View sequence** to see messages in order. Use **Fit** to see the whole path, then zoom in to read longer labels. If rendering fails, open **Text steps** or **Mermaid source** to inspect the same branch.
 - **Search everything** opens with Ctrl+K or ⌘K. Search by key, phrase, endpoint or filename. Filter by actor, area, risk or component. Inspect a shared component to compare what each caller expects. Lists return up to 12 results at a time. Refresh if the snapshot changed while paging. Search terms can appear in links. Pins and a saved view are encrypted locally for this browser, credential and scope. Clear them under **Pinned** before retiring the profile.
 - **Record studio** lets an owner create and review features, business and architecture rules, decisions, to-dos, enhancements, notes, agent skills and operating rules, tests, guides and recurring job definitions. Use a new stable key, link the scope and provide a reason. Review the before and after values and dependencies. Confirm within 15 minutes or review again. Rebase a concurrent change before confirming. Deferral and rejection retain the review privately. Retire records or delete drafts, then use **Archived** and history to restore a successor. A skill record describes a source file. It never edits the installed skill. Saving a job definition never schedules it.
 - **Test cases** separates written criteria from mapped assertions and observations. A failure on one outcome leaves an untested outcome unchecked. Map each criterion to its specific linked rule, source range and assertion. Future observations and superseded definitions cannot establish a current pass. Inspect the individual revision, level, evidence key and last failure before making a claim. **Documents** supports ordered blocks and linked records for different audiences. Review a new edition before replacing approved wording. Customer publication requires a separate explicit owner action, reviewed public fields and evidence. An approved edition pins its reviewed linked summaries, outcomes and digests. A draft can coexist with that edition. Recheck changed sources, references, failing evidence or withdrawal before fresh review. The public filter catches recognizable identifiers and filenames. Review free text for sensitive information before publishing.
@@ -834,7 +911,13 @@ Installation creates `contexture/inspector/bookings/` with a private npm package
 - The host controls `enabled`, allowed `origins`, `portal`, `routeSource`, `routeCase`, routes, CSS and the build hook. Route matching is case-sensitive by default. Set `"routeCase": "insensitive"` when the server ignores case, as ASP.NET Core does. A route may end in an optional parameter such as `/orders/details/:id?`. Edit `contexture.css` for the inspector shadow root. Ordinary unlayered rules override the built-in `contexture-defaults` cascade layer. Disable via `enabled: false` or `CONTEXTURE_INSPECTOR=0`, then rebuild or restart the development server. Production mode also disables generation. Skipping at a later interview leaves existing host files alone. For upgrades compare the new plugin assets with the host copy, preserve local changes, update the package version with the assets and recheck the emitted URL. A local plugin digest never silently upgrades an app.
 - Verify the script, stylesheet, map and icon come from the same release directory such as `/__contexture/0.14.1/`. Hover a container to see its upper-right icon. Small controls put the icon just outside the action. Navigation rows with room on the right place it beside the link. While its icon or panel shows, the inspector is a popover, so it stays above popovers the application opens. It hides its own toggle events, so code that follows open popovers is not affected. A native modal `<dialog>` still blocks it while open. Test a shared control on two routes, keyboard access, normal clicks and the disabled and production builds. If absent, check origins, route specificity, markers and development guards. Report unmapped actions and unverified evidence separately.
 
-On every page with a loaded inspector, the floating **Contexture** icon opens the page overview and a list of visible mapped components. Supply a screen entry without a placement for the overview. Missing or ambiguous mappings show a coverage gap. Map page-wide rules as business-rule entries without a placement. When opened, the overview also lists rules from visible mapped controls, once per rule ID, with the affected controls. Page wording takes precedence. Navigation previews include the destination’s explicit page rules. Individual component drawers remain scoped to that component. The **Hover** switch controls component picking by mouse, touch and keyboard. Click it or focus it and press Space. The icon and switch float together at the upper right by default. Toggling hover leaves the control and page layout in place. Drag the icon or focus it and use arrow keys to reposition both controls. Only the switch changes hover. The icon to its left always opens page context, even when a component is highlighted. Component buttons move clear of the floating control. The host cookie `ctx_<repo>_<product>` stores the switch and two fractions of available viewport travel for one year, shared across paths and ports on that hostname. It contains no page or record data. With cookies blocked, preferences last for this document. Verify by dragging, reloading, resizing and toggling hover in place.
+On every page with a loaded inspector, the floating **Contexture** icon opens the page overview and a list of visible mapped components. Supply a screen entry without a placement for the overview. Missing or ambiguous mappings show a coverage gap. Map page-wide rules as business-rule entries without a placement. When opened, the overview also lists rules from visible mapped controls, once per rule ID, with the affected controls. Page wording takes precedence. Navigation previews include the destination’s explicit page rules. Individual component drawers remain scoped to that component.
+
+The control starts expanded at the upper right. With highlighting on, hovering or focusing a mapped control gives it a violet outline (`#5C58ED`) and a faint matching tint. The overlay leaves clicks with the host app. The 10px light gray number below the **Hover** switch identifies the loaded inspector release. Compare it with the version in the development script URL when checking an upgrade. The switch sits on navy. A cyan track with the knob on the right means highlighting is on. A slate track with the knob on the left means it is off. Click the switch or focus it and press Space to turn component highlighting on or off. Clicking the Contexture icon opens the page overview in either state.
+
+Drag the icon to either side to hide the switch and version. Slide the 22 × 20 pixel icon tab anywhere along that edge, including the corners. The tab keeps its distance from whichever end was closer when you placed it. If the viewport becomes too short, the tab stays in view and returns to its saved distance when there is room. Pull it at least 16 pixels inward to restore the switch without changing the hover setting. With the icon focused, use the arrow keys to move it, dock at either side or move inward to expand. Component buttons move clear of the floating control.
+
+The host cookie `ctx_<repo>_<product>` stores the switch setting and position. The expanded control saves its horizontal and vertical position as fractions of the available space. Older three-part preferences still load expanded. The docked tab saves its side, the nearer end (top or bottom) and the distance in pixels from that end. The cookie lasts one year, is shared across paths and ports on that hostname and contains no page or record data. With cookies blocked, preferences last for the current document. Verify both sides after a reload and a resize, then expand and check the switch and version.
 
 Keep separate placements for child controls, navigation and each metric. Explicit markers win on their node. For existing markup a placement may provide one static `anchor`. Use `id:due-from`, `class:count`, `data:fill-count` (presence of data-fill-count), `term:Balance` (a direct div in a dl with that dt), `heading:Orders` (h1–h4 before an optional “ · ” count), `cell:Total` (td with that data-label) `caption:Scheduled` (an article with a direct span caption) or `action:Show` (exact button or link text). Use stable labels only. Conflicting anchors on one element suppress its picker. Nested matches use the nearest element. Test each sibling after fragment replacement. For path routing, set `"navigation":true` on one page entry per approved destination. Same-origin links without queries or fragments can then show its context without navigating. Use explicit placements for other links. No raw destination or live value is sent to the product guide.
 
@@ -870,10 +953,10 @@ To update the copied inspector files after a Contexture release, run the install
 
 In the portal choose the product and follow an operation to its features and rules. Use search to narrow records. Open **AI & source data** for evidence and code excerpts. Inspect links to find shared handlers and tests. Expand a test to check its level, assertion and known result. Distinguish UI, unit and integration checks, unknown runs, uncovered error states and measured coverage. A count of mapped tests is never a percentage of paths executed. For a feature description, use **Share and manage** and **Edit record**, inspect the proposed edit and save or cancel. Use the review workflow for decisions.
 
-For a manual integration without the build adapter, use the following example. Serve only `tools/contexture-blade.js`, adjacent `tools/contexture.css` and `tools/contexture-inspect.svg`, and a deliberately public, same-origin map from a development-only route. Never expose the bundle, Git tree, full product guide, API credentialss. Substitute the actual registered scope and exact allowed origins.
+For a manual integration without the build adapter, use the following example. Serve only `tools/contexture-blade.js`, adjacent `tools/contexture.css` and `tools/contexture-inspect.svg`, and a deliberately public, same-origin map from a development-only route. Never expose the bundle, Git tree, full product guide or API credentials. Substitute the actual registered scope and exact allowed origins. Set `data-ctx-version` to the shipped inspector version. Standalone scripts without a version omit the label. The build adapter fills it automatically.
 
 ```html
-<script defer src="/dev/contexture-blade.js" data-ctx-style="host"
+<script defer src="/dev/contexture-blade.js" data-ctx-style="host" data-ctx-version="1.5.0"
   data-ctx-portal="http://127.0.0.1:4780"
   data-ctx-origins="http://localhost:5014"
   data-ctx-repo="my-suite" data-ctx-worktree="replace-with-registered-key"
@@ -957,6 +1040,8 @@ When participant sessions resume, run `node examples/monorepo/scripts/pilot-stud
 
 ## CLI, MCP and HTTP reference
 
+For client setup and a first question, see [Connect your coding agent to Contexture](docs/mcp/README.md). For tool arguments, see [Read product context over MCP](#read-product-context-over-mcp).
+
 Run `"$CLI" --help` or `"$CLI" context --help` for exact options. Run from the host root or pass `--root` where supported. Ordinary CLI reads and proposals use the agent role. Review, catalog publication, import, creation, editing and task management use local owner access. Review changes explicitly before accepting them.
 
 | CLI commands | What they do |
@@ -971,7 +1056,30 @@ Run `"$CLI" --help` or `"$CLI" context --help` for exact options. Run from the h
 | `catalog`, `publish-catalog` | Read the linked operation graph or publish a reviewed replacement as owner. |
 | `serve`, `mcp`, `customer-mcp` | Start the HTTP service or run the internal or published-customer stdio tools. Use the launcher for normal startup. |
 
-The plugin starts `contexture mcp` over standard input and output. MCP tools are read-only. First call `list_documentation_workspaces` and use the returned scope and portal link. Call `get_product_context` with that workspace and `lookup.query` then `lookup.id`. Request the smallest evidence slice, a brief, a test filter or one excerpt. Use `get_handbook_authoring_contract` for authoring instructions, `get_documentation_plan` for inventory guidance and tracing counts, provider count and up to twelve candidate tasks, `list_documented_records` for approved drafts, and `search_catalog` then `get_catalog_record` for graph records. Without a published catalog these two answer from the product guide. `lookup.query` accepts a rule ID, a plain question, a page address or a file path. A separately configured customer server provides only `search_product_knowledge` and `get_product_knowledge` against approved customer wording. The plugin never needs an owner token.
+### Read product context over MCP
+
+The client launches `contexture mcp` over standard input and output. The tools are read-only and need no owner token. In a fresh client session ask it to call `list_documentation_workspaces` with `{}`. Confirm the portal link and select one entry from `workspaces`. Copy only its `scope` object into `workspace` for `get_product_context`. Keep all three keys together across calls.
+
+**Oceanside Realty demonstration** — The fictional real estate app uses repository `oceanside-realty` with two products, `node` and `python`. Replace the example workspace with the returned `scope` for `node` and send these arguments to `get_product_context`.
+
+```json
+{
+  "workspace": {"repo": "oceanside-realty", "worktree": "local-0123456789abcdef01234567", "product": "node"},
+  "lookup": {"query": "Minimum notice"}
+}
+```
+
+Find `business-rule:tour-01` in `matches`. Keep `workspace` unchanged and replace `lookup` with one of the following objects per call. In your application, use a returned ID. You can also search by question, rule ID, page address or repository file path.
+
+| Goal | Value of `lookup` | What to check |
+| --- | --- | --- |
+| Read the rule | `{"id":"business-rule:tour-01","brief":true}` | The rule includes exactly 24 hours of notice. Check the mapped files and unresolved issues. |
+| Check evidence | `{"id":"business-rule:tour-01","tests":true}` | Compare assertions and execution status. Source analysis alone cannot prove a pass. |
+| Plan a change | `{"id":"business-rule:tour-01","objective":"plan"}` | Review the current locations, checks and gaps before proposing an edit. The plan grants no approval. |
+
+Use `get_documentation_plan` with the three scope keys as top-level arguments for inventory and tracing tasks. Use `get_handbook_authoring_contract` for authoring instructions, `list_documented_records` for approved drafts, and `search_catalog` then `get_catalog_record` for graph records. Without a published catalog the catalog tools read the product guide. A separately configured customer server provides only `search_product_knowledge` and `get_product_knowledge` against approved customer wording.
+
+### HTTP workspace routes
 
 For current `/context/lookup` requests, `{"tests":true}` includes Studio criteria alongside authored behavior scenarios. Filter by level, state and target or scope to an ID. A historical capture cannot supply current run results. Capture digests bind the workspace, audience, inventory and visible records. Access is checked on retrieval. Owner and reader digests are distinct. Draft agent rules do not enter automatic guidance.
 
@@ -986,6 +1094,7 @@ Local HTTP requests default to owner access. Explicit API credentials select the
 | Investigation and tasks | Authenticated GET or POST `/context/cases` with role checks per transition. Filter by `?record=…&placement=…` to find matching incidents. Owner GET or POST `/context/tasks`. |
 | Observers | Scoped POST `/context/studio/runs`, `/context/indexing/observations` or `/context/cases/receipts` with the corresponding receipt credential. |
 | Owner decisions | POST `/context/decide`, `/context/rule-review` or `/proposals/{id}/review`. |
+| Documentation override | Owner GET `/context/documentation-override` returns the setting, sequence, last change and credential requirement. Owner POST to the same route accepts `{"sequence":0,"enabled":true,"reason":"Hotfix"}` using the current sequence. A stale sequence returns 409. Use a configured owner credential or the same-origin local portal when no token is configured. |
 | Owner writes | POST `/context/create`, `/context/edit`, `/context/import` or `/catalog`. GET or POST `/context/publication` to inspect or approve customer wording. |
 
 Set `CONTEXTURE_CUSTOMER_SCOPE=repo/worktree/product` and a separate `CONTEXTURE_CUSTOMER_TOKEN` for customer access. With that Bearer credential, use `POST /api/v1/customer/knowledge` with `{"query":"visit"}` for search, `GET /api/v1/customer/knowledge/{key}` for an approved article and `GET /api/v1/customer/knowledge/{key}/export` for the same JSON as a download. Withdrawn and unavailable keys return 404. Downloads already held by a recipient cannot be revoked. Internal guide downloads are plain text for the selected audience. A presentation choice cannot grant customer access. Reserve preview and telemetry configuration for explicitly approved scopes. Avoid publishing internal code, real customer data or private decision records.
@@ -1000,7 +1109,7 @@ Set these on the service process and restart it.
 
 ## Running, troubleshooting and recovery
 
-- **Configuration.** `CONTEXTURE_NODE`, `CONTEXTURE_CODEX_BIN` and `CONTEXTURE_CLAUDE_BIN` select executables. `CONTEXTURE_BIN` overrides the MCP and hook binary. Without `CONTEXTURE_URL`, MCP requests go to the service registered for the worktree they name, then to the one for the current checkout, then to port 4780. `CONTEXTURE_HOST_ROOT` selects the checkout. `CONTEXTURE_PRODUCT` is required for scoped CLI reads, refresh, watch and hooks when the Git manifest lists more than one product. Use `--product` for apply. `CONTEXTURE_PORT` defaults to 4780. For manual launches or clients outside the registered host use a matching `CONTEXTURE_URL` and pass the port to the owner launcher.
+- **Configuration.** `CONTEXTURE_NODE`, `CONTEXTURE_CODEX_BIN` and `CONTEXTURE_CLAUDE_BIN` select executables. `CONTEXTURE_BIN` overrides the source plugin’s MCP and hook binary. Without `CONTEXTURE_URL`, native MCP lookups try the registered worktree in the request, then the process’s current checkout, then port 4780. Workspace listing starts with the current checkout. `CONTEXTURE_HOST_ROOT` selects the checkout for the rebuild and portal launcher. `CONTEXTURE_PRODUCT` is required for scoped CLI reads, refresh, watch and hooks when the Git manifest lists more than one product. Use `--product` for apply. `CONTEXTURE_PORT` defaults to 4780. For manual launches or clients outside the registered host use a matching `CONTEXTURE_URL` and pass the port to the owner launcher.
 - **Local access.** Use a trusted single-user machine. Anyone who can reach the local service can read and change all registered workspaces as owner. Keep the native listener and published Docker port on loopback. Do not share the listener, tunnel it or expose it through a proxy. Cross-origin browser API requests are rejected. The launcher no longer creates or reads `owner.token` or `agent.toml`. Existing files are left untouched. MCP and SessionStart request the agent role. Optional `CONTEXTURE_TOKEN` selects an explicit API identity for automation. Role selection does not restrict other local callers.
 - **HTTP 401 during a review.** A client started before the upgrade may still send its old agent credential. Workspace listing and context lookup reject invalid credentials and return recovery guidance. From the host root try `CONTEXTURE_PRODUCT=bookings "${CONTEXTURE_BIN:-$HOME/.config/contexture/bin/contexture}" context --root . --id operation:confirm-booking --brief` with the actual product and ID. If this works, reconnect Contexture MCP or reopen the affected session and verify `list_documentation_workspaces` and `get_product_context` against the same scope. If the CLI also returns 401, verify the selected service and have the operator check any explicit `CONTEXTURE_TOKEN` without printing it or retrying under a different role. Continue the local Stop review with `agent.mjs lookup`. Leave checks requiring live state open.
 - **Verify direct links.** Rebuild and restart the service with matching portal assets. Open **Open in product guide** and **Review rule in product guide** in a fresh private window. Check the selected product and record. New links use `#guide`. Bookmarks with `#handbook` still open the same selection. If the old prompt appears, check the inspector portal origin and running build, then reload. A missing record or workspace still requires correcting the scope or mapping.
@@ -1030,13 +1139,15 @@ node --test tests/docs-versions.test.mjs tests/project.test.mjs tests/documentat
 
 Open `target/docs/get-started/index.html` from disk. No web service, account or model key is needed for the generated pages. The copy button selects text for manual copying if clipboard access is blocked. Links to additional repository resources still require GitHub access. The local builder in `web/docs/` replaces the disposable `target/docs/` directory with a fixed list of public guides and assets. It does not deploy anything. Rebuild after editing the Markdown. If a module is missing, check the Node version and repeat the locked install. Use `CONTEXTURE_PLAYWRIGHT_MODULE` with Chrome to include the optional desktop and phone checks. See `CONTRIBUTING.md` for translation and screenshot refresh instructions.
 
-The green C with the gold arrow in `plugins/contexture/skills/setup/inspector/contexture-inspect.svg` is the single logo source. The portal bundles an identical copy for standalone web and Docker builds. The portal, docs and design library use `web/src/theme.css`. Keep the logo and theme in sync with `node tools/self.mjs refresh`. Rebuild the portal and review fresh screenshots when branding changes. Reserve warning and error colors for status and feedback.
+The blue Facet C with its cyan fold in `plugins/contexture/skills/setup/inspector/contexture-inspect.svg` is the single logo source. The portal bundles an identical copy for standalone web and Docker builds. The portal, docs and design library use `web/src/theme.css`. Use blue for actions and selections, navy for hover and cyan and violet for accents. Keep the status colors for success, warnings and errors. The docked inspector uses the same C on a background shaped to fit the viewport edge.
+
+After a branding change, export the client PNG as described in the plugin section. Run `node distribution/version.mjs --write` to update the inspector checksums, then `node tools/self.mjs refresh` to copy the SVG and regenerate the standalone guides. Run `npm run build --prefix web` and follow [the screenshot workflow](CONTRIBUTING.md#refresh-the-screenshots). Check the 22 × 20 pixel tabs, the expanded switch and the 32 pixel portal logo. Refresh the offline reference with the commands in [Saved design and phase handoff](#saved-design-and-phase-handoff). If an existing host shows an older mark, check its installed inspector release and compare its local overrides before upgrading.
 
 Open [File fingerprints](docs/file-fingerprints.html) and [Merge review](docs/merge-review.html) in the software checkout for interactive examples. They work offline and the site build includes both. Their explanations come from **Check manual edits between sessions** and **Reconcile a guide changed on both branches** in this manual. The fictional refund example uses SHA-256 values computed from its displayed sample files.
 
 After changing the checks, review those sections and the examples in `web/docs/guide-content.mjs`. Run `node tools/self.mjs refresh` to regenerate the HTML. Run `node tools/self.mjs check` before delivery. CI, the docs build and the installer compare both pages with a fresh rendering, including a fingerprint of the relevant implementation files. Missing or stale output fails the check. A matching rendering proves synchronization. A contributor still needs to verify the explanation against the behavior. The consuming checkout receives the manual through the usual guide sync.
 
-The example uses the bundled Fieldwork applications on loopback ports 24880 and 24881. The README shows the two Fieldwork inspectors, a test record and a report awaiting a decision. The refund comparison and the 52 uses of a shared policy come from separate fictional products in `tests/explorer-fixture.mjs`. Those products are outside the Fieldwork demo.
+The example uses the bundled Fieldwork applications on loopback ports 24880 and 24881. The [showcases](docs/showcases.md) include a Fieldwork inspector. The READMEs use the live Oceanside Realty walkthrough and a separate fictional Oceanside Real Estate booking example. Its illustration shows multiple inspection points together. The [showing simulator](docs/showcases.md#a-showing-exactly-24-hours-away) explains the server check below the listing illustration in the READMEs. Select 23, 24 or 48 hours in the built Showcases guide. The simulated response changes between HTTP 422 and 200 without sending a request. Check the examples against the Node and Python handlers and the live browser test when the rule changes. The refund comparison and the 52 uses of a shared policy come from separate fictional products in `tests/explorer-fixture.mjs`. Those products are outside the Fieldwork demo.
 
 For help, use **Join Discord** in the software README or see `docs/community.md` for the invitation, channel links and renewal instructions. Direct channel URLs work for existing members. Use GitHub Discussions for questions or an expired invite and follow `SECURITY.md` for private reports.
 
@@ -1062,13 +1173,13 @@ The public address is [contexture.tools](https://contexture.tools/). Configure t
 
 Once [the Pages workflow](.github/workflows/pages.yml) is on `main`, every push there or a manual **Publish documentation** run on `main` builds all versions, checks internal links, editable sources, branding and the interactive examples, then uploads only `target/docs/`. Pull requests run read-only checks. Only the deploy job has Pages and identity-token write permissions. Keep application checkouts, private data and credentials out of the artifact. Fix failed checks before retrying. A manual documentation run leaves the separate software release workflow alone.
 
-After deployment, open **All guides**, switch versions and test **Edit this page** on desktop and phone. Verify the language picker, green logo and interactive guides. Confirm that older versions retain their instructions after updating the current version.
+After deployment, open **All guides**, switch versions and test **Edit this page** on desktop and phone. Verify the language picker, Facet logo and interactive guides. Confirm that older versions retain their instructions after updating the current version.
 
 ## Prepare a software release
 
-Use `contexture --version` or `contexture -V` to see the release of the CLI you are running. Both the native binary and the npm CLI print `contexture 1.4` for this release. These commands work outside a Git checkout and read no application data. Use `npx @solo812/contexture status` in the application checkout to check its installed release.
+Use `contexture --version` or `contexture -V` to see the release of the CLI you are running. Both the native binary and the npm CLI print `contexture 1.5` for this release. These commands work outside a Git checkout and read no application data. Use `npx @solo812/contexture status` in the application checkout to check its installed release.
 
-After a native build, compare `target/debug/contexture --version` and `node distribution/cli/cli.mjs --version` with the root manifest. A package version of `1.4.0` corresponds to release `1.4`. If the two commands disagree, check the package metadata with `node distribution/version.mjs --check`, then rebuild the binary.
+After a native build, compare `target/debug/contexture --version` and `node distribution/cli/cli.mjs --version` with the root manifest. A package version of `1.5.0` corresponds to release `1.5`. If the two commands disagree, check the package metadata with `node distribution/version.mjs --check`, then rebuild the binary.
 
 For a minor release with unchanged data, edit only `version` in the software checkout’s root `manifest.json`. Use two numeric components. For example, `1.20` follows `1.9`, and `2.0` follows `1.20`. The GitHub release tag, both image tags, install folder and schema markers use this pair. npm, Cargo, web, Gemini, Claude and Codex require the same number with a zero patch. Run the version synchronizer locally to generate these values, both lockfile entries, inspector hash entries, compatible sample data and unchanged minor migration steps. CI checks them before building. CI never commits generated files. A consumer’s `contexture/manifest.json` is separate.
 

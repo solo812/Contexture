@@ -10,7 +10,7 @@ const read=path=>JSON.parse(readFileSync(path));
 const address=port=>'http://127.0.0.1:'+port;
 
 async function mcp(host,env,worktree){
-  const config=read(join(host,'.mcp.json')).mcpServers.contexture_harbor;
+  const config=read(join(host,'.mcp.json')).mcpServers.contexture_oceanside_realty;
   const proc=spawn(config.command,config.args,{cwd:host,env,stdio:['pipe','pipe','inherit'],timeout:25000});
   const lines=createInterface({input:proc.stdout})[Symbol.asyncIterator]();
   async function send(method,params,id){
@@ -24,14 +24,22 @@ async function mcp(host,env,worktree){
     return result.result.structuredContent;
   }
   try{
-    await send('initialize',{protocolVersion:'2025-03-26',capabilities:{},clientInfo:{name:'harbor-verifier',version:'1'}},1);
+    await send('initialize',{protocolVersion:'2025-03-26',capabilities:{},clientInfo:{name:'oceanside-realty-verifier',version:'1'}},1);
     await send('notifications/initialized',{});
+    const {workspaces}=await send('tools/call',{name:'list_documentation_workspaces',arguments:{}},2);
     for(const [i,product] of ['node','python'].entries()){
+      const {scope:workspace}=workspaces.find(row=>row.scope.product===product);
+      assert.deepEqual(workspace,{repo:'oceanside-realty',product,worktree});
+      const search=await send('tools/call',{name:'get_product_context',arguments:{
+        workspace,lookup:{query:'Minimum notice'}
+      }},3+i*2);
+      assert.ok(search.matches.some(match=>match.id==='business-rule:tour-01'));
       const result=await send('tools/call',{name:'get_product_context',arguments:{
-        workspace:{repo:'harbor',product,worktree},lookup:{id:'business-rule:tour-01'}
-      }},i+2);
+        workspace,lookup:{id:'business-rule:tour-01'}
+      }},4+i*2);
       assert.equal(result.record.id,'business-rule:tour-01');
-      assert.equal(result.record.fields['Protected paths'],product==='node'?'apps/node/api/tours.mjs':'apps/python/tours.py');
+      const implementation=product==='node'?'apps/node/api/tours.mjs':'apps/python/tours.py';
+      assert.deepEqual(result.record.fields['Protected paths'].split('\n'),[implementation,'!shared/market.mjs']);
     }
   }finally{proc.stdin.end();}
 }
@@ -49,9 +57,11 @@ export async function verify(lab,{compose=true,quiet=false}={}){
     };
     const response=await check('/');
     const page=await response.text();
+    assert.match(page,/<title>Oceanside Realty · Homes for sale<\/title>/);
+    assert.match(page,/aria-label="Oceanside Realty home"/);
     assert.doesNotMatch(page,/{{\w+}}/);
     assert.equal(page.includes('124 Woodland Way'),product==='python','Expected a different rendering architecture');
-    assert.match(page,new RegExp('repo=harbor.*worktree='+worktree+'.*product='+product));
+    assert.match(page,new RegExp('repo=oceanside-realty.*worktree='+worktree+'.*product='+product));
     const listings=await (await check('/api/listings')).json();
     assert.equal(listings.length,100);
     const photos=[...new Set(listings.flatMap(home=>home.photos))];
@@ -70,7 +80,7 @@ export async function verify(lab,{compose=true,quiet=false}={}){
     const map=await (await check(prefix+'contexture-map.json')).json();
     assert.ok(map.routes['/homes/:id'].some(row=>row.placement==='tour'&&row.id==='business-rule:tour-01'));
     const id='business-rule:tour-01';
-    const guide=address(ports.portal)+'/api/v1/workspaces/harbor/'+worktree+'/'+product+'/context';
+    const guide=address(ports.portal)+'/api/v1/workspaces/oceanside-realty/'+worktree+'/'+product+'/context';
     const book=await fetch(guide);
     assert.equal(book.status,200);
     const {records}=await book.json();

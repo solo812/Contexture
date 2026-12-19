@@ -8,10 +8,10 @@
   業務ルール、機能、画面、コード、テストがつながり、いつでもワンクリックで確認できます。
 </p>
 <p align="center">
-  <a href="#3ステップではじめる"><img alt="Contexture をインストール" src="https://img.shields.io/badge/Contexture%20%E3%82%92%E3%82%A4%E3%83%B3%E3%82%B9%E3%83%88%E3%83%BC%E3%83%AB-075E59?style=for-the-badge" height="30"></a>
-  <a href="https://contexture.tools/ja/get-started/"><img alt="ドキュメント" src="https://img.shields.io/badge/%E3%83%89%E3%82%AD%E3%83%A5%E3%83%A1%E3%83%B3%E3%83%88-075E59?style=for-the-badge" height="30"></a>
+  <a href="#3ステップではじめる"><img alt="Contexture をインストール" src="https://img.shields.io/badge/Contexture%20%E3%82%92%E3%82%A4%E3%83%B3%E3%82%B9%E3%83%88%E3%83%BC%E3%83%AB-285DCD?style=for-the-badge" height="30"></a>
+  <a href="https://contexture.tools/ja/get-started/"><img alt="ドキュメント" src="https://img.shields.io/badge/%E3%83%89%E3%82%AD%E3%83%A5%E3%83%A1%E3%83%B3%E3%83%88-285DCD?style=for-the-badge" height="30"></a>
   <a href="https://discord.gg/JH9fq9tNr"><img alt="Discord に参加" src="https://img.shields.io/badge/Discord%20%E3%81%AB%E5%8F%82%E5%8A%A0-5865F2?style=for-the-badge&amp;logo=discord&amp;logoColor=white" height="30"></a>
-  <a href="#開発に参加する"><img alt="PR 歓迎" src="https://img.shields.io/badge/PR-%E6%AD%93%E8%BF%8E-2EA043?style=for-the-badge" height="30"></a>
+  <a href="#開発に参加する"><img alt="PR 歓迎" src="https://img.shields.io/badge/PR-%E6%AD%93%E8%BF%8E-122D70?style=for-the-badge" height="30"></a>
 </p>
 
 <p align="center">
@@ -94,30 +94,40 @@ Contexture は **Git 上にひとつの共有製品ガイド**を生成し、維
 
 Contexture は**ローカルファースト**で、**どんな技術スタックでも**動作します。インスペクターは HTML 上で動くプレーンな JavaScript で、開発ビルドでのみ読み込まれ、本番環境には含まれません。Contexture を停止しても、アプリはまったく同じように動きます。
 
-## Harbor の保護されたルール
+## Oceanside Realty の保護されたルール
 
-保護されたファイルの編集前にエージェントが停止します。変更前後のルールと影響を確認してから、変更を承認または却下してください。 [Harbor · Docker Compose](../../examples/real-estate/README.md)
+保護されたファイルの編集前にエージェントが停止します。変更前後のルールと影響を確認してから、変更を承認または却下してください。 [Oceanside Realty · Docker Compose](../../examples/real-estate/README.md)
 
-<a href="../../assets/screenshots/harbor-map.png"><img alt="製品マップ" src="../../assets/screenshots/harbor-map.png" width="350"></a>
-<a href="../../assets/screenshots/harbor-rule.png"><img alt="ロックされたビジネスルール" src="../../assets/screenshots/harbor-rule.png" width="350"></a>
-<a href="../../assets/screenshots/harbor-review.png"><img alt="ルールの確認" src="../../assets/screenshots/harbor-review.png" width="350"></a>
+<a href="../../assets/screenshots/oceanside-realty-map.png"><img alt="製品マップ" src="../../assets/screenshots/oceanside-realty-map.png" width="350"></a>
+<a href="../../assets/screenshots/oceanside-realty-rule.png"><img alt="ロックされたビジネスルール" src="../../assets/screenshots/oceanside-realty-rule.png" width="350"></a>
+<a href="../../assets/screenshots/oceanside-realty-review.png"><img alt="ルールの確認" src="../../assets/screenshots/oceanside-realty-review.png" width="350"></a>
 
-<a href="../../assets/screenshots/harbor-blade.png"><img alt="インスペクター" src="../../assets/screenshots/harbor-blade.png" width="350"></a>
-<a href="../../assets/screenshots/harbor-generated.png"><img alt="テスト" src="../../assets/screenshots/harbor-generated.png" width="350"></a>
+<a href="../../assets/screenshots/oceanside-realty-blade.png"><img alt="インスペクター" src="../../assets/screenshots/oceanside-realty-blade.png" width="350"></a>
+<a href="../../assets/screenshots/oceanside-realty-generated.png"><img alt="テスト" src="../../assets/screenshots/oceanside-realty-generated.png" width="350"></a>
 
-## Contexture を使ったサンプル: Contoso Real Estate
+## Contexture を使ったサンプル: Oceanside Real Estate
 
 この架空の例では、購入希望者が明日の午前 10 時に物件を内覧したいと考えています。今は今日の午前 10 時です。**なぜエージェントはその時間を予約できないのでしょうか？**
 
 トグルで**コンテキストヒントのオン・オフ**を切り替えます。物件一覧にカーソルを合わせるとグループ全体のルールが、個々のカードで **Schedule a showing** を調べるとその操作のルールが表示されます。
 
 <p align="center">
-  <a href="../../assets/screenshots/contoso-inspector.png"><img src="../../assets/screenshots/contoso-inspector.png" width="720" alt="ナビゲーション、検索、物件一覧グループ、3 件の物件それぞれに表示される Contexture のマーカー。インスペクターが 24 時間前までの予約ルールを説明している説明図。"></a>
+  <a href="../../assets/screenshots/oceanside-real-estate-inspector.png"><img src="../../assets/screenshots/oceanside-real-estate-inspector.png" width="720" alt="ナビゲーション、検索、物件一覧グループ、3 件の物件それぞれに表示される Contexture のマーカー。インスペクターが 24 時間前までの予約ルールを説明している説明図。"></a>
 </p>
 
 <p align="center"><sub>この説明図では、すべての調査ポイントをまとめて表示しています。実際のアプリでは、カーソルを合わせると各アイコンが表示されます。画像を選択すると拡大できます。</sub></p>
 
-**ルールではちょうど 24 時間前の予約が認められているのに、カレンダーにはその時間枠が表示されません。** インスペクターはこの食い違いを示し、誰でも報告できるようにします。開発者は **Test coverage** で、この操作をカバーするテストがないことを確認し、まさにその時刻のテストを追加します。次のエージェントセッションは、同じルール、同じ課題、そして新しいテストを受け取ります。
+### サーバーは何を確認するのか
+
+カレンダーが予約可能な時間を隠すと、リクエストはサーバーに届きません。**Minimum notice** ルールから、該当する予約処理のコードとテストをたどれます。
+
+<p align="center">
+  <a href="https://contexture.tools/showcases/#a-showing-exactly-24-hours-away"><img src="../../assets/screenshots/oceanside-real-estate-backend.png" width="720" alt="予約 API は 23 時間前の申請を HTTP 422 で拒否し、ちょうど 24 時間前の申請を HTTP 200 で受け付けます。"></a>
+</p>
+
+予約 API は 23 時間前の申請を HTTP 422 で拒否し、ちょうど 24 時間前の申請を HTTP 200 で受け付けます。
+
+[3 つの時間を試す](https://contexture.tools/showcases/#a-showing-exactly-24-hours-away) · コードを見る [Node](../../examples/real-estate/apps/node/api/tours.mjs) / [Python](../../examples/real-estate/apps/python/tours.py) · [境界値テスト](../../tests/consumer-journey.test.mjs)
 
 ## Contexture ポータルの中身
 
@@ -128,8 +138,8 @@ Contexture は**ローカルファースト**で、**どんな技術スタック
 **Business Operations** で機能領域、ロール、画面で絞り込み、**Book a visit** を見つけます。**Business rules** で **Minimum notice** を開くと、承認済みの文言と、そのルールが関わるすべての業務フローを確認できます。
 
 <p align="center">
-  <a href="../../assets/screenshots/contoso-operations.png"><img src="../../assets/screenshots/contoso-operations.png" width="350" alt="Contoso Real Estate · 業務フロー"></a>
-  <a href="../../assets/screenshots/contoso-business-rules.png"><img src="../../assets/screenshots/contoso-business-rules.png" width="350" alt="Contoso Real Estate · 業務ルール"></a><br>
+  <a href="../../assets/screenshots/oceanside-real-estate-operations.png"><img src="../../assets/screenshots/oceanside-real-estate-operations.png" width="350" alt="Oceanside Real Estate · 業務フロー"></a>
+  <a href="../../assets/screenshots/oceanside-real-estate-business-rules.png"><img src="../../assets/screenshots/oceanside-real-estate-business-rules.png" width="350" alt="Oceanside Real Estate · 業務ルール"></a><br>
   <sub>業務フロー &nbsp; · &nbsp; 業務ルール</sub>
 </p>
 
@@ -138,8 +148,8 @@ Contexture は**ローカルファースト**で、**どんな技術スタック
 **Screens and placements** は **My listings** と予約ワークフローを結びつけます。**Feature explorer** を見ると、予約と予約変更が同じ 2 つのルールを共有していることがわかります。予約の締め切り時間を変えるなら、両方のテストが必要です。
 
 <p align="center">
-  <a href="../../assets/screenshots/contoso-screens.png"><img src="../../assets/screenshots/contoso-screens.png" width="350" alt="Contoso Real Estate · 画面とコンポーネント"></a>
-  <a href="../../assets/screenshots/contoso-features.png"><img src="../../assets/screenshots/contoso-features.png" width="350" alt="Contoso Real Estate · 機能一覧"></a><br>
+  <a href="../../assets/screenshots/oceanside-real-estate-screens.png"><img src="../../assets/screenshots/oceanside-real-estate-screens.png" width="350" alt="Oceanside Real Estate · 画面とコンポーネント"></a>
+  <a href="../../assets/screenshots/oceanside-real-estate-features.png"><img src="../../assets/screenshots/oceanside-real-estate-features.png" width="350" alt="Oceanside Real Estate · 機能一覧"></a><br>
   <sub>画面とコンポーネント &nbsp; · &nbsp; 機能一覧</sub>
 </p>
 
@@ -148,7 +158,7 @@ Contexture は**ローカルファースト**で、**どんな技術スタック
 **Agent tasks** で、締め切り時間の短縮についての質問を下書きし、**Minimum notice** のレコードを添付して根拠を含めます。プロバイダーを設定していれば、タスクを一度だけ、またはレコードが変わるたびに実行し、結果をレビューできます。
 
 <p align="center">
-  <a href="../../assets/screenshots/contoso-tasks.png"><img src="../../assets/screenshots/contoso-tasks.png" width="460" alt="Contoso Real Estate · エージェントのタスク"></a><br>
+  <a href="../../assets/screenshots/oceanside-real-estate-tasks.png"><img src="../../assets/screenshots/oceanside-real-estate-tasks.png" width="460" alt="Oceanside Real Estate · エージェントのタスク"></a><br>
   <sub>エージェントのタスク</sub>
 </p>
 

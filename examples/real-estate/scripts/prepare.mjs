@@ -6,6 +6,7 @@ import {fileURLToPath,pathToFileURL} from 'node:url';
 import {apply,sha} from '../../../plugins/contexture/skills/contexture-maintain/scripts/apply.mjs';
 import {catalog,today} from './catalog.mjs';
 import {seed,routes,save} from './handbook.mjs';
+import {teamOntology} from './policies.mjs';
 
 export const example=realpathSync(fileURLToPath(new URL('..',import.meta.url)));
 const software=resolve(example,'../..');
@@ -73,6 +74,7 @@ export function prepare(output,ports={node:24980,python:24981,portal:24982}){
   save(join(host,'.gitignore'),'.contexture-runtime/\n__pycache__/\ncontexture/inspector/*/dev/\n.codex/\n.claude/\n.mcp.json\n');
   for(const dir of ['apps','shared','photos'])cpSync(join(example,dir),join(host,dir),{recursive:true});
   save(join(host,'contexture/manifest.json'),settings);
+  save(join(host,'contexture/ontology.json'),teamOntology);
   save(join(host,'shared/reviewed.json'),{today,homes:catalog()});
   save(join(host,'shared/feed.json'),[{id:'H001',price:1},{id:'H999',price:150000}]);
   clients(lab,host,env);

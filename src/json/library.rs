@@ -368,6 +368,22 @@ fn apply_edit(d: &mut Data, input: Edit) -> Result<Value> {
         }
         record.links = links;
     }
+    if input.field == "Relations" {
+        // Each typed relation is also an ordinary link for untyped readers.
+        let mut probe = old.clone();
+        probe["fields"]["Relations"] = json!(input.value);
+        for row in crate::ontology::parse(&input.value).0 {
+            if !record.links.contains(&row.target) {
+                record.links.push(row.target);
+            }
+        }
+        probe["links"] = json!(record.links);
+        let errors = crate::ontology::check_record(&probe, |id| d.records.contains_key(id));
+        if !errors.is_empty() || record.links.len() > 100 {
+            return Err(StoreError::Invalid(format!("check the relations: {}", errors.join("; "))));
+        }
+        record.fields.insert("Related records".into(), record.links.join("\n"));
+    }
     if record.title_field.as_ref() == Some(&input.field) {
         if input.value.trim().is_empty() {
             return Err(StoreError::Invalid("a title is required".into()));

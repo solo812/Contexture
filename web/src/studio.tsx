@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'rea
 import {
   ArrowLeft,
   ArrowRight,
+  BookA,
   Bot,
   CheckCircle2,
   ChevronRight,
@@ -806,6 +807,7 @@ const glyph: Record<string, typeof Scale> = {
   test: TestTubeDiagonal,
   'agent-skill': Bot,
   'agent-rule': Bot,
+  term: BookA,
 };
 export function Studio({ path, route, navigate, owner = false }: Props) {
   const connection = { path: path + '/context/studio' };

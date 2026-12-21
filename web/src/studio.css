@@ -398,3 +398,15 @@
     font-size: 16px;
   }
 }
+.st-root .st-relations {
+  display: grid;
+  gap: 6px;
+  margin: 8px 0 0;
+}
+.st-root .st-relations dt {
+  font-weight: 600;
+}
+.st-root .st-relations dd {
+  margin: 0 0 0 12px;
+  color: var(--st-muted);
+}

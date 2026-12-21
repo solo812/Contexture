@@ -1,7 +1,7 @@
 import {mkdirSync, readFileSync, writeFileSync} from 'node:fs';
 import {dirname,join} from 'node:path';
 import {entry,sha} from '../../../plugins/contexture/skills/contexture-maintain/scripts/apply.mjs';
-import {policies} from './policies.mjs';
+import {glossary,policies} from './policies.mjs';
 
 const testPath='shared/tests/market.test.mjs';
 const scenarios={
@@ -26,6 +26,11 @@ const screens = [
   ['classic','/classic','Classic listings',['legacy','list','search','sort','saved']]
 ];
 const pad=n=>String(n).padStart(2,'0');
+// Terms a statement mentions by name or alias, as typed uses-term relations.
+const escape=s=>s.replace(/[.*+?^${}()|[\]\\]/g,'\\$&');
+const said=(text,word)=>new RegExp('(^|[^\\p{L}\\p{N}])'+escape(word)+'(e?s)?(?=$|[^\\p{L}\\p{N}])','iu').test(text);
+const termsIn=text=>Object.entries(glossary).filter(([,t])=>[t.title,...t.aliases].some(w=>said(text,w))).map(([k])=>'term:'+k);
+const relations=(...rows)=>rows.flat().filter(Boolean).join('\n');
 
 export function save(path,data){
   mkdirSync(dirname(path),{recursive:true});
@@ -49,9 +54,9 @@ export function seed(root,product){
     const proof=files.map((file,i)=>evidence(file,i===0?'Primary implementation':'Related consumer'));
     const rules=p.rules.map((_,i)=>'business-rule:'+key+'-'+pad(i+1));
     write(entry('feature',key,p.title,p.description,[operation,...related,...rules],
-      {...common,Files:files.join('\n')}),proof);
+      {...common,Files:files.join('\n'),Relations:relations(related.map(f=>'depends-on '+f))}),proof);
     write(entry('operation',key,p.action,p.description,[feature,...rules,...routes.map(s=>'screen:'+s[0])],
-      {...common,Scope:feature,'Business steps':p.rules.slice(0,3).map(r=>r[1]).join('\n'),
+      {...common,Scope:feature,Relations:relations('has-feature '+feature,routes.map(s=>'appears-on screen:'+s[0])),'Business steps':p.rules.slice(0,3).map(r=>r[1]).join('\n'),
         'Source excerpts':JSON.stringify([{title:p.title,path:sourcePath,line:1,start:1,
           end:Math.min(12,readFileSync(join(root,sourcePath),'utf8').trimEnd().split('\n').length),
           code:readFileSync(join(root,sourcePath),'utf8').trimEnd().split('\n').slice(0,12).join('\n'),digest:proof[0].sha256}])}),proof);
@@ -69,7 +74,7 @@ export function seed(root,product){
         const criterion={key:rid,rule:rules[i],level:'Integration',setup:given,then,
           path:testPath,line,end:line,assertion:tests[line-1].trim()};
         write(entry('test',rid,name,then,[feature,operation,rules[i]],{
-          Given:given,When:when,Criteria:JSON.stringify([criterion]),Execution:'No recorded run.'
+          Relations:'verifies '+rules[i],Given:given,When:when,Criteria:JSON.stringify([criterion]),Execution:'No recorded run.'
         }),[evidence(testPath,'HTTP contract',line)]);
         links.push('test:'+rid);
         fields.Tests=testPath+' · '+name;
@@ -84,6 +89,8 @@ export function seed(root,product){
           ...common,Status:'Simulation',Previous:p.prior,Decision:summary
         }));
       }
+      fields.Relations=relations('governs '+feature,'governs '+operation,
+        links.includes('decision:'+key)&&'decided-by decision:'+key,termsIn(title+' '+summary).map(t=>'uses-term '+t));
       const rule=entry('business-rule',rid,title,summary,links,fields);
       if(fields.Rationale){
         rule.version=2;
@@ -99,7 +106,12 @@ export function seed(root,product){
   }
   for (const [key,route,title,keys] of screens){
     write(entry('screen',key,title,keys.map(k=>policies[k].action).join(' · '),
-      keys.flatMap(k=>['feature:'+k,'operation:'+k]),{Route:route,'Business area':'Buyer experience'}));
+      keys.flatMap(k=>['feature:'+k,'operation:'+k]),{Route:route,'Business area':'Buyer experience',
+        Relations:relations(keys.map(k=>'shows feature:'+k))}));
+  }
+  for (const [key,t] of Object.entries(glossary)){
+    write(entry('term',key,t.title,t.definition,[],{Aliases:t.aliases.join('\n'),Avoid:(t.avoid||[]).join('\n'),
+      'Code names':t.code.join('\n'),'Business area':t.area,Relations:relations(t.broader&&'broader term:'+t.broader)}));
   }
 }
 

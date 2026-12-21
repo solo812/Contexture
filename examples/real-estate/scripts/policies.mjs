@@ -168,3 +168,45 @@ export const policies = {
     ]
   }
 };
+
+// The brokerage's shared vocabulary. Each entry becomes a term record in both products.
+// "Avoid" lists words the team agreed to retire, so the guide reports where they remain.
+export const glossary = {
+  listing:{title:'Listing',area:'Listing operations',aliases:['home','property'],code:['home','listing'],
+    definition:'One property offered for sale, shown once in search and on its own detail page.'},
+  'listing-id':{title:'Listing ID',area:'Listing operations',aliases:['listing key'],code:['id'],broader:'listing',
+    definition:'The public key of a listing: H followed by three digits, such as H007.'},
+  'reviewed-catalog':{title:'Reviewed catalog',area:'Listing operations',aliases:['reviewed inventory','review snapshot'],code:['reviewed.json'],
+    definition:'The listing data a catalog editor has approved. Every public view reads from it.'},
+  'feed-suggestion':{title:'Feed suggestion',area:'Listing operations',aliases:['incoming listing','broker suggestion'],code:['feed.json'],
+    definition:'An unreviewed change proposed by the intake feed. It never reaches buyers until it is reviewed.'},
+  'asking-price':{title:'Asking price',area:'Buyer experience',aliases:['display price'],code:['price'],
+    definition:'The whole-dollar price a seller asks, taken from the reviewed catalog.'},
+  neighborhood:{title:'Neighborhood',area:'Buyer experience',aliases:[],code:['district'],
+    definition:'The named part of Oceanside a listing belongs to. The data calls it district.'},
+  visit:{title:'Home visit',area:'Showing desk',aliases:[],code:[],
+    definition:'Any time a buyer sees a home in person.'},
+  tour:{title:'Tour',area:'Showing desk',aliases:['private tour'],avoid:['showing'],code:['tour','tours'],broader:'visit',
+    definition:'A private, scheduled visit to one listing, booked at least 24 hours ahead.'},
+  'open-house':{title:'Open house',area:'Showing desk',aliases:['public event'],code:['open','events'],broader:'visit',
+    definition:'A public visit window on a published date. No booking is needed.'},
+  'saved-homes':{title:'Saved homes',area:'Buyer experience',aliases:['shortlist'],avoid:['favorites'],code:['saved'],
+    definition:'Listings a buyer has marked to compare later. They stay in that browser only.'},
+  'days-on-market':{title:'Days on market',area:'Buyer experience',aliases:['market age'],code:['listed'],
+    definition:'Whole days between the listing date and the simulation clock.'},
+  classic:{title:'Classic',area:'Platform',aliases:['legacy listings page'],code:['classic','legacy'],
+    definition:'The retired listings page kept alive at /classic for existing bookmarks.'}
+};
+
+// Team expectations added to the shared ontology (contexture/ontology.json).
+export const teamOntology = {
+  format:'contexture-ontology/1',
+  constraints:[
+    {id:'screen-shows-feature',kind:'screen',relation:'shows',min:1,severity:'warning',
+      message:'Every screen should show at least one feature.'},
+    {id:'protected-rule-decided',kind:'business-rule',relation:'decided-by',max:1,severity:'warning',
+      message:'A rule should trace to one current decision.'},
+    {id:'feature-governed',kind:'feature',relation:'governed-by',min:1,severity:'error',
+      message:'Every feature needs at least one business rule.'}
+  ]
+};

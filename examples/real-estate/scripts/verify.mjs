@@ -9,8 +9,9 @@ import {agentPath,environment,example} from './prepare.mjs';
 const read=path=>JSON.parse(readFileSync(path));
 const address=port=>'http://127.0.0.1:'+port;
 
-async function mcp(host,env,worktree){
-  const config=read(join(host,'.mcp.json')).mcpServers.contexture_oceanside_realty;
+// The lab's Docker bridge by default, or a given server such as the local binary.
+async function mcp(host,env,worktree,server){
+  const config=server??read(join(host,'.mcp.json')).mcpServers.contexture_oceanside_realty;
   const proc=spawn(config.command,config.args,{cwd:host,env,stdio:['pipe','pipe','inherit'],timeout:25000});
   const lines=createInterface({input:proc.stdout})[Symbol.asyncIterator]();
   async function send(method,params,id){
@@ -21,12 +22,19 @@ async function mcp(host,env,worktree){
     const result=JSON.parse(value);
     assert.equal(result.id,id);
     assert.ok(!result.error&&!result.result.isError,JSON.stringify(result.error||result.result));
-    return result.result.structuredContent;
+    return result.result.structuredContent??result.result;
   }
   try{
     await send('initialize',{protocolVersion:'2025-03-26',capabilities:{},clientInfo:{name:'oceanside-realty-verifier',version:'1'}},1);
     await send('notifications/initialized',{});
     const {workspaces}=await send('tools/call',{name:'list_documentation_workspaces',arguments:{}},2);
+    // The relationship view is an MCP App: the tool names a ui:// page the client renders.
+    const {tools}=await send('tools/list',{},10);
+    const explore=tools.find(t=>t.name==='explore_product_ontology');
+    assert.equal(explore?._meta?.ui?.resourceUri,'ui://contexture/ontology.html');
+    const {contents:[page]}=await send('resources/read',{uri:'ui://contexture/ontology.html'},11);
+    assert.equal(page.mimeType,'text/html;profile=mcp-app');
+    assert.match(page.text,/ui\/initialize/);
     for(const [i,product] of ['node','python'].entries()){
       const {scope:workspace}=workspaces.find(row=>row.scope.product===product);
       assert.deepEqual(workspace,{repo:'oceanside-realty',product,worktree});
@@ -40,11 +48,19 @@ async function mcp(host,env,worktree){
       assert.equal(result.record.id,'business-rule:tour-01');
       const implementation=product==='node'?'apps/node/api/tours.mjs':'apps/python/tours.py';
       assert.deepEqual(result.record.fields['Protected paths'].split('\n'),[implementation,'!shared/market.mjs']);
+      const view=await send('tools/call',{name:'explore_product_ontology',arguments:{workspace,focus:'business-rule:tour-01'}},12+i);
+      assert.equal(view.format,'contexture-ontology-view/1');
+      assert.ok(view.edges.some(e=>e.from==='feature:tour'&&e.relation==='governed-by'&&e.to==='business-rule:tour-01'&&e.origin==='authored'));
+      assert.ok(view.edges.some(e=>e.relation==='covered-by'&&e.to==='test:tour-01'));
+      const term=await send('tools/call',{name:'explore_product_ontology',arguments:{workspace,focus:'term:tour',view:'glossary'}},14+i);
+      assert.ok(term.edges.some(e=>e.relation==='uses-term'&&e.to==='term:tour'&&e.from.startsWith('business-rule:tour-')));
+      assert.deepEqual(term.terms.find(t=>t.id==='term:tour').avoid,['showing']);
+      assert.ok(view.findings.some(f=>f.code==='avoided-wording'&&f.id==='business-rule:tour-01'&&f.word==='showing'));
     }
   }finally{proc.stdin.end();}
 }
 
-export async function verify(lab,{compose=true,quiet=false}={}){
+export async function verify(lab,{compose=true,quiet=false,server}={}){
   const {host,ports,worktree,version}=read(join(lab,'lab.json'));
   const env=environment(lab);
   const reports=[];
@@ -92,6 +108,14 @@ export async function verify(lab,{compose=true,quiet=false}={}){
     assert.equal(records.filter(r=>r.kind==='feature'&&!r.generated).length,10);
     assert.equal(records.filter(r=>r.kind==='test'&&r.fields.Criteria).length,14);
     assert.ok(records.some(r=>r.kind==='test'&&r.fields['Test analysis']));
+    assert.equal(records.filter(r=>r.kind==='term').length,12);
+    const ontology=await (await fetch(guide+'/ontology')).json();
+    assert.equal(ontology.summary.terms,12);
+    assert.equal(ontology.summary.errors,0,JSON.stringify(ontology.findings.filter(f=>f.severity==='error')));
+    assert.ok(ontology.summary.origins.authored>=340);
+    assert.deepEqual(ontology.constraints.filter(c=>c.team).map(c=>c.id),['screen-shows-feature','protected-rule-decided','feature-governed']);
+    assert.equal(ontology.findings.filter(f=>f.team).length,0);
+    assert.equal(ontology.findings.filter(f=>f.code==='avoided-wording').length,7);
     const review=JSON.parse(execFileSync(process.execPath,[agentPath,'protection','--product',product,'--id',id],{cwd:host,env}));
     const file=review.paths[0];
     assert.ok(file.startsWith('apps/'+product+'/'));
@@ -116,7 +140,7 @@ export async function verify(lab,{compose=true,quiet=false}={}){
     const [client,server]=await Promise.all(['node','python'].map(async key=>(await fetch(address(ports[key])+'/api/listings'+query)).json()));
     assert.deepEqual(client,server);
   }
-  if(compose)await mcp(host,env,worktree);
+  if(compose||server)await mcp(host,{...env,...server?.env},worktree,server);
   return reports;
 }
 

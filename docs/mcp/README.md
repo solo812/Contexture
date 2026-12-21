@@ -60,6 +60,18 @@ implementation and the test. Tell me whether a passing run is recorded.
 
 The sample rule `business-rule:tour-01` accepts exactly 24 hours. It points to `apps/node/api/tours.mjs`. The test in `shared/tests/market.test.mjs` expects HTTP 200. On the fresh demo, source analysis is `unverified` and the authored check is `not run`. Neither establishes a pass.
 
+### See how the product fits together
+
+Ask for the relationship view. In clients that support [MCP Apps](https://modelcontextprotocol.io/docs/extensions/apps), such as Claude, `explore_product_ontology` opens an interactive map, glossary and findings list in the chat. Other clients receive the same result as text and JSON.
+
+```text
+Use contexture_oceanside_realty MCP for the node product. Explore the
+relationships around business-rule:tour-01. Which tests verify it, and
+which words does the glossary ask us to avoid?
+```
+
+The rule governs the private showing feature and operation, a test verifies it and a decision explains it. The glossary prefers **Tour**, so the word *showing* in its wording is reported. See [relationships, constraints and the glossary](../../contexture-developer-guide.md#relationships-constraints-and-the-glossary).
+
 ## Connect another local MCP client
 
 For a client that can launch a stdio command, read the configuration from **your installed release**. Run this at the app’s Git root after verifying the installed version matches the team pin.

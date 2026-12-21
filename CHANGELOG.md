@@ -6,6 +6,8 @@
 - Use the Facet logo and blue theme across the portal, inspector, client icons, guides, screenshots and offline examples.
 - Follow a showing from the calendar to the server in the [interactive notice example](docs/showcases.md#a-showing-exactly-24-hours-away).
 - Show the inspector version below the hover switch. Drag the icon to either side to dock it as a tab, then pull inward to show the switch again.
+- Type the relationships between guide records, such as a rule that governs a feature or a test that verifies a rule. Existing links are read as typed relations where their kinds allow only one. Add team constraints in `contexture/ontology.json`, and define the product's words, aliases, retired words and code names as glossary terms. See [relationships, constraints and the glossary](contexture-developer-guide.md#relationships-constraints-and-the-glossary).
+- Open an interactive relationship map, glossary and findings list inside MCP Apps clients such as Claude with the `explore_product_ontology` tool.
 - Connect Claude Code, Codex, Gemini CLI and other local clients with the [MCP guide](docs/mcp/README.md). Check the workspace and try a read-only lookup.
 - Include the missing `signatures.mjs` helper in the native CLI so workspace setup and refresh can run without a separate plugin installation.
 - Rename the real estate demo to [Oceanside Realty](examples/real-estate/README.md). New labs use the `oceanside-realty` repository and `contexture_oceanside_realty` MCP server. [Keep an older lab](examples/real-estate/README.md#resume-or-reset) with its matching release.

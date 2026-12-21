@@ -1,7 +1,7 @@
 [
   {
     "path": "src/api.rs",
-    "digest": "9e18b99673a485813dee78310075270b931cdfc599b76058c072f64d55b7e3f0"
+    "digest": "19b30765082de5af5296cb235d80c71d3f731b17015d9b024a8c731c41a16683"
   },
   {
     "path": "src/api/approvers.rs",
@@ -49,7 +49,7 @@
   },
   {
     "path": "src/json/library.rs",
-    "digest": "38a4490cb6b457a985411fbe8b7e9cb27ff313dd9762eb99da2d0a4b09d410fc"
+    "digest": "71019c10d3065569639bd9fa241f6c894fe6303a054139706a8605f6ea79244b"
   },
   {
     "path": "src/json/publication.rs",
@@ -61,23 +61,27 @@
   },
   {
     "path": "src/json/store.rs",
-    "digest": "43111b7a242f5a465f6612a7a8849bfc1412c1bda6bc349991abfd91cdd47ee3"
+    "digest": "bbb539ae6fb52102cd290a552a406d08c3f9ee09edc24b1f90c57e54590f6767"
   },
   {
     "path": "src/main.rs",
-    "digest": "0a764d02ececff722ffea956458533d24198e6615d8b3662c5702f03dd4115f5"
+    "digest": "8e2d02e2e11d7f43f8068fc8058f9e97d28d3ede311a498e4317d75ef5654c06"
   },
   {
     "path": "src/mcp.rs",
-    "digest": "71123ee38c9f0c59640884e16013d7ef4cd15d5cc70b6eb63fde8279a4f89711"
+    "digest": "12f4d9e7437cb22b5aa881c86b012f4a7e92748e816818da8ba18fe8ee251654"
   },
   {
     "path": "src/model.rs",
     "digest": "06cc918e63444c1cb58ff8086d3b40213b3039f3200150267c4989640a0c376b"
   },
   {
+    "path": "src/ontology.rs",
+    "digest": "12c67279d4b4e9d76f1fdf59972312472b1644abaa3aaf59cee3ce959aa8426f"
+  },
+  {
     "path": "src/studio.rs",
-    "digest": "8cfd28b16cf4998106c842508f993c0701d62c0beaa675150e0e6fa55df49d23"
+    "digest": "d4aa33f836ce19054613e9c23f16b3a70c93274d8ffcbf8329af0d75f6070fd0"
   },
   {
     "path": "src/studio/evidence.rs",

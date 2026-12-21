@@ -120,6 +120,10 @@
     "digest": "8fe3463c948819607416b755ad8aee0fea8a163f4ac3a6785e094eabb61c4315"
   },
   {
+    "path": "tests/ontology.test.mjs",
+    "digest": "78ff4c440304fcce09854849c5547cd63e5594331382a01736064a6cb3186b9e"
+  },
+  {
     "path": "tests/operation_capture_test.py",
     "digest": "4be44ffa06baa33c07ed65684c3437a50c6b25ea07ab596808a5313b8cb24ba7"
   },
@@ -161,7 +165,7 @@
   },
   {
     "path": "tests/real-estate.test.mjs",
-    "digest": "f69e4e1a57cffd5318aa5a5ab758c2147ce3bb03208973f3a33bdf866d7c82f9"
+    "digest": "4195fddbe72c0f034e3eda600dd08e05329a952129b845b9ea2049d0122a4bb1"
   },
   {
     "path": "tests/rebuild.test.mjs",
@@ -185,7 +189,7 @@
   },
   {
     "path": "tests/studio.test.mjs",
-    "digest": "5c61f07ce5aae5f6b6222a5e2665af1bf7b77ef786ff78aa43d267633f84fcd4"
+    "digest": "ee4b67aaa1f61c507507cd437d4fc9d7d2f8ec84067f002684c191592776c147"
   },
   {
     "path": "tests/studio_smoke.mjs",
@@ -226,5 +230,9 @@
   {
     "path": "web/src/guide-model.test.mjs",
     "digest": "699838bdc763ed9622022f6b183a929dedc98fe65a69cfd9aaf42d1d859eac81"
+  },
+  {
+    "path": "web/src/ontology.test.mjs",
+    "digest": "310b4b1d2ae1660e2fcb661fb98f5007bd9f9d5fbcbca3cc3dda3a388ae6eac0"
   }
 ]

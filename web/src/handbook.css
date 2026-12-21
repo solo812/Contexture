@@ -352,3 +352,33 @@
 
 .hb-test .hb-test-inputs p { color:var(--ink-2); font-size:14px; margin:6px 0 0 }
 .hb-test .hb-test-inputs h4 { margin-top:4px }
+/* Typed relationships: recorded relations are solid, inferred ones dashed and untyped links dotted. */
+.hb-edge {stroke:var(--primary);stroke-width:2.5;cursor:pointer}
+.hb-edge[data-origin=inferred] {stroke:var(--ink-2);stroke-width:2;stroke-dasharray:6 4}
+.hb-edge[data-origin=link] {stroke:#8fa0b3;stroke-width:1.5;stroke-dasharray:1.5 4;stroke-linecap:round}
+.hb-edge[data-selected=true] {stroke:var(--navy);stroke-width:4}
+.hb-relation-legend {display:flex;flex-wrap:wrap;gap:.4rem 1.2rem;list-style:none;margin:.5rem 0;padding:0;font-size:12px;color:var(--ink-2)}
+.hb-relation-legend li {display:flex;align-items:center;gap:.4rem}
+.hb-origin {display:inline-block;border:1px solid var(--border);border-radius:5px;padding:0 6px;font-size:11px;font-weight:600;line-height:1.6;color:var(--ink-2);background:var(--surface);vertical-align:middle}
+.hb-origin[data-origin=authored] {border-color:var(--primary-border);background:var(--primary-tint);color:var(--primary)}
+.hb-origin[data-origin=inferred] {border-style:dashed}
+.hb-origin[data-origin=link] {border-style:dotted}
+.hb-relation-list li {margin:.25rem 0}
+.hb-relation-list em {font-style:normal;color:var(--ink-2)}
+.hb-graph-branches li[data-origin=inferred]:before {border-top-style:dashed}
+.hb-graph-branches li[data-origin=link]:before {border-top-style:dotted}
+.hb-relationships {display:grid;gap:.6rem;margin:0}
+.hb-relationships > div {display:grid;grid-template-columns:minmax(8rem,12rem) 1fr;gap:.25rem 1rem}
+.hb-relationships dt {font-weight:600;color:var(--ink-2);font-size:13px}
+.hb-relationships dd {margin:0;display:flex;flex-direction:column;gap:.2rem}
+.hb-relationships dd button {text-align:left}
+@media (max-width:640px){.hb-relationships > div {grid-template-columns:1fr}}
+.hb-term dl {display:grid;gap:.5rem;margin:.5rem 0 0}
+.hb-term dt {font-weight:600;color:var(--ink-2);font-size:13px}
+.hb-term dd {margin:0;display:flex;flex-wrap:wrap;gap:.35rem}
+.hb-term .hb-term-definition {font-size:15px;margin:0}
+.hb-term s {color:var(--ink-2)}
+.hb-term code {font-family:var(--mono);font-size:12px;background:var(--surface-sunken);border-radius:4px;padding:1px 5px}
+.hb-findings {list-style:none;margin:0;padding:0;display:grid;gap:.4rem}
+.hb-findings li {border:1px solid var(--border);border-radius:6px;padding:.4rem .6rem;background:var(--surface)}
+.hb-findings li[data-severity=error] {border-color:#f0bfc2;color:#821d27;background:#fff4f4}

@@ -3,6 +3,7 @@ import { ArrowUp, ArrowDown, Download, Plus, Trash2, Search, X, TriangleAlert } 
 import { getJson, errorText } from './api';
 import { Diagram } from './diagram-reader';
 import type { ContextRecord } from './context-model';
+import { checkRelations, ontology, relationChoices } from './ontology';
 
 export type Connection = { path: string; };
 export type Fields = Record<string, string>;
@@ -59,6 +60,7 @@ export const names: Fields = {
   feature: 'Feature',
   test: 'Test',
   document: 'Guide',
+  term: 'Term',
 };
 const ruleFields = [
   'Condition',
@@ -107,6 +109,7 @@ const typed: Record<string, string[]> = {
   feature: [description, 'Business area', 'Audience', 'Risk', 'Implementation'],
   test: [description, 'Given', 'When', 'Audience', 'Negative case', 'Criteria'],
   document: [description, 'Audience', 'Blocks'],
+  term: ['Definition', 'Aliases', 'Avoid', 'Code names', 'Business area'],
 };
 const namesFor: Record<string, Fields> = {
   'business-rule': { 'Canonical text': 'Plain-English rule', Rationale: 'Why this matters' },
@@ -116,6 +119,13 @@ const namesFor: Record<string, Fields> = {
   note: { Description: 'Finding', Origin: 'Source or provider' },
   document: { Description: 'Summary' },
   test: { Description: 'Scenario' },
+  term: { Aliases: 'Accepted aliases', Avoid: 'Words to avoid', 'Code names': 'Names used in code' },
+};
+const hints: Fields = {
+  Definition: 'What this word means in this product, in one or two plain sentences.',
+  Aliases: 'Other words that mean the same thing. One per line or separated by commas.',
+  Avoid: 'Words readers should not use for this. Records that use them are flagged.',
+  'Code names': 'Identifiers, tables or types that carry this concept in code.',
 };
 const choices: Record<string, string[]> = {
   Enabled: ['No', 'Yes'],
@@ -143,6 +153,10 @@ const longFields = [
   'Review action',
   'Affected paths',
   'Why',
+  'Definition',
+  'Aliases',
+  'Avoid',
+  'Code names',
 ];
 const levels = ['Unit', 'Integration', 'Browser'];
 export const labels: Fields = {
@@ -172,7 +186,7 @@ export function array<T>(value: string | undefined): T[] {
   }
 }
 export function options(kind: string) {
-  return ['Title', 'Owner', 'Scope', 'Lifecycle', 'Tags', 'Related records', ...(typed[kind] || [])];
+  return ['Title', 'Owner', 'Scope', 'Lifecycle', 'Tags', 'Related records', 'Relations', ...(typed[kind] || [])];
 }
 export function draftFor(kind: string, record?: ContextRecord, revision?: string, target?: string): Draft {
   const defaultValues: Fields = {
@@ -576,6 +590,7 @@ export function FormFields({
     return (
       <label>
         {label}
+        {hints[name] && kind === 'term' && <small className="st-sub">{hints[name]}</small>}
         {choicesFor ? (
           <select value={v} onChange={(e) => set(name, e.target.value)}>
             {(!choicesFor.includes(v) ? [v, ...choicesFor] : choicesFor)
@@ -594,7 +609,7 @@ export function FormFields({
               ))}
           </select>
         ) : longFields.includes(name) ? (
-          <textarea rows={3} value={v} onChange={(e) => set(name, e.target.value)} />
+          <textarea rows={3} required={kind === 'term' && name === 'Definition'} value={v} onChange={(e) => set(name, e.target.value)} />
         ) : (
           <input
             type={['Last verified', 'Date'].includes(name) ? 'date' : 'text'}
@@ -638,6 +653,7 @@ export function FormFields({
         <div key={k}>{input(k)}</div>
       ))}
       {input('Tags')}
+      <Relations kind={kind} id={kind + ':' + draft.key} value={fields.Relations ?? ''} change={(v) => set('Relations', v)} />
       <div className="st-stack">
         <Picker connection={connection} label="Link related records" select={attach} />
         <div className="st-actions">
@@ -655,6 +671,53 @@ export function FormFields({
         </div>
       </div>
     </>
+  );
+}
+
+/** Typed relations, one per line. The server checks targets and saves each one as a link too. */
+function Relations({ kind, id, value, change }: { kind: string; id: string; value: string; change: (v: string) => void }) {
+  const choices = relationChoices(ontology, kind);
+  const problems = checkRelations(ontology, id, value);
+  const kinds = (list: string[]) =>
+    list.length === Object.keys(ontology.kinds).length ? 'any record' : list.map((k) => ontology.kinds[k] || k).join(', ');
+  return (
+    <div className="st-stack">
+      <label>
+        Relations
+        <small className="st-sub" id="st-relations-help">
+          One per line as <code>relation kind:key</code>, for example <code>{choices[0] ? choices[0].key + ' ' + choices[0].targets[0] + ':key' : 'related-to feature:key'}</code>. Each target is also saved as a related record.
+        </small>
+        <textarea
+          rows={3}
+          spellCheck={false}
+          aria-describedby="st-relations-help st-relations-problems"
+          aria-invalid={problems.length > 0}
+          placeholder={choices[0] ? choices[0].key + ' ' + choices[0].targets[0] + ':key' : ''}
+          value={value}
+          onChange={(e) => change(e.target.value)}
+        />
+      </label>
+      <div id="st-relations-problems" aria-live="polite">
+        {problems.map((p) => (
+          <p key={p.line + p.message} className="st-alert">
+            <TriangleAlert size={14} aria-hidden="true" /> {p.message}
+          </p>
+        ))}
+      </div>
+      <details>
+        <summary>Relations a {(ontology.kinds[kind] || kind).toLowerCase()} can record</summary>
+        <dl className="st-relations">
+          {choices.map((c) => (
+            <div key={c.key}>
+              <dt>
+                <code>{c.key}</code> · {c.label}
+              </dt>
+              <dd>{kinds(c.targets)}</dd>
+            </div>
+          ))}
+        </dl>
+      </details>
+    </div>
   );
 }
 

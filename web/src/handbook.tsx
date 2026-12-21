@@ -11,14 +11,15 @@ import { Publication } from './publication';
 import { CaptureCoverage } from './capture-coverage';
 import { BehaviorInspector } from './behavior-inspector';
 import { ReaderEvidence, OperationEvidence, shortCommit } from './reader-evidence';
-import { ContextNeighborhood, NeighborhoodPage } from './context-neighborhood';
+import { ContextNeighborhood, NeighborhoodPage, OriginBadge, relationsBetween } from './context-neighborhood';
+import { labelFrom, termList, type TypedEdge } from './ontology';
 import { ProductMap } from './product-map';
 import { isProtected, ProtectionList, RuleLock, RuleReview, useApprovalQueue } from './protection';
 import { Feedback } from './feedback';
 import { ContextActions } from './context-actions';
 import { Fragment, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
 import {
-  ArrowLeft, Eye, FileCheck2, FlaskConical, MessagesSquare, Network, AppWindow, ChartNoAxesCombined, Info, Bot, Boxes, CalendarClock, ChevronRight, CircleDashed, ClipboardCopy, Compass, DraftingCompass,
+  ArrowLeft, BookA, Eye, FileCheck2, FlaskConical, MessagesSquare, Network, AppWindow, ChartNoAxesCombined, Info, Bot, Boxes, CalendarClock, ChevronRight, CircleDashed, ClipboardCopy, Compass, DraftingCompass,
   FileText, GitFork, Lightbulb, Link2, ListTodo, Milestone, PenTool, Pencil, Plus, RefreshCw, Scale, Search, StickyNote, Tag, X,
 } from 'lucide-react';
 import { ApiError, errorText, formatDate, getJson, refreshing, type Scope } from './api';
@@ -38,7 +39,7 @@ import './handbook.css';
 const kindIcons: Record<string, typeof Compass> = {
   decision: FileCheck2, test: FlaskConical, screen: AppWindow, coverage: ChartNoAxesCombined, start: Compass, operation: GitFork, feature: Boxes, 'business-rule': Scale, 'architecture-rule': DraftingCompass,
   todo: ListTodo, idea: Lightbulb, gap: CircleDashed, tag: Tag, note: StickyNote, work: Milestone, design: PenTool,
-  'agent-rule': Bot, job: CalendarClock, document: FileText,
+  'agent-rule': Bot, job: CalendarClock, document: FileText, term: BookA,
 };
 
 function KindIcon({ kind, size = 18 }: {kind: string; size?: number}) {
@@ -460,8 +461,77 @@ function TestExplanation({fields}: {fields:ContextRecord['fields']}) {
   </section>;
 }
 
-function Dossier({ route, record, index, scope, navigate, back, backLabel, edit, guide }: {
+/** A term's meaning and the words around it. Words to avoid are named as such, not only struck through. */
+function TermDetail({record, edit}: {record: ContextRecord; edit?: ReactNode}) {
+  const definition = record.fields.Definition?.trim() || record.summary?.trim();
+  const aliases = termList(record.fields.Aliases);
+  const avoid = termList(record.fields.Avoid);
+  const code = termList(record.fields['Code names']);
+  return <section className="hb-block hb-term" aria-labelledby="hb-term-definition">
+    <h3 id="hb-term-definition">Definition {edit}</h3>
+    {definition ? <p className="hb-term-definition">{definition}</p> : <p className="hb-absent">No definition is recorded for this term.</p>}
+    {(aliases.length > 0 || avoid.length > 0 || code.length > 0) && <dl>
+      {aliases.length > 0 && <div><dt>Also called</dt><dd>{aliases.map(word => <span key={word} className="hb-tag">{word}</span>)}</dd></div>}
+      {avoid.length > 0 && <div><dt>Words to avoid</dt><dd>{avoid.map(word => <span key={word} className="hb-tag"><s>{word}</s></span>)}</dd></div>}
+      {code.length > 0 && <div><dt>Names used in code</dt><dd>{code.map(word => <code key={word}>{word}</code>)}</dd></div>}
+    </dl>}
+  </section>;
+}
+
+/** Connected records grouped by what the relation means from this record's side. Shown once at least one relation is typed. */
+function RecordRelationships({record, index, open}: {record: ContextRecord; index: ContextIndex; open: (record: ContextRecord) => void}) {
+  const rows = index.neighbors(record).flatMap(other => relationsBetween(record, other).map(edge => ({edge, other})));
+  if (!rows.some(row => row.edge.origin !== 'link')) return null;
+  const groups = new Map<string, {edge: TypedEdge; other: ContextRecord}[]>();
+  for (const row of rows) {
+    const label = labelFrom(row.edge, record.id);
+    groups.set(label, [...(groups.get(label) ?? []), row]);
+  }
+  const rank = (items: {edge: TypedEdge}[]) => items.some(i => i.edge.origin === 'authored') ? 0 : items.some(i => i.edge.origin === 'inferred') ? 1 : 2;
+  const ordered = [...groups.entries()].sort(([a, x], [b, y]) => rank(x) - rank(y) || a.localeCompare(b));
+  return <section className="hb-block" aria-labelledby="hb-relationships-title">
+    <h3 id="hb-relationships-title">Relationships <span className="hb-count">{rows.length}</span></h3>
+    <dl className="hb-relationships">{ordered.map(([label, items]) => <div key={label}>
+      <dt>{label.charAt(0).toUpperCase() + label.slice(1)}</dt>
+      <dd>{items.map(({edge, other}) => <span key={other.id + edge.relation}>
+        <button type="button" className="text-button" onClick={() => open(other)}>{other.title || other.key}</button>{' '}
+        <small className="muted">{kindName(other.kind)}</small> <OriginBadge origin={edge.origin}/>
+      </span>)}</dd>
+    </div>)}</dl>
+  </section>;
+}
+
+interface OntologyFinding {id: string; code: string; severity: 'error' | 'warning'; message: string; term?: string; word?: string; field?: string}
+
+/** Errors and warnings the service found in this record's relationships and wording. Advisory; the record stays readable without them. */
+function RelationshipFindings({path, record, index, revision, open}: {path: string; record: ContextRecord; index: ContextIndex; revision: string; open: (record: ContextRecord) => void}) {
+  const [findings, setFindings] = useState<OntologyFinding[]>([]);
+  useEffect(() => {
+    const controller = new AbortController();
+    setFindings([]);
+    getJson<{findings?: OntologyFinding[]}>(path + '/context/ontology?' + new URLSearchParams({focus: record.id, depth: '1'}), {signal: controller.signal})
+      .then(view => {if (!controller.signal.aborted) setFindings((view?.findings ?? []).filter(f => f.id === record.id));})
+      // An older service has no ontology view. The rest of the record does not depend on it.
+      .catch(() => undefined);
+    return () => controller.abort();
+  }, [path, record.id, revision]);
+  if (!findings.length) return null;
+  const errors = findings.filter(f => f.severity === 'error').length;
+  return <section className="hb-block" aria-labelledby="hb-findings-title">
+    <h3 id="hb-findings-title">Relationship findings <span className="hb-count">{findings.length}</span></h3>
+    <p className="hb-note">{errors ? errors + (errors === 1 ? ' error' : ' errors') + ' and ' : ''}{findings.length - errors} {findings.length - errors === 1 ? 'warning' : 'warnings'} from the shared vocabulary.</p>
+    <ul className="hb-findings">{findings.map((f, i) => {
+      const term = f.term ? index.byId.get(f.term) : undefined;
+      return <li key={f.code + i} data-severity={f.severity}><strong>{f.severity === 'error' ? 'Error' : 'Warning'}:</strong> {f.message}
+        {term && <> <button type="button" className="text-button" onClick={() => open(term)}>Open {term.title}</button></>}</li>;
+    })}</ul>
+  </section>;
+}
+
+function Dossier({ route, record, index, scope, navigate, back, backLabel, edit, guide, ontologyPath }: {
   guide: GuideStatus;
+  /** Where the relationship findings are read from. Absent for captures and previews, which have no ontology route. */
+  ontologyPath?: string;
   record: ContextRecord;
   index: ContextIndex;
   scope: Scope;
@@ -560,7 +630,7 @@ function Dossier({ route, record, index, scope, navigate, back, backLabel, edit,
         </div>
         <Heading id="hb-record-title" ref={heading} tabIndex={-1}>{record.title || record.key}</Heading>
         {businessRule && decision && decision !== record.title && <p className="hb-rule-decision">{decision} {editButton('Requirement')}</p>}
-        {!operation && !businessRule && !analyzedTest && ownerText(record.summary) && record.summary !== record.title && record.summary !== wording && <p className="hb-summary">{ownerText(record.summary)}</p>}
+        {!operation && !businessRule && !analyzedTest && record.kind!=='term' && ownerText(record.summary) && record.summary !== record.title && record.summary !== wording && <p className="hb-summary">{ownerText(record.summary)}</p>}
         <div className="hb-lead-actions">
           {businessRule && editable.includes('Canonical text') && <button className="text-button hb-map-link" onClick={()=>setEditing('Canonical text')}><Pencil size={14}/>{edit?.propose?'Suggest a change':'Edit rule'}</button>}
           <button className="text-button hb-map-link" onClick={()=>navigate({...clearedSelection,view:'guide',section:'map',id:record.id})}><Network size={14}/>View on map</button>
@@ -592,6 +662,7 @@ function Dossier({ route, record, index, scope, navigate, back, backLabel, edit,
       {!technical && !reviewing && <>
       {analyzedTest && <TestExplanation fields={record.fields}/>}
       <DecisionNotices record={record} index={index} status={guide} open={open}/>
+      {record.kind==='term' && <TermDetail record={record} edit={editButton('Definition')}/>}
       {!detailed && !businessRule && <DocumentReader record={record} index={index} open={open}/>}
       {record.kind==='coverage' && <CaptureCoverage record={record} index={index} open={open}/>}
       {operation && <>
@@ -634,6 +705,9 @@ function Dossier({ route, record, index, scope, navigate, back, backLabel, edit,
         <h3 id="hb-rationale">Rationale</h3>
         {rationale.map(([name, value]) => <div key={name} className="hb-rationale"><span>{name}</span><p><RichValue value={value} index={index} self={record} open={open} /></p></div>)}
       </section>}
+
+      <RecordRelationships record={record} index={index} open={open}/>
+      {ontologyPath && <RelationshipFindings path={ontologyPath} record={record} index={index} revision={index.revision} open={open}/>}
 
       {related.filter(g=>!( ['feature','screen','business-rule'].includes(record.kind) && ['operation','business-rule'].includes(g.kind)) && !(businessRule && g.kind==='screen')).map(group => (
         <section className="hb-block" key={group.kind} aria-label={group.label}>
@@ -1101,7 +1175,8 @@ export function Handbook({ data, route, navigate, scope, path, owner, scoped }: 
           </div>}
           {selected && <Dossier guide={guide} route={route} key={selected.id} record={selected} index={index} scope={scope} navigate={navigate} back={back}
             backLabel={searching ? 'Search results' : 'All ' + title.toLowerCase()}
-            edit={!scoped && !route.capture ? {path,reload,propose:!owner,error} : undefined} />}
+            edit={!scoped && !route.capture ? {path,reload,propose:!owner,error} : undefined}
+            ontologyPath={!route.capture && !path.includes('/preview/') ? path : undefined} />}
         </div>
       )}
     </div>

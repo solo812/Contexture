@@ -1,0 +1,224 @@
+{
+  "records": [
+    {
+      "id": "feature:tour",
+      "kind": "feature",
+      "key": "tour",
+      "title": "Private tours",
+      "summary": "",
+      "links": [
+        "business-rule:notice",
+        "feature:home",
+        "operation:schedule"
+      ],
+      "fields": {
+        "Description": "Visitors book a tour."
+      }
+    },
+    {
+      "id": "feature:home",
+      "kind": "feature",
+      "key": "home",
+      "title": "Home details",
+      "summary": "",
+      "links": [],
+      "fields": {
+        "Description": "Property details by neighborhood."
+      }
+    },
+    {
+      "id": "operation:schedule",
+      "kind": "operation",
+      "key": "schedule",
+      "title": "Schedule a tour",
+      "summary": "",
+      "links": [
+        "feature:tour"
+      ],
+      "fields": {
+        "Description": "Schedule a tour."
+      }
+    },
+    {
+      "id": "business-rule:notice",
+      "kind": "business-rule",
+      "key": "notice",
+      "title": "Minimum notice",
+      "summary": "",
+      "links": [
+        "feature:tour",
+        "test:notice",
+        "term:tour"
+      ],
+      "fields": {
+        "Canonical text": "Private showing requests need 24 hours of notice.",
+        "Relations": "governs feature:tour\nuses-term term:tour"
+      }
+    },
+    {
+      "id": "business-rule:orphan",
+      "kind": "business-rule",
+      "key": "orphan",
+      "title": "Orphan",
+      "summary": "",
+      "links": [],
+      "fields": {
+        "Canonical text": "An unattached rule."
+      }
+    },
+    {
+      "id": "test:notice",
+      "kind": "test",
+      "key": "notice",
+      "title": "Notice test",
+      "summary": "",
+      "links": [
+        "business-rule:notice"
+      ],
+      "fields": {
+        "Description": "Checks notice.",
+        "Relations": "verifies business-rule:notice"
+      }
+    },
+    {
+      "id": "test:loose",
+      "kind": "test",
+      "key": "loose",
+      "title": "Loose test",
+      "summary": "",
+      "links": [
+        "feature:home"
+      ],
+      "fields": {
+        "Description": "Checks a home."
+      }
+    },
+    {
+      "id": "test:bad",
+      "kind": "test",
+      "key": "bad",
+      "title": "Bad test",
+      "summary": "",
+      "links": [
+        "feature:home"
+      ],
+      "fields": {
+        "Description": "Bad relation.",
+        "Relations": "governs feature:home\nverifies business-rule:missing"
+      }
+    },
+    {
+      "id": "term:tour",
+      "kind": "term",
+      "key": "tour",
+      "title": "Tour",
+      "summary": "",
+      "links": [],
+      "fields": {
+        "Definition": "A scheduled private visit to one home.",
+        "Aliases": "private tour",
+        "Avoid": "showing",
+        "Code names": "tour"
+      }
+    },
+    {
+      "id": "term:neighborhood",
+      "kind": "term",
+      "key": "neighborhood",
+      "title": "Neighborhood",
+      "summary": "",
+      "links": [
+        "term:place",
+        "term:area"
+      ],
+      "fields": {
+        "Definition": "",
+        "Relations": "broader term:place\nbroader term:area"
+      }
+    },
+    {
+      "id": "term:place",
+      "kind": "term",
+      "key": "place",
+      "title": "Place",
+      "summary": "",
+      "links": [],
+      "fields": {
+        "Definition": "Any location."
+      }
+    },
+    {
+      "id": "term:area",
+      "kind": "term",
+      "key": "area",
+      "title": "Area",
+      "summary": "",
+      "links": [],
+      "fields": {
+        "Definition": "A region."
+      }
+    },
+    {
+      "id": "business-rule:retired",
+      "kind": "business-rule",
+      "key": "retired",
+      "title": "Retired rule",
+      "summary": "",
+      "links": [
+        "feature:tour"
+      ],
+      "fields": {
+        "Canonical text": "Old.",
+        "Lifecycle": "Retired"
+      }
+    },
+    {
+      "id": "feature:src",
+      "kind": "feature",
+      "key": "src",
+      "title": "Source map",
+      "summary": "",
+      "links": [],
+      "fields": {
+        "Description": "Generated."
+      },
+      "generated": true
+    }
+  ],
+  "team": {
+    "format": "contexture-ontology/1",
+    "constraints": [
+      {
+        "id": "feature-has-rule",
+        "kind": "feature",
+        "relation": "governed-by",
+        "min": 1,
+        "severity": "warning",
+        "message": "Every feature needs a rule."
+      }
+    ]
+  },
+  "expected": {
+    "edges": [
+      "business-rule:notice covered-by test:notice authored",
+      "business-rule:notice uses-term term:tour authored",
+      "feature:home covered-by test:bad inferred",
+      "feature:home covered-by test:loose inferred",
+      "feature:tour governed-by business-rule:notice authored",
+      "feature:tour related-to feature:home link",
+      "operation:schedule has-feature feature:tour inferred",
+      "term:neighborhood broader term:area authored",
+      "term:neighborhood broader term:place authored"
+    ],
+    "findings": [
+      "business-rule:notice avoided-wording  warning",
+      "business-rule:orphan constraint rule-governs warning",
+      "business-rule:orphan constraint rule-verified warning",
+      "feature:home constraint feature-has-rule warning",
+      "term:neighborhood constraint term-broader warning",
+      "term:neighborhood term-missing-definition  error",
+      "test:bad invalid-relation  error",
+      "test:bad invalid-relation  error"
+    ]
+  }
+}

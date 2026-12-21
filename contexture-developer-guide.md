@@ -308,6 +308,63 @@ A refresh uses the selected Git snapshot to generate a test record per recognize
 
 For the native CLI use `CONTEXTURE_PRODUCT=node contexture context --tests --id business-rule:tour-01`. For MCP use `get_product_context` with a registered workspace and `lookup: {"id":"business-rule:tour-01","tests":true}`. A source explanation has source `source-analysis`, status `unverified`, no runner receipt and no claim of coverage. An authored criterion can appear beside it with a separate status such as `not run`, `passed`, `failed`, `stale` or `conflict`. Review unexpected gaps and unsupported syntax. A test name, line reference or successful build alone never proves a behavior.
 
+## Relationships, constraints and the glossary
+
+Every guide record can say how it connects to others, the guide can state which connections it expects, and a glossary records the words the product uses. The shared vocabulary is `plugins/contexture/skills/contexture-maintain/ontology.json`. It ships with Contexture and is read by the service, the Node checks, the portal and the MCP view. Do not edit it in a host. A team adds its own expectations in `contexture/ontology.json` beside the manifest.
+
+**Write a relation.** Add a `Relations` field to a record, one relation per line as `<relation> <kind:key>`. Write either direction. For example, a rule can say `governs feature:tour` and a test can say `verifies business-rule:tour-01`. Every target must exist and must also be listed in `links`. Studio, the record factory and owner edits of `Relations` add missing targets to `links` for you. A write with an unknown relation, a target of the wrong kind, a self reference or a missing record is rejected with the line that failed. `links` stays the untyped list that older readers use.
+
+| Relation · inverse | From | To |
+|---|---|---|
+| `governed-by` · `governs` | feature, operation, screen, job | business-rule, architecture-rule, agent-rule |
+| `covered-by` · `verifies` | feature, operation, screen, business-rule, architecture-rule, job | test |
+| `has-feature` · `supports` | operation | feature |
+| `part-of` · `includes` | feature, screen | feature |
+| `appears-on` · `shows` | feature, operation, business-rule | screen |
+| `depends-on` · `is-needed-by` | feature, job, screen | feature, job |
+| `decided-by` · `decides` | business-rule, architecture-rule, agent-rule, feature, operation | decision |
+| `supersedes` · `superseded-by` | the same kind: rules, decision, document, term | the same kind |
+| `uses-term` · `term-of` | any record except a term | term |
+| `broader` · `narrower` | term | term |
+| `documents` · `documented-by` | document | feature, operation, screen, rules, decision, job, term |
+| `related-to` | any | any |
+
+**Inferred relations.** Existing guides keep working without edits. An untyped link becomes a typed relation, marked `inferred`, when its two kinds allow exactly one relation. A rule linked to a test reads as `covered-by`. An operation linked to a feature reads as `has-feature`. Other links stay `related-to` and are marked untyped. An authored relation between the same two records replaces the inference. Retired and archived records are left out.
+
+**Constraints.** Each constraint names a record kind, a relation read from that record's side, and a `min` or `max`. The built-in ones are advisory warnings: a business rule should govern something and should be verified by a test, a test should verify something, and a term should have at most one broader term. Generated records are scanner leads and are not checked. A team file adds constraints and cannot change relations:
+
+```json
+{
+  "format": "contexture-ontology/1",
+  "constraints": [
+    {"id": "feature-governed", "kind": "feature", "relation": "governed-by", "min": 1,
+     "severity": "error", "message": "Every feature needs at least one business rule."}
+  ]
+}
+```
+
+An invalid team file stops the relationship view and the self check with the constraint number and reason. Commit the file with the guide so every developer sees the same expectations.
+
+**Glossary terms.** A `term` record lives in `terms/<key>.json`. Its Title is the preferred word and Definition is its body. Optional fields are `Aliases` (accepted synonyms), `Avoid` (retired words), `Code names` (identifiers that mean the same thing in code) and `Business area`, one per line or comma-separated. A term without a Definition is an error. When a feature, operation, screen, rule, test or decision uses an `Avoid` word in its Title, Description, Canonical text or Summary, the guide reports `avoided-wording` with the preferred term. Matching is whole-word and case-insensitive and accepts an English plural. It cannot recognize paraphrases. Create terms in Studio or the record factory. The legacy `/context/create` route does not create terms.
+
+**Where findings appear.** Results are grouped by severity:
+
+| Severity | Where it appears |
+|---|---|
+| Errors (invalid relations, terms without a definition) | Block a service write, fail `node tools/self.mjs check` and appear in the product audit as `invalid-relation` or `term-missing-definition`. |
+| Team constraints and avoided wording | Appear in the product audit as `relation-constraint` and `avoided-wording`, and mark it incomplete until resolved or overridden. |
+| Built-in warnings | Appear only in the relationship view, the record page and MCP. They do not change the audit status, because `no-mapped-assertion` already reports untested rules. |
+
+The audit result also lists `termConflicts`: a word used by two products of one checkout with different definitions.
+
+**Read it.** In the portal, open **Glossary** under Reference. A record page lists its relationships by label with an origin badge (recorded, inferred or untyped) and shows its relationship findings. The concept explorer and neighbourhood map draw recorded relations solid, inferred ones dashed and untyped links dotted. Over HTTP use `GET /context/ontology`, optionally with `?focus=<id>&depth=1..3`. The response, `contexture-ontology-view/1`, contains the relation vocabulary, constraints, nodes, typed edges with their origin and source record, glossary terms with mention counts, findings and a summary. A focused view keeps at most 80 records. An unfocused one lists at most 400 nodes and every edge.
+
+**MCP view.** `explore_product_ontology` takes the usual `workspace` plus optional `focus`, `depth` and `view` (`map`, `glossary` or `findings`). It returns a short text summary for the model and the full view as structured content. The tool declares `_meta.ui.resourceUri` `ui://contexture/ontology.html`, an [MCP Apps](https://modelcontextprotocol.io/docs/extensions/apps) page served from `resources/read` as `text/html;profile=mcp-app`. Clients that support MCP Apps render it inline. The page opens on an overview, centres on any record you select, filters the glossary, groups findings and can send an **Ask to fix** message to the chat. When the payload covers the whole guide it moves between records locally. Otherwise it calls the tool again through the host. The page is self-contained with the shared theme and logo, needs no network access and declares empty CSP domain lists. It also reads `window.openai.toolOutput` and sets `openai/outputTemplate` for the ChatGPT Apps SDK. Clients without MCP Apps receive only the text and JSON. Rendering was verified against a mock host that follows the 2026-01-26 specification. Codex support for MCP Apps is unconfirmed.
+
+**Oceanside Realty demonstration.** The [sample](examples/real-estate/README.md) authors typed relations in `scripts/handbook.mjs`, 12 terms in the `glossary` table of `scripts/policies.mjs` and three team constraints in `teamOntology`. The glossary prefers **Tour** and avoids *showing*. Each product reports seven `avoided-wording` findings, for example in `business-rule:tour-01` and `feature:tour`, and 86 rules without a verifying test. The verifier calls `explore_product_ontology` and reads the `ui://` page through MCP.
+
+Verify a change with `node --test tests/ontology.test.mjs`, `cargo test ontology` and `node --test tests/real-estate.test.mjs`. `tests/fixtures/ontology-cases.json` is the shared fixture. The Rust and Node implementations must produce the same edges and findings for it.
+
 ## Run the consumer checks and self guide
 
 In the **software checkout**, follow [Oceanside Realty setup](examples/real-estate/README.md) to start both synthetic markets. New labs use repository `oceanside-realty`, products `node` and `python`, and the `contexture_oceanside_realty` MCP server. Keep an older lab with its original release and prepare a fresh one for 1.5. Use `node scripts/verify.mjs` in that example after Compose is healthy. The check exercises both HTTP implementations, inspector, local hook commands and MCP. [Browser verification](docs/verification-1.4.md) covers the separate reviewer journey. The [75 stakeholder questions](docs/oceanside-realty-stakeholder-review.md) include the expected answers and navigation. With the browser environment configured, run `node --test tests/consumer-journey.test.mjs` at the root. Expect both stakeholder runs and the protected-change journey to pass without skips. Each uses temporary data, including the synthetic approvals and denials. Fieldwork remains the independent shared-code monorepo. Use the [evaluation guide](docs/evaluation.md) to plan an isolated pilot, assess authority, protect old routes, verify recovery and decide whether to expand. Examples never need production data or a live model call.
@@ -489,7 +546,7 @@ Verify in a disposable host by deferring the same suggestion twice. Expect one G
 
 ## How product data changes
 
-The manifest uses `contexture/1`. Its `repo`, ordered `products` and per-product `roots` define scope. Under `contexture/products/<product>/`, `index.json` identifies the inventory. The four layer files are `frontend.json`, `backend.json`, `tests.json` and `documentation.json`. These link repository-relative paths with their SHA-256 fingerprints. Records such as `features/<key>.json`, `operations/<key>.json`, `screens/<key>.json` and `business-rules/<key>.json` carry the explanations, references and history. A linked record ID includes its kind, for example `feature:appointment-confirmation`.
+The manifest uses `contexture/1`. Its `repo`, ordered `products` and per-product `roots` define scope. Under `contexture/products/<product>/`, `index.json` identifies the inventory. The four layer files are `frontend.json`, `backend.json`, `tests.json` and `documentation.json`. These link repository-relative paths with their SHA-256 fingerprints. Records such as `features/<key>.json`, `operations/<key>.json`, `screens/<key>.json`, `business-rules/<key>.json` and `terms/<key>.json` carry the explanations, references and history. A linked record ID includes its kind, for example `feature:appointment-confirmation`. A record's optional `Relations` field types its links. See [Relationships, constraints and the glossary](#relationships-constraints-and-the-glossary).
 
 The adapter reads Git blobs from HEAD by default. Use `--staged` for the index. For a dirty checkout use `--working-tree` to include eligible changes on disk and non-ignored untracked files. Working-tree mode also supports a newly initialized Git repository before the first commit. Default and staged snapshots require HEAD. Choose one source mode at a time. It selects up to 20,000 eligible paths per product, skips blobs over 512 KiB, filters by extension and path and excludes generated, vendor, hidden, credential-like and Contexture directories. Review exclusions in `skills/contexture-maintain/scripts/apply.mjs`. Path classification and feature grouping are heuristics. A mapped file provides a place to investigate. It cannot prove runtime behavior. Anyone who reads the host Git history can see committed records and included snippets.
 
@@ -1077,7 +1134,7 @@ Find `business-rule:tour-01` in `matches`. Keep `workspace` unchanged and replac
 | Check evidence | `{"id":"business-rule:tour-01","tests":true}` | Compare assertions and execution status. Source analysis alone cannot prove a pass. |
 | Plan a change | `{"id":"business-rule:tour-01","objective":"plan"}` | Review the current locations, checks and gaps before proposing an edit. The plan grants no approval. |
 
-Use `get_documentation_plan` with the three scope keys as top-level arguments for inventory and tracing tasks. Use `get_handbook_authoring_contract` for authoring instructions, `list_documented_records` for approved drafts, and `search_catalog` then `get_catalog_record` for graph records. Without a published catalog the catalog tools read the product guide. A separately configured customer server provides only `search_product_knowledge` and `get_product_knowledge` against approved customer wording.
+Use `explore_product_ontology` with `workspace` and an optional `focus` such as `business-rule:tour-01` for typed relationships, constraint findings and the glossary. See [Relationships, constraints and the glossary](#relationships-constraints-and-the-glossary). Use `get_documentation_plan` with the three scope keys as top-level arguments for inventory and tracing tasks. Use `get_handbook_authoring_contract` for authoring instructions, `list_documented_records` for approved drafts, and `search_catalog` then `get_catalog_record` for graph records. Without a published catalog the catalog tools read the product guide. A separately configured customer server provides only `search_product_knowledge` and `get_product_knowledge` against approved customer wording.
 
 ### HTTP workspace routes
 
@@ -1088,7 +1145,7 @@ Local HTTP requests default to owner access. Explicit API credentials select the
 | Scope | Routes |
 |---|---|
 | Inventory | GET the scope, `/plan` (including `tracing` when initialized), `/records`, `/catalog` or `/telemetry`. POST `/inventories` verifies the bound inventory. POST at the scope checks attachment as owner. |
-| Product guide | GET `/context`, `/context/search` or `/context/captures/{digest}`. POST `/context/lookup` for one slice. |
+| Product guide | GET `/context`, `/context/search`, `/context/ontology` or `/context/captures/{digest}`. POST `/context/lookup` for one slice. |
 | Proposals | GET or POST `/context/proposals` for product guide changes and `/proposals` for inventory drafts. |
 | Explorer and Studio | Authenticated GET `/context/studio` and `/context/indexing`. POST `/context/explore` for bounded reads. Owner POST `/context/studio` to preview and confirm. |
 | Investigation and tasks | Authenticated GET or POST `/context/cases` with role checks per transition. Filter by `?record=…&placement=…` to find matching incidents. Owner GET or POST `/context/tasks`. |

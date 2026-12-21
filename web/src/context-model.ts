@@ -62,6 +62,7 @@ export const sections: Section[] = [
   { id: 'in-flight', kind: 'work', label: 'In flight', singular: 'In-flight plan', group: 'Work', about: 'Active plans with checkpoints, verification notes and branch handoff.' },
   { id: 'ideas', kind: 'idea', label: 'Ideas', singular: 'Idea', group: 'Work', about: 'Future ideas and parked work.' },
   { id: 'gaps', kind: 'gap', label: 'Gaps', singular: 'Gap', group: 'Work', about: 'Known gaps with the affected behaviour and impact.' },
+  { id: 'glossary', kind: 'term', label: 'Glossary', singular: 'Term', group: 'Reference', about: 'The product’s shared vocabulary: preferred words, accepted aliases, words to avoid and the names used in code.' },
   { id: 'tags', kind: 'tag', label: 'Tags', singular: 'Tag', group: 'Reference', about: 'The tag vocabulary and the records each tag is attached to.' },
   { id: 'notes', kind: 'note', label: 'Notes', singular: 'Note', group: 'Reference', about: 'Internal notes attached to the scope they affect.' },
   { id: 'design', kind: 'design', label: 'Design library', singular: 'Design entry', group: 'Reference', about: 'Design and product planning entries. Drafts here are not released behaviour.' },
@@ -248,7 +249,7 @@ export interface KindGroup {
   records: ContextRecord[];
 }
 
-const kindOrder = ['operation', 'feature', 'business-rule', 'test', 'architecture-rule', 'gap', 'todo', 'work', 'idea', 'note', 'design', 'agent-rule', 'tag', 'job', 'document', 'start'];
+const kindOrder = ['operation', 'feature', 'business-rule', 'test', 'architecture-rule', 'gap', 'todo', 'work', 'idea', 'note', 'design', 'agent-rule', 'term', 'tag', 'job', 'document', 'start'];
 
 export function groupByKind(records: ContextRecord[]): KindGroup[] {
   const groups = new Map<string, ContextRecord[]>();

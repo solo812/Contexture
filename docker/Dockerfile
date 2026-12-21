@@ -4,6 +4,8 @@ WORKDIR /build/web
 COPY web/package.json web/package-lock.json ./
 RUN npm ci
 COPY web/ ./
+# The portal reads the shared relationship vocabulary.
+COPY plugins/contexture/skills/contexture-maintain/ontology.json ../plugins/contexture/skills/contexture-maintain/ontology.json
 RUN npm run build
 
 FROM rust:1.92.0-bookworm AS builder
@@ -12,6 +14,10 @@ WORKDIR /build
 COPY Cargo.toml Cargo.lock ./
 COPY plugins/contexture/skills/contexture/references/handbook-authoring.md ./plugins/contexture/skills/contexture/references/handbook-authoring.md
 COPY plugins/contexture/skills/contexture-maintain/scripts ./plugins/contexture/skills/contexture-maintain/scripts
+# The service embeds the relationship vocabulary and builds the MCP App page from the shared theme and logo.
+COPY plugins/contexture/skills/contexture-maintain/ontology.json ./plugins/contexture/skills/contexture-maintain/ontology.json
+COPY plugins/contexture/skills/setup/inspector/contexture-inspect.svg ./plugins/contexture/skills/setup/inspector/contexture-inspect.svg
+COPY web/src/theme.css ./web/src/theme.css
 COPY src ./src
 RUN --mount=type=cache,target=/usr/local/cargo/registry \
     --mount=type=cache,target=/build/target \

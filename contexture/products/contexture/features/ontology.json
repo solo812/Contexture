@@ -1,0 +1,32 @@
+{
+  "id": "feature:ontology",
+  "kind": "feature",
+  "key": "ontology",
+  "title": "Relationships and glossary",
+  "summary": "Type the connections between guide records, check them against shared and team constraints, define the product vocabulary and show it all in the portal and inside MCP Apps clients.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:navigation",
+    "decision:ontology"
+  ],
+  "fields": {
+    "Title": "Relationships and glossary",
+    "Description": "Type the connections between guide records, check them against shared and team constraints, define the product vocabulary and show it all in the portal and inside MCP Apps clients.",
+    "Related records": "feature:navigation\ndecision:ontology",
+    "Business area": "Product map",
+    "Relations": "depends-on feature:navigation\ndecided-by decision:ontology",
+    "Implemented in": "plugins/contexture/skills/contexture-maintain/ontology.json\nplugins/contexture/skills/contexture-maintain/scripts/ontology.mjs\nsrc/ontology.rs\nsrc/mcp.rs\nsrc/views/ontology.html\nsrc/studio.rs\nsrc/json/store.rs\nsrc/json/library.rs\nweb/src/ontology.ts\nweb/src/context-neighborhood.tsx",
+    "Tests": "tests/ontology.test.mjs\ntests/real-estate.test.mjs\nweb/src/ontology.test.mjs"
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records",
+    "Relations"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": []
+}

@@ -102,10 +102,17 @@ export function save(path,value,prior){
   return 1;
 }
 export function entry(kind,key,title,summary,links=[],fields={}){
-  const body=kind==='business-rule'?'Canonical text':'Description';
-  return {id:kind+':'+key,kind,key,title,summary,source:'Repository',row:0,links,
-    fields:{Title:title,[body]:summary,'Related records':links.join('\n'),...fields},
-    editable:['Title',body,'Related records'],title_field:'Title',summary_field:body,version:1,history:[]};
+  const body=kind==='business-rule'?'Canonical text':kind==='term'?'Definition':'Description';
+  // Typed relations are also plain links, so untyped readers keep working.
+  const all=[...links];
+  for(const line of String(fields.Relations??'').split('\n')){
+    const target=line.trim().split(/\s+/)[1];
+    if(target&&!all.includes(target))all.push(target);
+  }
+  return {id:kind+':'+key,kind,key,title,summary,source:'Repository',row:0,links:all,
+    fields:{Title:title,[body]:summary,'Related records':all.join('\n'),...fields},
+    editable:['Title',body,'Related records',...(fields.Relations!=null||kind==='term'?['Relations']:[])],
+    title_field:'Title',summary_field:body,version:1,history:[]};
 }
 // Keep provider discovery separate from application inventory. Never follow links,
 // read provider configuration or copy raw instructions into a dispatch prompt.

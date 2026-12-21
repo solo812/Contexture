@@ -628,3 +628,26 @@ test('P03.1–4 complete a split journal once, preserve conflicting disk edits a
   await save('todo:contact', { ...question, Answer: 'The verified billing contact.' });
   assert.equal((await get('todo:contact')).record.fields.Status, 'Done');
 });
+
+test('typed relations and glossary terms are saved through Studio and checked on the service', async (t) => {
+  const { call, save, change } = await host(t);
+  // A glossary term with an alias, a retired word and the name used in code.
+  await save('term:visit', { Title: 'Visit', Definition: 'A scheduled stop at a customer site.', Aliases: 'site visit',
+    Avoid: 'appointment', 'Code names': 'visit', Lifecycle: 'Active' });
+  // Relations become links, so untyped readers still see the connection.
+  await save(rule, { ...policy, 'Canonical text': 'Do not send an appointment reminder without a contact.',
+    Relations: 'governs feature:visit\nuses-term term:visit', Lifecycle: 'Active' });
+  const rows = (await call('/api/v1/workspaces/' + product + '/context')).records;
+  const saved = rows.find((r) => r.id === rule);
+  assert.deepEqual([...saved.links].sort(), ['feature:visit', 'term:visit']);
+  assert.equal(rows.find((r) => r.id === 'term:visit').summary, 'A scheduled stop at a customer site.');
+  const view = await call('/api/v1/workspaces/' + product + '/context/ontology?focus=' + encodeURIComponent(rule));
+  assert.ok(view.edges.some((e) => e.from === 'feature:visit' && e.relation === 'governed-by' && e.to === rule && e.origin === 'authored'));
+  assert.ok(view.findings.some((f) => f.id === rule && f.code === 'avoided-wording' && f.word === 'appointment'));
+  assert.ok(view.findings.some((f) => f.id === rule && f.constraint === 'rule-verified'));
+  // A relation the vocabulary does not allow is rejected before anything is written.
+  const bad = await change(rule, { ...policy, Relations: 'verifies feature:visit', Lifecycle: 'Active' });
+  const refused = await call('', bad, owner, 422);
+  assert.match(JSON.stringify(refused), /cannot connect business-rule to feature/);
+  await call('/api/v1/workspaces/' + product + '/context/ontology?focus=feature:missing', undefined, owner, 404);
+});

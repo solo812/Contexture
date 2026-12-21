@@ -11,6 +11,7 @@ mod mcp;
 #[path = "json/publication.rs"]
 mod publication;
 mod model;
+mod ontology;
 #[path = "json/store.rs"]
 mod store;
 #[path = "json/search.rs"]

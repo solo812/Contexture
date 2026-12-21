@@ -28,6 +28,7 @@ const TYPES: &[&str] = &[
     "feature",
     "test",
     "document",
+    "term",
 ];
 const COMMON: &[&str] = &[
     "Title",
@@ -35,11 +36,14 @@ const COMMON: &[&str] = &[
     "Scope",
     "Tags",
     "Related records",
+    "Relations",
     "Lifecycle",
 ];
 fn body(kind: &str) -> &'static str {
     if matches!(kind, "business-rule" | "architecture-rule") {
         "Canonical text"
+    } else if kind == "term" {
+        "Definition"
     } else {
         "Description"
     }
@@ -115,6 +119,7 @@ fn fields(kind: &str) -> Vec<&'static str> {
         "feature" => &["Business area", "Audience", "Risk", "Implementation"],
         "test" => &["Given", "When", "Criteria", "Audience", "Negative case"],
         "document" => &["Audience", "Blocks"],
+        "term" => &["Aliases", "Avoid", "Code names", "Business area"],
         _ => &[],
     };
     COMMON
@@ -513,6 +518,10 @@ pub(crate) fn validate(d: &Data, r: &Value, old: &Value) -> Result<()> {
             "Choose up to 100 distinct active links in this workspace.".into(),
         ));
     }
+    let relations = crate::ontology::check_record(r, |i| d.records.get(i).is_some_and(active));
+    if !relations.is_empty() {
+        return Err(Invalid(format!("Check the relations: {}.", relations.join("; "))));
+    }
     match kind {
         "note" => {
             required(
@@ -732,6 +741,12 @@ fn prepare(d: &Data, c: &Change, old: &Value) -> Result<(Value, Option<Value>)> 
         && !ids.iter().any(|id| id == field(&next, "Resulting work"))
     {
         ids.push(field(&next, "Resulting work").into());
+    }
+    // Every typed relation is also a link, so untyped readers still see it.
+    for row in crate::ontology::parse(field(&next, "Relations")).0 {
+        if !ids.contains(&row.target) {
+            ids.push(row.target);
+        }
     }
     next["fields"]["Related records"] = json!(ids.join("\n"));
     next["links"] = json!(ids);

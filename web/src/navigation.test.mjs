@@ -91,3 +91,32 @@ test('terms reach features, operations and screens, and search suggests the pref
   assert.equal(m.preferredTerm(index, 'payment')?.avoided, false);
   assert.equal(m.preferredTerm(index, 'fe'), undefined);
 });
+
+test('older explorer record links open the matching part of the record page', async () => {
+  const { outputFiles: routes } = buildSync({
+    stdin: { contents: 'export {recordFromExplorer} from "./src/routes.ts";', resolveDir: web, loader: 'ts' },
+    bundle: true, format: 'esm', write: false, platform: 'neutral', external: ['react'],
+  });
+  const code = routes[0].text.replace(/^import .* from "react";$/m, 'const useEffect = () => {}, useState = v => [v, () => {}];');
+  const { recordFromExplorer } = await import('data:text/javascript;base64,' + Buffer.from(code).toString('base64'));
+  const sectionOf = kind => ({ feature: 'features', operation: 'operations', test: 'tests', 'business-rule': 'business-rules' })[kind];
+  const at = changes => recordFromExplorer({ view: 'atlas', section: 'features', ...changes }, sectionOf);
+  assert.deepEqual(pick(at({ id: 'feature:tour', only: 'tests' })), { view: 'guide', section: 'features', id: 'feature:tour', part: 'verification' });
+  assert.deepEqual(pick(at({ section: 'operations', id: 'operation:refund', path: 'held', step: 3 })),
+    { view: 'guide', section: 'operations', id: 'operation:refund', part: 'implementation', path: 'held', step: 3 });
+  assert.equal(at({ id: 'feature:tour' }).part, undefined);
+  assert.equal(at({ id: 'feature:tour', only: 'rules' }).part, 'related');
+  // A rule's History link opens the rule's own history, with approvals and lock changes.
+  const rule = at({ section: 'rules', id: 'business-rule:tour-01', only: 'history' });
+  assert.equal(rule.ruleHistory, true);
+  assert.equal(rule.part, undefined);
+  // Tools keep their own destination, and an id there means something inside the tool.
+  for (const section of ['coverage', 'cases', 'studio', 'tasks', 'guides', 'indexing']) assert.equal(at({ section, id: 'test:tour-01' }), undefined);
+  // Records with no guide section, such as shared code, stay on their investigation page.
+  assert.equal(at({ section: 'shared', id: 'component:policy' }), undefined);
+  assert.equal(recordFromExplorer({ view: 'guide', section: 'features', id: 'feature:tour' }, sectionOf), undefined);
+});
+
+function pick(route) {
+  return Object.fromEntries(Object.entries(route).filter(([, value]) => value !== undefined));
+}

@@ -258,7 +258,7 @@ export function ProductMap({ index, route, product, navigate, reload, open, load
   const guardedCount = (index.byKind.get('business-rule') || []).filter(isProtected).length;
   return <div className="content hb map-page">
     <header className="page-heading catalog-heading">
-      <div><p className="catalog-crumb">{product} / Product guide</p><h1>Product map</h1></div>
+      <div><p className="catalog-crumb">{product}</p><h1>Product map</h1></div>
       <div className="page-actions">
         <div className="map-switch" role="group" aria-label="Group records by">
           {areas.size > 0 && <button aria-pressed={!byType} onClick={() => navigate({presentation:undefined, domain:undefined})}><Layers3 size={14}/>Business area</button>}

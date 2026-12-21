@@ -63,7 +63,7 @@
       "summary": "",
       "links": [],
       "fields": {
-        "Canonical text": "An unattached rule."
+        "Canonical text": "Return HTTP 404 from the API."
       }
     },
     {
@@ -214,6 +214,7 @@
       "business-rule:notice avoided-wording  warning",
       "business-rule:orphan constraint rule-governs warning",
       "business-rule:orphan constraint rule-verified warning",
+      "business-rule:orphan technical-rule-wording  warning",
       "feature:home constraint feature-has-rule warning",
       "term:neighborhood constraint term-broader warning",
       "term:neighborhood term-missing-definition  error",

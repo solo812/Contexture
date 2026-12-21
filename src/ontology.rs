@@ -46,6 +46,7 @@ fn warning() -> String {
 #[derive(Debug, Deserialize)]
 struct Terms {
     required: Vec<String>,
+    implementation: Vec<String>,
     scanned: Vec<String>,
 }
 
@@ -347,6 +348,16 @@ pub fn vocabulary(records: &[&Value]) -> Vec<Value> {
     for r in &live {
         if r["kind"] == "term" {
             continue;
+        }
+        if r["kind"] == "business-rule" {
+            for (field, fallback) in [("Title", "title"), ("Canonical text", "summary")] {
+                let value = r["fields"][field].as_str().filter(|s| !s.is_empty()).or(r[fallback].as_str()).unwrap_or_default();
+                if let Some(word) = o.terms.implementation.iter().find(|w| mentions(value, w)) {
+                    out.push(json!({"id":r["id"],"code":"technical-rule-wording","severity":"warning",
+                        "word":word,"field":field,"message":format!("Check “{word}”. Say who is affected, when the rule applies and what happens. Keep technical details in Implementation.")}));
+                    break;
+                }
+            }
         }
         for t in &terms {
             for word in words(&t["fields"]["Avoid"]) {

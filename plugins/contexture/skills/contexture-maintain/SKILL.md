@@ -11,6 +11,8 @@ Use for a maintenance request, a feature change or a pre-commit review in an opt
 
 For a new installation, complete [hosting setup](../setup/SKILL.md) after registering the products. For tracing or resuming work, follow [Coordinate a Git product guide assessment](tracing.md). Check existing context providers before dispatch and reconcile each finding before filing it.
 
+Apply [Business rule wording](../contexture/references/handbook-authoring.md#business-rule-wording) to new and changed rules. Write for the decision maker, using the agreed terminology, conditions, exceptions and consequences. If the guide has pending regeneration tasks, follow [Document product](../document-product/SKILL.md#regenerate-selected-fields) for the affected scope. A migration grants no editing or decision authority.
+
 ## Save a deferred change
 
 In an opted-in checkout, when asking whether to implement a concrete suggestion now, say that “no” saves it for later and “drop it” discards it. Save a no to that proposal, “no, add it to to-dos” or an explicit deferral, even with no code changes. Skip unrelated negatives, permission or rule rejections, explicit discards and speculative options. Never implement the deferred work, approve a rule or create an agent task.

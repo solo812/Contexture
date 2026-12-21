@@ -70,7 +70,7 @@ relationships around business-rule:tour-01. Which tests verify it, and
 which words does the glossary ask us to avoid?
 ```
 
-The rule governs the private showing feature and operation, a test verifies it and a decision explains it. The glossary prefers **Tour**, so the word *showing* in its wording is reported. See [relationships, constraints and the glossary](../../contexture-developer-guide.md#relationships-constraints-and-the-glossary).
+The rule governs the private showing feature and operation, a test verifies it and a decision explains it. The glossary prefers **Tour**, so *showing* in the linked operation is flagged. The rule itself uses *tour*. See [relationships, constraints and the glossary](../../contexture-developer-guide.md#relationships-constraints-and-the-glossary).
 
 ## Connect another local MCP client
 

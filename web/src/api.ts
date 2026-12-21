@@ -212,3 +212,14 @@ export function formatDate(value: string): string {
     ? value
     : new Intl.DateTimeFormat('en-US', { timeZone: 'America/Chicago', year: 'numeric', month: 'short', day: 'numeric', hour: 'numeric', minute: '2-digit', timeZoneName: 'short' }).format(date);
 }
+
+const workspaceChange = 'contexture-workspace-changed';
+/** Tell open views that a saved change altered the workspace's records, so they read them again. */
+export function workspaceChanged() {
+  window.dispatchEvent(new Event(workspaceChange));
+}
+/** Run when a saved change altered the workspace's records. Returns the unsubscribe function. */
+export function onWorkspaceChange(listener: () => void): () => void {
+  window.addEventListener(workspaceChange, listener);
+  return () => window.removeEventListener(workspaceChange, listener);
+}

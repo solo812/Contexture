@@ -70,5 +70,5 @@ export function findingKind(f: OntologyFinding): string {
     return ({'rule-verified': 'No verifying test', 'rule-governs': 'Rule governs nothing', 'test-verifies': 'Test verifies nothing', 'term-broader': 'More than one broader term'} as Record<string, string>)[f.constraint ?? '']
       ?? (f.team ? 'Team rule: ' + f.constraint : 'Constraint: ' + f.constraint);
   }
-  return ({'avoided-wording': 'Avoided wording', 'invalid-relation': 'Invalid relation', 'term-missing-definition': 'Term without definition'} as Record<string, string>)[f.code] ?? f.code;
+  return ({'technical-rule-wording': 'Technical rule wording', 'avoided-wording': 'Avoided wording', 'invalid-relation': 'Invalid relation', 'term-missing-definition': 'Term without definition'} as Record<string, string>)[f.code] ?? f.code;
 }

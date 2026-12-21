@@ -2,7 +2,7 @@ import { useEffect, useState } from 'react';
 import { ArrowUp, ArrowDown, Download, Plus, Trash2, Search, X, TriangleAlert } from 'lucide-react';
 import { getJson, errorText } from './api';
 import { Diagram } from './diagram-reader';
-import type { ContextRecord } from './context-model';
+import { businessRuleHint, type ContextRecord } from './context-model';
 import { checkRelations, ontology, relationChoices } from './ontology';
 
 export type Connection = { path: string; };
@@ -590,6 +590,7 @@ export function FormFields({
     return (
       <label>
         {label}
+        {kind === 'business-rule' && name === 'Canonical text' && <small className="st-sub">{businessRuleHint}</small>}
         {hints[name] && kind === 'term' && <small className="st-sub">{hints[name]}</small>}
         {choicesFor ? (
           <select value={v} onChange={(e) => set(name, e.target.value)}>

@@ -57,7 +57,7 @@
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/handbook.mjs",
-    "digest": "1e241e8b017bf54e71920c5f523a453bf211455db4280fd5797a2cce8c08fe89"
+    "digest": "7ff19c2b387b8f63edc748588a51da82300d7c84a3d25a0dc6d3b99d012cade8"
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/merge.mjs",
@@ -65,7 +65,7 @@
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/ontology.mjs",
-    "digest": "d5e9d39456833dacc07d0c1de23aa1448cd04c00b21ad929c4367561b9c7753f"
+    "digest": "64ac8828cdd3b890673bf317096e1f71594ae5a4779ca90b461fec4c1e2c8f8f"
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/pages.mjs",
@@ -101,7 +101,7 @@
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/product-audit.mjs",
-    "digest": "13d7a761e8142a986adb35d963c928cfa84f1048b7ca3f146f4795c10cb1fc7c"
+    "digest": "46c98a65f24a2336eddd666af3963d0a23ce8c13d126f39fa1e2b8d538e50352"
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/protection.mjs",
@@ -137,7 +137,7 @@
   },
   {
     "path": "src/views/ontology.html",
-    "digest": "b9cd559e27a9873b72e3f7fef92f47ba40835361acc85a8d30d44f4d067cb5e0"
+    "digest": "a4150b3d5e704a730ef17c772b10b9054cdf05e7e46650309376e19739a18928"
   },
   {
     "path": "tools/guide-pages.mjs",
@@ -169,7 +169,7 @@
   },
   {
     "path": "web/src/api.ts",
-    "digest": "e435d3b03485c433aed8b0c006708ccc210aba2c2e2af48208396c0260659290"
+    "digest": "ae361409289ca42cc4129d51a4997be8747a9e18bc99a3430144705a41f99da3"
   },
   {
     "path": "web/src/assets.d.ts",
@@ -181,7 +181,7 @@
   },
   {
     "path": "web/src/atlas-detail.tsx",
-    "digest": "f6310e1de55f347b6fa9f820889dc803be69702de29716be04daaeaa35a9425e"
+    "digest": "c5dff41006177d2ec8e52d1dc4971fa59980a45a009f732510aa97d26b08b896"
   },
   {
     "path": "web/src/atlas.css",
@@ -189,7 +189,7 @@
   },
   {
     "path": "web/src/atlas.tsx",
-    "digest": "223ce73927ba8434dd9a604932aa26a43de787f06438397554e83bc08ca9aec4"
+    "digest": "6ad73655bbaae21e51e576c390dfc32bc3b3162ab81d8d0ed16c868bbecf7a89"
   },
   {
     "path": "web/src/audit-override.tsx",
@@ -209,7 +209,7 @@
   },
   {
     "path": "web/src/cases.tsx",
-    "digest": "cba0889b836550aee2ff50fb604909f68d0eff6cd8896d2a71b77969c3104cd4"
+    "digest": "7af57cecbd9cede6693cf2be1e02a948504f8e5c9512cd641408537eb06b82f0"
   },
   {
     "path": "web/src/catalog-graph.tsx",
@@ -229,15 +229,15 @@
   },
   {
     "path": "web/src/components.tsx",
-    "digest": "a8de71f338c1cf41ea055a9e792822740dd91eee5bc0f6e9f8e3ecbfc4bdf425"
+    "digest": "8101abe0a8dce7b9a59090d562018ceaae8f39ea377e9bb8eebcbf5492e088de"
   },
   {
     "path": "web/src/context-actions.tsx",
-    "digest": "b74351dcfa4287016c0bb4e46b587647a3426a4812382950fa9ef537c81e02f6"
+    "digest": "d8b0744253be8729133b45626bcd7f3cfdbdea5578909467c285a20d7559721d"
   },
   {
     "path": "web/src/context-model.ts",
-    "digest": "444d0197ffa14aedcbb099613c1407d9ccc0364eb9410d4308e127de2f6ce8e6"
+    "digest": "8e65c117d9db09b3b503f09368d52df5327e22831e0913e9836e31a1a3a42cdc"
   },
   {
     "path": "web/src/context-neighborhood.tsx",
@@ -289,11 +289,11 @@
   },
   {
     "path": "web/src/handbook.css",
-    "digest": "82ca326d2255d628f4cae5b51f1740157f2e396aedbbd505527ba5c8e780002b"
+    "digest": "678587dd6a72657ad9e909085819319a9f7f457c8ce6652934845fb9a5d2295b"
   },
   {
     "path": "web/src/handbook.tsx",
-    "digest": "407561922c7c14072e9292ce8232b0ea54543f67d5f660aa5ed7de3701051595"
+    "digest": "6f950e9cc0c20d7fa3b08ef466fc8970b587e20cae5cef5bb30f17cc77294d66"
   },
   {
     "path": "web/src/knowledge.tsx",
@@ -301,7 +301,7 @@
   },
   {
     "path": "web/src/main.tsx",
-    "digest": "040982fcaab36d5830dd29b58dcff7180fab3de70a4a8930f402d61739030ee6"
+    "digest": "e5a87bc558d0808ebfbacb52b1e6382d6663186f9f16ecacb897d9406aa3e9ea"
   },
   {
     "path": "web/src/mapping-review.tsx",
@@ -313,7 +313,7 @@
   },
   {
     "path": "web/src/ontology-data.ts",
-    "digest": "0fdc26286895a6c5ebe8a841c4a42e71e73d4a962590b39acc9f483f4d78625a"
+    "digest": "168f8223534b6ac61ae26ceb98051471541c3a1d65742ea06994d2ba4fac750f"
   },
   {
     "path": "web/src/ontology.ts",
@@ -328,12 +328,16 @@
     "digest": "faa1fd239e23562807332223d176d00cae6c745eefa054912fb646540146b57e"
   },
   {
+    "path": "web/src/preferences.ts",
+    "digest": "6c656d0e15bac1843af66d07ab10c2fac1a759b63d0197d69692dce5c5d360ad"
+  },
+  {
     "path": "web/src/product-map.css",
     "digest": "ee2d0a81e71bad2a2c8f536ebed2bdd2c9f2a9f889bc5ad0f6eed58e16438d7a"
   },
   {
     "path": "web/src/product-map.tsx",
-    "digest": "6e78ce91b8edf3553fde10f122080e86d721b8dd8769df61c73e4abb26a89974"
+    "digest": "7c488e239782f51660fa3bbaf268f13f5fb8293bd997c20078fc9c98f43026a6"
   },
   {
     "path": "web/src/protection.css",
@@ -341,7 +345,7 @@
   },
   {
     "path": "web/src/protection.tsx",
-    "digest": "8e5f6adb689f7ce89b22c685ea0fbbd36c0a9506eeb67bcd2a96df23d62c7440"
+    "digest": "4420e30e83b751d9c5f35a8a564fd31eb08d399bcfd497db06a178ef2c36b16e"
   },
   {
     "path": "web/src/publication.tsx",
@@ -364,8 +368,12 @@
     "digest": "0d0afcdd8c95459b3ad935e791018aa65bff8c4fd602e279f8ceab86eec44cd1"
   },
   {
+    "path": "web/src/record-investigation.tsx",
+    "digest": "880e9b8f4b5deeabb2319cc65c69faf8d3bc8aa835a861308ac0ab86dce9597c"
+  },
+  {
     "path": "web/src/routes.ts",
-    "digest": "2f84206fa33936a76d4dd608fad4b1e222dbbcc385fcb15a42741e7bc7f94a70"
+    "digest": "794bcbd78be25bfdbff1c73ca0f40504fd57f9ed068ca4b8ec41f9047182ddf7"
   },
   {
     "path": "web/src/search-controls.tsx",
@@ -381,7 +389,7 @@
   },
   {
     "path": "web/src/studio-fields.tsx",
-    "digest": "88b9a8f8b33fe48e96ba1c60b524b74a66d037b5d4d038109e08d8887915b8bc"
+    "digest": "d54d483c515a499990e2fae4531f90efd2f9adcc7a05eb59b1b6a5854a5cd303"
   },
   {
     "path": "web/src/studio.css",
@@ -389,7 +397,7 @@
   },
   {
     "path": "web/src/studio.tsx",
-    "digest": "fbb153ab82da5f80ed5fb8eac18b76c58740697ba9da7f7e453c510ae87c6556"
+    "digest": "b1dc8100dc7e965d3806450af6cb318cbc1f9db48e4da046ebe4d7d8d5f1da14"
   },
   {
     "path": "web/src/style.css",
@@ -405,7 +413,7 @@
   },
   {
     "path": "web/src/workspace-shell.tsx",
-    "digest": "e3eb58380e47bf1b6147f2edcb5a36b36109bb5ebb34ff575a08d1e029a48a19"
+    "digest": "aa523a1bfbd6c320c2a7ca22b713d535075b434154fe2d529e269c043164d1ef"
   },
   {
     "path": "web/src/workspace-tools.css",

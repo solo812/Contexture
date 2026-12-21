@@ -55,7 +55,7 @@ async function mcp(host,env,worktree,server){
       const term=await send('tools/call',{name:'explore_product_ontology',arguments:{workspace,focus:'term:tour',view:'glossary'}},14+i);
       assert.ok(term.edges.some(e=>e.relation==='uses-term'&&e.to==='term:tour'&&e.from.startsWith('business-rule:tour-')));
       assert.deepEqual(term.terms.find(t=>t.id==='term:tour').avoid,['showing']);
-      assert.ok(view.findings.some(f=>f.code==='avoided-wording'&&f.id==='business-rule:tour-01'&&f.word==='showing'));
+      assert.ok(view.findings.some(f=>f.code==='avoided-wording'&&f.id==='feature:tour'&&f.word==='showing'));
     }
   }finally{proc.stdin.end();}
 }
@@ -115,7 +115,8 @@ export async function verify(lab,{compose=true,quiet=false,server}={}){
     assert.ok(ontology.summary.origins.authored>=340);
     assert.deepEqual(ontology.constraints.filter(c=>c.team).map(c=>c.id),['screen-shows-feature','protected-rule-decided','feature-governed']);
     assert.equal(ontology.findings.filter(f=>f.team).length,0);
-    assert.equal(ontology.findings.filter(f=>f.code==='avoided-wording').length,7);
+    assert.equal(ontology.findings.filter(f=>f.code==='avoided-wording').length,5);
+    assert.deepEqual(ontology.findings.filter(f=>f.code==='technical-rule-wording'||f.code==='avoided-wording'&&f.id.startsWith('business-rule:')),[]);
     const review=JSON.parse(execFileSync(process.execPath,[agentPath,'protection','--product',product,'--id',id],{cwd:host,env}));
     const file=review.paths[0];
     assert.ok(file.startsWith('apps/'+product+'/'));

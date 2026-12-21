@@ -9,7 +9,7 @@
   },
   {
     "path": "tests/cases-smoke.mjs",
-    "digest": "3d6125df8ac44e1d2614541c88a4bfef159354f9c5b8ac8902fcbbe60a9428ac"
+    "digest": "6abb3278d6c6dbf5d1aaed9458cccf3dd8680ba8968a42044479a48eef2ec751"
   },
   {
     "path": "tests/cases.test.mjs",
@@ -21,7 +21,7 @@
   },
   {
     "path": "tests/consumer-journey.test.mjs",
-    "digest": "13aba5470125af83ad489334bc34fc44daf948d517df6cccfca46706bbe90fad"
+    "digest": "e014a32d26649680a3150f3ff8a2c5de365e13a30ef2e6df21248a4417980413"
   },
   {
     "path": "tests/context_site_test.py",
@@ -45,7 +45,7 @@
   },
   {
     "path": "tests/explorer.test.mjs",
-    "digest": "44352219d891e71cd0331a8d885991429ca6754a71cdc13f63796548b56b9c48"
+    "digest": "dfb6b7f85170f54d675c2cae553d04128881598a3716ab5911e510d521d5c6c6"
   },
   {
     "path": "tests/feedback.test.mjs",
@@ -89,7 +89,7 @@
   },
   {
     "path": "tests/json-workspace.test.mjs",
-    "digest": "8dc44e1795e999512297f87ae0bc976a186d8b9ee89e3c7c99505a277d963ed5"
+    "digest": "401a09235ec65568b098604fa58a2c29f3ca0efa83bd11dc8e9f41c9e2575c72"
   },
   {
     "path": "tests/legacy-cli.test.mjs",
@@ -113,7 +113,7 @@
   },
   {
     "path": "tests/oceanside-realty-stakeholder.mjs",
-    "digest": "49f4bd9dd2d9fdb43e012c95b2c8c729600e40d78448190017c0c18fb1f6c6ba"
+    "digest": "352dd0a5f982d56291b14c7e12b2110d7ceaadddd0f3aebdfd6dd3956cc6c5f6"
   },
   {
     "path": "tests/onboarding.test.mjs",
@@ -121,7 +121,7 @@
   },
   {
     "path": "tests/ontology.test.mjs",
-    "digest": "78ff4c440304fcce09854849c5547cd63e5594331382a01736064a6cb3186b9e"
+    "digest": "227985687eebbb431d75bde57f1e316d3b6ac1a0de755f0d46c4b44d80b1b1e3"
   },
   {
     "path": "tests/operation_capture_test.py",
@@ -177,7 +177,7 @@
   },
   {
     "path": "tests/release-tag.test.mjs",
-    "digest": "a26c306226b6cc11260e81a43a95d8353a69959ac9260108cca5a3119d87de1b"
+    "digest": "e6084711958f4f2425c61b5484f3b2a98a2b7554c91a4068364d7fcad40819df"
   },
   {
     "path": "tests/search_smoke.mjs",
@@ -205,7 +205,7 @@
   },
   {
     "path": "tests/trace.test.mjs",
-    "digest": "5df2839997859479e0b12f6ebd317477b082765af1f76fa61fa9c15c96a89ff0"
+    "digest": "1ac784c5c7ed0803fba4ca75cc1504424b45149e937b708e2d27c5d8b6b70ef0"
   },
   {
     "path": "tests/usage-loop.test.mjs",
@@ -233,7 +233,7 @@
   },
   {
     "path": "web/src/navigation.test.mjs",
-    "digest": "baa089e4e13540066c45cb71b339ace1d91cb91001597ab00ffe57975bd2613d"
+    "digest": "67d99bdbf6636d4ae236e6bbdd27504073ef1cad311942208e6a24f8c7a46634"
   },
   {
     "path": "web/src/ontology.test.mjs",

@@ -1,11 +1,10 @@
 import { useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from 'react';
-import { sectionOfKind } from './context-model';
-import { ArrowRight, ArrowUpRight, BookOpen, ChevronDown, FolderOpen, Layers3, Menu, PanelLeft, RefreshCw, X } from 'lucide-react';
+import { ArrowUpRight, BookOpen, ChevronDown, FolderOpen, Menu, PanelLeft, RefreshCw, X } from 'lucide-react';
 import { version } from '../package.json';
 import { workspacePath, type Inventory } from './api';
 import { checkoutShown, productName } from './guide-model';
 import { Brand, Failure, StatePill } from './components';
-import { clearedSelection, type Navigate, type Route } from './routes';
+import { type Navigate, type Route } from './routes';
 
 // The docs site groups all patch builds of a release under its major.minor.
 const docsVersion = version.split('.').slice(0,2).join('.');
@@ -106,20 +105,10 @@ export function WorkspaceShell({ workspace, route, navigate, main, navigation, s
   children: ReactNode;
 }) {
   const { current, error } = workspace;
-  const explorer = route.view === 'atlas';
-  const section = explorer || route.section === 'operations' ? 'operations' : 'features';
-  const SwitchIcon = explorer ? BookOpen : Layers3;
-  const status = explorer ? 'Local product explorer' : current?.has_context ? 'Local product guide' : 'Local workspace';
+  const status = 'Local workspace';
   const checkout = current && checkoutShown(current.scope, workspace.workspaces.map(item => item.scope)) ? current.scope.worktree : '';
-  const detail = explorer || contextLoaded ? checkout
+  const detail = contextLoaded || route.view === 'atlas' && !current?.has_context ? checkout
     : current?.has_context ? 'context not loaded' : 'inventory #' + current?.inventory_id;
-  function switchView() {
-    window.scrollTo(0, 0);
-    // The selected record goes with the reader in both directions.
-    const id = route.id && route.id.includes(':') ? route.id : undefined;
-    navigate({ ...clearedSelection, view: explorer ? 'guide' : 'atlas', id,
-      section: explorer && id ? sectionOfKind(id.split(':')[0])?.id ?? section : section });
-  }
   return (
     <div className="portal">
       <a className="skip-link" href="#main" onClick={event => {
@@ -128,13 +117,6 @@ export function WorkspaceShell({ workspace, route, navigate, main, navigation, s
         main.current?.scrollIntoView();
       }}>Skip to content</a>
       <Sidebar>
-        {current && !route.capture && (
-          <button type="button" className="workspace-switch" onClick={switchView}>
-            <SwitchIcon size={17} aria-hidden="true" />
-            {explorer ? 'Product guide' : 'Product explorer'}
-            <ArrowRight size={15} aria-hidden="true" />
-          </button>
-        )}
         {navigation}
         <nav className="navigation portal-resources" aria-label="Resources">
           <a href={`https://contexture.tools/v/${docsVersion}/guides/`} target="_blank" rel="noopener noreferrer"

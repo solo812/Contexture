@@ -3,7 +3,7 @@
   "kind": "feature",
   "key": "distribution",
   "title": "Installation and migrations",
-  "summary": "Package compatible release metadata and connect the CLI to a local service. Preserve guide data and recovery snapshots.",
+  "summary": "Upgrade a guide without losing live rules or decisions. Request fresh drafts of selected fields by kind or record ID and verify the replacements in the consuming product.",
   "source": "Repository",
   "row": 0,
   "links": [
@@ -12,9 +12,11 @@
   ],
   "fields": {
     "Title": "Installation and migrations",
-    "Description": "Package compatible release metadata and connect the CLI to a local service. Preserve guide data and recovery snapshots.",
+    "Description": "Upgrade a guide without losing live rules or decisions. Request fresh drafts of selected fields by kind or record ID and verify the replacements in the consuming product.",
     "Related records": "feature:delivery\nfeature:integration",
-    "Business area": "Source organization"
+    "Business area": "Source organization",
+    "Implemented in": "migrations/engine.mjs\nmigrations/registry.json\nplugins/contexture/skills/document-product/scripts/document-product.mjs",
+    "Tests": "tests/release-tag.test.mjs\ntests/trace.test.mjs"
   },
   "editable": [
     "Title",

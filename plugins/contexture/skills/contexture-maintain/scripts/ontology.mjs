@@ -156,6 +156,15 @@ export function vocabulary(records,o=ontology()){
   }
   for(const r of live){
     if(r.kind==='term')continue;
+    if(r.kind==='business-rule'){
+      for(const [field,value] of [['Title',r.fields?.Title||r.title],['Canonical text',r.fields?.['Canonical text']||r.summary]]){
+        const word=o.terms.implementation.find(w=>mentions(String(value??''),w));
+        if(!word)continue;
+        findings.push({id:r.id,code:'technical-rule-wording',severity:'warning',word,field,
+          message:`Check “${word}”. Say who is affected, when the rule applies and what happens. Keep technical details in Implementation.`});
+        break;
+      }
+    }
     for(const t of terms)for(const word of words(t.fields?.Avoid)){
       const field=o.terms.scanned.find(f=>mentions(String(r.fields?.[f]??''),word));
       if(field)findings.push({id:r.id,code:'avoided-wording',severity:'warning',term:t.id,word,field,

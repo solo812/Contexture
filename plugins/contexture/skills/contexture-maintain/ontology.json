@@ -126,6 +126,7 @@
   "terms": {
     "fields": ["Definition", "Aliases", "Avoid", "Code names"],
     "required": ["Definition"],
+    "implementation": ["API", "HTTP", "JSON", "SQL", "endpoint", "query parameter", "localStorage", "local storage", "browser storage", "app origin", "browser origin", "runtime isolation", "immutable snapshot", "sort key", "viewport", "server process", "database table"],
     "scanned": ["Title", "Description", "Canonical text", "Summary"]
   }
 }

@@ -362,9 +362,9 @@ function inspect(root,manifest,product,previous){
   const usage=missed(root,repo,product);
   for(const {kind,page,shape} of usage)issue('used-but-unprofiled',{kind,page,shape});
   const migration=load('migration-tasks')??[];
-  for(const {entity,field,status,version} of migration)
+  for(const {entity,field,action,fields,status,version} of migration)
     if(status!=='completed'&&manifest.schemaVersion?.localeCompare(version,'en',{numeric:true})>=0)
-      issue('migration-gap',{id:entity,field});
+      issue('migration-gap',{id:entity,...(action==='drop-and-regenerate'?{action,fields}:{field})});
 
   // The final reconciliation covers things the parser cannot infer, including
   // missing entry points, exclusions, indirect consumers and live authorities.

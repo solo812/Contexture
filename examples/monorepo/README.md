@@ -30,7 +30,7 @@ The one-shot **prepare** service runs the packaged plugin's apply, trace reconci
 
 1. Open [Dispatch](http://127.0.0.1:24880/dispatch) using the literal loopback address. Save the visit. Check **Site contact available** and save again. Select **Repeat event** to check duplicate suppression. Turn notifications off and save to test the third policy outcome. Focus the result and press **Alt + Shift + C** for the reconstructed event and worker path. A new save uses a fresh event. The worker remembers up to 1,000 delivered IDs in memory until restart.
 2. Open [Billing](http://127.0.0.1:24880/billing) with its defaults. Record the payment. Remove the verified contact and try again.
-3. Focus the action and press **Alt + Shift + C** or hover and select its icon. Review the rule, trace and test. Escape returns focus. **Open in product guide** takes you to the private record. The link below the form opens Product explorer.
+3. Focus the action and press **Alt + Shift + C** or hover and select its icon. Review the rule, trace and test. Escape returns focus. **Open in product guide** takes you to the private record. The link below the form opens the record’s Implementation part.
 4. Open the [portal](http://127.0.0.1:24881/) and choose Dispatch or Billing. The browser opens as owner. Keep the service on loopback. The pilot uses separate API credentials to exercise scoped roles.
 
 The example has no model profiles, provider keys, scheduled jobs or live runner. Written tests remain unobserved until a trusted runner submits evidence. See the [developer guide](../../contexture-developer-guide.md#run-an-agent-task) for configuring an authorized service.

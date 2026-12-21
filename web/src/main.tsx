@@ -2,7 +2,7 @@ import {catalogFields,catalogResults,handbookFields} from './search-fields';
 import { lazy, Suspense, useEffect, useMemo, useRef, useState } from 'react';
 import { createRoot } from 'react-dom/client';
 import {
-  ArrowRight, BookCopy, ClipboardList, GitFork, Inbox, Layers3,
+  ArrowRight, BookCopy, Bot, ClipboardList, GitFork, Inbox, Layers3,
   Network, Plus, RefreshCw, Scale, Search,
 } from 'lucide-react';
 import {
@@ -12,17 +12,19 @@ import {
 import { CatalogView, catalogView } from './catalog';
 import { recordId, singularKind } from './catalog-model';
 import { checkoutShown, productName } from './guide-model';
-import { Brand, Empty, Failure, QuickSearch, TypeIcon } from './components';
+import { Brand, Empty, Failure, QuickSearch, StaleBuild, TypeIcon } from './components';
 import { NewDraft, ReviewDraft, type DraftSeed } from './forms';
 import { Handbook, HandbookNav, handbookRecord, handbookSearch, handbookSuggestions, useContextData } from './handbook';
 import { QueueView, RecordsView } from './knowledge';
 import { PlanView, SetupInstructions } from './plan';
-import { clearedSelection, openRecord, useRoute, type Navigate, type View } from './routes';
+import { clearedSelection, openRecord, recordFromExplorer, useRoute, type Navigate, type View } from './routes';
+import { sectionOfKind } from './context-model';
+import { usePreferences } from './preferences';
 import { WorkspaceShell } from './workspace-shell';
 import '@fontsource-variable/inter';
 import './style.css';
 import './catalog.css';
-const Atlas = lazy(() => import('./atlas').then(({ Atlas }) => ({ default: Atlas })));
+const Atlas = lazy(() => import('./atlas').then(({ Atlas }) => ({ default: Atlas }), () => ({ default: StaleBuild })));
 
 const indexPath = '/api/v1/workspaces';
 const setupViews = {
@@ -153,8 +155,34 @@ function Portal({ session }: { session: WorkspaceIndex }) {
   const landing = (!window.location.hash || bareExplorer) && workspaces.length > 0;
   const current = route.scope ? workspaces.find(item => sameScope(item.scope, route.scope)) : landing ? undefined : workspaces[0];
   const handbook = Boolean(current?.has_context);
-  const context = useContextData(route.view !== 'atlas' && handbook && current ? workspacePath(current.scope) : undefined,route.capture,!scoped,
+  // Guide pages and workspace tools share one navigation, so the product guide loads for both.
+  const context = useContextData(handbook && current ? workspacePath(current.scope) : undefined,route.capture,!scoped,
     route.section==='reviews' ? 'queue' : route.review ? route.id : undefined);
+  const preferences = usePreferences(handbook && current && !route.capture ? workspacePath(current.scope) : undefined);
+  const canUseAgent = session.role === 'owner' || session.role === 'agent';
+  // An older explorer link to one record opens that record's page, on the matching part.
+  useEffect(() => {
+    if (!handbook || !context.index) return;
+    const target = recordFromExplorer(route, kind => sectionOfKind(kind)?.id);
+    if (target && context.index.byId.has(target.id!)) setRoute({ scope: current?.scope, ...target }, true);
+  }, [handbook, context.index, route]);
+  // The full Search page has no header search box. Its own box answers the same shortcuts.
+  useEffect(() => {
+    if (!handbook || route.view === 'atlas' || route.section !== 'search') return;
+    const focus = (event: KeyboardEvent) => {
+      if (document.querySelector('dialog[open]')) return;
+      const editable = event.target instanceof HTMLElement && event.target.closest('input,textarea,select,[contenteditable]');
+      if ((!editable && event.key === '/') || ((event.metaKey || event.ctrlKey) && event.key.toLowerCase() === 'k')) {
+        const box = document.querySelector<HTMLInputElement>('main input[aria-label="Search all records"]');
+        if (!box) return;
+        event.preventDefault();
+        box.focus();
+        box.select();
+      }
+    };
+    document.addEventListener('keydown', focus);
+    return () => document.removeEventListener('keydown', focus);
+  }, [handbook, route.view, route.section]);
   const searchIndex=useMemo(()=>context.index && handbookFields(context.index),[context.index]);
   const view: View = handbook ? 'guide' : route.view === 'guide' ? 'operations' : route.view;
   const effectiveRoute = { ...route, view, scope: current?.scope ?? route.scope };
@@ -163,13 +191,13 @@ function Portal({ session }: { session: WorkspaceIndex }) {
     setRoute({ scope: current?.scope, ...changes }, replace);
   };
 
-  // Product guide is where an owner starts. Product explorer is the investigation view, one plainly named link away.
-  function openProduct(item: Inventory, replace = false, explorer = false) {
+  // A product opens on its map. Products without a guide yet open their inventory.
+  function openProduct(item: Inventory, replace = false) {
     navigate({ ...clearedSelection, scope:item.scope, capture:undefined,
-      ...(explorer || !item.has_context ? { view:'atlas', section:'features' } : { view:'guide', section:'map' }) }, replace);
+      ...(!item.has_context ? { view:'atlas', section:'features' } : { view:'guide', section:'map' }) }, replace);
   }
   useEffect(() => {
-    if (landing && workspaces.length === 1) openProduct(workspaces[0], true, bareExplorer);
+    if (landing && workspaces.length === 1) openProduct(workspaces[0], true);
   }, [landing, workspaces]);
 
   function focusPage() {
@@ -207,20 +235,17 @@ function Portal({ session }: { session: WorkspaceIndex }) {
     <header className="product-picker-header"><Brand /></header>
     <main className="product-picker-body"><div>
       <h1>Choose a product</h1>
-      <p>{bareExplorer ? 'Choose the product to investigate.' : 'Open the product guide to read what the product does and the rules it follows.'}</p>
+      <p>Open a product to see what it does, the rules it follows and how they are built and tested.</p>
       <div className="product-choices">
         {workspaces.map(item=>{
           const checkout=checkoutShown(item.scope,workspaces.map(other=>other.scope));
           const where=[item.scope.repo!==item.scope.product ? item.scope.repo : '',checkout ? item.scope.worktree : ''].filter(Boolean).join(' · ');
           return <div className="product-choice" key={workspacePath(item.scope)}>
-            <button type="button" title={item.scope.repo+' · '+item.scope.worktree} onClick={()=>openProduct(item,false,bareExplorer)}>
+            <button type="button" title={item.scope.repo+' · '+item.scope.worktree} onClick={()=>openProduct(item)}>
               <span><strong>{productName(item.scope.product)}</strong>
                 {where && <small>{where}</small>}</span>
               <ArrowRight size={20} aria-hidden="true"/>
             </button>
-            {item.has_context && <button type="button" className="text-button" onClick={()=>openProduct(item,false,!bareExplorer)}>
-              {bareExplorer ? 'Open the product guide instead' : 'Investigate in Product explorer'}
-            </button>}
           </div>;
         })}
       </div>
@@ -228,6 +253,16 @@ function Portal({ session }: { session: WorkspaceIndex }) {
   </div>;
 
   const workspace = { current, workspaces, choose, reload: reloadIndex, reloading, error };
+  // One navigation, search box and header action for every page of a product with a guide.
+  const productNav = handbook ? <HandbookNav authenticated={!scoped} agent={canUseAgent} data={context} route={route} navigate={navigate}
+    afterNavigate={focusPage} preferences={preferences} live={!!current && !workspacePath(current.scope).includes('/preview/')} /> : undefined;
+  const productSearch = handbook ? (route.view !== 'atlas' && route.section==='search' ? null : <QuickSearch key={current && workspacePath(current.scope)} index={searchIndex} disabled={!context.index} connection={current ? {path:workspacePath(current.scope),capture:route.capture} : undefined} suggest={(query,ranked) => handbookSuggestions(context.index, query,ranked,searchIndex)}
+    pick={id => navigate(handbookRecord(context.index, id))} submit={(query,selection) => navigate({...handbookSearch(query),...selection})} />) : undefined;
+  const agentAction = handbook && canUseAgent && !route.capture && <button className="button agent-task"
+    onClick={() => navigate({ ...clearedSelection, view: 'atlas', section: 'tasks', id: route.id })}
+    aria-label="Add agent task" title="Add agent task">
+    <Bot size={17} aria-hidden="true" /><span>Agent task</span>
+  </button>;
   if (route.view === 'atlas') {
     // Atlas links always require a complete scope. Never select the first available product.
     if (!current || route.capture) return <div className="content">
@@ -236,8 +271,12 @@ function Portal({ session }: { session: WorkspaceIndex }) {
         <button className="button" onClick={() => setRoute({ ...clearedSelection, view: 'guide' })}>Open product guide</button>
       </Empty>
     </div>;
-    return <Suspense fallback={<p role="status">Opening product explorer…</p>}><Atlas key={workspacePath(current.scope)} path={workspacePath(current.scope)}
-      role={session.role} workspace={workspace} route={route} navigate={navigate}/></Suspense>;
+    // An older record link waits for the guide, then opens the record's page instead of loading the tool first.
+    const redirect = handbook ? recordFromExplorer(route, kind => sectionOfKind(kind)?.id) : undefined;
+    if (redirect && (!context.index || context.index.byId.has(redirect.id!))) return <p className="content" role="status">Opening…</p>;
+    return <Suspense fallback={<p role="status">Opening…</p>}><Atlas contextLoaded={!!context.index} key={workspacePath(current.scope)} path={workspacePath(current.scope)}
+      role={session.role} workspace={workspace} route={route} navigate={navigate}
+      navigation={productNav} search={productSearch} action={agentAction || undefined}/></Suspense>;
   }
 
   const productCurrent = view === 'record' ? route.node?.kind === 'feature' ? 'features'
@@ -245,7 +284,8 @@ function Portal({ session }: { session: WorkspaceIndex }) {
   return (
     <>
       <WorkspaceShell workspace={workspace} route={route} navigate={navigate} main={main} contextLoaded={!!context.index}
-        navigation={handbook ? <HandbookNav authenticated={!scoped} data={context} route={route} navigate={navigate} afterNavigate={focusPage} />
+        action={agentAction || undefined}
+        navigation={handbook ? productNav
           : <nav className="navigation" aria-label="Workspace sections">
           <span className="nav-group">Find</span>
           <button type="button" aria-current={view === 'search' ? 'page' : undefined} onClick={() => browse('search')}><Search size={18} aria-hidden="true" /><span>Search</span></button>
@@ -263,14 +303,13 @@ function Portal({ session }: { session: WorkspaceIndex }) {
             })}
           </>}
         </nav>}
-        search={handbook && route.section==='search' ? null : handbook ? <QuickSearch key={current && workspacePath(current.scope)} index={searchIndex} disabled={!context.index} connection={current ? {path:workspacePath(current.scope),capture:route.capture} : undefined} suggest={(query,ranked) => handbookSuggestions(context.index, query,ranked,searchIndex)}
-            pick={id => navigate(handbookRecord(context.index, id))} submit={(query,selection) => navigate({...handbookSearch(query),...selection})} />
+        search={handbook ? productSearch
             : <MastheadSearch key={current ? workspacePath(current.scope) : 'empty'} navigate={navigate}
               path={!scoped && current ? workspacePath(current.scope) : undefined} inventoryId={current?.inventory_id} />}
       >
         {notice && <div className="content inline-error"><p className="feedback success" role="status">{notice}</p></div>}
         {handbook && current ? <Handbook key={workspacePath(current.scope)} data={context} route={route} navigate={navigate}
-          scope={current.scope} path={workspacePath(current.scope)} owner={session.role === 'owner'} scoped={scoped}/>
+          scope={current.scope} path={workspacePath(current.scope)} owner={session.role === 'owner'} agent={canUseAgent} scoped={scoped}/>
           : scoped ? <Empty title="No product guide available"><p>Open your assigned product with a current workspace link.</p></Empty>
           : current && catalogView(view) ? <CatalogView key={workspacePath(current.scope)} path={workspacePath(current.scope)}
           inventory={current} route={effectiveRoute} navigate={navigate} onEdit={(node, inventory) => {

@@ -116,7 +116,7 @@ function CasePage({path,route,navigate}:Props) {
   };
   return <div className="cs-shell">
     <div className="cs-top">
-      {route.id||route.edge?<button onClick={()=>go('cases')}><ChevronLeft size={15}/> Review inbox</button>:<span><Inbox size={16}/> Cases</span>}
+      {route.id||route.edge?<button onClick={()=>go('cases')}><ChevronLeft size={15}/> Reported discrepancies</button>:<span><Inbox size={16}/> Cases</span>}
       <button onClick={()=>reload(v=>v+1)} disabled={pending||loading}><RefreshCw size={14}/> Refresh</button>
     </div>
     {error&&<div role="alert" className="cs-warning">{error} {button('Reload',()=>reload(v=>v+1))}</div>}
@@ -124,7 +124,7 @@ function CasePage({path,route,navigate}:Props) {
     {data&&<fieldset disabled={pending||loading} className="cs-body">
       {data.case?<CaseDetail data={data} item={data.case} send={send} go={go} path={path}/>:
         <>
-          <h1>{data.record?data.record.title:'Review inbox'}</h1>
+          <h1>{data.record?data.record.title:'Reported discrepancies'}</h1>
           <p className="cs-muted">{data.record?'Reports and decisions linked to this record.':'Start with a disagreement. Compare the policy, observed behavior and test evidence.'}</p>
           {data.record?<Report data={data} record={data.record} send={send} placement={route.path??''} go={go}/>:
             <div className="cs-row">{data.reporting&&button('Choose a record to report',()=>go('features'),true)}{button('Review test coverage',()=>go('coverage'))}</div>}

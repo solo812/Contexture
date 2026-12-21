@@ -37,3 +37,12 @@ test('team constraints are validated and a shared name with two meanings is repo
   assert.equal(conflicts({a:[term('A visitor who is not signed in.')],b:[term('A person staying at the rental.')]}).length,1);
   assert.equal(conflicts({a:[term('Same.')],b:[term('Same.')]}).length,0);
 });
+
+test('technical wording is advisory, one finding per live business rule, with evidence excluded',()=>{
+  const rule=entry('business-rule','save','Browser storage','Use localStorage.');
+  const clear=entry('business-rule','price','Maximum price','Homes at the maximum price qualify.',[],{Implementation:'HTTP API'});
+  const technical=entry('architecture-rule','api','API','Return JSON.');
+  const retired=entry('business-rule','old','Old API','Use query parameters.',[],{Lifecycle:'Archived'});
+  const warnings=analyze([rule,clear,technical,retired]).findings.filter(f=>f.code==='technical-rule-wording');
+  assert.deepEqual(warnings.map(f=>[f.id,f.severity,f.word,f.field]),[[rule.id,'warning','browser storage','Title']]);
+});

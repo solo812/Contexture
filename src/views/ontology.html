@@ -346,7 +346,7 @@ input[type=search] { width: 100%; font: inherit; padding: 7px 10px; border: 1px 
     for (const f of [...list].sort((a, b) => order[a.severity] - order[b.severity])) {
       const key = f.constraint || f.code; if (!byCode.has(key)) byCode.set(key, []); byCode.get(key).push(f);
     }
-    const names = { 'invalid-relation': 'Invalid relations', 'avoided-wording': 'Wording the glossary avoids', 'term-missing-definition': 'Terms without a definition' };
+    const names = { 'technical-rule-wording': 'Technical rule wording', 'invalid-relation': 'Invalid relations', 'avoided-wording': 'Wording the glossary avoids', 'term-missing-definition': 'Terms without a definition' };
     // Errors first, then team rules, then the rarest problems, so a long advisory list cannot bury them.
     const weight = rows => [rows.some(f => f.severity === 'error') ? 0 : 1, rows.some(f => f.team) ? 0 : 1, rows.length];
     const groups = [...byCode].sort((a, b) => { const x = weight(a[1]), y = weight(b[1]); return x[0] - y[0] || x[1] - y[1] || x[2] - y[2]; });

@@ -1,6 +1,6 @@
 {
   "format": "contexture/1",
-  "schemaVersion": "1.5",
+  "schemaVersion": "1.6",
   "repo": "fieldwork",
   "products": [
     "dispatch",

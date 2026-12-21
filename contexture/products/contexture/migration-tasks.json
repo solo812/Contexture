@@ -1,0 +1,101 @@
+[
+  {
+    "id": "541d95a9381dcd2e46751a275a0879faf59386eba6e2f2bdd82814c9c9be6520",
+    "action": "drop-and-regenerate",
+    "entity": "business-rule:linked-scope",
+    "fields": [
+      "Title",
+      "Canonical text"
+    ],
+    "version": "1.6",
+    "status": "pending"
+  },
+  {
+    "id": "8942f2864da6ad1054aa181ecac0b0fb0fc55b8da91653224bb99e8c79023b5e",
+    "action": "drop-and-regenerate",
+    "entity": "business-rule:model-version",
+    "fields": [
+      "Title",
+      "Canonical text"
+    ],
+    "version": "1.6",
+    "status": "pending"
+  },
+  {
+    "id": "a3348b6658c110aa223405acfd91a5812b7121e3a146262c4ac72c750e2cdf36",
+    "action": "drop-and-regenerate",
+    "entity": "business-rule:workspace-privacy",
+    "fields": [
+      "Title",
+      "Canonical text"
+    ],
+    "version": "1.6",
+    "status": "pending"
+  },
+  {
+    "id": "b973d3b26711be6ca4c6eb2392ad54b0e9645527f5595b7a34ae97f95f81b8c6",
+    "action": "drop-and-regenerate",
+    "entity": "business-rule:decision-authority",
+    "fields": [
+      "Title",
+      "Canonical text"
+    ],
+    "version": "1.6",
+    "status": "pending"
+  },
+  {
+    "id": "b9ff32d0d020c466815908dfae7ae3f241a840ff28d48f4a90b2978a24d918bd",
+    "action": "drop-and-regenerate",
+    "entity": "business-rule:test-evidence",
+    "fields": [
+      "Title",
+      "Canonical text"
+    ],
+    "version": "1.6",
+    "status": "pending"
+  },
+  {
+    "id": "cfe578535e02ecfc00902b2b58046445175606dd21969b53cc47c16194629873",
+    "action": "drop-and-regenerate",
+    "entity": "business-rule:synthetic",
+    "fields": [
+      "Title",
+      "Canonical text"
+    ],
+    "version": "1.6",
+    "status": "pending"
+  },
+  {
+    "id": "d1bb034ae45d8b261ecc0e0c88e93c05669c3306cd5a1279e94450bf936b35f9",
+    "action": "drop-and-regenerate",
+    "entity": "business-rule:human-review",
+    "fields": [
+      "Title",
+      "Canonical text"
+    ],
+    "version": "1.6",
+    "status": "pending"
+  },
+  {
+    "id": "ec11a59be2e1725cf0649cb732f257977bbc590b179d00a16d9b994ce76638ea",
+    "action": "drop-and-regenerate",
+    "entity": "business-rule:pre-edit",
+    "fields": [
+      "Title",
+      "Canonical text"
+    ],
+    "version": "1.6",
+    "status": "pending"
+  },
+  {
+    "id": "f1c30dc7858bdd7077a11faf51a30685b0fafb9d7a2afaaf402abdeb6fc7a271",
+    "action": "drop-and-regenerate",
+    "entity": "business-rule:private-extension",
+    "fields": [
+      "Title",
+      "Canonical text"
+    ],
+    "version": "1.6",
+    "status": "pending"
+  }
+]

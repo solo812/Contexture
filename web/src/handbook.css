@@ -403,3 +403,12 @@
 .hb-preferred { display:flex; flex-wrap:wrap; align-items:center; gap:.35rem; margin:.5rem 0; padding:.55rem .75rem; border:1px solid var(--primary-border); border-radius:8px; background:var(--primary-tint); font-size:13px }
 .hb-meter-action { margin-top:.35rem; font-size:12px; align-self:flex-start }
 .hb-coverage-findings li { padding:.3rem 0 }
+.hb-more-filters {align-self:center;font-size:13px}
+.hb-nav-fold > summary {display:flex;align-items:center;justify-content:space-between;cursor:pointer;list-style:none}
+.hb-nav-fold > summary::-webkit-details-marker {display:none}
+.hb-nav-fold[open] > summary svg {transform:rotate(180deg)}
+.hb-nav-fold {display:grid;gap:2px}
+.hb-reader-switch {flex-wrap:wrap}
+.hb-investigation {margin-top:12px}
+.ax-embedded-actions {justify-content:flex-end;margin:8px 0}
+.compact .hb-nav-fold > summary, .compact .nav-more > summary {min-height:44px;font-size:14px}

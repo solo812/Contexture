@@ -53,7 +53,7 @@ On an opted-in decimal or number input set a static placement and update `data-c
 
 The generated development script pins the SHA-256 of its mapping file. A missing or mismatched file, unsupported origin or unavailable digest check leaves the host controls usable without an inspector. Reload the script and map together after changes. This check catches mixed assets. Confirm that the mapped source revision still applies before relying on the reviewed comparison.
 
-For a feature or operation set `boundary.paths` to two distinct reviewed branch keys, for example `{"yes":"held","no":"settled"}`. Match those keys against the record’s Entry paths. Set `coverage[].branch` to `yes`, `no` or `always`. A matching role and valid input select the implemented branch for the trace, written checks and private Product explorer link. Invalid input and role mismatches hide that link and branch-specific tests. Never derive keys from live values. The report link retains only the placement.
+For a feature or operation set `boundary.paths` to two distinct reviewed branch keys, for example `{"yes":"held","no":"settled"}`. Match those keys against the record’s Entry paths. Set `coverage[].branch` to `yes`, `no` or `always`. A matching role and valid input select the implemented branch for the trace, written checks and private record link, which opens on the record’s Implementation part. Invalid input and role mismatches hide that link and branch-specific tests. Never derive keys from live values. The report link retains only the placement.
 
 ### Trace a wizard or other multi-state screen
 

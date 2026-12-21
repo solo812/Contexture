@@ -1,4 +1,4 @@
-import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { useEffect, useLayoutEffect, useRef, useState, type ReactNode } from 'react';
 import { testCount } from './navigation';
 import {
   ArrowLeft,
@@ -23,7 +23,7 @@ import {
   TestTube2,
   X,
 } from 'lucide-react';
-import { ApiError, errorText, getJson, type Role, type Scope } from './api';
+import { ApiError, errorText, getJson, onWorkspaceChange, type Role, type Scope } from './api';
 import { isDocumented, listed, plainTitle, productName, roleNames } from './guide-model';
 import { useContextData } from './handbook';
 import type { ContextIndex, ContextRecord } from './context-model';
@@ -32,6 +32,7 @@ import { clearedSelection, routeHash, type Route, type Navigate } from './routes
 import { WorkspaceShell, type WorkspaceControls } from './workspace-shell';
 import { Detail, type RecordDetail } from './atlas-detail';
 import { WorkspaceTools } from './workspace-tools';
+import { empty, restoredScroll, savePreferences, togglePin, usePreferences, type Preferences } from './preferences';
 import './atlas.css';
 
 export interface Card {
@@ -92,58 +93,28 @@ const sectionKinds: Record<string, string[]> = {
   guides: ['document'],
 };
 type Connection = { path: string; };
-type SavedView = Pick<Route, 'section' | 'query' | 'facets' | 'cursor'> & { scroll: number };
-type Preferences = { pins: string[]; saved?: SavedView };
-const empty: Preferences = { pins: [] };
-const b64 = (b: Uint8Array) => btoa(String.fromCharCode(...b));
-const decode = (s: string) => Uint8Array.from(atob(s), (v) => v.charCodeAt(0));
-
-// Keep saved views local to this browser and workspace.
-async function vault({ path }: Connection) {
-  const storageKey = 'contexture.preferences.key';
-  let seed = localStorage.getItem(storageKey);
-  if (!seed) {
-    seed = b64(crypto.getRandomValues(new Uint8Array(32)));
-    localStorage.setItem(storageKey, seed);
-  }
-  const derive = (purpose: string) =>
-    crypto.subtle.digest('SHA-256', new TextEncoder().encode(JSON.stringify([purpose, path, seed])));
-  const key = await crypto.subtle.importKey('raw', await derive('preferences'), 'AES-GCM', false, ['decrypt', 'encrypt']);
-  const name = 'contexture.atlas.' + b64(new Uint8Array(await derive('location')));
-  return {
-    async read(): Promise<Preferences> {
-      const saved = localStorage.getItem(name);
-      if (!saved) return empty;
-      const bytes = decode(saved);
-      const data = await crypto.subtle.decrypt({ name: 'AES-GCM', iv: bytes.slice(0, 12) }, key, bytes.slice(12));
-      return JSON.parse(new TextDecoder().decode(data));
-    },
-    async write(value: Preferences) {
-      if (!value.saved && !value.pins.length) return localStorage.removeItem(name);
-      const iv = crypto.getRandomValues(new Uint8Array(12));
-      const data = await crypto.subtle.encrypt({ name: 'AES-GCM', iv }, key, new TextEncoder().encode(JSON.stringify(value)));
-      localStorage.setItem(name, b64(new Uint8Array([...iv, ...new Uint8Array(data)])));
-    },
-  };
-}
-
 const tools = ['studio', 'coverage', 'guides', 'cases', 'tasks', 'indexing'];
 const navigation = [
   ['features', 'Feature explorer', Boxes],
   ['operations', 'Operations', GitFork],
   ['rules', 'Rules & decisions', Scale],
   ['shared', 'Shared code', Code2],
-  ['coverage', 'Test cases', TestTube2],
-  ['cases', 'Review inbox', Inbox],
+  ['coverage', 'Run evidence', TestTube2],
+  ['cases', 'Reported discrepancies', Inbox],
   ['work', 'Work & notes', ListTodo],
-  ['guides', 'Documents', FileText],
+  ['guides', 'Published guides', FileText],
   ['studio', 'Record studio', Pencil],
   ['tasks', 'Agent tasks', Bot],
   ['indexing', 'Indexing', Layers],
   ['pins', 'Pinned', Bookmark],
 ] as const;
+// In the product's one navigation these lists are the filter pages behind the guide's own lists.
+const filterTitles: Record<string, string> = {
+  features: 'Filter features', operations: 'Filter business operations', rules: 'Search rules and decisions',
+  work: 'Search work and notes', search: 'Related records',
+};
 
-function useRead({ path }: Connection, request?: string) {
+export function useRead({ path }: Connection, request?: string) {
   const [result, setResult] = useState<{ key: string; data?: Projection; error?: string }>();
   const [attempt, setAttempt] = useState(0);
   const key = path + ' ' + attempt + ' ' + request;
@@ -172,10 +143,13 @@ function useRead({ path }: Connection, request?: string) {
       }).finally(() => { busy = false; });
     };
     refresh();
+    // A saved change elsewhere is read at once rather than at the next interval.
+    const changed = onWorkspaceChange(refresh);
     const timer = window.setInterval(refresh, 30000);
     document.addEventListener('visibilitychange', refresh);
     return () => {
       abort.abort();
+      changed();
       clearInterval(timer);
       document.removeEventListener('visibilitychange', refresh);
     };
@@ -295,7 +269,13 @@ export function Atlas({
   route,
   navigate,
   workspace,
-}: Connection & Controls & { role: Role; workspace: WorkspaceControls }) {
+  navigation: shared,
+  search: sharedSearch,
+  action: sharedAction,
+  contextLoaded,
+}: Connection & Controls & { role: Role; workspace: WorkspaceControls;
+  /** The product's one navigation, search box and header action, when this workspace has a product guide. */
+  navigation?: ReactNode; search?: ReactNode; action?: ReactNode; contextLoaded?: boolean }) {
   const owner=role==='owner';
   const canUseAgent=owner||role==='agent';
   const section = route.section || 'features';
@@ -305,7 +285,7 @@ export function Atlas({
   const positions = useRef(new Map<string, number>());
   const lastResult = useRef(new Map<string, string>());
   const key = routeHash(route);
-  const title = navigation.find(([id]) => id === section)?.[1] ?? 'Search';
+  const title = (shared && filterTitles[section]) || navigation.find(([id]) => id === section)?.[1] || 'Search';
   const tool = tools.includes(section);
   const request =
     tool || !preferences
@@ -329,23 +309,11 @@ export function Atlas({
     history.scrollRestoration = 'manual';
     return () => { history.scrollRestoration = previous; };
   }, []);
+  // Pins and the saved view come from the shared store, which falls back to this tab when storage is refused.
+  const kept = usePreferences(path);
   useEffect(() => {
-    let alive = true;
-    vault({ path })
-      .then((storage) => storage.read())
-      .then((p) => {
-        if (alive) setPreferences(p);
-      })
-      .catch(() => {
-        if (alive) {
-          setPreferences(empty);
-          setNotice('Saved preferences are unavailable in this browser.');
-        }
-      });
-    return () => {
-      alive = false;
-    };
-  }, [path]);
+    if (kept) setPreferences(kept);
+  }, [kept]);
   useEffect(() => {
     setNotice('');
     if (!route.step) main.current?.focus({ preventScroll: true });
@@ -353,7 +321,7 @@ export function Atlas({
   useLayoutEffect(() => {
     if (!data && !tool) return;
     const selected = routeHash({ ...route, step: undefined, diagram: undefined, path: undefined });
-    if (!tool && !route.step) window.scrollTo(0, positions.current.get(selected) ?? 0);
+    if (!tool && !route.step) window.scrollTo(0, positions.current.get(selected) ?? restoredScroll.get(selected) ?? 0);
     if (data?.list) {
       const id = lastResult.current.get(selected);
       const buttons = main.current?.querySelectorAll<HTMLButtonElement>('[data-atlas-id]') ?? [];
@@ -368,21 +336,17 @@ export function Atlas({
   function store(p: Preferences, confirmation?: string) {
     setPreferences(p);
     saveQueue.current = saveQueue.current
-      .then(() => vault({ path }))
-      .then((v) => v.write(p))
-      .then(() => {
-        if (confirmation) setNotice(confirmation);
-      })
-      .catch(() => setNotice('Preferences are available in this tab only.'));
+      .then(() => savePreferences(path, p))
+      .then((kept) => setNotice(kept ? confirmation ?? '' : 'Preferences are available in this tab only.'));
   }
   const pin = (id: string) => {
     if (!preferences) return;
-    const { pins } = preferences;
-    if (pins.length === 64 && !pins.includes(id)) {
+    const next = togglePin(preferences, id);
+    if (!next) {
       setNotice('Unpin a record before adding another.');
       return;
     }
-    store({ ...preferences, pins: pins.includes(id) ? pins.filter((p) => p !== id) : [...pins, id] });
+    store(next);
   };
   const go = (section: string) => {
     navigate({ ...clearedSelection, section });
@@ -426,9 +390,9 @@ export function Atlas({
     </nav>
   );
   return (
-    <WorkspaceShell workspace={workspace} route={route} navigate={navigate} main={main} navigation={sidebar}
-      search={<GlobalSearch path={path} navigate={navigate} />}
-      action={canUseAgent && (
+    <WorkspaceShell workspace={workspace} route={route} navigate={navigate} main={main} navigation={shared ?? sidebar} contextLoaded={contextLoaded}
+      search={sharedSearch ?? <GlobalSearch path={path} navigate={navigate} />}
+      action={shared ? sharedAction : canUseAgent && (
         <button className="button agent-task"
           onClick={() => navigate({ ...clearedSelection, section: 'tasks', id: route.id })}
           aria-label="Add agent task" title="Add agent task">
@@ -439,7 +403,7 @@ export function Atlas({
     >
       <div className="content atlas-content">
         <p className="catalog-crumb">
-          {productName(route.scope!.product)} / Product explorer / <button className="ax-link" onClick={() => go(section)}>{title}</button>
+          {productName(route.scope!.product)}{shared ? '' : ' / Product explorer'} / <button className="ax-link" onClick={() => go(section)}>{title}</button>
           {data?.detail?.card.area && ' / ' + data.detail.card.area}
         </p>
         {notice && (
@@ -465,7 +429,7 @@ export function Atlas({
         ) : !data || !preferences ? (
           <p role="status">Loading product records…</p>
         ) : data.detail ? (
-          <Detail {...{ data, route, navigate, pin, owner, retry }} pinned={preferences.pins.includes(route.id!)} />
+          <Detail {...{ data, route, navigate, pin, owner, retry }} agent={canUseAgent} pinned={preferences.pins.includes(route.id!)} />
         ) : data.list ? (
           <Directory
             {...{ data, route, title, preferences, pin, owner, retry, path }}

@@ -7,6 +7,8 @@ export type View = 'operations' | 'features' | 'rules' | 'explorer' | 'search' |
 export type RecordTab = 'overview' | 'paths' | 'relationships' | 'evidence';
 export type Direction = 'both' | 'incoming' | 'outgoing';
 export type GraphMode = 'graph' | 'list';
+export type RecordPart = 'implementation' | 'verification' | 'related' | 'history' | 'source';
+export const recordParts: RecordPart[] = ['implementation', 'verification', 'related', 'history', 'source'];
 
 const views: View[] = ['operations', 'features', 'rules', 'explorer', 'search', 'record', 'plan', 'queue', 'records', 'guide', 'atlas'];
 const tabs: RecordTab[] = ['overview', 'paths', 'relationships', 'evidence'];
@@ -39,6 +41,8 @@ export interface Route {
   section?: string;
   id?: string;
   only?: string;
+  /** Which part of a record page is open: implementation, verification, related, history or source. */
+  part?: RecordPart;
   handbookOperation?: string;
   handbookFeature?: string;
   handbookOrder?: 'az' | 'operation' | 'feature';
@@ -52,7 +56,7 @@ export const clearedSelection: Partial<Route> = {
   review:undefined, ruleHistory:undefined, feedback:undefined, criteria:undefined, sort:undefined, sourceSearch:undefined, node: undefined, query: undefined, filter: undefined, domain: undefined, tab: undefined, path: undefined,
   handbookOperation: undefined, handbookFeature: undefined, handbookOrder: undefined,
   cursor: undefined, presentation: undefined, diagram: undefined,
-  step: undefined, edge: undefined, caseRecord: undefined, section: undefined, id: undefined, only: undefined, facets: undefined,
+  step: undefined, edge: undefined, caseRecord: undefined, section: undefined, id: undefined, only: undefined, part: undefined, facets: undefined,
 };
 
 export type Navigate = (changes: Partial<Route>, replace?: boolean) => void;
@@ -114,6 +118,7 @@ function sessionRoute(): Route {
     sourceSearch:query.get('source')==='1',
     capture: query.get('capture') ?? undefined,
     only: query.get('only') ?? undefined,
+    part: recordParts.find(part => part === query.get('part')),
     facets: Object.keys(facets).length ? facets : undefined,
   };
 }
@@ -156,6 +161,7 @@ export function routeHash(route: Route): string {
   if(route.sourceSearch)params.set('source','1');
   if (route.capture) params.set('capture',route.capture);
   if (route.only) params.set('only', route.only);
+  if (route.part) params.set('part', route.part);
   for (const [field, value] of Object.entries(route.facets ?? {})) params.append('f', field + '=' + value);
   return '#' + route.view + (params.size ? '?' + params.toString() : '');
 }
@@ -255,4 +261,26 @@ export function openRecord(node: RecordRef): Partial<Route> {
 
 export function exploreRecord(node?: RecordRef): Partial<Route> {
   return { view: 'explorer', node, edge: undefined };
+}
+
+/** Explorer sections that are tools of their own. An id there selects something inside the tool, not a record page. */
+export const explorerTools = ['studio', 'coverage', 'guides', 'cases', 'tasks', 'indexing'];
+const partOfTab: Record<string, RecordPart> = {
+  implementation: 'implementation', tests: 'verification', rules: 'related', work: 'related', docs: 'related', history: 'history',
+};
+
+/**
+ * An older explorer link to one record opens that record's page in the product guide, on the matching part.
+ * Tool links and filtered lists keep their own destination and return undefined.
+ */
+export function recordFromExplorer(route: Route, sectionOf: (kind: string) => string | undefined): Partial<Route> | undefined {
+  if (route.view !== 'atlas' || !route.id || !route.id.includes(':') || explorerTools.includes(route.section ?? '')) return undefined;
+  const section = sectionOf(route.id.split(':')[0]);
+  if (!section) return undefined;
+  const traced = route.path || route.step || route.diagram ? 'implementation' : undefined;
+  // A rule has its own History, with approvals and lock changes, so an older History link opens that.
+  if (route.only === 'history' && route.id.startsWith('business-rule:'))
+    return { ...clearedSelection, view: 'guide', section, id: route.id, ruleHistory: true };
+  return { ...clearedSelection, view: 'guide', section, id: route.id, path: route.path, step: route.step, diagram: route.diagram,
+    part: partOfTab[route.only ?? ''] ?? traced, presentation: route.presentation };
 }

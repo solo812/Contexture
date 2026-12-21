@@ -91,7 +91,7 @@ test('shipped skills need descriptions, examples and matching manifest versions'
     copyFileSync(join(source,path),out);
   }
   const first=pluginInfo(root,manual).version;
-  for(const part of ['audit-product/SKILL.md','audit-product/agents/openai.yaml','audit-product/scripts/audit-product.mjs','contexture-maintain/scripts/product-audit.mjs']){
+  for(const part of ['document-product/scripts/regenerate.mjs','audit-product/SKILL.md','audit-product/agents/openai.yaml','audit-product/scripts/audit-product.mjs','contexture-maintain/scripts/product-audit.mjs']){
     const file=join(root,'skills',part);
     rmSync(file);
     assert.throws(()=>pluginInfo(root,manual),/Incomplete plugin/);

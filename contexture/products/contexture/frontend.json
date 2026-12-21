@@ -9,7 +9,7 @@
   },
   {
     "path": "distribution/manage.mjs",
-    "digest": "0b188fd2d5bdf2b77ce193c63876173b5f317a19fcfbbfe9dcd687f182dd3543"
+    "digest": "c64d8e3b91c786d8f30594df4bc725b7ea718bea7821185e7eeb18b23b95af40"
   },
   {
     "path": "distribution/mcp.cjs",
@@ -153,7 +153,7 @@
   },
   {
     "path": "tools/rebuild.mjs",
-    "digest": "d2a7649eccfced173b980d3abd951266e10aa1355834396f636f33d5ffad1bea"
+    "digest": "b76ee2b207635aebf5347a9d8f9c8aa24f1ba4da8f9d31496dfa2f076ba16624"
   },
   {
     "path": "tools/run.mjs",

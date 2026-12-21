@@ -242,7 +242,7 @@
         "distribution/published.mjs",
         "distribution/version.mjs"
       ],
-      "fingerprint": "b7fe408a0f9926cf510e15fc9f0cd9e7bdf4e2198fc1c49231814d8e01c788c6",
+      "fingerprint": "9b4fb998777395ee6890e4ba5bf5887d67f1e7905c1545e6b58528cd60a7ce7e",
       "state": "review",
       "history": []
     },
@@ -401,7 +401,7 @@
         "tools/self.mjs",
         "tools/watch-codex.mjs"
       ],
-      "fingerprint": "41a4038b57d5bf79fc8b6b4f7c6cab8d393ca55ba5f3e2083d5c6db7c5aac70b",
+      "fingerprint": "b75ad6a9c4628c4b9a5a6cdd472a957ef5bdb333423c2f303724bdb1e07fda6b",
       "state": "review",
       "history": []
     },
@@ -448,7 +448,7 @@
         "tests/json-workspace.test.mjs",
         "tests/legacy-cli.test.mjs"
       ],
-      "fingerprint": "72935f49d56a98d9ba453eab97a50b70c0dc86e2f4f07bd57f6c57a1c3e0eee5",
+      "fingerprint": "c633bb8eb6297b86fba9953346c512653ee702ae3087350d17b13eb2201f687c",
       "state": "review",
       "history": []
     },
@@ -482,7 +482,7 @@
         "tests/signatures.test.mjs",
         "tests/studio.test.mjs"
       ],
-      "fingerprint": "269b25bd7c6868540fbc0259a9bf9d30ae6dbec624f2c560b30f9904099eb318",
+      "fingerprint": "6dfbe4abcfe36a02d5f80b637f7cea4827818af296e888d40e6d367f2a55d377",
       "state": "review",
       "history": []
     },

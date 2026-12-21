@@ -3,7 +3,7 @@
   "kind": "feature",
   "key": "distribution",
   "title": "Installation and migrations",
-  "summary": "Upgrade a guide without losing live rules or decisions. Request fresh drafts of selected fields by kind or record ID and verify the replacements in the consuming product.",
+  "summary": "During an upgrade, regenerate selected guide fields automatically. Verify replacements before saving them and keep protected wording in place for owner review.",
   "source": "Repository",
   "row": 0,
   "links": [
@@ -12,11 +12,11 @@
   ],
   "fields": {
     "Title": "Installation and migrations",
-    "Description": "Upgrade a guide without losing live rules or decisions. Request fresh drafts of selected fields by kind or record ID and verify the replacements in the consuming product.",
+    "Description": "During an upgrade, regenerate selected guide fields automatically. Verify replacements before saving them and keep protected wording in place for owner review.",
     "Related records": "feature:delivery\nfeature:integration",
     "Business area": "Source organization",
-    "Implemented in": "migrations/engine.mjs\nmigrations/registry.json\nplugins/contexture/skills/document-product/scripts/document-product.mjs",
-    "Tests": "tests/release-tag.test.mjs\ntests/trace.test.mjs"
+    "Implemented in": "migrations/engine.mjs\nmigrations/registry.json\nplugins/contexture/skills/document-product/scripts/document-product.mjs\ndistribution/manage.mjs\nplugins/contexture/skills/document-product/scripts/regenerate.mjs",
+    "Tests": "tests/release-tag.test.mjs\ntests/trace.test.mjs\ntests/legacy-cli.test.mjs"
   },
   "editable": [
     "Title",

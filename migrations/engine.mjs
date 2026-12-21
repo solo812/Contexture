@@ -141,8 +141,10 @@ function checkIndexes(dir){
 
 // Queue new drafts, never erase the live record or its protections. A source page
 // may be represented only in the derived reference, or shadowed by a written rule.
-function regeneration(dir,product,steps){
+function regeneration(dir,product,steps,retry){
   if(!steps.some(step=>step.products.dropAndRegenerate?.length))return [];
+  const queue=join(dir,'migration-tasks.json');
+  if(retry&&!existsSync(queue))return [];
   const records=new Map(),ruleIds=new Set();
   for(const folder of readdirSync(dir,{withFileTypes:true}).filter(d=>d.isDirectory())){
     for(const file of readdirSync(join(dir,folder.name)).filter(f=>f.endsWith('.json'))){
@@ -158,8 +160,7 @@ function regeneration(dir,product,steps){
     if(records.has(r.id)||r.kind==='business-rule'&&ruleIds.has(String(r.fields?.['Rule ID']??'').trim().toUpperCase()))continue;
     records.set(r.id,r);
   }
-  const queue=join(dir,'migration-tasks.json');
-  const seen=new Set((existsSync(queue)?read(queue):[]).map(t=>t.id));
+  const seen=new Map((existsSync(queue)?read(queue):[]).map(t=>[t.id,t]));
   const tasks=[];
   for(const step of steps){
     for(const [entity,r] of records){
@@ -169,13 +170,17 @@ function regeneration(dir,product,steps){
       if(!fields.length)continue;
       const action='drop-and-regenerate';
       const id=hash(JSON.stringify([product,entity,action,step.to]));
-      if(!seen.has(id))tasks.push({id,action,entity,fields,version:step.to,status:'pending'});
+      const prior=seen.get(id);
+      if(!prior&&!retry)tasks.push({id,action,entity,fields,version:step.to,status:'pending'});
+      // Reconstruct scope from trusted release selectors, never from a host task.
+      if(prior?.status==='pending'&&!prior.proposal&&prior.action===action&&prior.entity===entity&&
+         prior.version===step.to&&JSON.stringify(prior.fields)===JSON.stringify(fields))tasks.push(prior);
     }
   }
   return tasks.sort((a,b)=>a.id.localeCompare(b.id));
 }
 
-export function migrate({data,state,worktree,repo,target,backup,entries=registry,plan=false,localVersion}){
+export function migrate({data,state,worktree,repo,target,backup,entries=registry,plan=false,localVersion,onRegenerate}){
   if(lstatSync(data,{throwIfNoEntry:false})?.isSymbolicLink())throw Error('Unexpected handbook link');
   const manifest=join(data,'manifest.json'),fresh=!existsSync(manifest);
   if(fresh&&['tasks','products','inspector','deployment.json'].some(f=>existsSync(join(data,f))))
@@ -213,7 +218,9 @@ export function migrate({data,state,worktree,repo,target,backup,entries=registry
     }
     privateSteps.push(route(unmarked?'0.14':stored||from,target,entries));
   }
-  const regenerate=Object.fromEntries(m.products.map(p=>[p,regeneration(join(data,'products',p),p,steps)]));
+  const retry=!fresh&&!steps.length;
+  const profiles=retry?entries.filter(e=>e.to===target).map(e=>({to:e.to,products:e.up.products})):steps;
+  const regenerate=Object.fromEntries(m.products.map(p=>[p,regeneration(join(data,'products',p),p,profiles,retry)]));
   if(plan)return {fresh,legacy,products:m.products,legacyPrivateProducts,from,target,steps,privateSteps,regenerate,
     preservedOnDowngrade:steps.flatMap(s=>[...(s.products.archive||[]),...(s.private.archive||[])])};
   const restore=snapshot({data,state,worktree,backup},m);
@@ -229,7 +236,8 @@ export function migrate({data,state,worktree,repo,target,backup,entries=registry
         checkIndexes(dir);
         const queue=join(dir,'migration-tasks.json');
         const tasks=existsSync(queue)?read(queue):[];
-        tasks.push(...regenerate[product].filter(t=>t.version===step.to));
+        const known=new Set(tasks.map(t=>t.id));
+        tasks.push(...regenerate[product].filter(t=>t.version===step.to&&!known.has(t.id)));
         for(const folder of readdirSync(dir,{withFileTypes:true}).filter(d=>d.isDirectory())){
           for(const name of readdirSync(join(dir,folder.name)).filter(f=>f.endsWith('.json'))){
             validate(read(join(dir,folder.name,name)),name);
@@ -257,7 +265,10 @@ export function migrate({data,state,worktree,repo,target,backup,entries=registry
       for(const step of privateSteps[i])if(existsSync(file))transform(file,step.private,join(dir,'archive','private'));
       save(join(dir,'schema.json'),{version:target});
     });
-    save(join(backup,'migration.json'),{from,target,steps,privateSteps,completed:new Date().toISOString()});
-    return {fresh,from,target,steps,restore,repo:m.repo};
+    // Only consuming upgrades supply the plugin. Building release fixtures stays offline.
+    const regenerationReport=Object.values(regenerate).some(tasks=>tasks.length)
+      ?onRegenerate?.(regenerate):undefined;
+    save(join(backup,'migration.json'),{from,target,steps,privateSteps,regenerationReport,completed:new Date().toISOString()});
+    return {fresh,from,target,steps,restore,repo:m.repo,regenerationReport};
   }catch(error){restore();throw error}
 }

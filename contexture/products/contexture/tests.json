@@ -93,7 +93,7 @@
   },
   {
     "path": "tests/legacy-cli.test.mjs",
-    "digest": "6c09c3ec93f61321e89f95866c66a27bbe09aaf7b8b492386e03fe01f3c92530"
+    "digest": "349d19f03f997267eb3d6a21042ea49224c74c8600f0350e73d114559ff53bcb"
   },
   {
     "path": "tests/legacy-migration.test.mjs",
@@ -169,7 +169,7 @@
   },
   {
     "path": "tests/rebuild.test.mjs",
-    "digest": "c9cb045dfb4b74eba440aa61077c802f125ba64267c7ee24370fad316ff09495"
+    "digest": "c3341c66f1d57db83dc380b6db1e52ad8d40efcdde465741945454ad5db04fc1"
   },
   {
     "path": "tests/reference.test.mjs",

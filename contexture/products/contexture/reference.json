@@ -475,6 +475,36 @@
       "generated": true
     },
     {
+      "id": "test:case-074b93d2355572483aac111d",
+      "kind": "test",
+      "key": "case-074b93d2355572483aac111d",
+      "title": "no model calls when disabled, and a draft that drops a numeric limit stays open",
+      "summary": "Checks that disabled status equals 0. 6 more checks follow.",
+      "source": "Test source",
+      "row": 0,
+      "links": [
+        "feature:tests"
+      ],
+      "fields": {
+        "Title": "no model calls when disabled, and a draft that drops a numeric limit stays open",
+        "Description": "Checks that disabled status equals 0. 6 more checks follow.",
+        "Scope": "feature:tests",
+        "Scenario": "no model calls when disabled, and a draft that drops a numeric limit stays open\nrule uses {...original,fields:...original fields,the fixture text:the fixture text}\ndisabled uses run(the fixture text,CONTEXTURE REGENERATION CLIENT:the fixture text)\nretry uses run",
+        "Source location": "tests/legacy-cli.test.mjs:183",
+        "Test analysis": "Static source review",
+        "Expected outcomes": "Line 188 · disabled status equals 0\nLine 189 · disabled stdout matches /Regeneration disabled/\nLine 190 · !exists sync(log) is truthy\nLine 192 · retry status equals 0\nLine 193 · exists sync(log) is truthy\nLine 194 · read(file(the fixture text)) matches rule\nLine 195 · read(queue) find(t=>t entity===rule id) status equals “pending”",
+        "Failure means": "A failed assertion contradicts the corresponding expectation above for this scenario. A setup error leaves it untested.",
+        "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
+        "Execution": "No run evidence from source analysis."
+      },
+      "editable": [],
+      "title_field": "Title",
+      "summary_field": "Description",
+      "version": 1,
+      "history": [],
+      "generated": true
+    },
+    {
       "id": "test:case-086799cb5ecb8f43513ac988",
       "kind": "test",
       "key": "case-086799cb5ecb8f43513ac988",
@@ -1663,6 +1693,36 @@
         "Source location": "tests/agent-hooks.test.mjs:318",
         "Test analysis": "Static source review",
         "Expected outcomes": "Line 326 · first reason matches /unmapped.*Shipping/\nLine 327 · read(index) fingerprint differs from original\nLine 329 · event(the fixture text,stop hook active:true) equals null\nLine 330 · read(index) fingerprint equals original\nLine 333 · event(the fixture text) decision equals the fixture text\nLine 335 · event(the fixture text) system message matches /No repeat review/\nLine 336 · event(the fixture text) equals null",
+        "Failure means": "A failed assertion contradicts the corresponding expectation above for this scenario. A setup error leaves it untested.",
+        "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
+        "Execution": "No run evidence from source analysis."
+      },
+      "editable": [],
+      "title_field": "Title",
+      "summary_field": "Description",
+      "version": 1,
+      "history": [],
+      "generated": true
+    },
+    {
+      "id": "test:case-1f381c7f9231153ec65fe496",
+      "kind": "test",
+      "key": "case-1f381c7f9231153ec65fe496",
+      "title": "packaged update regenerates before startup, and failed startup restores both rules and tasks",
+      "summary": "Checks that failure status differs from 0. 8 more checks follow.",
+      "source": "Test source",
+      "row": 0,
+      "links": [
+        "feature:tests"
+      ],
+      "fields": {
+        "Title": "packaged update regenerates before startup, and failed startup restores both rules and tasks",
+        "Description": "Checks that failure status differs from 0. 8 more checks follow.",
+        "Scope": "feature:tests",
+        "Scenario": "packaged update regenerates before startup, and failed startup restores both rules and tasks\nbundle uses stage bundle(join(work,the fixture text))\nreceipt uses join(work,the fixture text),worktree=the fixture text+hash(root) slice(0,24)\ntools uses join(work,the fixture text)\ndeploy uses fail=>spawn sync(process exec path,[the fixture text,the fixture text,the fixture text",
+        "Source location": "tests/legacy-cli.test.mjs:147",
+        "Test analysis": "Static source review",
+        "Expected outcomes": "Line 171 · failure status differs from 0\nLine 172 · failure stderr matches /Service failed at/\nLine 173 · read(file(the fixture text)) matches original\nLine 174 · !exists sync(queue) is truthy\nLine 175 · read(receipt) version equals the fixture text\nLine 177 · ok status equals 0\nLine 178 · read(receipt) version equals read(join(bundle,the fixture text)) version\nLine 179 · read(file(the fixture text)) version equals 2\nLine 180 · read(queue) filter(t=>t status===“completed”) length equals 1",
         "Failure means": "A failed assertion contradicts the corresponding expectation above for this scenario. A setup error leaves it untested.",
         "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
         "Execution": "No run evidence from source analysis."
@@ -3493,6 +3553,36 @@
         "Source location": "tests/cases.test.mjs:294",
         "Test analysis": "Static source review",
         "Expected outcomes": "Line 303 · second attempts.map(a=>a paths) matches [[files[3]],[files[0]]]\nLine 305 · view callers[files[0]].items map(r=>r id) matches [record]\nLine 306 · view callers[files[3]].items map(r=>r id) matches [record,id]\nLine 307 · view callers[files[3]].items every(r=>r current) is truthy\nLine 311 · reader callers[files[3]].items map(r=>r id) matches [record]\nLine 312 · (api read(second id)) callers[files[3]].total equals 2\nLine 313 · reader case.intent intended equals the fixture text\nLine 314 · reader policy.summary equals the fixture text\nLine 315 · reader stale.includes(rule) is truthy",
+        "Failure means": "A failed assertion contradicts the corresponding expectation above for this scenario. A setup error leaves it untested.",
+        "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
+        "Execution": "No run evidence from source analysis."
+      },
+      "editable": [],
+      "title_field": "Title",
+      "summary_field": "Description",
+      "version": 1,
+      "history": [],
+      "generated": true
+    },
+    {
+      "id": "test:case-4501b6d5f94826c1de5cd04c",
+      "kind": "test",
+      "key": "case-4501b6d5f94826c1de5cd04c",
+      "title": "failed regeneration preserves rules and the next upgrade retries only authentic pending work",
+      "summary": "Checks that failed status equals 0. 6 more checks follow.",
+      "source": "Test source",
+      "row": 0,
+      "links": [
+        "feature:tests"
+      ],
+      "fields": {
+        "Title": "failed regeneration preserves rules and the next upgrade retries only authentic pending work",
+        "Description": "Checks that failed status equals 0. 6 more checks follow.",
+        "Scope": "feature:tests",
+        "Scenario": "failed regeneration preserves rules and the next upgrade retries only authentic pending work\nfailed uses run(the fixture text,CONTEXTURE CLAUDE BIN:the fixture text)\npending uses read(queue)\nforged uses pending find(t=>t entity.ends with(the fixture text))\nretry uses run",
+        "Source location": "tests/legacy-cli.test.mjs:130",
+        "Test analysis": "Static source review",
+        "Expected outcomes": "Line 133 · failed status equals 0\nLine 134 · failed stdout matches /Client failed/\nLine 135 · read(file(the fixture text)) matches original\nLine 137 · pending every(t=>t status===“pending”) is truthy\nLine 142 · retry status equals 0\nLine 143 · read(file(the fixture text)) version equals 2\nLine 144 · read(queue) find(t=>t id===forged id) matches forged",
         "Failure means": "A failed assertion contradicts the corresponding expectation above for this scenario. A setup error leaves it untested.",
         "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
         "Execution": "No run evidence from source analysis."
@@ -10003,6 +10093,36 @@
         "Source location": "tests/onboarding.test.mjs:127",
         "Test analysis": "Static source review",
         "Expected outcomes": "Line 132 · cli([the fixture text]) inventory inventory id equals id\nLine 133 · hook(the fixture text, CONTEXTURE SESSION HOOK is the fixture text) equals the fixture text\nLine 135 · event hook event name equals the fixture text\nLine 136 · event additional context includes(String(id)) is truthy\nLine 142 · proposal state equals “pending”\nLine 143 · cli(draft) matches proposal\nLine 144 · cli([the fixture text]) matches []\nLine 147 · cli(review(proposal), as owner) state equals “accepted”\nLine 148 · cli([the fixture text])[0].version equals 1\nLine 153 · cli([the fixture text]) inventory id differs from id\nLine 155 · cli([the fixture text]) nodes[0].current inventory equals false",
+        "Failure means": "A failed assertion contradicts the corresponding expectation above for this scenario. A setup error leaves it untested.",
+        "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
+        "Execution": "No run evidence from source analysis."
+      },
+      "editable": [],
+      "title_field": "Title",
+      "summary_field": "Description",
+      "version": 1,
+      "history": [],
+      "generated": true
+    },
+    {
+      "id": "test:case-e7ba90095c2306ff41e2b629",
+      "kind": "test",
+      "key": "case-e7ba90095c2306ff41e2b629",
+      "title": "upgrade regenerates and verifies editable rules immediately and retains protected drafts for review",
+      "summary": "Checks that preview status equals 0. 16 more checks follow.",
+      "source": "Test source",
+      "row": 0,
+      "links": [
+        "feature:tests"
+      ],
+      "fields": {
+        "Title": "upgrade regenerates and verifies editable rules immediately and retains protected drafts for review",
+        "Description": "Checks that preview status equals 0. 16 more checks follow.",
+        "Scope": "feature:tests",
+        "Scenario": "upgrade regenerates and verifies editable rules immediately and retains protected drafts for review\npreview uses run(the fixture text)\nlocked uses read(file(the fixture text))\nresult uses run\nupdated uses read(file(the fixture text))",
+        "Source location": "tests/legacy-cli.test.mjs:99",
+        "Test analysis": "Static source review",
+        "Expected outcomes": "Line 102 · preview status equals 0\nLine 103 · JSON parse(preview stdout) regenerate billing.length equals 2\nLine 104 · !exists sync(log)&&!exists sync(queue) is truthy\nLine 107 · result status equals 0\nLine 108 · result stdout matches /completed: 1/\nLine 110 · updated summary equals the fixture text\nLine 111 · updated fields.Title equals updated title\nLine 112 · updated version equals 2\nLine 113 · updated history.find(h=>h field===the fixture text) previous equals original summary\nLine 114 · read(file(the fixture text)) matches locked\nLine 116 · tasks find(x=>x entity===original id) status equals “completed”\nLine 118 · pending status equals “pending”\nLine 119 · pending proposal.draft Title equals updated title\nLine 121 · calls trim.split(the fixture text) length equals 3\nLine 124 · again status equals 0\nLine 125 · read file sync(log,the fixture text) equals calls\nLine 126 · read(queue) matches tasks",
         "Failure means": "A failed assertion contradicts the corresponding expectation above for this scenario. A setup error leaves it untested.",
         "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
         "Execution": "No run evidence from source analysis."

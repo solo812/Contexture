@@ -11,8 +11,11 @@ import { Publication } from './publication';
 import { CaptureCoverage } from './capture-coverage';
 import { BehaviorInspector } from './behavior-inspector';
 import { ReaderEvidence, OperationEvidence, shortCommit } from './reader-evidence';
-import { ContextNeighborhood, NeighborhoodPage, OriginBadge, relationsBetween } from './context-neighborhood';
-import { labelFrom, termList, type TypedEdge } from './ontology';
+import { ContextNeighborhood, NeighborhoodPage } from './context-neighborhood';
+import { termList } from './ontology';
+import { useOntology } from './ontology-data';
+import { preferredTerm, screensOf, viaText } from './navigation';
+import { answered, Connections, RecordFindings, RuleAnswer, ScreenAnswer, TermsRow, TermUsage, TestTargets, VerificationSummary } from './record-answers';
 import { ProductMap } from './product-map';
 import { isProtected, ProtectionList, RuleLock, RuleReview, useApprovalQueue } from './protection';
 import { Feedback } from './feedback';
@@ -31,7 +34,7 @@ import {
   searchRecords, searchSection, sectionFor, sectionOfKind, sections, statusOf,
   taskContext, type ContextIndex, type ContextPayload, type ContextRecord, type Hit, type Section,
 } from './context-model';
-import { clearedSelection, routeHash, type Navigate, type Route } from './routes';
+import { clearedSelection, goBack, previousPage, recordIn, routeHash, type Navigate, type Route } from './routes';
 import { agentField, isDocumented, ownerText, ruleCode, type GuideStatus } from './guide-model';
 import { CoveragePage, DecisionNotices, FeatureFiles, RuleReference, traced, useGuideStatus } from './guide-views';
 import './handbook.css';
@@ -186,10 +189,17 @@ export function handbookSuggestions(index: ContextIndex | undefined, query: stri
   }
   if(structure) for(const record of index.records)
     if(!found.has(record.id)&&fieldMatch(structure.get(record.id),record.title,query))results.push({record,reason:'Matching field or link'});
+  // A word from the glossary brings its preferred term up, second so the best task match stays first.
+  const preferred=preferredTerm(index,query);
+  if(preferred){
+    const at=results.findIndex(r=>r.record.id===preferred.term.id);
+    if(at>=0)results.splice(at,1);
+    results.splice(Math.min(1,results.length),0,{record:preferred.term,reason:''});
+  }
   return results.map(({record,reason}) => ({
     id: record.id,
     title: record.title || record.key,
-    caption: [recordKind(record), isProtected(record) ? 'Protected' : '',
+    caption: preferred?.term===record ? 'Preferred term'+(preferred.avoided ? ' · use instead of “'+preferred.matched+'”' : '')+' · '+(record.fields.Definition || record.summary || '').slice(0,200) : [recordKind(record), isProtected(record) ? 'Protected' : '',
       ownerText((record.kind==='business-rule' && record.fields['Canonical text']?.trim()) || record.summary || '').slice(0,250)
       || reason].filter(Boolean).join(' · '),
     icon: <span className="type-icon hb-type"><KindIcon kind={record.kind} /></span>,
@@ -422,7 +432,7 @@ function WorkbookEvidence({record}:{record:ContextRecord}) {
     {record.fields['Checkout rule wording'] && <details><summary>Compare checkout wording</summary><p>{record.fields['Checkout rule wording']}</p></details>}</section>;
 }
 
-function TestExplanation({fields}: {fields:ContextRecord['fields']}) {
+function TestExplanation({fields, explore}: {fields:ContextRecord['fields']; explore?: () => void}) {
   if (fields.Criteria && !fields['Test analysis']) {
     type Criterion = {then:string; level?:string; path?:string; line?:number; assertion?:string};
     let rows:Criterion[] = [];
@@ -441,7 +451,8 @@ function TestExplanation({fields}: {fields:ContextRecord['fields']}) {
         {r.path && <div><code>{r.path}{r.line ? ' · Line '+r.line : ''}</code></div>}
         {r.assertion && <details><summary>Source assertion</summary><code>{r.assertion}</code></details>}
       </li>)}</ul> : <p className="feedback warning">No readable outcomes. Check the test source.</p>}
-      <dl><div><dt>Execution</dt><dd>{fields.Execution || 'See Test coverage in Product explorer for run evidence.'}</dd></div></dl>
+      <dl><div><dt>Execution</dt><dd>{fields.Execution || 'No run is recorded in the guide.'}
+        {explore && <> <button type="button" className="text-button" onClick={explore}>Open run evidence in Product explorer</button></>}</dd></div></dl>
     </section>;
   }
   const [scenario,...inputs] = (fields.Scenario ?? '').split('\n');
@@ -457,7 +468,8 @@ function TestExplanation({fields}: {fields:ContextRecord['fields']}) {
       return <li key={i}>{line && <span>Line {line}</span>}{outcome || check}</li>;
     })}</ul>
     <dl>{['Failure means','Limits','Execution'].map(field =>
-      <div key={field}><dt>{field}</dt><dd>{fields[field]}</dd></div>)}</dl>
+      <div key={field}><dt>{field}</dt><dd>{fields[field]}
+        {field==='Execution' && explore && <> <button type="button" className="text-button" onClick={explore}>Open run evidence in Product explorer</button></>}</dd></div>)}</dl>
   </section>;
 }
 
@@ -475,56 +487,6 @@ function TermDetail({record, edit}: {record: ContextRecord; edit?: ReactNode}) {
       {avoid.length > 0 && <div><dt>Words to avoid</dt><dd>{avoid.map(word => <span key={word} className="hb-tag"><s>{word}</s></span>)}</dd></div>}
       {code.length > 0 && <div><dt>Names used in code</dt><dd>{code.map(word => <code key={word}>{word}</code>)}</dd></div>}
     </dl>}
-  </section>;
-}
-
-/** Connected records grouped by what the relation means from this record's side. Shown once at least one relation is typed. */
-function RecordRelationships({record, index, open}: {record: ContextRecord; index: ContextIndex; open: (record: ContextRecord) => void}) {
-  const rows = index.neighbors(record).flatMap(other => relationsBetween(record, other).map(edge => ({edge, other})));
-  if (!rows.some(row => row.edge.origin !== 'link')) return null;
-  const groups = new Map<string, {edge: TypedEdge; other: ContextRecord}[]>();
-  for (const row of rows) {
-    const label = labelFrom(row.edge, record.id);
-    groups.set(label, [...(groups.get(label) ?? []), row]);
-  }
-  const rank = (items: {edge: TypedEdge}[]) => items.some(i => i.edge.origin === 'authored') ? 0 : items.some(i => i.edge.origin === 'inferred') ? 1 : 2;
-  const ordered = [...groups.entries()].sort(([a, x], [b, y]) => rank(x) - rank(y) || a.localeCompare(b));
-  return <section className="hb-block" aria-labelledby="hb-relationships-title">
-    <h3 id="hb-relationships-title">Relationships <span className="hb-count">{rows.length}</span></h3>
-    <dl className="hb-relationships">{ordered.map(([label, items]) => <div key={label}>
-      <dt>{label.charAt(0).toUpperCase() + label.slice(1)}</dt>
-      <dd>{items.map(({edge, other}) => <span key={other.id + edge.relation}>
-        <button type="button" className="text-button" onClick={() => open(other)}>{other.title || other.key}</button>{' '}
-        <small className="muted">{kindName(other.kind)}</small> <OriginBadge origin={edge.origin}/>
-      </span>)}</dd>
-    </div>)}</dl>
-  </section>;
-}
-
-interface OntologyFinding {id: string; code: string; severity: 'error' | 'warning'; message: string; term?: string; word?: string; field?: string}
-
-/** Errors and warnings the service found in this record's relationships and wording. Advisory; the record stays readable without them. */
-function RelationshipFindings({path, record, index, revision, open}: {path: string; record: ContextRecord; index: ContextIndex; revision: string; open: (record: ContextRecord) => void}) {
-  const [findings, setFindings] = useState<OntologyFinding[]>([]);
-  useEffect(() => {
-    const controller = new AbortController();
-    setFindings([]);
-    getJson<{findings?: OntologyFinding[]}>(path + '/context/ontology?' + new URLSearchParams({focus: record.id, depth: '1'}), {signal: controller.signal})
-      .then(view => {if (!controller.signal.aborted) setFindings((view?.findings ?? []).filter(f => f.id === record.id));})
-      // An older service has no ontology view. The rest of the record does not depend on it.
-      .catch(() => undefined);
-    return () => controller.abort();
-  }, [path, record.id, revision]);
-  if (!findings.length) return null;
-  const errors = findings.filter(f => f.severity === 'error').length;
-  return <section className="hb-block" aria-labelledby="hb-findings-title">
-    <h3 id="hb-findings-title">Relationship findings <span className="hb-count">{findings.length}</span></h3>
-    <p className="hb-note">{errors ? errors + (errors === 1 ? ' error' : ' errors') + ' and ' : ''}{findings.length - errors} {findings.length - errors === 1 ? 'warning' : 'warnings'} from the shared vocabulary.</p>
-    <ul className="hb-findings">{findings.map((f, i) => {
-      const term = f.term ? index.byId.get(f.term) : undefined;
-      return <li key={f.code + i} data-severity={f.severity}><strong>{f.severity === 'error' ? 'Error' : 'Warning'}:</strong> {f.message}
-        {term && <> <button type="button" className="text-button" onClick={() => open(term)}>Open {term.title}</button></>}</li>;
-    })}</ul>
   </section>;
 }
 
@@ -598,7 +560,9 @@ function Dossier({ route, record, index, scope, navigate, back, backLabel, edit,
     return position(a.id)-position(b.id);
   });
   const todos = feature ? near.filter(item => item.kind === 'todo') : [];
-  const related = groupByKind(near.filter(item => item.kind !== 'gap' && !(feature && item.kind === 'todo') && !(operation && (isRule(item) || item.kind === 'feature')) && !(businessRule && ['operation','feature'].includes(item.kind))));
+  const view = useOntology(ontologyPath, index);
+  const shown = useMemo(() => answered(index, record), [index, record]);
+  const showScreenRules = () => navigate({...clearedSelection, view: 'guide', section: searchSection, criteria: {screen: record.id}, only: 'business-rule'});
   const wording = canonicalText(record);
   const rationale = fieldsWithRole(record, 'rationale');
   const editable = edit && !isProtected(record) && typeof record.version === 'number' ? (record.editable ?? []).filter(f=>!['Candidate decisions','Rule mapping status'].includes(f)) : [];
@@ -660,9 +624,12 @@ function Dossier({ route, record, index, scope, navigate, back, backLabel, edit,
         <button aria-pressed={technical} onClick={()=>setTechnical(true)}>AI &amp; source data</button>
       </div>}
       {!technical && !reviewing && <>
-      {analyzedTest && <TestExplanation fields={record.fields}/>}
+      {analyzedTest && <TestExplanation fields={record.fields} explore={route.capture ? undefined : () => navigate({...clearedSelection, view: 'atlas', section: 'features', id: record.id})}/>}
       <DecisionNotices record={record} index={index} status={guide} open={open}/>
       {record.kind==='term' && <TermDetail record={record} edit={editButton('Definition')}/>}
+      {record.kind==='term' && <TermUsage record={record} index={index} open={open} view={view}/>}
+      {record.kind==='test' && <TestTargets record={record} index={index} open={open}/>}
+      {record.kind==='screen' && <ScreenAnswer record={record} index={index} open={open} showRules={showScreenRules}/>}
       {!detailed && !businessRule && <DocumentReader record={record} index={index} open={open}/>}
       {record.kind==='coverage' && <CaptureCoverage record={record} index={index} open={open}/>}
       {operation && <>
@@ -682,9 +649,11 @@ function Dossier({ route, record, index, scope, navigate, back, backLabel, edit,
       {businessRule && <RuleReference record={record} index={index} open={open}/>}
       {businessRule && <RuleDecisions record={record}/>}
       {businessRule && <RuleApplicability record={record} index={index} open={openScoped}/>}
+      {businessRule && <RuleAnswer record={record} index={index} open={open}/>}
+      {(businessRule || feature || operation) && <VerificationSummary record={record} index={index} open={open}/>}
+      {(businessRule || feature || operation || record.kind==='screen') && <TermsRow record={record} index={index} open={open}/>}
       {businessRule && isTraced && <ReaderEvidence record={record} notes={false} summaryOnly/>}
       {(detailed || businessRule) && <DocumentReader record={record} index={index} open={open}/>}
-      {record.kind==='screen' && near.some(r=>r.kind==='operation' || r.kind==='business-rule') && <section className="hb-block"><h3>Applicable operations and rules</h3><RecordLinks records={near.filter(r=>r.kind==='operation' || r.kind==='business-rule')} open={open}/></section>}
       {['Process flow','Request and response'].map(name=>record.fields[name] && <details key={name} id={name==='Process flow'?'operation-flow':undefined} tabIndex={-1} className="hb-block"><summary>{diagramTitle(record,name)}</summary>{editButton(name)}<Diagram source={record.fields[name]} title={diagramTitle(record,name)+' · '+record.title} revision={index.capture || index.revision} links={diagramLinks(record,name,index,open)} /></details>)}
       {operation && isTraced && <section id="operation-code" tabIndex={-1} className="hb-block"><h3>Code evidence</h3><OperationEvidence record={record} gaps={gaps} capture={index.capture} worktree={scope.worktree}/></section>}
       {['Requirement','Instruction','Decision'].filter(name=>record.fields[name] && record.fields[name]!==record.summary && !(businessRule && name==='Requirement')).map(name=><section className="hb-block" key={name}><h3>{name} {editButton(name)}</h3><p>{record.fields[name]}</p></section>)}
@@ -706,15 +675,8 @@ function Dossier({ route, record, index, scope, navigate, back, backLabel, edit,
         {rationale.map(([name, value]) => <div key={name} className="hb-rationale"><span>{name}</span><p><RichValue value={value} index={index} self={record} open={open} /></p></div>)}
       </section>}
 
-      <RecordRelationships record={record} index={index} open={open}/>
-      {ontologyPath && <RelationshipFindings path={ontologyPath} record={record} index={index} revision={index.revision} open={open}/>}
-
-      {related.filter(g=>!( ['feature','screen','business-rule'].includes(record.kind) && ['operation','business-rule'].includes(g.kind)) && !(businessRule && g.kind==='screen')).map(group => (
-        <section className="hb-block" key={group.kind} aria-label={group.label}>
-          <h3>{group.label} <span className="hb-count">{group.records.length}</span></h3>
-          {detailed && isRule(group.records[0]) ? <RuleEntries rules={group.records} open={open} /> : <RecordLinks records={group.records} open={open} />}
-        </section>
-      ))}
+      <Connections record={record} index={index} open={open} shown={shown}/>
+      <RecordFindings record={record} index={index} open={open} view={view}/>
 
       {!operation && gaps.length>0 && <section className="hb-block"><h3>Known gaps</h3><RecordLinks records={gaps} open={open} caption={gap=>ownerText(gap.summary)}/></section>}
       {Object.entries(readerGroups).map(([heading,names])=>{
@@ -801,6 +763,32 @@ function TodoGroups({ index, hits, selected, searching, pick }: {
   );
 }
 
+/** Back names where the reader came from: the previous record, list or search, or the section list for a fresh link. */
+function trailLabel(index: ContextIndex, selected: ContextRecord, fallback: string): string {
+  const prev = previousPage();
+  if (!prev) return fallback;
+  const from = index.byId.get(recordIn(prev) ?? '');
+  if (from && from.id !== selected.id) return 'Back to ' + (from.title || from.key);
+  const params = new URLSearchParams(prev.split('?')[1] ?? '');
+  const section = params.get('section');
+  if (section === searchSection) return 'Back to search results';
+  if (section === 'map' || prev.startsWith('#atlas')) return section === 'map' ? 'Back to the product map' : 'Back to Product explorer';
+  const list = sectionFor(section ?? undefined);
+  return list ? 'Back to ' + list.label.toLowerCase() : 'Back';
+}
+
+/** When a search uses a glossary word, name the preferred term without hiding the task results. */
+function PreferredTerm({index, query, open}: {index: ContextIndex; query: string; open: (record: ContextRecord) => void}) {
+  const found = preferredTerm(index, query);
+  if (!found) return null;
+  const {term, matched, avoided} = found;
+  return <p className="hb-preferred" role="note"><BookA size={15} aria-hidden="true"/>
+    {avoided ? <>The glossary says to avoid “{matched}”. The preferred term is </> : <>Glossary term: </>}
+    <button type="button" className="text-button" onClick={() => open(term)}>{term.title}</button>
+    {(term.fields.Definition || term.summary) && <span className="muted"> · {term.fields.Definition || term.summary}</span>}
+  </p>;
+}
+
 function ResultList({ hits, selected, searching, showKind, pick }: {
   hits: Hit[];
   selected?: ContextRecord;
@@ -830,7 +818,7 @@ function ResultList({ hits, selected, searching, showKind, pick }: {
               <span className="hb-row-text">
                 <strong>{record.title || record.key}</strong>
                 {showKind && searching && ownerText(record.summary) && <small>{ownerText(record.summary)}</small>}
-                <small>{[showKind ? kindName(record.kind) : '', record.kind==='test' ? [recordKind(record),record.fields['Source location']].filter(Boolean).join(' · ') : record.kind==='operation' ? ownerText(record.summary) || record.fields['Business area'] : '', searching && reason ? reason : statusOf(record)].filter(Boolean).join(' · ')}</small>
+                <small>{[showKind ? kindName(record.kind) : '', record.kind==='test' ? [recordKind(record),record.fields['Source location']].filter(Boolean).join(' · ') : record.kind==='operation' ? ownerText(record.summary) || record.fields['Business area'] : '', reason && (searching || reason.startsWith('On ')) ? reason : statusOf(record)].filter(Boolean).join(' · ')}</small>
               </span>
               <ChevronRight size={15} aria-hidden="true" />
             </button>
@@ -1023,6 +1011,12 @@ export function Handbook({ data, route, navigate, scope, path, owner, scoped }: 
     if(query.trim())for(const record of filtered)
       if(allowed.has(record.id)&&fieldMatch(structure.get(record.id),record.title,query))
         hits.push({record,rank:40,reason:'Matching field or link'});
+    const screen=route.criteria?.screen ? index.byId.get(route.criteria.screen) : undefined;
+    // Say how each result reaches the chosen screen, so an indirect match is not a mystery.
+    if(screen)for(const hit of hits)if(!index.neighbors(hit.record).includes(screen)){
+      const reached=screensOf(index,hit.record).find(item=>item.record.id===screen.id);
+      if(reached && viaText(reached.via))hit.reason='On '+screen.title+' '+viaText(reached.via);
+    }
     return sortResults(hits,route.sort,structure,h=>h.record.id,h=>h.record.title);
   },[ranked,index,pool,section,route.facets,route.criteria,route.sort,structure,query,route.sourceSearch]);
   if (!index) return (
@@ -1157,6 +1151,8 @@ export function Handbook({ data, route, navigate, scope, path, owner, scoped }: 
       {['work','in-flight','ideas'].includes(where.section) && <nav className="hb-reader-switch" aria-label="Work collections">{['work','in-flight','ideas'].map(id=>{const tab=sectionFor(id)!;return <button key={id} aria-pressed={id===where.section} onClick={()=>navigate({...clearedSelection,view:'guide',section:id})}>{tab.label} ({index.byKind.get(tab.kind)?.length || 0})</button>;})}</nav>}
       {route.tab==='relationships' && selected ? <NeighborhoodPage record={selected} index={index} route={route} navigate={navigate}/>
         : coveragePage ? <CoveragePage index={index} status={guide} ledgers={pool} path={path}
+            ontologyPath={!route.capture && !path.includes('/preview/') ? path : undefined}
+            showRecords={kind=>navigate({...clearedSelection,view:'guide',section:sectionOfKind(kind)?.id ?? searchSection})}
             ownerProduct={owner && !scoped && !route.capture && !path.includes('/preview/') ? scope.product : undefined}
             open={record=>navigate(openTarget(record))}/> : asDocument ? <>
         {(pool.length>1 || filtered) && toolbar}
@@ -1166,6 +1162,7 @@ export function Handbook({ data, route, navigate, scope, path, owner, scoped }: 
           {!taskDetail && <div className="hb-list-pane">
             {section?.kind==='operation' && route.facets?.['Business area'] && <nav className="hb-area-nav" aria-label="Business areas"><button className="text-button" onClick={()=>setFacet('Business area','')}>All areas</button>{[...new Set(pool.map(r=>r.fields['Business area']).filter(Boolean))].sort().map(area=><button key={area} className="text-button" aria-pressed={route.facets?.['Business area']===area} onClick={()=>setFacet('Business area',area)}>{area}</button>)}</nav>}
             {(pool.length>0 || searching) && toolbar}
+            {searching && <PreferredTerm index={index} query={query} open={pick}/>}
             <section aria-label={title + ' list'}>
               {section?.kind === 'todo' && hits.length ?
                 <TodoGroups index={index} hits={hits} selected={selected} searching={Boolean(query)} pick={pick}/> :
@@ -1173,8 +1170,8 @@ export function Handbook({ data, route, navigate, scope, path, owner, scoped }: 
                 area={directoryArea} order={route.handbookOrder} filtered={filtered} open={pick}/> : groupAreas && hits.length ? [...new Set(hits.map(h=>h.record.fields['Business area'] || 'Area awaiting review'))].sort().map(area=><section key={area} className="hb-area"><h2>{area}</h2><ResultList hits={hits.filter(h=>(h.record.fields['Business area'] || 'Area awaiting review')===area)} selected={selected} searching={Boolean(query)} showKind={false} pick={pick}/></section>) : hits.length ? <ResultList key={where.section} hits={hits} selected={selected} searching={Boolean(query)} showKind={searching} pick={pick} /> : nothing}
             </section>
           </div>}
-          {selected && <Dossier guide={guide} route={route} key={selected.id} record={selected} index={index} scope={scope} navigate={navigate} back={back}
-            backLabel={searching ? 'Search results' : 'All ' + title.toLowerCase()}
+          {selected && <Dossier guide={guide} route={route} key={selected.id} record={selected} index={index} scope={scope} navigate={navigate} back={()=>goBack(back)}
+            backLabel={trailLabel(index, selected, searching ? 'Search results' : 'All ' + (section?.kind==='term' ? 'terms' : title.toLowerCase()))}
             edit={!scoped && !route.capture ? {path,reload,propose:!owner,error} : undefined}
             ontologyPath={!route.capture && !path.includes('/preview/') ? path : undefined} />}
         </div>

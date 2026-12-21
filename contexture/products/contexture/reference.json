@@ -73,9 +73,9 @@
         "Title": "Src",
         "Description": "Not documented yet.",
         "Documentation status": "Undocumented",
-        "frontend": "src/tasks/provider.mjs\nsrc/views/ontology.html\nweb/src/api.ts\nweb/src/assets.d.ts\nweb/src/atlas-art.tsx\nweb/src/atlas-detail.tsx\nweb/src/atlas.css\nweb/src/atlas.tsx\nweb/src/audit-override.tsx\nweb/src/behavior-inspector.tsx\nweb/src/capture-coverage.tsx\nweb/src/cases.css\nweb/src/cases.tsx\nweb/src/catalog-graph.tsx\nweb/src/catalog-model.ts\nweb/src/catalog.css\nweb/src/catalog.tsx\nweb/src/components.tsx\nweb/src/context-actions.tsx\nweb/src/context-model.ts\nweb/src/context-neighborhood.tsx\nweb/src/diagram-reader.tsx\nweb/src/document-reader.tsx\nweb/src/feedback.css\nweb/src/feedback.tsx\nweb/src/forms.tsx\nweb/src/guide-model.ts\nweb/src/guide-views.tsx\nweb/src/handbook-export.tsx\nweb/src/handbook-paths.tsx\nweb/src/handbook-search.ts\nweb/src/handbook.css\nweb/src/handbook.tsx\nweb/src/knowledge.tsx\nweb/src/main.tsx\nweb/src/mapping-review.tsx\nweb/src/ontology.ts\nweb/src/operation-rules.tsx\nweb/src/plan.tsx\nweb/src/product-map.css\nweb/src/product-map.tsx\nweb/src/protection.css\nweb/src/protection.tsx\nweb/src/publication.tsx\nweb/src/reader-evidence.tsx\nweb/src/readers.css\nweb/src/record-fields.ts\nweb/src/routes.ts\nweb/src/search-controls.tsx\nweb/src/search-fields.ts\nweb/src/source-reader.tsx\nweb/src/studio-fields.tsx\nweb/src/studio.css\nweb/src/studio.tsx\nweb/src/style.css\nweb/src/telemetry.tsx\nweb/src/theme.css\nweb/src/workspace-shell.tsx\nweb/src/workspace-tools.css\nweb/src/workspace-tools.tsx",
+        "frontend": "src/tasks/provider.mjs\nsrc/views/ontology.html\nweb/src/api.ts\nweb/src/assets.d.ts\nweb/src/atlas-art.tsx\nweb/src/atlas-detail.tsx\nweb/src/atlas.css\nweb/src/atlas.tsx\nweb/src/audit-override.tsx\nweb/src/behavior-inspector.tsx\nweb/src/capture-coverage.tsx\nweb/src/cases.css\nweb/src/cases.tsx\nweb/src/catalog-graph.tsx\nweb/src/catalog-model.ts\nweb/src/catalog.css\nweb/src/catalog.tsx\nweb/src/components.tsx\nweb/src/context-actions.tsx\nweb/src/context-model.ts\nweb/src/context-neighborhood.tsx\nweb/src/coverage-findings.tsx\nweb/src/diagram-reader.tsx\nweb/src/document-reader.tsx\nweb/src/feedback.css\nweb/src/feedback.tsx\nweb/src/forms.tsx\nweb/src/guide-model.ts\nweb/src/guide-views.tsx\nweb/src/handbook-export.tsx\nweb/src/handbook-paths.tsx\nweb/src/handbook-search.ts\nweb/src/handbook.css\nweb/src/handbook.tsx\nweb/src/knowledge.tsx\nweb/src/main.tsx\nweb/src/mapping-review.tsx\nweb/src/navigation.ts\nweb/src/ontology-data.ts\nweb/src/ontology.ts\nweb/src/operation-rules.tsx\nweb/src/plan.tsx\nweb/src/product-map.css\nweb/src/product-map.tsx\nweb/src/protection.css\nweb/src/protection.tsx\nweb/src/publication.tsx\nweb/src/reader-evidence.tsx\nweb/src/readers.css\nweb/src/record-answers.tsx\nweb/src/record-fields.ts\nweb/src/routes.ts\nweb/src/search-controls.tsx\nweb/src/search-fields.ts\nweb/src/source-reader.tsx\nweb/src/studio-fields.tsx\nweb/src/studio.css\nweb/src/studio.tsx\nweb/src/style.css\nweb/src/telemetry.tsx\nweb/src/theme.css\nweb/src/workspace-shell.tsx\nweb/src/workspace-tools.css\nweb/src/workspace-tools.tsx",
         "backend": "src/api.rs\nsrc/api/approvers.rs\nsrc/api/atlas.rs\nsrc/api/documentation.rs\nsrc/api/feedback.rs\nsrc/api/protection.rs\nsrc/api/rule_lock.rs\nsrc/api/usage.rs\nsrc/cases.rs\nsrc/catalog.rs\nsrc/client.rs\nsrc/explorer.rs\nsrc/json/library.rs\nsrc/json/publication.rs\nsrc/json/search.rs\nsrc/json/store.rs\nsrc/main.rs\nsrc/mcp.rs\nsrc/model.rs\nsrc/ontology.rs\nsrc/studio.rs\nsrc/studio/evidence.rs\nsrc/studio/guide.rs\nsrc/tasks.rs\nsrc/tasks/observations.rs\nsrc/tasks/provider.rs\nsrc/workspace.rs",
-        "tests": "web/src/guide-model.test.mjs\nweb/src/ontology.test.mjs",
+        "tests": "web/src/guide-model.test.mjs\nweb/src/navigation.test.mjs\nweb/src/ontology.test.mjs",
         "documentation": ""
       },
       "editable": [
@@ -2113,6 +2113,36 @@
         "Source location": "tests/version.test.mjs:61",
         "Test analysis": "Static source review",
         "Expected outcomes": "Line 65 · =>require newer(the fixture text,the fixture text,[item]) throws an error\nLine 67 · =>require newer(item,the fixture text,[]) throws an error",
+        "Failure means": "A failed assertion contradicts the corresponding expectation above for this scenario. A setup error leaves it untested.",
+        "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
+        "Execution": "No run evidence from source analysis."
+      },
+      "editable": [],
+      "title_field": "Title",
+      "summary_field": "Description",
+      "version": 1,
+      "history": [],
+      "generated": true
+    },
+    {
+      "id": "test:case-28aac2162800f1a917e6d640",
+      "kind": "test",
+      "key": "case-28aac2162800f1a917e6d640",
+      "title": "authored tests and source analysis are told apart and counted once",
+      "summary": "Checks that ids(v authored) matches [the fixture text, the fixture text]. 4 more checks follow.",
+      "source": "Test source",
+      "row": 0,
+      "links": [
+        "feature:src"
+      ],
+      "fields": {
+        "Title": "authored tests and source analysis are told apart and counted once",
+        "Description": "Checks that ids(v authored) matches [the fixture text, the fixture text]. 4 more checks follow.",
+        "Scope": "feature:src",
+        "Scenario": "authored tests and source analysis are told apart and counted once\nv uses m verification(index, g(the fixture text))\nfeature uses m verification(index, g(the fixture text))",
+        "Source location": "web/src/navigation.test.mjs:71",
+        "Test analysis": "Static source review",
+        "Expected outcomes": "Line 73 · ids(v authored) matches [the fixture text, the fixture text]\nLine 74 · ids(v analysis) matches [the fixture text]\nLine 75 · m test count(index, g(the fixture text)) equals 2\nLine 77 · ids(feature authored) matches [the fixture text]\nLine 78 · ids(feature through rules) matches [the fixture text]",
         "Failure means": "A failed assertion contradicts the corresponding expectation above for this scenario. A setup error leaves it untested.",
         "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
         "Execution": "No run evidence from source analysis."
@@ -6415,6 +6445,36 @@
       "generated": true
     },
     {
+      "id": "test:case-95eaabfbb792376b46f483a0",
+      "kind": "test",
+      "key": "case-95eaabfbb792376b46f483a0",
+      "title": "a screen lists its tasks and the union of operation, feature and direct rules",
+      "summary": "Checks that ids(a tasks.map(t => t operation)) matches [the fixture text]. 6 more checks follow.",
+      "source": "Test source",
+      "row": 0,
+      "links": [
+        "feature:src"
+      ],
+      "fields": {
+        "Title": "a screen lists its tasks and the union of operation, feature and direct rules",
+        "Description": "Checks that ids(a tasks.map(t => t operation)) matches [the fixture text]. 6 more checks follow.",
+        "Scope": "feature:src",
+        "Scenario": "a screen lists its tasks and the union of operation, feature and direct rules\na uses m screen answer(index, g(the fixture text))\nhelp uses m screen answer(index, g(the fixture text))",
+        "Source location": "web/src/navigation.test.mjs:41",
+        "Test analysis": "Static source review",
+        "Expected outcomes": "Line 43 · ids(a tasks.map(t => t operation)) matches [the fixture text]\nLine 45 · a tasks[0].features map(f => [f feature.id, ids(f rules)]) matches [[the fixture text, [the fixture text]], [the fixture text, [the fixture text]]]\nLine 46 · ids(a tasks[0].rules) matches [the fixture text]\nLine 47 · ids(a rules) matches [the fixture text, the fixture text, the fixture text, the fixture text]\nLine 48 · a rules.find(x => x record.id === the fixture text) via matches [[]]\nLine 50 · help features.map(f => [f feature.id, ids(f rules)]) matches [[the fixture text, [the fixture text]]]\nLine 51 · ids(help rules) matches [the fixture text, the fixture text, the fixture text]",
+        "Failure means": "A failed assertion contradicts the corresponding expectation above for this scenario. A setup error leaves it untested.",
+        "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
+        "Execution": "No run evidence from source analysis."
+      },
+      "editable": [],
+      "title_field": "Title",
+      "summary_field": "Description",
+      "version": 1,
+      "history": [],
+      "generated": true
+    },
+    {
       "id": "test:case-96a322b9364319bcedec85b7",
       "kind": "test",
       "key": "case-96a322b9364319bcedec85b7",
@@ -7423,6 +7483,36 @@
         "Source location": "tests/docs-versions.test.mjs:87",
         "Test analysis": "Static source review",
         "Expected outcomes": "Line 110 · documentation only(the fixture text,dir) equals false\nLine 111 · documentation only(start,dir) equals false\nLine 113 · documentation only(start,dir) equals true\nLine 115 · documentation only(docs,dir) equals false\nLine 118 · documentation only(queue,dir) equals true\nLine 121 · documentation only(theme,dir) equals false\nLine 123 · documentation only(the fixture text,dir) equals false\nLine 125 · documentation only(mixed,dir) equals false\nLine 128 · documentation only(release commit,dir) equals false",
+        "Failure means": "A failed assertion contradicts the corresponding expectation above for this scenario. A setup error leaves it untested.",
+        "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
+        "Execution": "No run evidence from source analysis."
+      },
+      "editable": [],
+      "title_field": "Title",
+      "summary_field": "Description",
+      "version": 1,
+      "history": [],
+      "generated": true
+    },
+    {
+      "id": "test:case-aebb47b104c1e9cf0e75c78e",
+      "kind": "test",
+      "key": "case-aebb47b104c1e9cf0e75c78e",
+      "title": "a rule reaches its screens through each record it governs, and says which",
+      "summary": "Checks that ids(screens) matches [the fixture text]. 7 more checks follow.",
+      "source": "Test source",
+      "row": 0,
+      "links": [
+        "feature:src"
+      ],
+      "fields": {
+        "Title": "a rule reaches its screens through each record it governs, and says which",
+        "Description": "Checks that ids(screens) matches [the fixture text]. 7 more checks follow.",
+        "Scope": "feature:src",
+        "Scenario": "a rule reaches its screens through each record it governs, and says which\nscreens uses m screens of(index, g(the fixture text))",
+        "Source location": "web/src/navigation.test.mjs:54",
+        "Test analysis": "Static source review",
+        "Expected outcomes": "Line 56 · ids(screens) matches [the fixture text]\nLine 57 · screens[0].via map(p => ids(p)) matches [[the fixture text]]\nLine 58 · m via text(screens[0].via) equals the fixture text\nLine 59 · ids(m screens of(index, g(the fixture text))) matches [the fixture text]\nLine 60 · m screens of(index, g(the fixture text)) matches []\nLine 61 · ids(m screens of(index, g(the fixture text))) matches [the fixture text]\nLine 62 · ids(m screens of(index, g(the fixture text))) matches [the fixture text]\nLine 63 · ids(m screens of(index, g(the fixture text))) matches [the fixture text]",
         "Failure means": "A failed assertion contradicts the corresponding expectation above for this scenario. A setup error leaves it untested.",
         "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
         "Execution": "No run evidence from source analysis."
@@ -9475,6 +9565,36 @@
       "generated": true
     },
     {
+      "id": "test:case-e2edeba74d472d16f91b778b",
+      "kind": "test",
+      "key": "case-e2edeba74d472d16f91b778b",
+      "title": "terms reach features, operations and screens, and search suggests the preferred word",
+      "summary": "Checks that ids(u uses) matches [the fixture text, the fixture text]. 9 more checks follow.",
+      "source": "Test source",
+      "row": 0,
+      "links": [
+        "feature:src"
+      ],
+      "fields": {
+        "Title": "terms reach features, operations and screens, and search suggests the preferred word",
+        "Description": "Checks that ids(u uses) matches [the fixture text, the fixture text]. 9 more checks follow.",
+        "Scope": "feature:src",
+        "Scenario": "terms reach features, operations and screens, and search suggests the preferred word\nu uses m term usage(index, g(the fixture text))",
+        "Source location": "web/src/navigation.test.mjs:81",
+        "Test analysis": "Static source review",
+        "Expected outcomes": "Line 83 · ids(u uses) matches [the fixture text, the fixture text]\nLine 84 · ids(u features) matches [the fixture text, the fixture text]\nLine 85 · ids(u operations) matches [the fixture text]\nLine 86 · ids(u screens) matches [the fixture text, the fixture text]\nLine 87 · ids(u narrower) matches [the fixture text]\nLine 88 · ids(m terms of(index, g(the fixture text))) matches [the fixture text]\nLine 89 · m preferred term(index, the fixture text)?.term id equals the fixture text\nLine 90 · m preferred term(index, the fixture text)?.avoided equals true\nLine 91 · m preferred term(index, the fixture text)?.avoided equals false\nLine 92 · m preferred term(index, the fixture text) equals undefined",
+        "Failure means": "A failed assertion contradicts the corresponding expectation above for this scenario. A setup error leaves it untested.",
+        "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
+        "Execution": "No run evidence from source analysis."
+      },
+      "editable": [],
+      "title_field": "Title",
+      "summary_field": "Description",
+      "version": 1,
+      "history": [],
+      "generated": true
+    },
+    {
       "id": "test:case-e32d7528ef3d26517be05eec",
       "kind": "test",
       "key": "case-e32d7528ef3d26517be05eec",
@@ -10225,6 +10345,36 @@
       "generated": true
     },
     {
+      "id": "test:case-f2ab647077ce409a4584e9b6",
+      "kind": "test",
+      "key": "case-f2ab647077ce409a4584e9b6",
+      "title": "mutual dependencies keep both directions",
+      "summary": "Checks that labels matches [the fixture text, the fixture text].",
+      "source": "Test source",
+      "row": 0,
+      "links": [
+        "feature:src"
+      ],
+      "fields": {
+        "Title": "mutual dependencies keep both directions",
+        "Description": "Checks that labels matches [the fixture text, the fixture text].",
+        "Scope": "feature:src",
+        "Scenario": "mutual dependencies keep both directions\nlabels uses m connections(index, g(the fixture text)) filter(c => c edge.relation === the fixture text) map(c => c…",
+        "Source location": "web/src/navigation.test.mjs:66",
+        "Test analysis": "Static source review",
+        "Expected outcomes": "Line 68 · labels matches [the fixture text, the fixture text]",
+        "Failure means": "The observed labels differs from [the fixture text, the fixture text]. Check the fixture and the implementation before changing the rule.",
+        "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
+        "Execution": "No run evidence from source analysis."
+      },
+      "editable": [],
+      "title_field": "Title",
+      "summary_field": "Description",
+      "version": 1,
+      "history": [],
+      "generated": true
+    },
+    {
       "id": "test:case-f414988f2fbf3cb7c71f43ad",
       "kind": "test",
       "key": "case-f414988f2fbf3cb7c71f43ad",
@@ -10731,6 +10881,7 @@
       "#L",
       "#a63120",
       "#a9b6cc",
+      "#atlas",
       "#b24b13",
       "#b3f6ff",
       "#b9daff",
@@ -10766,7 +10917,9 @@
       "#glossary",
       "#graph-focus",
       "#guide",
+      "#hb-coverage-findings",
       "#hb-provenance",
+      "#hb-undocumented",
       "#main",
       "#map",
       "#quick-search-",
@@ -10802,6 +10955,8 @@
       "src/context-model.ts",
       "src/guide-model.ts",
       "src/handbook-search.ts",
+      "src/navigation.ts",
+      "src/ontology-data.ts",
       "src/ontology.ts",
       "src/record-fields.ts",
       "src/routes.ts",

@@ -160,10 +160,72 @@ export function routeHash(route: Route): string {
   return '#' + route.view + (params.size ? '?' + params.toString() : '');
 }
 
+interface TrailState {
+  prev?: string;
+  scroll?: {y: number; list: number};
+  /** Which collapsible sections in the page were open, by position. */
+  open?: number[];
+  /** The control the reader used to leave, by its text and its position among controls with that text. */
+  focus?: {text: string; nth: number};
+}
+
+const controls = () => [...document.querySelectorAll<HTMLElement>('main button, main summary, main a[href]')];
+const label = (element: Element) => (element.textContent ?? '').trim();
+
+/** Where the reader is in the page, so Back can put them there again. */
+function place(): Pick<TrailState, 'scroll' | 'open' | 'focus'> {
+  const open = [...document.querySelectorAll('main details')].flatMap((d, i) => (d as HTMLDetailsElement).open ? [i] : []);
+  const active = document.activeElement instanceof HTMLElement && document.activeElement.closest('main') ? document.activeElement : undefined;
+  const text = active ? label(active) : '';
+  const nth = active ? controls().filter(c => label(c) === text).indexOf(active) : -1;
+  return {scroll: {y: window.scrollY, list: listPane()?.scrollTop ?? 0}, open, focus: text && nth >= 0 ? {text, nth} : undefined};
+}
+
+const listPane = () => document.querySelector<HTMLElement>('.hb-list-pane');
+
+/** The page this one was opened from inside the portal, if any. A fresh deep link has none. */
+export function previousPage(): string | undefined {
+  return (window.history.state as TrailState | null)?.prev;
+}
+
+/** The record a page in the trail shows, read from its address. */
+export function recordIn(hash: string | undefined): string | undefined {
+  return hash ? new URLSearchParams(hash.split('?')[1] ?? '').get('id') ?? undefined : undefined;
+}
+
+/** Go back along the trail, or run the fallback when the page was opened directly. */
+export function goBack(fallback: () => void) {
+  if (previousPage()) window.history.back();
+  else fallback();
+}
+
+// Return to the same place in a list and on the page after Back, once the restored view has rendered.
+function restoreScroll() {
+  const state = window.history.state as TrailState | null;
+  if (!state?.scroll) return;
+  const hash = window.location.hash;
+  // The restored page renders, then moves focus to its heading. Wait until it is in place and apply the reader's state after that.
+  let tries = 0;
+  const apply = () => {
+    if (window.location.hash !== hash) return;
+    const details = [...document.querySelectorAll<HTMLDetailsElement>('main details')];
+    const target = state.focus && controls().filter(c => label(c) === state.focus!.text)[state.focus.nth];
+    const ready = details.length > Math.max(-1, ...(state.open ?? [])) && (!state.focus || target);
+    if (!ready && ++tries < 20) { window.setTimeout(apply, 50); return; }
+    for (const i of state.open ?? []) if (details[i]) details[i].open = true;
+    const focusTarget = state.focus && controls().filter(c => label(c) === state.focus!.text)[state.focus.nth];
+    focusTarget?.focus({preventScroll: true});
+    window.scrollTo(0, state.scroll!.y);
+    const list = listPane();
+    if (list) list.scrollTop = state.scroll!.list;
+  };
+  requestAnimationFrame(() => window.setTimeout(apply, 0));
+}
+
 export function useRoute(): [Route, Navigate] {
   const [route, setRoute] = useState(sessionRoute);
   useEffect(() => {
-    const read = () => setRoute(sessionRoute());
+    const read = () => { setRoute(sessionRoute()); restoreScroll(); };
     window.addEventListener('popstate', read);
     window.addEventListener('hashchange', read);
     return () => {
@@ -175,7 +237,13 @@ export function useRoute(): [Route, Navigate] {
     const next = { ...route, ...changes };
     const hash = routeHash(next);
     if (window.location.hash === hash) return;
-    window.history[replace ? 'replaceState' : 'pushState'](null, '', hash);
+    const state = (window.history.state as TrailState | null) ?? {};
+    if (replace) window.history.replaceState(state, '', hash);
+    else {
+      // Remember where the reader was, so Back restores the same list, filters and position.
+      window.history.replaceState({...state, ...place()}, '', window.location.href);
+      window.history.pushState({prev: window.location.hash} satisfies TrailState, '', hash);
+    }
     setRoute(next);
   };
   return [route, navigate];

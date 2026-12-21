@@ -1,4 +1,5 @@
 import { useEffect, useLayoutEffect, useRef, useState } from 'react';
+import { testCount } from './navigation';
 import {
   ArrowLeft,
   ArrowRight,
@@ -814,7 +815,8 @@ function FeatureList({ index, error, open }: { index?: ContextIndex; error: stri
   const undocumented = all.filter((feature) => !isDocumented(feature));
   const row = (feature: ContextRecord) => {
     const rules = index.neighbors(feature).filter((item) => item.kind === 'business-rule').length;
-    const tests = listed(feature.fields.tests).length;
+    // Linked test records first; a scanned feature without them still counts its listed test files.
+    const tests = testCount(index, feature) || listed(feature.fields.tests).length;
     return (
       <div className="ax-row" key={feature.id}>
         <button className="ax-result" data-atlas-id={feature.id} onClick={() => open(feature.id)}>

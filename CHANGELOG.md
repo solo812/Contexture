@@ -2,6 +2,7 @@
 
 ## 1.5 (unreleased)
 
+- The portal now follows relationships for the reader. Screens open with the tasks, features and rules that apply there. Rules show where they apply, why and how they are checked. Terms show where they are used and which records still say an avoided word. Coverage adds a filterable findings list. Search filters rules by screen and suggests the preferred term. Back returns to the page you came from, with its filters and scroll position.
 - Run GitHub Pages and software publication through one pipeline after shared checks. Documentation-only pushes and manual site rebuilds skip software publication.
 - Use the Facet logo and blue theme across the portal, inspector, client icons, guides, screenshots and offline examples.
 - Follow a showing from the calendar to the server in the [interactive notice example](docs/showcases.md#a-showing-exactly-24-hours-away).

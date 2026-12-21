@@ -318,11 +318,11 @@
         "web/src/context-actions.tsx",
         "web/src/context-model.ts",
         "web/src/context-neighborhood.tsx",
+        "web/src/coverage-findings.tsx",
         "web/src/diagram-reader.tsx",
-        "web/src/document-reader.tsx",
-        "web/src/feedback.css"
+        "web/src/document-reader.tsx"
       ],
-      "fingerprint": "f6aab2998f3a6ceaf57abb6681e76551593f527ff531b9460bea5b37c7057a71",
+      "fingerprint": "8e554ed14b5fbac21ab0f9aec431cd957e563d46cc25dc949f92bc7c8e72293e",
       "state": "review",
       "history": []
     },
@@ -331,6 +331,7 @@
       "layer": "frontend",
       "feature": "src",
       "paths": [
+        "web/src/feedback.css",
         "web/src/feedback.tsx",
         "web/src/forms.tsx",
         "web/src/guide-model.ts",
@@ -343,6 +344,8 @@
         "web/src/knowledge.tsx",
         "web/src/main.tsx",
         "web/src/mapping-review.tsx",
+        "web/src/navigation.ts",
+        "web/src/ontology-data.ts",
         "web/src/ontology.ts",
         "web/src/operation-rules.tsx",
         "web/src/plan.tsx",
@@ -351,12 +354,9 @@
         "web/src/protection.css",
         "web/src/protection.tsx",
         "web/src/publication.tsx",
-        "web/src/reader-evidence.tsx",
-        "web/src/readers.css",
-        "web/src/record-fields.ts",
-        "web/src/routes.ts"
+        "web/src/reader-evidence.tsx"
       ],
-      "fingerprint": "18593e2305a1d7bba01572f4ed8c279b8711ba751f331cc3fbf278cb1e201552",
+      "fingerprint": "9b2592985255dbe8f4a1ce9db6642fbf14dc628b3690f7cadcebcfb58e05b63e",
       "state": "review",
       "history": []
     },
@@ -365,6 +365,10 @@
       "layer": "frontend",
       "feature": "src",
       "paths": [
+        "web/src/readers.css",
+        "web/src/record-answers.tsx",
+        "web/src/record-fields.ts",
+        "web/src/routes.ts",
         "web/src/search-controls.tsx",
         "web/src/search-fields.ts",
         "web/src/source-reader.tsx",
@@ -378,7 +382,7 @@
         "web/src/workspace-tools.css",
         "web/src/workspace-tools.tsx"
       ],
-      "fingerprint": "320a5dbdfba998f2fdd0123f69d3d76711de6ff842dd850952ac496be2c3d2bb",
+      "fingerprint": "76f6e0a1813469e83c9bd6d580dd703185888fbe865545eaee1597b96088cc3b",
       "state": "review",
       "history": []
     },
@@ -405,9 +409,10 @@
       "feature": "src",
       "paths": [
         "web/src/guide-model.test.mjs",
+        "web/src/navigation.test.mjs",
         "web/src/ontology.test.mjs"
       ],
-      "fingerprint": "5c2d07bc120dedc0e7d6100097ee5bc5f6a075148e15434305146493912b8d07",
+      "fingerprint": "8e6fb0c976c0012a27dff494888f551eb7d0ba6a11ffed7a2ecdc42d1da7b347",
       "state": "review",
       "history": []
     },

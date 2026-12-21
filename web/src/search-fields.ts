@@ -2,6 +2,7 @@ import {domainName, normalize, oneEdit, recordId, search, type SearchHit} from '
 import type {Catalog, CatalogNode} from './api';
 import type {ContextIndex} from './context-model';
 import {otherChoice,roleChoices} from './guide-model';
+import {screensOf} from './navigation';
 
 export const labels = {
   area:'Functional area', audience:'Audience', role:'Role', feature:'Feature', endpoint:'Endpoint', screen:'Screen',
@@ -67,6 +68,9 @@ export function handbookFields(index:ContextIndex): SearchIndex {
   for(const r of index.records) {
     const row:Row={};
     rows.set(r.id,row);
+    // A rule applies on the screens its features and operations appear on, not only those it links.
+    if(r.kind==='business-rule'||r.kind==='architecture-rule')
+      for(const {record:screen} of screensOf(index,r)) add(row,'screen',screen.id,screen.title || screen.key);
     for(const target of [r,...index.neighbors(r)]) {
       if(target.kind==='feature'||target.kind==='endpoint'||target.kind==='screen')
         add(row,target.kind,target.id,target.title || target.key);

@@ -9,6 +9,9 @@ import {
 } from './guide-model';
 import { excerpts } from './reader-evidence';
 import { AuditOverride } from './audit-override';
+import { CoverageFindings } from './coverage-findings';
+import { useOntology } from './ontology-data';
+import { screenAnswer } from './navigation';
 
 type Open = (record: ContextRecord) => void;
 
@@ -91,7 +94,6 @@ export function RuleReference({ record, index, open, technical=false }: { techni
   const features = near.filter(item => item.kind === 'feature');
   const scope = index.byId.get(record.fields.Scope);
   if (scope && !features.includes(scope)) features.unshift(scope);
-  const screens = near.filter(item => item.kind === 'screen');
   const code = listed(record.fields['Implemented in']).map(path => ({ path, name: '' }));
   const tests = listed(record.fields.Tests).map(testEntry);
   const source = record.fields['Canonical source']?.trim();
@@ -101,10 +103,6 @@ export function RuleReference({ record, index, open, technical=false }: { techni
       <h3><Boxes size={16} aria-hidden="true" /> Feature</h3>
       {features.length ? <ul className="hb-path-list">{features.map(feature => <li key={feature.id}>
         <button className="text-button" onClick={() => open(feature)}>{feature.title}</button></li>)}</ul> : <p className="hb-note">No feature is linked to this rule.</p>}
-      {screens.length > 0 && <><h3><ScreenShare size={16} aria-hidden="true" /> Screens where it applies</h3>
-        <ul className="hb-path-list">{screens.map(screen => <li key={screen.id}>
-          <button className="text-button" onClick={() => open(screen)}>{screen.title}</button>
-          {screen.fields.Route && <code>{screen.fields.Route}</code>}</li>)}</ul></>}
     </section>
   </>;
   return <>
@@ -117,19 +115,33 @@ export function RuleReference({ record, index, open, technical=false }: { techni
   </>;
 }
 
-function Meter({ label, part, whole, note }: { label: string; part: number; whole: number; note?: string }) {
+function Meter({ label, part, whole, note, action }: { label: string; part: number; whole: number; note?: string; action?: { label: string; run: () => void } }) {
   const share = whole ? Math.round(part / whole * 100) : 0;
   return <div className="metric hb-coverage-metric">
     <div>
       <strong>{part.toLocaleString()} <small>of {whole.toLocaleString()}</small></strong>
       <span>{label}{note ? ' · ' + note : ''}</span>
       <progress max={whole || 1} value={part} aria-label={label + ': ' + share + '%'} />
+      {action && <button type="button" className="text-button hb-meter-action" onClick={action.run}>{action.label}</button>}
     </div>
   </div>;
 }
 
 /** One page with the honest share of features, rules and screens that are documented. */
-export function CoveragePage({ index, status, open, ledgers, path, ownerProduct }: { index: ContextIndex; status: GuideStatus; open: Open; ledgers: ContextRecord[]; path?: string; ownerProduct?: string }) {
+export function CoveragePage({ index, status, open, ledgers, path, ownerProduct, ontologyPath, showRecords }: { index: ContextIndex; status: GuideStatus; open: Open; ledgers: ContextRecord[]; path?: string; ownerProduct?: string;
+  /** Where relationship findings are read. Absent for captures and previews. */
+  ontologyPath?: string;
+  /** Opens Search filtered to one kind of record. */
+  showRecords?: (kind: string) => void }) {
+  const view = useOntology(ontologyPath, index);
+  const [findingKind, setFindingKind] = useState('');
+  const showFindings = (kind: string) => {
+    setFindingKind(kind);
+    requestAnimationFrame(() => document.getElementById('hb-coverage-findings')?.focus());
+  };
+  const allScreens = index.byKind.get('screen') ?? [];
+  const associated = allScreens.filter(screen => screenAnswer(index, screen).rules.length > 0).length;
+  const untested = view?.findings.filter(f => f.constraint === 'rule-verified').length;
   const coverage = status.coverage ?? countCoverage(index.records, index.neighbors);
   const { features, rules, screens } = coverage;
   const undocumented = coverage.undocumented.map(id => index.byId.get(id)).filter((r): r is ContextRecord => Boolean(r))
@@ -141,19 +153,25 @@ export function CoveragePage({ index, status, open, ledgers, path, ownerProduct 
     <li key={item.id}><button className="text-button" onClick={() => open(item)}>{item.title}</button></li>)}</ul>;
   return <div className="hb-coverage">
     <div className="metrics hb-coverage-metrics">
-      <Meter label="Features documented" part={features.documented} whole={features.documented + features.undocumented} />
+      <Meter label="Features documented" part={features.documented} whole={features.documented + features.undocumented}
+        action={undocumented.length ? { label: undocumented.length + ' not documented yet', run: () => document.getElementById('hb-undocumented')?.focus() } : undefined} />
       <Meter label="Rules linked to code" part={rules.implemented} whole={rules.total} />
-      <Meter label="Rules linked to tests" part={rules.tested} whole={rules.total} />
+      <Meter label="Rules linked to tests" part={rules.tested} whole={rules.total}
+        action={untested ? { label: untested + (untested === 1 ? ' rule has' : ' rules have') + ' no verifying test relation', run: () => showFindings('No verifying test') } : undefined} />
       <Meter label="Screens described" part={screens.described} whole={screens.total} />
-      <Meter label="Screens with rules" part={screens.withRules} whole={screens.total} />
+      <Meter label="Screens with rules linked directly" part={screens.withRules} whole={screens.total}
+        action={showRecords && allScreens.length ? { label: 'Browse screens', run: () => showRecords('screen') } : undefined} />
+      <Meter label="Screens with rules through their tasks and features" part={associated} whole={allScreens.length}
+        action={showRecords && allScreens.length ? { label: 'Browse screens', run: () => showRecords('screen') } : undefined} />
     </div>
+    <CoverageFindings index={index} view={view} available={!!ontologyPath} kind={findingKind} setKind={setFindingKind} open={open} />
     {path && ownerProduct && <AuditOverride key={path} path={path} product={ownerProduct} />}
     {(differs.length > 0 || drifted.length > 0) && <section className="panel hb-block"><h2>Needs a decision</h2>
       {differs.length > 0 && <><h3>Product and rule disagree ({differs.length})</h3>{links(differs)}</>}
       {drifted.length > 0 && <><h3>Rule page wording has changed ({drifted.length})</h3>{links(drifted)}</>}
     </section>}
     {path && <UsageSection path={path} />}
-    <section className="panel hb-block"><h2>Not documented yet <span className="hb-count">{undocumented.length}</span></h2>
+    <section className="panel hb-block" id="hb-undocumented" tabIndex={-1}><h2>Not documented yet <span className="hb-count">{undocumented.length}</span></h2>
       {undocumented.length ? <><p className="hb-note">These parts of the code have no rule page yet.</p>{links(undocumented)}</>
         : <p className="hb-note">No features are flagged as undocumented. Run Audit product to check the evidence.</p>}
     </section>

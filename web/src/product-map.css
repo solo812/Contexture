@@ -60,3 +60,10 @@
 
 .map-callout { font-size:11px; line-height:1.15; padding:2px 5px }
 .map-callout small { font-size:10px; font-weight:600; margin-bottom:1px }
+
+/* Starting points by question on the landing map. */
+.map-entries { display:grid; grid-template-columns:repeat(auto-fit,minmax(13rem,1fr)); gap:10px; margin:0 0 16px }
+.map-entries button { display:grid; gap:3px; text-align:left; padding:12px 14px; border:1px solid var(--border); border-radius:10px; background:var(--surface); cursor:pointer }
+.map-entries button:hover, .map-entries button:focus-visible { border-color:var(--primary-border); background:var(--primary-tint) }
+.map-entries strong { display:flex; align-items:center; gap:6px; font-size:14px }
+.map-entries small { color:var(--ink-2); font-size:12px }

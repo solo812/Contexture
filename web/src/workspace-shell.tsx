@@ -1,4 +1,5 @@
 import { useRef, useState, useSyncExternalStore, type ReactNode, type RefObject } from 'react';
+import { sectionOfKind } from './context-model';
 import { ArrowRight, ArrowUpRight, BookOpen, ChevronDown, FolderOpen, Layers3, Menu, PanelLeft, RefreshCw, X } from 'lucide-react';
 import { version } from '../package.json';
 import { workspacePath, type Inventory } from './api';
@@ -114,7 +115,10 @@ export function WorkspaceShell({ workspace, route, navigate, main, navigation, s
     : current?.has_context ? 'context not loaded' : 'inventory #' + current?.inventory_id;
   function switchView() {
     window.scrollTo(0, 0);
-    navigate({ ...clearedSelection, view: explorer ? 'guide' : 'atlas', section, id: explorer ? undefined : route.id });
+    // The selected record goes with the reader in both directions.
+    const id = route.id && route.id.includes(':') ? route.id : undefined;
+    navigate({ ...clearedSelection, view: explorer ? 'guide' : 'atlas', id,
+      section: explorer && id ? sectionOfKind(id.split(':')[0])?.id ?? section : section });
   }
   return (
     <div className="portal">

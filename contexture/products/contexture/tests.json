@@ -232,6 +232,10 @@
     "digest": "699838bdc763ed9622022f6b183a929dedc98fe65a69cfd9aaf42d1d859eac81"
   },
   {
+    "path": "web/src/navigation.test.mjs",
+    "digest": "baa089e4e13540066c45cb71b339ace1d91cb91001597ab00ffe57975bd2613d"
+  },
+  {
     "path": "web/src/ontology.test.mjs",
     "digest": "310b4b1d2ae1660e2fcb661fb98f5007bd9f9d5fbcbca3cc3dda3a388ae6eac0"
   }

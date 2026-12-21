@@ -189,7 +189,7 @@
   },
   {
     "path": "web/src/atlas.tsx",
-    "digest": "05a0c2b580f47e4acd6b7d8f9e484dd7b6a3cf8af086dc5549bf0ff42cd94738"
+    "digest": "223ce73927ba8434dd9a604932aa26a43de787f06438397554e83bc08ca9aec4"
   },
   {
     "path": "web/src/audit-override.tsx",
@@ -244,6 +244,10 @@
     "digest": "446745d1b290f1990e8ad46a5aedc8eefe3135039cf5a4880310004755a2d849"
   },
   {
+    "path": "web/src/coverage-findings.tsx",
+    "digest": "c249ede5036e350843a6a11345169664d4a4b0f4d4c2a32954ae9c28a76fe1e6"
+  },
+  {
     "path": "web/src/diagram-reader.tsx",
     "digest": "79cd8b3c7d18d68aeae073c1f691249f1244d245e5248940222d6b1bc6c53af2"
   },
@@ -269,7 +273,7 @@
   },
   {
     "path": "web/src/guide-views.tsx",
-    "digest": "9f901c2fe077ef8c0a4ce1f0c11ad12c92b3acdc0d95d0bd1ed5da230f4e882a"
+    "digest": "fa516ae936bee9b80afb410940e3b747e1802972a6fe9f52bc0ff54acafbf107"
   },
   {
     "path": "web/src/handbook-export.tsx",
@@ -277,7 +281,7 @@
   },
   {
     "path": "web/src/handbook-paths.tsx",
-    "digest": "fedf1cee65f9ddfdab1c37680532933909f29cc4ee39a7cbbcd499269b369bff"
+    "digest": "c0238f8cba7897fdbfe4742f9117f87297218056a23c34952a39335972da836b"
   },
   {
     "path": "web/src/handbook-search.ts",
@@ -285,11 +289,11 @@
   },
   {
     "path": "web/src/handbook.css",
-    "digest": "8d9d8f2e8f1936ec42fe9eaab585169240d4e4e6a5f24b38f27fce88234a076a"
+    "digest": "82ca326d2255d628f4cae5b51f1740157f2e396aedbbd505527ba5c8e780002b"
   },
   {
     "path": "web/src/handbook.tsx",
-    "digest": "98751ac5795f09b1556e77caf13b755e0a54bc311bd18e289651c1f1ed5768b3"
+    "digest": "407561922c7c14072e9292ce8232b0ea54543f67d5f660aa5ed7de3701051595"
   },
   {
     "path": "web/src/knowledge.tsx",
@@ -302,6 +306,14 @@
   {
     "path": "web/src/mapping-review.tsx",
     "digest": "8c8638b91d82fcfa320a959d0774493ab3c6d05d0ae208fb0b25abafa962a6cb"
+  },
+  {
+    "path": "web/src/navigation.ts",
+    "digest": "a287f1249151dcf105410225b8b40ffa273da44647cc81f383be7da70a6c7fd6"
+  },
+  {
+    "path": "web/src/ontology-data.ts",
+    "digest": "0fdc26286895a6c5ebe8a841c4a42e71e73d4a962590b39acc9f483f4d78625a"
   },
   {
     "path": "web/src/ontology.ts",
@@ -317,11 +329,11 @@
   },
   {
     "path": "web/src/product-map.css",
-    "digest": "0ecae543d54316dfe1cdea2c4d122c27377304cb2dee72d37636eff440f3f076"
+    "digest": "ee2d0a81e71bad2a2c8f536ebed2bdd2c9f2a9f889bc5ad0f6eed58e16438d7a"
   },
   {
     "path": "web/src/product-map.tsx",
-    "digest": "2014f8aa1617010e3c3ff0c2e3cbf613c6ff3df1ef9506055437d89097af52e1"
+    "digest": "6e78ce91b8edf3553fde10f122080e86d721b8dd8769df61c73e4abb26a89974"
   },
   {
     "path": "web/src/protection.css",
@@ -344,12 +356,16 @@
     "digest": "e9d291f76cbc62462d02e06d17952906a98953c49b724316a15feef864e6cb9d"
   },
   {
+    "path": "web/src/record-answers.tsx",
+    "digest": "befee4b9e89553f995b8b726e946c0869d5e8547fbb7cba5f6abf64a66170f61"
+  },
+  {
     "path": "web/src/record-fields.ts",
     "digest": "0d0afcdd8c95459b3ad935e791018aa65bff8c4fd602e279f8ceab86eec44cd1"
   },
   {
     "path": "web/src/routes.ts",
-    "digest": "4222fe951f9290460ffa12bc7b5aaf5f09b49b7ad5177317517a1c37be1e30d4"
+    "digest": "2f84206fa33936a76d4dd608fad4b1e222dbbcc385fcb15a42741e7bc7f94a70"
   },
   {
     "path": "web/src/search-controls.tsx",
@@ -357,7 +373,7 @@
   },
   {
     "path": "web/src/search-fields.ts",
-    "digest": "1e52f5389456a918650b233ed60713ae7b6ec96c64eeef8f0c13a23f78fc4e60"
+    "digest": "ce836c741d3bfad4179c1192c5df67b212ffb4d6aa86b51b82627529dc77c081"
   },
   {
     "path": "web/src/source-reader.tsx",
@@ -389,7 +405,7 @@
   },
   {
     "path": "web/src/workspace-shell.tsx",
-    "digest": "63daa45a6a209b78ab2a236a4a600fb0999937eaa0e975538fb636a4a45ae7e9"
+    "digest": "e3eb58380e47bf1b6147f2edcb5a36b36109bb5ebb34ff575a08d1e029a48a19"
   },
   {
     "path": "web/src/workspace-tools.css",

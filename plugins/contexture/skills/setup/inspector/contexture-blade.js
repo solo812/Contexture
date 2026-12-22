@@ -21,7 +21,7 @@
   const scriptUrl = root.document?.currentScript?.src;
   const CSS = `
     :host{all:initial;color-scheme:light;--accent:#285DCD;--highlight:#5C58ED;--cyan:#56E1E8;--navy:#10204b;--hover:#122D70;--tint:#e8efff}
-    button,aside{position:fixed;z-index:2147483000;font:14px/1.55 system-ui,sans-serif;
+    button,aside{position:fixed;font:14px/1.55 system-ui,sans-serif;
       color:var(--ink);background:var(--paper);box-sizing:border-box;
       --paper:#fff;--ink:#172441;--muted:#50617d;--edge:#dbe3f0;--wash:#f6f8fd}
     [hidden]{display:none!important}
@@ -61,7 +61,7 @@
     .hover-switch input:focus-visible{outline:2px solid white;outline-offset:1px}
     @media(forced-colors:active){.hover-switch input{appearance:auto}.hover-switch input::before{display:none}}
     .component{position:static;text-align:left;display:block;color:var(--accent);padding:6px 0;font-weight:600}
-    aside{inset:10px 10px 10px auto;width:min(432px,calc(100vw - 20px));border:1px solid var(--edge);
+    aside{z-index:2147483000;inset:10px 10px 10px auto;width:min(432px,calc(100vw - 20px));border:1px solid var(--edge);
       border-radius:20px;box-shadow:0 4px 10px #122d7014,0 16px 70px #122d7033;display:flex;flex-direction:column;overflow:hidden}
     header,footer{padding:14px 20px;display:flex;align-items:center;gap:10px}
     header{border-bottom:1px solid var(--edge);font-weight:660;font-size:17px;letter-spacing:-.5px;background:linear-gradient(115deg,#eef5ff,#fff)}
@@ -103,7 +103,10 @@
     li+li{margin-top:16px;position:relative}
     li+li:after{position:absolute;content:"↓";top:-20px;left:20px;color:var(--accent)}
     .gap{border-left:3px solid #db982d;padding:5px 10px;background:var(--wash)}
-    .ring{position:fixed;z-index:2147482999;border-radius:7px;outline:2px solid var(--highlight);
+    :host([data-contexture-blade]:not([popover])){position:fixed;inset:0 auto auto 0;width:1px;height:1px;pointer-events:none}
+    .picker,.ring{position:absolute;z-index:inherit}
+    .picker{pointer-events:auto}
+    .ring{border-radius:7px;outline:2px solid var(--highlight);
       background:color-mix(in srgb,var(--highlight) 5%,transparent);pointer-events:none}
     .mark.warn{background:#a64008;box-shadow:0 0 0 3px #ffce9c}
     .boundary{border-radius:9px;padding:12px;background:var(--wash);margin:12px 0}
@@ -440,6 +443,15 @@
         flag: ['differs', 'drift'].includes(record.flag) ? record.flag : '', detail: clean(record.detail, 800),
         undocumented: record.undocumented === true
       };
+      if (kind === 'screen' && record.hints) {
+        const allowed = new Set(records[id].rules);
+        const hints = new Map();
+        for (const [key,list] of Object.entries(record.hints)) {
+          const ids = recordIds(list,'business-rule').filter(rule=>allowed.has(rule));
+          if (/^[a-z0-9]{1,7}$/.test(key) && ids.length) hints.set(key,ids);
+        }
+        records[id].hints = hints;
+      }
     });
     return records;
   }
@@ -829,7 +841,7 @@
       edge = side;
       if (edge) dock.dataset.edge = edge;
       else delete dock.dataset.edge;
-      page.title = edge ? 'Open page context. Drag inward or press '+(edge==='left'?'Right':'Left')+' Arrow to show the switch.'
+      page.title = edge ? 'Open page context. Hints paused. Drag inward or press '+(edge==='left'?'Right':'Left')+' Arrow to show the switch.'
         : 'Open page context. Drag or use arrow keys to move. Move to either side to dock.';
     }
     setEdge(edge);
@@ -864,6 +876,7 @@
         const left = (drag ? drag.left-drag.offsetX : box.left)+dx-view.left;
         x = fraction((left-10)/travel);
         if ((dx < 0 && left <= 0) || (dx > 0 && left >= width)) {
+          clear();
           setEdge(dx < 0 ? 'left' : 'right');
           if (drag) drag.pull = 0;
         }
@@ -1050,11 +1063,15 @@
     // Resolve static presentation labels only. Never take a record ID, test,
     // URL parameter or calculation from the rendered application.
     const marked = '[data-ctx-placement],[data-ctx-record]';
-    let anchors, candidates;
+    let anchors, candidates, pageHint, templateHints;
     function indexAnchors() {
       anchors = new Map();
       const selectors = new Set([marked]);
       const match = matchRoute(config.routes,route(),config.routeCase === 'insensitive');
+      const entries = match.patterns.length === 1 ? match.entries.filter(e=>!e.placement) : [];
+      const screens = entries.filter(e=>e.kind === 'screen');
+      pageHint = screens.length ? [{...screens[0],hint:'page'},...entries.filter(e=>e!==screens[0])] : null;
+      templateHints = screens.length === 1 ? config.records[screens[0].id]?.hints : null;
       if (match.patterns.length === 1) for (const entry of match.entries) {
         if (!entry.anchor) continue;
         const [kind,value] = entry.anchor.split(/:(.*)/);
@@ -1097,12 +1114,48 @@
           ...pageRecords.filter(e=>e.kind==='business-rule' && !e.navigation)];
       }
     }
-    function nearest(element) {
-      for (let node=element; node?.matches; node=node.parentElement) {
-        if (!node.matches(candidates) && !node.matches('a[href]')) continue;
-        const entries=bound(node);
-        if (entries) return node;
+    // A template citation is evidence about the view, not proof that an
+    // individual control implements the rule. Use only the current screen.
+    const semantic = 'button,input:not([type=hidden]),select,textarea,summary,form,fieldset,section,article,table,'+
+      'h1,h2,h3,h4,dl>div,[role=button],[role=tab],[role=tabpanel],[role=region],[role=status],[role=grid],.card,[data-component]';
+    function templateRules(node) {
+      const keys = [];
+      if (node.id) keys.push('#'+node.id);
+      if (node.hasAttribute('name')) keys.push('@'+node.getAttribute('name'));
+      for (const attr of node.getAttributeNames()) if (attr.startsWith('data-')) keys.push('['+attr+']');
+      let rules;
+      for (const key of keys) {
+        const ids = templateHints.get(fingerprint(node.localName+key));
+        if (!ids) continue;
+        if (rules && rules.join()!==ids.join()) return [];
+        rules = ids;
       }
+      return rules;
+    }
+    function contextFor(node) {
+      const explicit = bound(node);
+      if (explicit || !pageHint) return explicit;
+      // Keep the outline on the control even when its enclosing partial is
+      // the nearest source of evidence. Conflicting keys stop the search.
+      if (templateHints?.size) for (let part=node; part; part=part.parentElement) {
+        const ids = templateRules(part);
+        if (!ids) continue;
+        const rules = ids.filter(id=>config.records[id]?.kind==='business-rule').map(id=>normalizeEntry(recordEntry(id)));
+        if (!rules.length) break;
+        return [{...normalizeEntry(recordEntry(pageHint[0].id)),hint:'template'},...rules];
+      }
+      return pageHint;
+    }
+    function nearest(element) {
+      // A reviewed container still owns its nested, unmarked controls.
+      let fallback;
+      for (let node=element; node?.matches; node=node.parentElement) {
+        if ((node.matches(candidates) || node.matches('a[href]')) && bound(node)) return node;
+        if (!fallback && pageHint && (node.matches(semantic) ||
+          (node.matches('a[href]') && !node.closest('nav,[role=navigation]')) ||
+          (templateHints?.size && templateRules(node)))) fallback=node;
+      }
+      if (!fallback?.closest('[inert],[aria-hidden=true],[hidden]')) return fallback;
     }
     // Flags, Rule ID and tests come from the published record, text from the entry.
     function recordEntry(id) {
@@ -1297,7 +1350,8 @@
       featureTodos([...entries,...Array.from(components.values()).flatMap(c=>c.records)]);
       if (components.size) {
         body.append(el('h2','','Controls with context'),list);
-      } else body.append(el('p','small','No visible controls have context here yet.'));
+      } else if (!pageHint) body.append(el('p','small','No visible controls have context here yet.'));
+      if (pageHint) body.append(el('p','small','Hover or focus a control to inspect its view or page. Press Alt+Shift+C to open it.'));
       return [...components.values()];
     }
     function setFooter(entry) {
@@ -1365,17 +1419,21 @@
       body.replaceChildren();
       updateTrace = null;
       const first = entries.find(e=>e.kind==='screen') || entries.find(e=>e.kind==='feature') || entries[0];
+      const hint = first?.hint;
       if (!first) {
         body.append(el('div','label','This page'),el('h1','','This page is not documented yet'));
         howToAdd();
       } else {
-        body.append(el('div','label',page ? 'This page' : first.navigation ? 'Navigation' : 'Selected component'),
+        body.append(el('div','label',page ? 'This page' : hint==='template' ? 'View or partial' : hint==='page' ? 'Page context' : first.navigation ? 'Navigation' : 'Selected component'),
           el('h1','',first.title || first.id));
+        if (hint) body.append(el('p','small',hint==='template' ?
+          'This template cites the rules below. Individual controls may use only some of them.' :
+          'No separate rule is linked to this control. These rules describe the page and its features.'));
         if (first.note && first.kind !== 'business-rule') body.append(el('p','',first.note));
         if (page && first.kind === 'screen' && (!first.note || config.records[first.id]?.undocumented))
           body.append(el('p','small','No page description yet'));
       }
-      const scope = page ? pageScope(entries) : null;
+      const scope = page || hint==='page' ? pageScope(entries) : null;
       if (scope) pageFeatures(scope,entries);
       const calculations = entries.flatMap(e=>e.calculations);
       if (calculations.length) {
@@ -1388,7 +1446,7 @@
       const components = page ? pageContents(entries,scope) : [];
       renderPath(entries);
       if (!page) {
-        businessRules(entries);
+        businessRules(entries,[],scope);
         featureTodos(entries);
       }
       changeRequest(scope ? [...entries,...components.flatMap(c=>c.records),...scope.rules.filter(id=>config.records[id]).map(recordEntry)] : entries);
@@ -1480,25 +1538,49 @@
       }
     }
 
-    let target, current, returnTo, timer, covered = true;
-    // Popovers draw above every z-index. Join their layer only while in use,
-    // above any opened since. Applications track popovers too, so never let
-    // them see this one open or close.
+    let target, current, returnTo, timer;
+    // Only an explicitly opened drawer enters the top layer. A hover hint
+    // must share its target's ancestor stacking contexts as well as its z-index.
     host.setAttribute('popover','manual');
     function lower() {
       if (host.isConnected && host.showPopover && host.matches(':popover-open')) host.hidePopover();
-      covered = true;
-    }
-    function raise() {
-      if (!covered || !host.showPopover) return;
-      lower();
-      host.showPopover();
-      covered = false;
+      if (!host.hasAttribute('popover')) host.setAttribute('popover','manual');
+      host.style.removeProperty('z-index');
+      if (container.lastElementChild !== host) container.append(host);
     }
     function toggled(event) {
       if (event.target === host) event.stopImmediatePropagation();
-      else if (event.newState === 'open') covered = true;
     }
+    // Stay out of the app's form and list markup when an ancestor already
+    // provides the same layer. Never cross a dialog, popover or isolated stack.
+    const inTopLayer = node => node.matches('dialog[open]') || (node.showPopover && node.matches(':popover-open'));
+    function placeHint(node) {
+      if (node===container || node===doc.documentElement) return;
+      if (inTopLayer(node)) {
+        if (host.parentElement!==node) node.append(host);
+        host.style.zIndex = root.getComputedStyle(node).zIndex;
+        return;
+      }
+      let branch=node;
+      for (let part=node.parentElement; part && part!==container; part=part.parentElement) {
+        const style = root.getComputedStyle(part);
+        if (inTopLayer(part) ||
+            style.zIndex!=='auto' || ['fixed','sticky'].includes(style.position) ||
+            style.isolation==='isolate' || Number(style.opacity)<1 || style.mixBlendMode!=='normal' ||
+            /paint|layout|strict|content/.test(style.contain) || style.willChange!=='auto' ||
+            ['transform','translate','scale','rotate','filter','backdropFilter','perspective','clipPath','maskImage']
+              .some(key=>style[key] && style[key]!=='none')) break;
+        branch=part;
+      }
+      // At equal z-index a later sibling (such as a backdrop) must still win.
+      if (branch.nextElementSibling !== host) branch.after(host);
+      const style = root.getComputedStyle(node);
+      // Static boxes ignore z-index unless they are grid or flex items.
+      const z = style.position==='static' && !/grid|flex/.test(root.getComputedStyle(node.parentElement).display)
+        ? 'auto' : style.zIndex;
+      if (host.style.zIndex !== z) host.style.zIndex = z;
+    }
+    const layerWatch = new root.MutationObserver(()=>{if (target) position()});
     const resize = root.ResizeObserver && new root.ResizeObserver(()=>{if(target)position()});
     // The query is part of the route, so each tab of a page can have its own overview.
     const route = () => config.routeSource === 'hash' ? '/' + loc.hash.replace(/^#\/?/,'') : loc.pathname + loc.search;
@@ -1507,6 +1589,7 @@
     function clear() {
       clearTimeout(timer);
       resize?.disconnect();
+      layerWatch.disconnect();
       target = null;
       picker.hidden = outline.hidden = true;
       if (panel.hidden) lower();
@@ -1524,7 +1607,10 @@
       placeDock();
     }
     function position() {
+      if (edge || !enabled) return clear();
       if (!target?.isConnected || current !== route()) return reset();
+      host.removeAttribute('popover');
+      placeHint(target);
       const rect = target.getBoundingClientRect();
       if (rect.bottom <= 0 || rect.top >= root.innerHeight || rect.right <= 0 ||
           rect.left >= root.innerWidth || !rect.width || !rect.height) return clear();
@@ -1555,50 +1641,63 @@
         else if (control.bottom+36 <= root.innerHeight) top = control.bottom+4;
         else return clear();
       }
-      picker.style.left = left+'px';
-      picker.style.top = top+'px';
-      Object.assign(outline.style,{top:rect.top+'px',left:rect.left+'px',width:rect.width+'px',height:rect.height+'px'});
+      // A transform on a sheet or container makes fixed coordinates local.
+      // The one-pixel host measures that origin and scale in viewport pixels.
+      const frame = host.getBoundingClientRect();
+      if (!frame.width || !frame.height) return clear();
+      picker.style.left = (left-frame.left)/frame.width+'px';
+      picker.style.top = (top-frame.top)/frame.height+'px';
+      picker.style.transformOrigin = 'top left';
+      picker.style.scale = (1/frame.width)+' '+(1/frame.height);
+      Object.assign(outline.style,{top:(rect.top-frame.top)/frame.height+'px',left:(rect.left-frame.left)/frame.width+'px',
+        width:rect.width/frame.width+'px',height:rect.height/frame.height+'px'});
       outline.hidden=false;
-      const entries=bound(target);
+      const entries=contextFor(target);
       if (!entries?.length) return clear();
       const warn=!!(entries && comparison(entries,target)?.mismatch);
       picker.classList.toggle('warn',warn);
-      picker.title=warn?'Policy and implementation disagree':'Inspect this component';
+      picker.title=warn?'Policy and implementation disagree':entries[0].hint==='template'?'Inspect template rules':
+        entries[0].hint==='page'?'Inspect page context':'Inspect this component';
       if(warn)picker.textContent='!';
       else if(!picker.firstElementChild)picker.replaceChildren(mark());
       picker.hidden = false;
     }
     function locate(event) {
       if (current !== route()) reset();
-      if (!enabled || event.target === host || !panel.hidden) return;
+      if (edge || !enabled || event.target === host || !panel.hidden) return;
       if (event.target === launcher) return clear();
       const node = nearest(event.target);
       if (!node) {
         if (target) { clearTimeout(timer); timer = setTimeout(clear,250); }
         return;
       }
-      const entries = bound(node);
+      const entries = contextFor(node);
       if (!entries?.length) return clear();
       clearTimeout(timer);
       if (target !== node) {
         resize?.disconnect();
         resize?.observe(node);
+        layerWatch.disconnect();
+        for (let part=node; part; part=part.parentElement)
+          layerWatch.observe(part,{attributeFilter:['style','class','hidden','open']});
         target = node;
       }
-      raise();
       picker.setAttribute('aria-label','Inspect '+(entries[0].title || entries[0].placement));
       position();
     }
     function open(node) {
       if (current !== route() || (node && !node.isConnected)) return reset();
-      const entries = node ? bound(node) : records('');
+      const entries = node ? contextFor(node) : records('');
       if (node && !entries?.length) return;
       returnTo = node || page;
       clear();
       dock.hidden = true;
       show(node,entries);
       panel.hidden = false;
-      raise();
+      // A native modal makes everything outside its subtree inert.
+      const dialog = node?.closest('dialog[open]');
+      if (dialog) dialog.append(host);
+      host.showPopover?.();
       // A hidden panel has no scroll box. Reset once the popover is visible.
       body.scrollTop = 0;
       close.focus({preventScroll:true});
@@ -1627,11 +1726,14 @@
       previous?.focus({preventScroll:true});
     }
     function keydown(event) {
-      if (event.key === 'Escape' && !panel.hidden) dismiss();
-      else if (enabled && event.altKey && event.shiftKey && event.code === 'KeyC' && panel.hidden) {
-        const focused=nearest(doc.activeElement);
-        const node=focused || (event.target===host?target:null);
-        if (node && !bound(node)?.length) return;
+      if (event.key === 'Escape' && !panel.hidden) {
+        // Closing the drawer must leave the underlying native dialog open.
+        event.preventDefault();
+        dismiss();
+      }
+      else if (!edge && enabled && event.altKey && event.shiftKey && event.code === 'KeyC' && panel.hidden) {
+        const node=event.target===host?target:nearest(doc.activeElement);
+        if (node && !contextFor(node)?.length) return;
         event.preventDefault();
         open(node);
       }
@@ -1640,7 +1742,10 @@
       if (current !== route() || (returnTo && !returnTo.isConnected)) reset();
       else if (target) position();
     }
-    picker.onclick = () => open(target);
+    picker.onclick = event => {
+      event.stopPropagation();
+      open(target);
+    };
     picker.onpointerenter = () => clearTimeout(timer);
     picker.onpointerleave = () => { timer = setTimeout(clear,250); };
     close.onclick = dismiss;

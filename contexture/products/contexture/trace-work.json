@@ -99,7 +99,7 @@
     },
     {
       "path": "docs/file-fingerprints.html",
-      "digest": "fb84a3e53f6dbb7d9ed087100a3ad7bfa8bf3558ead2742658224731b481004b",
+      "digest": "b3a26b60efdd63d747ad0a44d2b076f9c268e1a3337d0d6ee638b2910599ef91",
       "hints": []
     },
     {
@@ -109,7 +109,7 @@
     },
     {
       "path": "docs/merge-review.html",
-      "digest": "2489ca61c17076d16f8ea02018f10cd780d2440d67eba8b8699979d7072fd67c",
+      "digest": "1ad19e6d88f8841647d9c1d818e0a8f74439ad1af27df4e2bb28dec2dcf125fa",
       "hints": []
     },
     {
@@ -259,6 +259,7 @@
         "plugins/contexture/skills/contexture-maintain/scripts/drift.mjs",
         "plugins/contexture/skills/contexture-maintain/scripts/evidence.mjs",
         "plugins/contexture/skills/contexture-maintain/scripts/handbook.mjs",
+        "plugins/contexture/skills/contexture-maintain/scripts/legacy.mjs",
         "plugins/contexture/skills/contexture-maintain/scripts/merge.mjs",
         "plugins/contexture/skills/contexture-maintain/scripts/ontology.mjs",
         "plugins/contexture/skills/contexture-maintain/scripts/pages.mjs",
@@ -273,10 +274,9 @@
         "plugins/contexture/skills/contexture-maintain/scripts/protection.mjs",
         "plugins/contexture/skills/contexture-maintain/scripts/reference.mjs",
         "plugins/contexture/skills/contexture-maintain/scripts/signatures.mjs",
-        "plugins/contexture/skills/contexture-maintain/scripts/test-explanations.mjs",
-        "plugins/contexture/skills/contexture-maintain/scripts/todo.mjs"
+        "plugins/contexture/skills/contexture-maintain/scripts/test-explanations.mjs"
       ],
-      "fingerprint": "4b1491acea544189126adbf41cc0aed64eede55e03d0ad9d29176fd3d83fafd8",
+      "fingerprint": "7e29bfb3ba3345d9a6588dd693ce81bcdeaafde7aff2144aff20c7021e7dd5bc",
       "state": "review",
       "history": []
     },
@@ -285,10 +285,11 @@
       "layer": "frontend",
       "feature": "scripts",
       "paths": [
+        "plugins/contexture/skills/contexture-maintain/scripts/todo.mjs",
         "plugins/contexture/skills/contexture-maintain/scripts/trace.mjs",
         "plugins/contexture/skills/contexture-maintain/scripts/usage.mjs"
       ],
-      "fingerprint": "00b759aa20cff91287a8676486e4883c91c5a8831a13ef9c55a168e1392bd87f",
+      "fingerprint": "5c19a57fc63bc2ef555c6544bf422c7ad0904e8173e0524687e4a148b3ae4806",
       "state": "review",
       "history": []
     },
@@ -401,7 +402,7 @@
         "tools/self.mjs",
         "tools/watch-codex.mjs"
       ],
-      "fingerprint": "b75ad6a9c4628c4b9a5a6cdd472a957ef5bdb333423c2f303724bdb1e07fda6b",
+      "fingerprint": "1b8bac8c2f7d7afc378a701588460216f977eda9c6f87d25e45173f490ee5496",
       "state": "review",
       "history": []
     },
@@ -448,7 +449,7 @@
         "tests/json-workspace.test.mjs",
         "tests/legacy-cli.test.mjs"
       ],
-      "fingerprint": "17b1b82c504548d9deb423a526084427cbe2036949564250e98cb3ef2c478908",
+      "fingerprint": "7c3c611f98acbab415e30d55948a71ba576c5cb3f010c1fcbae03de75f6a2439",
       "state": "review",
       "history": []
     },
@@ -458,6 +459,7 @@
       "feature": "tests",
       "paths": [
         "tests/legacy-migration.test.mjs",
+        "tests/legacy.test.mjs",
         "tests/maintenance.test.mjs",
         "tests/monorepo.test.mjs",
         "tests/oceanside-real-estate-screens.mjs",
@@ -479,10 +481,9 @@
         "tests/reference.test.mjs",
         "tests/release-tag.test.mjs",
         "tests/search_smoke.mjs",
-        "tests/signatures.test.mjs",
-        "tests/studio.test.mjs"
+        "tests/signatures.test.mjs"
       ],
-      "fingerprint": "6dfbe4abcfe36a02d5f80b637f7cea4827818af296e888d40e6d367f2a55d377",
+      "fingerprint": "6c1aae4a7724f88feea7b2826af2c6d88c3fb5e4aa7ca3d305fd7a7508b4dc0e",
       "state": "review",
       "history": []
     },
@@ -491,6 +492,7 @@
       "layer": "tests",
       "feature": "tests",
       "paths": [
+        "tests/studio.test.mjs",
         "tests/studio_smoke.mjs",
         "tests/tasks.test.mjs",
         "tests/test-explanations.test.mjs",
@@ -501,7 +503,7 @@
         "tests/version.test.mjs",
         "tests/workbook_release_test.py"
       ],
-      "fingerprint": "96aaf3fc5a56ea5e2c0511192c3a66581ebe90eb9dbae638621f72dc2f81d632",
+      "fingerprint": "4bba93283b8766f35a646a9f89ed47a007c77e3f97b06546f6e86b4e42556184",
       "state": "review",
       "history": []
     },
@@ -710,7 +712,7 @@
       "paths": [
         "docs/file-fingerprints.html"
       ],
-      "fingerprint": "4672ebc9093bb1f34e03ef384499fae536490cbe494e1b0edb9832d04a9af5fc",
+      "fingerprint": "559ba90bc5c833feb2003036b0650a9dab68f2dbe28b49aacc2a95fbbc10bb5e",
       "state": "review",
       "history": []
     },
@@ -732,7 +734,7 @@
       "paths": [
         "docs/merge-review.html"
       ],
-      "fingerprint": "6561efe57a62caeb27163b8aef487ec9ff6dc5904660200292ecf137688d6dbb",
+      "fingerprint": "ceb62e3387fc6a570f8213578969aa381828e18f0506115728d68e56f8bcd045",
       "state": "review",
       "history": []
     },

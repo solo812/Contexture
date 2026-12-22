@@ -104,6 +104,23 @@ function modelControl(found,expr,attrs){
 function* tagsIn(text){
   for(const m of text.matchAll(/<([a-z][\w-]*)((?:[^>"'{`]|"[^"]*"|'[^']*'|`[^`]*`|\{(?:[^{}]|\{[^{}]*\})*\})*)\/?>/g))yield {name:m[1],attrs:m[2]};
 }
+// Literal identifiers for a rendered view or partial. Never index text, field
+// values, data values, expressions or CSS selectors supplied by the application.
+export function templateKeys(path,text){
+  const keys=new Set();
+  const body=uncommented(path,text).replace(/<script\b[^>]*>[\s\S]*?<\/script>/gi,'');
+  for(const tag of tagsIn(body)){
+    const attrs=attributes(tag.attrs);
+    for(const [name,prefix] of [['id','#'],['name','@']]){
+      if(/^[a-zA-Z][\w.-]{0,79}$/.test(attrs[name]||''))keys.add(tag.name+prefix+attrs[name]);
+    }
+    // Presence only, including boolean attributes such as <div data-results>.
+    const names=tag.attrs.replace(/"[^"]*"|'[^']*'|\{[^{}]*\}/g,'');
+    for(const m of names.matchAll(/\s(data-(?!ctx-|bs-)[a-z][\w-]{0,79})(?=[\s=/]|$)/g))
+      keys.add(tag.name+'['+m[1]+']');
+  }
+  return [...keys].sort(byText);
+}
 function attributes(text){
   const out={};
   for(const m of text.matchAll(/(?:^|\s)([:@]?[\w.:-]+)\s*=\s*(?:"([^"]*)"|'([^']*)'|\{((?:[^{}]|\{[^{}]*\})*)\})/g)){

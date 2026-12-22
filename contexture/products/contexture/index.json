@@ -1,7 +1,7 @@
 {
-  "fingerprint": "3bb0763053dcc20d118c5b7748bc2ec434d52c42370dae5472a45a9759458b40",
-  "indexed_at": "2026-12-22T02:49:59.368Z",
-  "revision": "Working tree 3bb0763053dcc20d118c5b7748bc2ec434d52c42370dae5472a45a9759458b40",
+  "fingerprint": "83be49d799a331a7076a26f086b7ce57acb12489996bf92042b7db61962cd5c2",
+  "indexed_at": "2026-12-22T04:21:09.385Z",
+  "revision": "Working tree 83be49d799a331a7076a26f086b7ce57acb12489996bf92042b7db61962cd5c2",
   "rule_locks": {
     "business-rule:pre-edit": {
       "digest": "437a4376156f94230bd6ccc37979d13f09da2f5973183ce11f2ec36a680d8cc5",

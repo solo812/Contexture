@@ -7,6 +7,7 @@ import {parseArgs} from 'node:util';
 import {apply,inspectProduct,read,save,summary,withLock} from '../../contexture-maintain/scripts/apply.mjs';
 
 import {line,missed} from '../../contexture-maintain/scripts/usage.mjs';
+import {documents} from '../../contexture-maintain/scripts/legacy.mjs';
 import {expireClaims} from '../../contexture-maintain/scripts/trace.mjs';
 import {describeCoverage,guide,readReference} from '../../contexture-maintain/scripts/reference.mjs';
 import {ruleLocked} from '../../contexture-maintain/scripts/signatures.mjs';
@@ -94,6 +95,7 @@ function documentProduct(inspect,verification){
   const {setupRequired,inspector}=setupStatus(root,manifest.repo);
   if(setupRequired&&!inspect)return {root,repo:manifest.repo,mode:'setup-required',setupRequired,
     products:keys.map(product=>({product})),next:'Run the setup skill and wait for the missing hosting or inspector choice before refreshing.'};
+  const legacy=documents(root,manifest,{write:!inspect});
   // Every registered product is refreshed; none has to be named.
   const products=keys.map((product,i)=>{
     const report=inspect?{}:apply({root,product,workingTree:true});
@@ -105,7 +107,7 @@ function documentProduct(inspect,verification){
     return {...report,product,...(migrationTasks.length?{migrationTasks}:{}),roots:manifest.roots[product],coverage:describeCoverage(reference,product),work:summary(queue.items),
       providers:queue.providers.length,leads:leads.map(({path,hints})=>({path,hints})),next:next(reference,queue.items,missed(root,manifest.repo,product))};
   });
-  return {root,repo:manifest.repo,setupRequired,inspector,mode:inspect?'inspect':'working-tree',products};
+  return {root,repo:manifest.repo,setupRequired,inspector,mode:inspect?'inspect':'working-tree',legacy,products};
 }
 try{
   const {values}=parseArgs({options:{inspect:{type:'boolean',default:false},'verify-regeneration':{type:'string'}}});

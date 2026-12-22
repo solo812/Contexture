@@ -66,7 +66,13 @@ Use [Investigate a discrepancy](../contexture/references/assessment.md#investiga
 
 Focused scan mappings accept only simple relative source paths and common code, HTML and Markdown extensions. A Git author with local filesystem access can bypass the checker. Require separate review in shared delivery workflows.
 
+## Existing host documents
+
+When session discovery reports documents or a change adds documentation, use the installed [legacy.mjs](scripts/legacy.mjs) inventory and the [Document product choices](../document-product/SKILL.md#existing-documents). Recheck affected supplements. Report unresolved claims without interrupting unrelated coding work. Keep document decisions separate from rule approvals.
+
 ## Context for coding sessions
+
+After an owner-requested change to `agent.when` or `agent.workbooks` in Contexture’s manifest, run the installed `agent.mjs reconcile` yourself. A cleared pair heals automatically. For a new reference, check the exact requested change and pass the returned digest to `reconcile --guidance DIGEST` only when authorized. Ask about unexpected guidance in plain language and continue ordinary work with those instructions paused. Never use `enable` to repair routine edits. A real scope mismatch requires owner review. Leave application configuration alone.
 
 With specific owner authorization run `node /installed/skills/contexture-maintain/scripts/agent.mjs enable` in the host to opt its registered roots and routing into the plugin lifecycle. Disable with `disable`. In an enabled host use the installed script from that checkout. Before coding, follow host instructions and any required live workbook rows. Use `lookup --product PRODUCT --when "Planning or coding"` for applicable guidance and `lookup --product PRODUCT --query "subject"` to find a relevant ID.
 

@@ -623,6 +623,112 @@ test('an empty routes map still publishes every page from the product records, e
   assert.throws(build,/match the same addresses equally well: .*(tab=:name and .*mode=:name|mode=:name and .*tab=:name)/);
 });
 
+async function automaticMap(t){
+  const {scanner,build,screensFor}=await import('../plugins/contexture/skills/contexture-maintain/scripts/reference.mjs');
+  const {root,write,hosting,install,run}=host(t);
+  hosting('--confirm','offline','enable');
+  const {directory,version}=install();
+  const scan=scanner(),layers={frontend:[],backend:[],documentation:[]};
+  function add(path,text,layer='frontend'){
+    scan.visit(path,layer,Buffer.from(text));
+    layers[layer].push({path});
+  }
+  add('docs/rules/orders.md','# Orders\n\n### ORD-001: Date range\nUse local dates.\n\n### ORD-002: Due list\nOnly due items.\n\n### ORD-003: Pending review\nOldest first.','documentation');
+  add('app/Controllers.cs',`
+    [Route("{state}/{department}")]
+    public class ChecksController : Controller {
+      [HttpGet("checks")] public IActionResult Index() => View("~/Views/Checks/Index.cshtml");
+    }
+    [Route("{tenant}/Administration/WorkQueue")]
+    public class WorkQueueController : Controller {
+      [HttpGet] public IActionResult Index(string tab) => View("~/Views/Queue/Index.cshtml");
+    }`,'backend');
+  add('app/Views/Checks/Index.cshtml','@* Rule: ORD-001 *@ <input id="due-from"><button name="shared">Find</button><div data-results><partial name="_List" /></div>');
+  add('app/Views/Checks/_List.cshtml','@* Rule: ORD-002 *@ <section id="due-list"><button name="shared">All</button><input id="item-@row.Id"></section>');
+  add('app/Views/Queue/Index.cshtml','<a role="tab" href="?tab=admin-review">Admin review</a><a role="tab" href="?tab=done">Done</a>'+
+    '@switch(Model.Tab){case "admin-review": <partial name="_Review" /> break; case "done": break;}');
+  add('app/Views/Queue/_Review.cshtml','@* Rule: ORD-003 *@ <section id="due-list"><input name="search"></section>');
+  const screens=screensFor(root,layers,['app'],scan);
+  const {reference}=build({repo:'demo',product:'sample',roots:['app'],layers,scan,screens,rules:['docs/rules']});
+  write('contexture/products/sample/reference.json',JSON.stringify(reference));
+  const {mount}=run(join(directory,'build.mjs'),'--development');
+  return JSON.parse(readFileSync(join(mount,version,'contexture-map.json')));
+}
+
+test('automatic template hints publish only unambiguous keys and rules on the matching screen',async t=>{
+  const map=await automaticMap(t);
+  const {default:blade}=await import('../plugins/contexture/skills/setup/inspector/contexture-blade.js');
+  const hints=route=>map.records[map.routes[route][0].id].hints;
+  const checks=hints('/:state/:department/checks');
+  const review=hints('/:tenant/Administration/WorkQueue?tab=admin-review');
+  assert.deepEqual(checks[blade.fingerprint('input#due-from')],['business-rule:ord-001']);
+  assert.deepEqual(checks[blade.fingerprint('div[data-results]')],['business-rule:ord-001']);
+  assert.deepEqual(checks[blade.fingerprint('section#due-list')],['business-rule:ord-002']);
+  assert.deepEqual(review[blade.fingerprint('section#due-list')],['business-rule:ord-003']);
+  assert.equal(Object.keys(checks).length,3);
+  assert.doesNotMatch(JSON.stringify(map),/due-from|due-list|data-results|@row|cshtml|docs\/rules|Documented on/);
+  // Even an inconsistent map cannot select another screen's rule.
+  checks[blade.fingerprint('input#due-from')].push('business-rule:ord-003');
+  const screen=blade.normalizeRecords(map.records)['screen:checks'];
+  assert.deepEqual(screen.hints.get(blade.fingerprint('input#due-from')),['business-rule:ord-001']);
+});
+
+test('unmarked controls and replaced partials show template or page context without changing host actions',
+  {skip:!process.env.CONTEXTURE_PLAYWRIGHT_MODULE},async t=>{
+  const map=await automaticMap(t);
+  const {chromium}=await import(process.env.CONTEXTURE_PLAYWRIGHT_MODULE);
+  const browser=await chromium.launch({channel:'chrome'});
+  t.after(()=>browser.close());
+  const page=await browser.newPage(),errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  page.setDefaultTimeout(3500);
+  const origin='http://localhost:5100';
+  await page.route('**/*',r=>r.fulfill({contentType:'text/html',body:
+    '<main style="margin-top:120px"><input id="due-from" value="sensitive"><button name="shared" onclick="window.ran=true">Find</button>'+
+    '<section id="due-list">Nothing due</section><div data-ctx-placement="missing"><button>Unknown</button></div></main>'}));
+  await page.addInitScript(()=>{
+    const attach=Element.prototype.attachShadow;
+    Element.prototype.attachShadow=function(o){return attach.call(this,{...o,mode:'open'})};
+  });
+  await page.goto(origin+'/ny/example/checks?loc=private&due=today&q=');
+  await page.addScriptTag({path:'plugins/contexture/skills/setup/inspector/contexture-blade.js'});
+  await page.evaluate(map=>{window.ContextureBlade.init({...map,repo:'demo',product:'sample',worktree:'local',
+    portal:'http://localhost:4780',origins:[location.origin]})},map);
+  await page.locator('#due-from').focus();
+  await page.keyboard.press('Alt+Shift+c');
+  await page.getByText('Use local dates.').waitFor();
+  assert.equal(await page.getByText('Only due items.').count(),0);
+  assert.doesNotMatch(await page.locator('aside').innerHTML(),/sensitive|private&|due-from/);
+  await page.keyboard.press('Escape');
+  await page.getByText('Find',{exact:true}).click();
+  assert.equal(await page.evaluate(()=>window.ran),true);
+  const picker=page.locator('button.picker');
+  await picker.click();
+  await page.getByText('Page context',{exact:true}).waitFor();
+  await page.getByText('Only due items.').waitFor();
+  await page.keyboard.press('Escape');
+  await page.locator('#due-list').hover();
+  await picker.click();
+  await page.getByText('Only due items.').waitFor();
+  assert.equal(await page.getByText('Use local dates.').count(),0);
+  await page.keyboard.press('Escape');
+  await page.getByText('Unknown').hover();
+  assert.equal(await picker.isVisible(),false);
+  await page.evaluate(()=>{
+    history.pushState(null,'','/tenant/Administration/WorkQueue?tab=admin-review');
+    document.querySelector('main').innerHTML='<section id="due-list"><button>Pending</button></section>';
+  });
+  await page.getByText('Pending',{exact:true}).hover();
+  await picker.click();
+  await page.getByText('Oldest first.').waitFor();
+  assert.equal(await page.getByText('Only due items.').count(),0);
+  await page.keyboard.press('Escape');
+  await page.evaluate(()=>history.pushState(null,'','/tenant/Administration/Unknown?tab=other'));
+  await page.locator('#due-list').dispatchEvent('pointerover');
+  assert.equal(await picker.isVisible(),false);
+  assert.deepEqual(errors,[]);
+});
+
 test('upgrade refreshes released assets, keeps inspector.json and stops at a host edit',t=>{
   const {hosting,install,inspector,root}=host(t);
   hosting('--confirm','offline','enable');
@@ -1051,3 +1157,107 @@ test('inspector shows its release and docks on either edge until pulled back out
     assert.ok(await toggle.isChecked());
     assert.equal(await page.getByRole('button',{name:'Close Contexture'}).count(),0);
   });
+
+test('the component icon and outline stay in the target layer below modals and work inside them',
+  {skip:!process.env.CONTEXTURE_PLAYWRIGHT_MODULE},async t=>{
+  const {chromium}=await import(process.env.CONTEXTURE_PLAYWRIGHT_MODULE);
+  const browser=await chromium.launch({channel:'chrome'});
+  t.after(()=>browser.close());
+  const page=await browser.newPage(),errors=[];
+  page.setDefaultTimeout(3500);
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.route('**/*',route=>route.fulfill({contentType:'text/html',body:`<!doctype html>
+    <style>
+      main{position:relative;z-index:2;margin:130px;width:330px;transform:translate(10px,20px)}
+      section{position:relative;z-index:9000;background:white;height:100px}
+      #cover{position:fixed;inset:0;background:#333;z-index:3}
+      #sheet{margin:200px;padding:50px;background:white;transform:scale(.8)}
+      button{position:relative;z-index:4}
+    </style>
+    <main><section tabindex="0" data-ctx-placement="photo">Photo</section></main>
+    <div id="cover" hidden><div id="sheet" role="dialog" aria-modal="true"><button>Retake</button></div></div>
+    <dialog><button>Confirm</button></dialog>
+    <div popover id="menu"><button>Menu item</button></div>`}));
+  await page.addInitScript(()=>{
+    const attach=Element.prototype.attachShadow;
+    Element.prototype.attachShadow=function(o){return attach.call(this,{...o,mode:'open'})};
+  });
+  await page.goto('http://localhost:5100/equipment');
+  await page.addScriptTag({path:'plugins/contexture/skills/setup/inspector/contexture-blade.js'});
+  await page.evaluate(()=>{
+    window.ContextureBlade.init({repo:'demo',product:'sample',worktree:'local',origins:[location.origin],
+      portal:'http://localhost:4780',routes:{'/equipment':[
+        {kind:'screen',id:'screen:equipment',title:'Equipment'},
+        {kind:'feature',id:'feature:photo',title:'Take a photo',placement:'photo'}]}});
+  });
+  const picker=page.locator('.picker'),ring=page.locator('.ring');
+  async function checkHint(selector){
+    const element=page.locator(selector);
+    await element.hover();
+    await picker.waitFor();
+    const box=await element.boundingBox(),highlight=await ring.boundingBox();
+    for(const key of ['x','y','width','height'])assert.ok(Math.abs(box[key]-highlight[key])<1,key);
+    const z=await element.evaluate(el=>getComputedStyle(el).zIndex);
+    for(const part of [picker,ring])assert.equal(await part.evaluate(el=>getComputedStyle(el).zIndex),z);
+    await picker.click();
+    const close=page.getByRole('button',{name:'Close Contexture'});
+    await close.waitFor();
+    if(selector.startsWith('dialog')){
+      await page.keyboard.press('Escape');
+      await close.waitFor({state:'hidden'});
+      assert.ok(await page.locator('dialog:modal').isVisible());
+    }else await close.click();
+  }
+  const tab=page.getByRole('button',{name:'Open page context'});
+  const photo=page.locator('section');
+  for(const side of ['Right','Left']){
+    await photo.hover();
+    await picker.waitFor();
+    if(side==='Right')await tab.press('ArrowRight');
+    else{
+      const box=await tab.boundingBox();
+      await page.mouse.move(box.x+5,box.y+5);
+      await page.mouse.down();
+      await page.mouse.move(0,220);
+      await page.mouse.up();
+    }
+    assert.equal(await tab.evaluate(e=>e.closest('[data-edge]')?.dataset.edge),side.toLowerCase());
+    await photo.focus();
+    await photo.hover();
+    await page.keyboard.press('Alt+Shift+c');
+    assert.equal(await picker.isVisible(),false);
+    assert.equal(await ring.isVisible(),false);
+    assert.equal(await page.getByRole('button',{name:'Close Contexture'}).isVisible(),false);
+    await tab.press(side==='Right'?'ArrowLeft':'ArrowRight');
+    await page.mouse.move(50,50);
+  }
+  await page.locator('section').hover();
+  const icon=await picker.boundingBox();
+  // The app opens a modal while the pointer is stationary, over a high-z child of a low-z parent.
+  const front=await page.evaluate(({x,y})=>{
+    document.querySelector('#cover').hidden=false;
+    return document.elementFromPoint(x+16,y+16).id;
+  },icon);
+  assert.equal(front,'cover');
+  // With equal levels, the later overlay wins by document order. Restyling
+  // the target while it is selected should move its hint with it.
+  await page.evaluate(()=>{
+    document.querySelector('main').style.cssText='z-index:auto;transform:none';
+    document.querySelector('section').style.zIndex='3';
+  });
+  assert.equal(await picker.evaluate(el=>getComputedStyle(el).zIndex),'3');
+  assert.equal(await page.evaluate(({x,y})=>document.elementFromPoint(x+16,y+16).id,await picker.boundingBox()),'cover');
+  await page.locator('#cover').evaluate(el=>el.hidden=true);
+  await checkHint('section');
+  await page.locator('#cover').evaluate(el=>el.hidden=false);
+  await checkHint('#sheet > button');
+  await page.locator('#cover').evaluate(el=>el.hidden=true);
+  await page.locator('dialog').evaluate(el=>el.showModal());
+  await checkHint('dialog > button');
+  await page.locator('dialog').evaluate(el=>el.close());
+  await page.locator('#menu').evaluate(el=>el.showPopover());
+  await checkHint('#menu > button');
+  await page.evaluate(()=>window.ContextureBlade.teardown());
+  assert.equal(await page.locator('.picker,.ring,[data-contexture-blade]').count(),0);
+  assert.deepEqual(errors,[]);
+});

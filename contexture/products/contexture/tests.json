@@ -1,7 +1,7 @@
 [
   {
     "path": "tests/agent-hooks.test.mjs",
-    "digest": "b873bf1224c5993f0d2a5ffc615bfd9cfafecc9bd483e12b96ba80f1178fccc3"
+    "digest": "0c888c8bf11c6e8422b1fb960bc3c10eda5987d13e7918b3497ef16ae05cb56b"
   },
   {
     "path": "tests/await-npm.test.mjs",
@@ -85,7 +85,7 @@
   },
   {
     "path": "tests/inspector.test.mjs",
-    "digest": "7cdc33e99666ebff385cd09c6b6350e211c85c8ea40b9bdc731cdcf0718d2fc8"
+    "digest": "fd522286a49a2e87b38c3b34f8e50799c8b49619619dd26dc51f453d2279e095"
   },
   {
     "path": "tests/json-workspace.test.mjs",
@@ -98,6 +98,10 @@
   {
     "path": "tests/legacy-migration.test.mjs",
     "digest": "0d6b41c212d2b59ff2e4222c52bfff29da60ba0d40ecbb321077f10b0250bc23"
+  },
+  {
+    "path": "tests/legacy.test.mjs",
+    "digest": "113b2c9002704acce82990dbf1a793abc2d2b4461a8c15e74ee050142ee6988f"
   },
   {
     "path": "tests/maintenance.test.mjs",
@@ -169,7 +173,7 @@
   },
   {
     "path": "tests/rebuild.test.mjs",
-    "digest": "c3341c66f1d57db83dc380b6db1e52ad8d40efcdde465741945454ad5db04fc1"
+    "digest": "973aebea772cf4bfaafe9b9038a01f7d691a5b49eb78a032da6a3765973f5aef"
   },
   {
     "path": "tests/reference.test.mjs",

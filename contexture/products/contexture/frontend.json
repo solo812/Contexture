@@ -29,7 +29,7 @@
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/agent.mjs",
-    "digest": "a4579927045a7ff8b150f4b97e151191a659c375006596a4e639ff986acc3411"
+    "digest": "a60e766f467e0ce04b911ce49166c2b34cacb259f8492f4e42159237e6938dcb"
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/apply.mjs",
@@ -60,6 +60,10 @@
     "digest": "7ff19c2b387b8f63edc748588a51da82300d7c84a3d25a0dc6d3b99d012cade8"
   },
   {
+    "path": "plugins/contexture/skills/contexture-maintain/scripts/legacy.mjs",
+    "digest": "528d988a9459ef99b07a08f22b99695f9a55714d3f6898257404e37e9c6459d7"
+  },
+  {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/merge.mjs",
     "digest": "47e49ca078131bbc1b072ea712ed53850a5606f4799740459d8a1540bed29d9c"
   },
@@ -85,7 +89,7 @@
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/pages/surface.mjs",
-    "digest": "84962c864eefa71a091ceb5198e7269a3b834efd4274535ac54582fd8677a950"
+    "digest": "44485cd007a261f802cc69b3e2602a1ea03cfbe9852185fb3fd835f5ec3f14fd"
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/pages/text.mjs",
@@ -109,7 +113,7 @@
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/reference.mjs",
-    "digest": "b38c1e841bb94a3f38bab589cf98bc4aed72aaeb609e512a2c6a51c6a4526cb3"
+    "digest": "529e6c5ec5704f412b8198fe97a86b409e11ece69289236f7a4fcf87ea497bca"
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/signatures.mjs",
@@ -153,7 +157,7 @@
   },
   {
     "path": "tools/rebuild.mjs",
-    "digest": "b76ee2b207635aebf5347a9d8f9c8aa24f1ba4da8f9d31496dfa2f076ba16624"
+    "digest": "e223ec0f743759c3d0e6ee4aaa1454264ff8670fb29d4060f9b4631bcd62a894"
   },
   {
     "path": "tools/run.mjs",

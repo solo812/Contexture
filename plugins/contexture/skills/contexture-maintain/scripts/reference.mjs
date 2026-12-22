@@ -7,6 +7,7 @@ import {createHash} from 'node:crypto';
 import {lstatSync,readdirSync,readFileSync,realpathSync} from 'node:fs';
 import {basename,join} from 'node:path';
 import {pages,words} from './pages.mjs';
+import {templateKeys} from './pages/surface.mjs';
 
 export const format='contexture-reference/1';
 const layerNames=['frontend','backend','tests','documentation'];
@@ -545,6 +546,7 @@ export function build({repo,product,roots,layers,scan,rules:ruleDirs,authored=[]
   // Screens: one per page and per tab or view, unless a person already described it.
   const used=new Set(records.map(r=>r.id));
   const screenRecords=[];
+  const templates=new Map();
   const sortedScreens=[...screens].filter(s=>typeof s?.route==='string').map(s=>({...s,
     // The page reader's route already carries a tab's query condition; add it only when missing.
     full:/\?[A-Za-z_][\w.-]*=/.test(s.route)||!s.view?.name||s.view.value==null?s.route:s.route+'?'+s.view.name+'='+s.view.value}))
@@ -562,6 +564,14 @@ export function build({repo,product,roots,layers,scan,rules:ruleDirs,authored=[]
   for(const screen of sortedScreens){
     const shadow=authoredRoutes.get(routeKey(screen.full));
     const paths=unique([...(screen.files||[]).map(f=>typeof f==='string'?f:f?.path),screen.template].filter(Boolean)).sort(order);
+    // Retain the file provenance that would otherwise disappear when a page
+    // combines its rules. Include uncited templates to detect ambiguous keys.
+    for(const path of paths){
+      if(templates.has(path)||!scan.contents.has(path)||!/\.(cshtml|razor|html?|[jt]sx|vue|svelte)$/i.test(path))continue;
+      const keys=templateKeys(path,scan.contents.get(path).toString('utf8'));
+      const rules=unique([...(scan.citations.get(path)?.keys()||[])].map(code=>ruleByKey.get(code)).filter(Boolean));
+      templates.set(path,{keys,rules});
+    }
     const primary=screen.primary?.length?screen.primary:paths;
     // A page's own rules: its own files and its handler's lines, never the whole controller.
     const spans=Array.isArray(screen.handler)?screen.handler.filter(h=>typeof h?.path==='string'):[];
@@ -632,11 +642,13 @@ export function build({repo,product,roots,layers,scan,rules:ruleDirs,authored=[]
         (links.get(r.id)&&[...links.get(r.id)].some(l=>l.startsWith('business-rule:')))).length},
     undocumented:undocumented.map(u=>u.id)};
   const documentedFiles=files.filter(f=>pageOf.has(owner.get(f.path))||authoredIds.has('feature:'+owner.get(f.path))).length;
+  const keyed=[...templates].filter(([,item])=>item.keys.length).sort(([a],[b])=>order(a,b));
   const reference={format,repo,product,
     pages:pages.map(p=>({path:p.path,feature:'feature:'+p.key,rules:p.rules.length})),
     records,
     links:Object.fromEntries([...links].sort((a,b)=>order(a[0],b[0])).map(([id,set])=>[id,[...set].sort(order)])),
     drift:drift.sort((a,b)=>order(a.id,b.id)||order(a.rule,b.rule)),
+    ...(keyed.some(([,item])=>item.rules.length)?{templates:Object.fromEntries(keyed)}:{}),
     coverage};
   // What a browser can meet, for the page check: actions, named controls, scripts, output and page links.
   if(screens.surface)reference.surface=screens.surface;

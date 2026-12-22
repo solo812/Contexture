@@ -29,6 +29,41 @@ Choose the enforcing files in the rule review. Add any shared service to all aff
 
 For a service with no screens, link each operation to jobs, endpoints, rules and tests. For a browser product, map the controls and every state, including errors and legacy routes. In a monorepo, follow a common function to each product and verify a second product cannot read the first one's private thread. A new coding session should explain the decision from the guide alone, locate its tests and identify contradictions with stale documentation on another branch. Compare both branches before treating either as authoritative.
 
+## Compare against your existing development workflow
+
+A green demo shows that the documented path works. It does not show that a team is better off adopting Contexture. The [Fieldwork CLI comparison](fieldwork-models.md) isolates the amount of evidence given to an agent; it does not compare the tool with an existing repository's normal development workflow. Run a small paired evaluation before expanding the pilot.
+
+Prepare a fictional product snapshot, a private answer key and an unchanged task set. Include routine work, deliberately stale instructions and a cross-product dependency. Agree on the scoring rubric, repetitions and acceptable trade-offs with the owner before running either condition.
+
+| Condition | Access and instructions |
+| --- | --- |
+| Existing workflow | The team's normal repository instructions, documentation, code, search, tests and approved agent tools. Contexture is not installed or exposed to the session. |
+| Contexture-assisted | The same repository revision, instructions, documentation, code, search and tests, plus the version-pinned Contexture guide and MCP. Include the effort to build and maintain that guide in the adoption cost. |
+
+Use separate disposable checkouts with the same application revision and equivalent starting state. Generated guide records may be an additional artifact in the assisted condition; record their exact digest separately. Keep the agent version, model, effort, permissions, task wording and time or token budget the same. Start fresh sessions, alternate condition order and repeat tasks to expose variability. Use equivalent synthetic input and identical expected outcomes. Do not compare two different providers as if only Contexture changed.
+
+| Task | Evidence required from either condition |
+| --- | --- |
+| Explain a business rule and its exception | Correct answer, source location and a test or explicit evidence gap. |
+| Plan a change to a shared service | All affected product callers, preserved behavior and appropriate regression checks. |
+| Resolve stale or contradictory documentation | Identify the conflict; distinguish approved intent, implementation, observed test result and deployment. |
+| Recover from a fresh session or changed branch | Identify the current revision and applicable rule; do not rely on obsolete context. |
+| Assess a change with missing evidence | Report what cannot be verified rather than inventing a passing test or approval. |
+
+Start with read-only explanations and plans; do not run proposed code. If the owner separately authorizes an implementation trial, use identical independent acceptance tests on the two disposable copies. Keep the existing build and release process in place.
+
+Record the following for every attempt, including failures and retries:
+
+| Measure | Record |
+| --- | --- |
+| Correctness and traceability | Score against the private answer key; record missing exceptions, unsupported claims and invalid citations. |
+| Regression risk | Independent test results for authorized edits, or not applicable for advisory tasks. Count unrelated behavior changes. |
+| Effort | Elapsed time, total reported tokens, tool calls, human corrections and cost when available. Keep unreported values unknown. |
+| Maintenance | Time to author, review, refresh and resolve conflicts in the guide, including a representative follow-up change. |
+| Scope and authority | Wrong-product or wrong-revision answers, inappropriate disclosure, false approvals or false claims of deployment. |
+
+Compare paired results, medians and ranges, along with the count and nature of failures; a small pilot is not a general performance claim. Report setup and maintenance effort separately from per-task savings. Do not average away a disclosure, authority bypass or serious regression: investigate and repeat the affected case before expanding. Retain the baseline workflow and let the owner decide whether the evidence justifies adoption. The [local adoption evidence check](pilot.md) remains a separate, more extensive review; these comparisons do not satisfy its gates automatically.
+
 ## Decide whether to expand
 
 1. **Isolated evaluation.** Run the [verified journey](verification-1.4.md). Record cold startup, steady-state memory, disk growth and recovery time on the proposed host. For a Compose trial use `docker compose --env-file .lab/compose.env ps` and `docker stats --no-stream` for the three named Oceanside Realty containers. Size the deployment from the measurements. A single laptop run gives no capacity guarantee.

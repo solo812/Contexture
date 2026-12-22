@@ -9,5 +9,13 @@
     ],
     "version": "1.6",
     "status": "pending"
+  },
+  {
+    "id": "d7df24853155e0ab294b8bd26c9fe47a514a6ff066991d77fec76a8bd344f8bd",
+    "entity": "product:dispatch",
+    "action": "organize-feature-folders",
+    "field": "Feature folders",
+    "version": "1.7",
+    "status": "completed"
   }
 ]

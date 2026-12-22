@@ -6,7 +6,8 @@ import {tmpdir} from 'node:os';
 import {dirname,join,resolve} from 'node:path';
 import {apply,withLock} from '../plugins/contexture/skills/contexture-maintain/scripts/apply.mjs';
 import {build,cite,guide,parseHtml,parseMarkdown,routeKey,routeMatches,rulePages,scanner,search} from '../plugins/contexture/skills/contexture-maintain/scripts/reference.mjs';
-import {directory,governs} from '../plugins/contexture/skills/contexture-maintain/scripts/directory.mjs';
+import {changes,directory,governs} from '../plugins/contexture/skills/contexture-maintain/scripts/directory.mjs';
+import {drift} from '../plugins/contexture/skills/contexture-maintain/scripts/drift.mjs';
 
 const script=resolve('plugins/contexture/skills/contexture-maintain/scripts/apply.mjs');
 
@@ -85,6 +86,7 @@ public class PayTests {
   assert.deepEqual([...js.get('PAY-001')], ['PAY-001 pays once']);
   assert.deepEqual([...js.get('PAY-002')], ['refunds']);
   assert.deepEqual([...cite('PAY-0011 xPAY-001 PAY-001-like (PAY-001).', null).keys()], ['PAY-0011', 'PAY-001']);
+  assert.deepEqual([...cite('D1 H5 NOTE // Rule: D1\n// Rule: TAX_RATE',null).keys()], ['D1','TAX_RATE']);
 });
 
 test('routes compare without optional params or case and match concrete addresses', () => {
@@ -310,4 +312,71 @@ test('coverage includes written rules without a rule page and separates linked t
       {id:'test:written',kind:'test',links:['business-rule:written'],fields:{Criteria:'[{"key":"notice"}]'}}
     ]});
   assert.deepEqual(reference.coverage.rules,{total:1,implemented:1,tested:1,standalone:1});
+});
+
+test('written rules follow citations after a page is removed without changing the authored files', t => {
+  const {root, write, read, git} = host(t);
+  const dir = 'contexture/products/shop/';
+  const path = dir + 'business-rules/invoice.json';
+  const rule = {id:'business-rule:invoice',kind:'business-rule',key:'invoice',title:'Invoice',links:[],
+    fields:{'Rule ID':' bil-001 ','Canonical text':'Bill just once.',
+      'Verification status':'Authored in Contexture from the former rule page app/docs/rules/billing.html on 2026-12-22',
+      'Implemented in':'app/Startup.cs', Tests:'app/tests/BillingTests.cs · OldName'},
+    editable:['Title','Implemented in','Tests'],version:1,history:[]};
+  write(path,rule);
+  rmSync(join(root,'app/docs/rules/billing.html'));
+  write('app/Startup.cs','// BIL-0012');
+  write('app/docs/notes.md','BIL-001');
+  const refresh = () => apply({root,product:'shop',workingTree:true});
+  const current = () => guide(root,'shop').records.find(r=>r.id===rule.id);
+  assert.deepEqual(refresh().coverage.rules,{total:3,implemented:2,tested:1,standalone:1});
+  assert.equal(current().fields['Implemented in'],'app/Features/Billing/Invoices.cs');
+  assert.equal(current().fields.Tests,'app/tests/BillingTests.cs · InvoicesOnce');
+  assert.equal(current().fields['Canonical text'],'Bill just once.');
+  assert.ok(!read(dir+'reference.json').records.some(r=>r.id===rule.id));
+  assert.equal(refresh().changed,0);
+  git('add','app');
+  const manifest=read('contexture/manifest.json');
+  const before=directory(root,manifest,'shop',true);
+  write('app/Features/Billing/Invoices.cs','invoice();');
+  write('app/Program.cs','// BIL-001');
+  write('app/tests/BillingTests.cs','// removed');
+  const impact=changes(root,'shop',before,directory(root,manifest,'shop',true));
+  assert.deepEqual(impact.filter(r=>r.id===rule.id).map(r=>r.path).sort(),
+    ['app/Features/Billing/Invoices.cs','app/tests/BillingTests.cs']);
+  assert.ok(drift(root,{full:true}).products[0].changes.find(c=>c.path==='app/tests/BillingTests.cs').records.includes(rule.id));
+  apply({root,product:'shop',staged:true});
+  assert.equal(current().fields.Tests,'app/tests/BillingTests.cs · InvoicesOnce');
+  assert.deepEqual(refresh().coverage.rules,{total:3,implemented:2,tested:0,standalone:1});
+  assert.equal(current().fields['Implemented in'],'app/Program.cs');
+  assert.equal(current().fields.Tests,'');
+  write('app/Program.cs','run();');
+  assert.equal(refresh().coverage.rules.implemented,1);
+  assert.equal(current().fields['Implemented in'],'');
+  assert.deepEqual(read(path),rule);
+  write(path,{...rule,fields:{...rule.fields,'Rule ID':'OTHER-001'}});
+  assert.equal(current().fields['Implemented in'],'app/Startup.cs');
+});
+
+test('standalone citations fill missing fields and respect curated and protected mappings', t => {
+  const {root,write} = host(t);
+  const save = (key,fields) => write('contexture/products/shop/business-rules/'+key+'.json',
+    {id:'business-rule:'+key,kind:'business-rule',key,links:[],fields:{'Rule ID':key.toUpperCase(),...fields}});
+  save('new-1',{});
+  save('d1',{});
+  save('manual-2',{'Implemented in':'app/Startup.cs',Tests:'app/tests/BillingTests.cs · Reviewed'});
+  save('locked-3',{'Protected paths':'app/Program.cs','Implemented in':'app/Startup.cs',
+    'Verification status':'Authored in Contexture from the former rule page old.html on 2026-12-22'});
+  write('app/Widget.jsx','// NEW-1 MANUAL-2 LOCKED-3\n// Rule: D1');
+  write('app/Widget.test.js',"test('works', () => { /* NEW-1 MANUAL-2 LOCKED-3 */ });");
+  apply({root,product:'shop',workingTree:true});
+  const {records}=guide(root,'shop');
+  const fields=key=>records.find(r=>r.id==='business-rule:'+key).fields;
+  assert.equal(fields('d1')['Implemented in'],'app/Widget.jsx');
+  assert.equal(fields('new-1')['Implemented in'],'app/Widget.jsx');
+  assert.equal(fields('new-1').Tests,'app/Widget.test.js · works');
+  assert.equal(fields('manual-2')['Implemented in'],'app/Startup.cs');
+  assert.equal(fields('manual-2').Tests,'app/tests/BillingTests.cs · Reviewed');
+  assert.equal(fields('locked-3')['Implemented in'],'app/Startup.cs');
+  assert.ok(records.some(r=>r.kind==='test'&&r.links.includes('business-rule:new-1')));
 });

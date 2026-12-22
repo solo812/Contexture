@@ -1,0 +1,8 @@
+{
+  "format": "contexture-feature-link/1",
+  "id": "feature:navigation",
+  "title": "Product map",
+  "record": "../navigation.json",
+  "detail": "navigation_extended.html",
+  "digest": "a9324107afe878266f0022a7dcd26ba890b6aff4cf1e9c0f4a101e160d54f631"
+}

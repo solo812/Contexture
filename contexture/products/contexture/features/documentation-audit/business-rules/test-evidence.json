@@ -1,0 +1,8 @@
+{
+  "format": "contexture-feature-link/1",
+  "id": "business-rule:test-evidence",
+  "title": "Keep execution separate",
+  "record": "../../../business-rules/test-evidence.json",
+  "detail": "../../../business-rules/test-evidence_extended.html",
+  "digest": "a4e0646a2cd7d7da23f8a0cc53fe8c8e64dc0c413a3027564c4995f05abddebe"
+}

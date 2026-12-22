@@ -5,6 +5,8 @@ description: Choose hosting and optional in-app inspection.
 
 # Set up Contexture
 
+In an opted-in Codex checkout, verify the installed plugin with `node /absolute/path/to/skills/contexture-maintain/scripts/agent.mjs doctor`. Surface any issues even if plugin installation succeeded. Fix authorized configuration problems and recheck. Only the user can review and grant trust in `/hooks`.
+
 This is the first-run interview for both clients. No prompt is required. Respect the host’s authorization, Git and Docker rules. Never infer permission to deploy remotely or change product behavior.
 
 Ask the two independent questions together before making changes. Ask only for missing answers on resume. Never infer opt-in from a hosting choice, plugin installation or earlier documentation request.

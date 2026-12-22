@@ -1,0 +1,8 @@
+{
+  "format": "contexture-feature-link/1",
+  "id": "business-rule:synthetic",
+  "title": "Demonstrate with synthetic data",
+  "record": "../../../business-rules/synthetic.json",
+  "detail": "../../../business-rules/synthetic_extended.html",
+  "digest": "3400da1b5208792917a0a09c8b2cc736568f29658dcd717223d5a94086eee0c6"
+}

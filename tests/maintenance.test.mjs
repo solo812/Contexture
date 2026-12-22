@@ -345,3 +345,24 @@ test('a rebuilt reference cannot settle conflicting canonical wording on a merge
   assert.ok(result.stale.some(row=>row.id==='business-rule:access'&&row.path===path));
   assert.equal(result.blocked,true);
 });
+
+test('staged checks and merge reviews follow standalone rule citations',t=>{
+  const host=native(t),{root,git,write,dir,refresh}=host;
+  mkdirSync(join(root,dir,'business-rules'));
+  write(rulePath,entry('business-rule','access','Access','Members only.',[],{'Rule ID':'ACCESS-1'}));
+  const source=(days,fee)=>writeFileSync(join(root,'app.js'),
+    ['// ACCESS-1','const days = '+days+';','','// Conditions','// Payment','','const fee = '+fee+';',''].join('\n'));
+  source(7,1);
+  git('add','.');refresh();
+  branches(host,()=>source(14,1),()=>source(7,2));
+  git('merge','--no-commit','topic');
+  refresh();git('add','contexture');
+  const result=check(root);
+  assert.ok(result.merge.sources[0].records.includes('business-rule:access'));
+  assert.deepEqual(result.stale,[]);
+  const file=dir+'reference.json';
+  const reference=JSON.parse(git('show',':'+file));
+  delete reference.ruleEvidence;
+  write(file,reference);git('add',file);
+  assert.ok(check(root).stale.some(r=>r.path===file&&r.reason==='reference changed'));
+});

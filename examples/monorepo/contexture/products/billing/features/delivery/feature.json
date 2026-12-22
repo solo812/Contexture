@@ -1,0 +1,8 @@
+{
+  "format": "contexture-feature-link/1",
+  "id": "feature:delivery",
+  "title": "Delivery",
+  "record": "../../reference.json",
+  "detail": "delivery_extended.html",
+  "digest": "006eee501be06000fa1d45728db4d46774fcdae2d13367019acd7eb674285554"
+}

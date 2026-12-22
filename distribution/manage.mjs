@@ -7,6 +7,8 @@ import {pathToFileURL,fileURLToPath} from 'node:url';
 import {copyFileSync,cpSync,existsSync,lstatSync,mkdirSync,readFileSync,realpathSync,renameSync,rmSync,writeFileSync} from 'node:fs';
 import {placement,verifyProject,remember} from '../tools/hosting.mjs';
 import {appleCodex,installPlugins} from '../tools/rebuild.mjs';
+import {organize} from '../plugins/contexture/skills/contexture-maintain/scripts/organization.mjs';
+import {save as saveLink} from '../plugins/contexture/skills/contexture-maintain/scripts/apply.mjs';
 import {regenerateFields} from '../plugins/contexture/skills/document-product/scripts/regenerate.mjs';
 import {locked,snapshot,restoreSnapshot} from '../migrations/recovery.mjs';
 import {compare,migrate,read,save,version} from '../migrations/engine.mjs';
@@ -16,7 +18,7 @@ const guide='contexture-developer-guide.md';
 // Run while the service is stopped, inside the migration snapshot and install lock.
 // Never dispatch during a preview, a software build or an integration-only reload.
 function migrateHost(root,options){
-  return migrate({...options,onRegenerate:work=>{
+  return migrate({...options,onOrganize:(dir,product)=>organize(dir,product,saveLink),onRegenerate:work=>{
     const report=regenerateFields(root,work,appleCodex);
     console.log('Guide regeneration',report);
     return report;

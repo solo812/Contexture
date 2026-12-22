@@ -3,7 +3,7 @@
   "kind": "feature",
   "key": "delivery",
   "title": "Distribution and upgrade",
-  "summary": "Keep software, inspector, project guides and migration profiles compatible across upgrades. Bundle the scripts needed to create and refresh a workspace with the native CLI.",
+  "summary": "Keep software, inspector, project guides and migration profiles compatible across upgrades. Bundle the scripts needed to create and refresh a workspace with the native CLI. On upgrade, queue business titles for code-like names. Organize feature folders with links to each rule and optional detail document. Keep shared rules authoritative in one place.",
   "source": "Repository",
   "row": 0,
   "links": [
@@ -12,12 +12,12 @@
   ],
   "fields": {
     "Title": "Distribution and upgrade",
-    "Description": "Keep software, inspector, project guides and migration profiles compatible across upgrades. Bundle the scripts needed to create and refresh a workspace with the native CLI.",
+    "Description": "Keep software, inspector, project guides and migration profiles compatible across upgrades. Bundle the scripts needed to create and refresh a workspace with the native CLI. On upgrade, queue business titles for code-like names. Organize feature folders with links to each rule and optional detail document. Keep shared rules authoritative in one place.",
     "Related records": "business-rule:model-version\ntest:verify-delivery",
     "Business area": "Distribution and upgrade",
     "Publication": "One main workflow runs the shared checks before deploying Pages. Only pushes containing software changes start the package and image release.",
-    "Implemented in": "distribution/version.mjs\ndistribution/cli/cli.mjs\nsrc/main.rs\nsrc/json/store.rs\n.github/workflows/release.yml\n.github/workflows/docs.yml\nweb/docs/releases.mjs",
-    "Tests": "tests/version.test.mjs\ntests/json-workspace.test.mjs\ntests/onboarding.test.mjs\ntests/docs-versions.test.mjs"
+    "Implemented in": "distribution/version.mjs\ndistribution/cli/cli.mjs\nsrc/main.rs\nsrc/json/store.rs\n.github/workflows/release.yml\n.github/workflows/docs.yml\nweb/docs/releases.mjs\ndistribution/manage.mjs\nmigrations/engine.mjs\nmigrations/registry.json\nplugins/contexture/skills/contexture-maintain/scripts/organization.mjs\nplugins/contexture/skills/document-product/scripts/regenerate.mjs",
+    "Tests": "tests/version.test.mjs\ntests/json-workspace.test.mjs\ntests/onboarding.test.mjs\ntests/docs-versions.test.mjs\ntests/legacy-cli.test.mjs"
   },
   "editable": [
     "Title",

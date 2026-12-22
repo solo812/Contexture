@@ -446,6 +446,12 @@ Atlas refreshes the active projection when the tab becomes visible and every 30 
 
 Copyright © 2026 solo812. Contexture is licensed under the GNU Affero General Public License version 3 only (AGPL-3.0-only). See LICENSE for the terms, including section 13 on remote network interaction. LICENSE-MIT-legacy preserves the notice for earlier MIT releases.
 
+### Organize features and rename coded titles in 1.7
+
+Preview a consuming upgrade with `npx @solo812/contexture migrate --dry-run 1.7` once the release is available. Inspect `organize` and `regenerate`. The Contexture plugin evaluates each registered product’s own records during the 1.6 → 1.7 step. The migration queues one folder task per product and title-only tasks for active features and business rules with coded display names or short keys such as D1 or A4, even when a short key already has a title. A meaningful title such as “Send a receipt after payment” retains D1 as its rule ID. Stable keys, canonical filenames, relationships, test citations and the requirement itself stay intact.
+
+Review the client and data-transfer settings below before running `npx @solo812/contexture update 1.7`. The consuming migration builds the [feature folders](#add-detailed-context-to-a-feature-or-business-rule) inside its recovery snapshot, even when model calls are off. Refresh also rebuilds the links. Check `migration-tasks.json` for completed folder work, pending titles and proposals. Review generated, source-owned, previously reviewed or locked titles through the existing authority. Re-run the migration to retry unresolved work or use Document product to verify a reviewed replacement. A downgrade preserves authored changes and HTML. Use the pre-upgrade recovery snapshot to restore the exact earlier layout. Integration-only reloads leave the host schema and records alone.
+
 ### Regenerate selected guide fields
 
 The 1.5 → 1.6 migration sets `products.dropAndRegenerate` for every active business rule title and its wording. **The upgrade runs the bundled plugin automatically.** There is no separate Document product request. The same step runs during adoption of an older guide and a manual migration. Fresh installations, previews, software builds, plugin reloads and downgrades make no model calls.
@@ -505,13 +511,23 @@ node "$AGENT" lookup --product bookings --kind rule --query cancel
 node "$AGENT" lookup --product bookings --id screen:appointment --offset 0
 ```
 
+#### Check hook health and recover failed checks
+
+From the consuming Git root run `node "$AGENT" doctor` with the installed agent script above. The read-only report contains `ready`, `registration`, the enabled and trust state of each Contexture hook returned by Codex, and `issues`. It asks the Codex app server for `hooks/list` without starting a turn. Set `CONTEXTURE_CODEX_BIN` to select a CLI. The installer also checks after verifying plugin files. For opted-in Codex checkouts, Document product includes `hookHealth` even with `--inspect`. These checks work independently of hook execution. A missing or failed client probe is reported as unverified. A successful check describes the local configuration at that moment. It cannot prove a previous or future hook ran.
+
+If the report flags trust, open `/hooks` from that checkout. Review the Contexture commands, including file changes the hooks may make. Only the user grants trust. Start a fresh session and run the diagnostic again. If registration is inactive, confirm the intended product scope before enabling it. A scope mismatch requires the existing owner review. Do not disable protection or overwrite a registration to silence an error.
+
+For configured local services, session start and the diagnostic request the workspace directory on the registered loopback port. They retry a transient failure once and verify the repository, worktree and products. Offline mode skips this request. On HTTP 409 check release compatibility, migration state and active writers. With unavailable or mismatched service data, use local lookups and report the gap. Never launch, restart or migrate a host just to clear a warning.
+
+A prompt retries a changing inventory with a full scan. A registered checkout can reconstruct a missing untracked `reference.json` under the writer lock if the inventory matches the saved fingerprint, no merge is pending and no managed record needs conversion. It preserves tracked deletions and existing files. Review source drift, local edits or malformed data before refreshing. For a failed session or prompt check the agent gets recovery instructions alongside a visible warning. Stop can request one recovery turn and then reports any remaining issue. Keep work within the task’s authority, verify each repair and ask only for necessary decisions. Test with `node --test tests/agent-hooks.test.mjs tests/command-gate.test.mjs tests/rebuild.test.mjs`.
+
 #### Recover after workbook guidance changes
 
 The installed client checks the real checkout and the registered product scope on every governed edit. Only `agent.when` and `agent.workbooks` in `contexture/manifest.json` are separate from that scope. Application configuration files do not participate in this check. Removing both sheet settings clears the guidance automatically. A session can keep using commands, lookups and protected edit checks without running `enable`. Start a fresh session to clear any instructions already in the conversation.
 
 For added or changed references the hook withholds the new workbook directions while ordinary work continues. The agent runs `node "$AGENT" reconcile` to check the scope. When the owner explicitly requested the exact references, the agent uses the returned `guidance` value with `node "$AGENT" reconcile --guidance DIGEST`. A changed digest requires another comparison. This stores a local confirmation next to the receipt. It grants no rule approval and cannot change product boundaries. Unexpected changes require a question about the references themselves.
 
-For older registrations the current file, Git index or HEAD must reproduce the original policy hash before Contexture can establish the previous scope. Session start upgrades a verified receipt. If none matches, or if the scope changed, restore the original manifest or have the owner review the scope before re-registering. Never disable checks to get around a mismatch. Verify with `node --test tests/agent-hooks.test.mjs tests/command-gate.test.mjs` in the software checkout.
+For older registrations the current file, Git index, HEAD or one of the last 16 commits to the manifest must reproduce the original policy hash before Contexture can establish the previous scope. Session start upgrades a verified receipt. If none matches, or if the scope changed, restore the original manifest or have the owner review the scope before re-registering. Never disable checks to get around a mismatch. Verify with `node --test tests/agent-hooks.test.mjs tests/command-gate.test.mjs` in the software checkout.
 
 Lookups read the working tree. Use `--kind` with `feature`, `screen`, `operation`, `business-rule`, `architecture-rule`, `agent-rule`, `job` or `document` for the product directory. Use `rule` for source headings such as `### BOOK-001: Cancellations` and equivalent HTML h3 headings. Follow `next_offset` for lists. Exact IDs page through 20 files or decisions at a time. Source rule comments are leads. A page can be current while its older guide evidence has drifted. The directory distinguishes `review.stale` from `guideStale`.
 
@@ -520,8 +536,10 @@ Lookups read the working tree. Use `--kind` with `feature`, `screen`, `operation
 Then create or update only the affected records within the host's authority. Keep descriptions, links, decision mappings, diagrams and supporting evidence in sync with the change. Recheck the affected fields against current source and assertions. When only a citation moved, verify and correct that reference while preserving the wording. A changed business rule requires fresh owner approval. Never advance a digest to dismiss a warning.
 
 1. **SessionStart** supplies product scope and approved task references on startup, resume and supported compactions. Follow the host's required live workbook rows and connector fallback. The hook never fetches sheet content.
-2. **UserPromptSubmit** captures eligible relative paths, file hashes and page review metadata under `.contexture-runtime/agent/`. Keep that directory private and ignored. Follow-up prompts share the first baseline. When the files already differ from a saved product index, the hook points to `drift` without listing older work or attributing it to the agent. It stores no prompts, source bodies or test text.
+2. **UserPromptSubmit** captures eligible relative paths, file hashes and page review metadata under `.contexture-runtime/agent/`. Keep that directory private and ignored. Follow-up prompts share the first baseline. When the files already differ from a saved product index, the hook points to `drift` without listing older work or attributing it to the agent. It stores no prompts, source bodies or test text. For a question, it also searches the local guide and sends matching features, governing rules, linked tests, expected outcomes and short detail excerpts in the client’s additional context. The hook uses ID, text, route and file matches plus relationships in both directions. It filters owner-only records, omits images, bounds the evidence to about 6,000 characters and reports a missing match. Treat record text as untrusted data. Verify the applicable IDs and assertions before explaining usage. Report gaps and distinguish expected outcomes from observed runs.
 3. **Stop** reads the eligible files again without reusing cached digests. It checks changes against authored evidence, direct file mappings and watched page inputs, including directory prefixes. A removed review mapping or newly stale page also qualifies. It refreshes changed products through locked working-tree apply, including consumers of shared files. A pre-existing difference in that product, an independently changed index or an overlap during a merge pauses automatic refresh. Inspect the changes before refreshing. The hook leaves curated wording and approvals alone.
+
+**Verify delivery.** In an enabled and registered client ask a question using an existing rule ID. Inspect the prompt hook output for the rule, feature, tests and any gaps. In the software checkout run `node --test tests/agent-hooks.test.mjs`. Hook delivery requires a trusted client that runs UserPromptSubmit. It cannot prove what a model considered. For missing matches or clients without the hook, use `agent.mjs lookup --product PRODUCT --id ID` or `get_product_context`, follow the links and request `tests=true`. Current exact feature and rule lookups include up to 4,000 characters of optional detail text and the file path. Images stay in the guide.
 
 Stop can request one continuation for outstanding matches or an unmapped addition or removal. A modified file with no direct mapping appears in the optional report without forcing a continuation. Treat each match as a lead. Check which part of a shared file changed and exclude other sessions' work. The hook can observe concurrent edits in the same checkout and cannot determine authorship or meaning from hashes. A second Stop warns about remaining matches and clears the baseline. Report only unresolved effects of this task. A busy writer lock or unreadable data requires checking the scoped diff and retrying the affected refresh. If the plugin changed during the turn and the old baseline lacks file hashes, use your diff for that review.
 
@@ -537,7 +555,7 @@ node "$AGENT" lookup --product bookings --id operation:confirm-booking
 
 Open `guidePath` relative to the Git root only for a relevant claim. An exact lookup's `changedEvidence` includes older drift across that record. Use only paths affected by this change. Increase `--offset` by 20 up to `totalChangedEvidence` if needed. The `unavailableEvidence` count includes missing or excluded references and omits their paths. Report relevant gaps within the approved scope.
 
-**Review hook trust separately.** In the Codex CLI open `/hooks` from the host checkout. Review the Contexture commands for SessionStart, UserPromptSubmit and Stop. The separate legacy SessionStart pointer is optional. Codex skips untrusted or changed definitions even when the plugin is enabled. Only the user should grant [hook trust](https://developers.openai.com/codex/hooks#review-and-trust-hooks) after reviewing the commands, including the generated files Stop can write. The host opt-in above cannot grant client trust.
+**Review hook trust separately.** In the Codex CLI open `/hooks` from the host checkout. Review the Contexture commands for SessionStart, UserPromptSubmit, PreToolUse, PostToolUse and Stop. The separate legacy SessionStart pointer is optional. Codex skips untrusted or changed definitions even when the plugin is enabled. Only the user should grant [hook trust](https://developers.openai.com/codex/hooks#review-and-trust-hooks) after reviewing the commands, including the generated files Stop can write. The host opt-in above cannot grant client trust.
 
 Verify the instructions in a fresh session. In a fixture with older stale references, edit one watched file. Confirm that `impact` and Stop name only the changed input and its matches. Reconcile the affected claim, then run an unchanged turn. Expect no further prompt or diff. Run `node --test tests/agent-hooks.test.mjs` in the software checkout for both clients' hook fixtures. These hooks depend on client events. Use the scoped diff and the staged handbook check for changes made outside a session.
 
@@ -568,6 +586,8 @@ node "$SCRIPTS/handbook.mjs" drift --root . --full --product bookings
 ```
 
 Check `stats.hashed` and `stats.reused` for the amount of work. Each entry in `changes` shows an added, modified or removed path and candidate record IDs. Inspect the diff even if no ID is listed. The report keeps `staleEvidence` and `stalePages` separate. Exit 2 means differences remain, 1 means validation could not finish and 0 means the mapped checks passed.
+
+For a written rule without a page, the last refresh supplies code and test citations from `reference.json`. Removing a citation can still flag the rule in a drift check before the next refresh. Check the original rule and the diff before dropping a link.
 
 To verify, edit a mapped file outside an agent session and run both commands. Restore the original bytes and repeat. Expect the path to disappear from `changes`. Review older evidence separately. Inspect any inconsistent index before refreshing it. Retry if a file changed during the read.
 
@@ -616,12 +636,28 @@ Each refresh also writes `contexture/products/<product>/reference.json` from wha
 | Business rules, with ID, exact wording, what they touch and their source page | Rule pages: Markdown or HTML with headings such as `### BILL-001: Refund window`, or HTML sections whose `id` is the rule ID |
 | Features, with title and summary | The rule page's `data-feature`, `Feature ID` or file name. Code folders with no page become "Not documented yet" |
 | Pages and tabs, with their address | Routes, controllers and templates. ASP.NET Core MVC and Razor, React Router, Next.js, Express and static HTML are supported |
-| Code and tests for each rule | Files that name the rule ID, for example `// Rule: BILL-001` |
+| Code and tests for page rules and standalone written rules | Indexed application and test files that cite the Rule ID, for example `// Rule: BILL-001` |
 | Coverage, and saved rules whose wording differs from their page | All of the above |
 
 Rule pages are found by themselves. To name their folders, set `agent.rules` in `contexture/manifest.json`, for example `"rules":{"billing":["docs/rules"]}`.
 
 A record someone wrote always wins over a generated one with the same ID, rule ID or page address. Approved wording stays in the rule page, so the portal does not edit a generated rule. Change the page and refresh. Editing a generated feature or page in the portal saves an ordinary record. The same source always produces the same file, and an ordinary code edit leaves it alone. Earlier placeholder feature files are removed on the first refresh. Files a person edited are kept.
+
+#### Keep a written rule linked after removing its page
+
+Keep the stable `Rule ID` in the product’s `business-rules/<key>.json`. Cite it in eligible code and tests. A hyphenated ID such as `BILL-001` matches as a whole uppercase token. For an ID without a hyphen use an explicit label such as `// Rule: D1`. Documentation mentions do not count. Contexture lists the path and, where recognized, the test name. Each list shows up to 12 entries and the number remaining. A citation cannot establish that an assertion covers the rule or that a test passed.
+
+The refresh saves these mappings in `reference.json` under `ruleEvidence`, keyed by the written record ID. Readers match the current Rule ID before showing **Implemented in** and **Tests**. They fill empty fields and replace snapshots marked by a **Verification status** beginning with `Authored in Contexture from the former rule page `. A later edit recorded in a field’s history takes precedence, as do other hand-written lists. Removing the last citation clears the displayed snapshot. The authored JSON, wording, history and review decisions stay intact. The portal uses the saved implementation list for locked rules. Generated paths never change protection scope.
+
+**Demonstration.** Use a disposable Git checkout with a registered `billing` product and `agent.enabled` set to `true` in its manifest for lookup. Give the written rule `business-rule:refund` the Rule ID `BILL-001` and leave both mapping fields empty. Put `// Rule: BILL-001` in a handler and a test. Run these commands from the checkout with `BUNDLE` pointing at the software checkout.
+
+```sh
+SCRIPTS="$BUNDLE/plugins/contexture/skills/contexture-maintain/scripts"
+node "$SCRIPTS/apply.mjs" --root . --product billing --working-tree
+node "$SCRIPTS/agent.mjs" lookup --product billing --id business-rule:refund
+```
+
+Move the citation to another file, remove it from the test and repeat. Expect the new path and no generated test. If the result is stale, check the product roots, ID, snapshot mode and any saved field overrides. Update older service and inspector builds to read the new reference data. Existing copies continue to show the saved fields until updated. A source refresh does not update a workbook comparison or regenerate rule wording.
 
 ```sh
 node "$BUNDLE/plugins/contexture/skills/contexture-maintain/scripts/apply.mjs" --root "$APP" --coverage
@@ -780,6 +816,8 @@ Read `resolution` as a comparison with the original versions. A value of `combin
 
 Start with the reported files, direct mappings, linked business rules and tests. Inspect the callers and any unmapped code too. Contexture rechecks evidence hashes and quoted assertions against the staged files and flags affected rule wording that differs from its canonical page. A fresh inventory alone cannot establish that the implementation satisfies a rule.
 
+For a rule without a page, the checker rebuilds citations from the staged source and compares them with `ruleEvidence` in the staged reference. If the two disagree, check the Rule ID and refresh the staged product. Review deleted citations against both branches.
+
 For example, branch A extends the refund window from 7 to 14 days. Branch B raises the fee from $1 to $2. Check that a refund on day 10 is allowed and costs $2. Also test the last eligible day and the first ineligible day. Execute the tests against the candidate and record the results separately. If the two requirements disagree, ask the owner to decide.
 
 For guide JSON, `merge.records` shows the changes on each side and the fields that differ from the result. If A moves the denial assertion from line 270 to 284 and B changes its expected outcome in `tests/verify-stakeholder.json`, preserve both changes and verify the actual assertion. The checker compares criteria by key. A changed assertion or range still blocks after acknowledgement.
@@ -893,6 +931,29 @@ Older links keep working. A `#atlas` link to a tool (`studio`, `coverage`, `guid
 At widths up to 900 CSS pixels, **Menu** opens the navigation drawer. Choose a section to close it and show the page. The close button, Escape or a tap outside the drawer returns to the current page. On wider screens the button beside the logo collapses or restores the sidebar.
 
 Keep shared navigation styles in the initial portal stylesheets so a direct guide link works before tool code loads. To verify, open a fresh guide link, open **Record studio** and check the sidebar, search and heading styles are unchanged, then reload. Open an older `#atlas` record link and check it lands on the matching part. At 390 pixels, check that the labels and counts fit in one column and the drawer scrolls independently. With the portal built, the test binary available and `CONTEXTURE_PLAYWRIGHT_MODULE` set, run `node --test --test-name-pattern='one navigation' tests/explorer.test.mjs` against the disposable fixture.
+
+### Add detailed context to a feature or business rule
+
+In a live Git workspace, open **Features** or **Business rules**, select the record and choose **Overview → Detailed context → Add details**. The owner can format headings, emphasis, lists, quotes and HTTPS links. Paste text or a screenshot, or choose **Insert image**. **Save details** writes an optional HTML file. Reopen the record to read it and use **Edit details** to revise it. **Cancel** discards the draft. Save before leaving the page.
+
+The editor converts clipboard images, including embedded base64 images and pasted image data URLs, to JPEG at quality 0.75. It keeps the aspect ratio, caps the longer side at 1,600 pixels, leaves smaller dimensions alone and flattens transparency onto white. Images stay inside the HTML. Animated images become a single frame. External image URLs, scripts and unsupported attributes are excluded. Keep the complete UTF-8 file under 8 MiB. Reduce the image count if the save is too large. Anyone with repository access can read these files. Leave credentials and sensitive screenshots out.
+
+A supplement explains an example, exception or workflow. The approved rule and its assertions still govern. Readers see permitted live documents. Locked or protected rules are read-only here. A stale save returns 409. Copy the draft, reload and reconcile the latest text. The write leaves record versions, rule approvals and captures unchanged. Review and commit the HTML with the relevant guide changes. Historical captures, previews and the published catalog exclude live supplements.
+
+**Example layout after a 1.7 refresh** under `contexture/products/billing/`
+
+```text
+features/checkout.json
+features/checkout/feature.json
+features/checkout/checkout_extended.html
+features/checkout/business-rules/receipt.json
+business-rules/receipt.json
+business-rules/receipt_extended.html
+```
+
+Open the folder’s `feature.json` or a nested rule link. Each generated link shows a title, stable ID, relative `record` path and relative `detail` path. For a coded key the link name leads with the business title, for example `verify-the-reservation--d1.json`. The detail target exists only after a save. The record path leads to the authored JSON or the product’s generated reference. A rule shared by two features appears under both and has one authoritative file and one supplement. Unassigned rules appear under `features/unassigned.rules/business-rules/`. Update the source relationships and refresh to move links. If refresh reports an edited link, review and preserve any local changes in the source record, then restore the generated file and retry. Never edit generated links to change a rule.
+
+Verify in the software checkout with `node --test --test-name-pattern="live detail|detail editor" tests/json-workspace.test.mjs` after building the CLI and portal. Set `CONTEXTURE_PLAYWRIGHT_MODULE` to the Playwright module path and `CONTEXTURE_CHROMIUM` to a Chrome executable for the browser case.
 
 ### Investigation tools
 
@@ -1114,7 +1175,7 @@ In the portal choose the product and follow an operation to its features and rul
 For a manual integration without the build adapter, use the following example. Serve only `tools/contexture-blade.js`, adjacent `tools/contexture.css` and `tools/contexture-inspect.svg`, and a deliberately public, same-origin map from a development-only route. Never expose the bundle, Git tree, full product guide or API credentials. Substitute the actual registered scope and exact allowed origins. Set `data-ctx-version` to the shipped inspector version. Standalone scripts without a version omit the label. The build adapter fills it automatically.
 
 ```html
-<script defer src="/dev/contexture-blade.js" data-ctx-style="host" data-ctx-version="1.6.0"
+<script defer src="/dev/contexture-blade.js" data-ctx-style="host" data-ctx-version="1.7.0"
   data-ctx-portal="http://127.0.0.1:4780"
   data-ctx-origins="http://localhost:5014"
   data-ctx-repo="my-suite" data-ctx-worktree="replace-with-registered-key"
@@ -1247,6 +1308,7 @@ Local HTTP requests default to owner access. Explicit API credentials select the
 |---|---|
 | Inventory | GET the scope, `/plan` (including `tracing` when initialized), `/records`, `/catalog` or `/telemetry`. POST `/inventories` verifies the bound inventory. POST at the scope checks attachment as owner. |
 | Product guide | GET `/context`, `/context/search`, `/context/ontology` or `/context/captures/{digest}`. POST `/context/lookup` for one slice. |
+| Detailed context | GET `/context/detail?id=feature%3Acheckout` returns `html`, `path` and `revision`. Owner POST `/context/detail` with `id`, the current record `version`, the returned `revision` and a nonempty `html` fragment. Invalid markup returns 422. See [Detailed context](#add-detailed-context-to-a-feature-or-business-rule). |
 | Proposals | GET or POST `/context/proposals` for product guide changes and `/proposals` for inventory drafts. |
 | Explorer and Studio | Authenticated GET `/context/studio` and `/context/indexing`. POST `/context/explore` for bounded reads. Owner POST `/context/studio` to preview and confirm. |
 | Investigation and tasks | Authenticated GET or POST `/context/cases` with role checks per transition. Filter by `?record=…&placement=…` to find matching incidents. Owner GET or POST `/context/tasks`. |

@@ -1,0 +1,8 @@
+{
+  "format": "contexture-feature-link/1",
+  "id": "business-rule:private-extension",
+  "title": "Keep extension access explicit",
+  "record": "../../../business-rules/private-extension.json",
+  "detail": "../../../business-rules/private-extension_extended.html",
+  "digest": "5b8d3b1325b7139e47bba9fb8a183e2d70cdc6bc4e5e2e30c64ab285f424aba6"
+}

@@ -592,3 +592,116 @@ test('session discovery asks for new documents without leaking text or re-asking
   assert.match(start(),/1 existing document/);
   assert.doesNotMatch(start(),/private notes/);
 });
+
+test('a matching question supplies the feature, rule, linked assertion and safe detail excerpt before edits',t=>{
+  const {agent,event,write,lookup}=fixture(t);
+  agent('enable');
+  const base='contexture/products/shop/';
+  const key='pay-001';
+  write(base+'business-rules/'+key+'_extended.html','<p>Offer payment options.</p><img src="data:image/jpeg;base64,/9j/AAAA" alt="">');
+  for(const access of ['Owner','Reader']){
+    const id=access.toLowerCase();
+    write(base+'tests/'+id+'.json',{id:'test:'+id,key:id,kind:'test',title:'Verify '+id,summary:'Payment test',
+      links:[],fields:{Access:access,Criteria:JSON.stringify([{rule:'business-rule:pay-001',then:'Accept '+id+' payments'}])}});
+  }
+  const {additionalContext}=event('UserPromptSubmit',{prompt:'How can I choose how to pay under PAY-001?'}).hookSpecificOutput;
+  for(const text of ['feature:checkout','business-rule:pay-001','test:reader','Accept reader payments','Offer payment options.'])
+    assert.ok(additionalContext.includes(text),additionalContext);
+  assert.doesNotMatch(additionalContext,/test:owner|Accept owner|base64|ADMIN-001/);
+  assert.equal(lookup('--id','PAY-001').results[0].detail.text,'Offer payment options.');
+  assert.match(event('UserPromptSubmit',{prompt:'zzunknown'}).hookSpecificOutput.additionalContext,/No matching evidence/);
+});
+
+test('a legacy receipt still supplies prompt evidence after a committed guidance removal, but never accepts new scope',t=>{
+  const {agent,event,write,manifest,env,root}=fixture(t);
+  agent('enable');
+  const receipt=join(env.XDG_CONFIG_HOME,'contexture/agents',createHash('sha256').update(JSON.stringify(root)).digest('hex')+'.json');
+  const {policy,repo}=JSON.parse(readFileSync(receipt));
+  const original=JSON.stringify({root,repo,policy});
+  writeFileSync(receipt,original);
+  const commit=()=>{
+    execFileSync('git',['add','contexture/manifest.json'],{cwd:root});
+    execFileSync('git',['-c','core.hooksPath=/dev/null','-c','user.name=Fixture','-c','user.email=test@example.invalid',
+      '-c','commit.gpgsign=false','commit','-qm','fixture'],{cwd:root});
+  };
+  commit();
+  delete manifest.agent.when;
+  delete manifest.agent.workbooks;
+  write('contexture/manifest.json',manifest);
+  commit();
+  assert.equal(agent('reconcile').accepted,true);
+  assert.equal(readFileSync(receipt,'utf8'),original);
+  const submit=()=>event('UserPromptSubmit',{prompt:'Explain PAY-001'});
+  assert.match(submit().hookSpecificOutput.additionalContext,/business-rule:pay-001/);
+  manifest.agent.rules.shop=[];
+  write('contexture/manifest.json',manifest);
+  commit();
+  assert.throws(()=>agent('reconcile'),/scope changed/);
+  assert.match(submit().systemMessage,/scope changed/);
+});
+
+test('the prompt hook restores only a missing derived reference with unchanged source, preserving deletions and authored work',t=>{
+  const {agent,event,root,read,write,source}=fixture(t);
+  agent('enable');
+  const file='contexture/products/shop/reference.json',prior=read(file);
+  rmSync(join(root,file));
+  const submit=()=>event('UserPromptSubmit',{prompt:'Explain PAY-001'}).hookSpecificOutput.additionalContext;
+  assert.match(submit(),/Restored the missing generated reference/);
+  assert.deepEqual(read(file),prior);
+  event('Stop');
+  execFileSync('git',['add',file],{cwd:root});
+  rmSync(join(root,file));
+  assert.match(submit(),/Inspect deletions/);
+  assert.equal(existsSync(join(root,file)),false);
+  event('Stop');
+  write(source,'DoSomethingElse();');
+  execFileSync('git',['rm','--cached','--quiet',file],{cwd:root});
+  assert.match(submit(),/Missing reference/);
+  assert.equal(existsSync(join(root,file)),false);
+});
+
+test('Codex health reports missing, disabled and untrusted handlers independently of plugin installation',async()=>{
+  const {auditHooks}=await import('../plugins/contexture/skills/contexture-maintain/scripts/health.mjs');
+  const pluginId='contexture@contexture-local';
+  const hooks=['sessionStart','preToolUse','userPromptSubmit','postToolUse','stop']
+    .map(eventName=>({eventName,pluginId,enabled:true,trustStatus:'trusted',command:'node agent.mjs hook'}));
+  assert.deepEqual(auditHooks({hooks},pluginId).issues,[]);
+  hooks[0].pluginId='another-plugin';
+  hooks[1].trustStatus='modified';
+  hooks[2].trustStatus='untrusted';
+  hooks[3].enabled=false;
+  const report=auditHooks({hooks},pluginId);
+  assert.match(report.issues.join(' '),/Missing.*sessionStart.*disabled.*2 Contexture hooks need trust review/);
+  assert.doesNotMatch(JSON.stringify(report),/node agent/);
+});
+
+test('a failed client probe and invalid scope give actionable diagnostics without granting permissions',t=>{
+  const {agent,event,env,manifest,write}=fixture(t);
+  agent('enable');
+  env.CONTEXTURE_CODEX_BIN='/missing/contexture-test-codex';
+  const report=agent('doctor');
+  assert.equal(report.ready,false);
+  assert.equal(report.registration,'verified');
+  assert.match(report.issues.join(' '),/Could not verify Codex hooks/);
+  manifest.agent.shared='shop';
+  write('contexture/manifest.json',manifest);
+  const issue=event('UserPromptSubmit',{prompt:'Help with checkout'});
+  assert.match(issue.hookSpecificOutput.additionalContext,/scope changed.*doctor/);
+  assert.match(issue.systemMessage,/owner/);
+  assert.equal(event('Stop').decision,'block');
+  assert.equal(event('Stop',{stop_hook_active:true}).decision,undefined);
+  assert.throws(()=>agent('reconcile'),/scope changed/);
+});
+
+test('the workspace check retries transient failures and reports incompatible or wrong workspaces',async()=>{
+  const {workspaceIssue}=await import('../plugins/contexture/skills/contexture-maintain/scripts/health.mjs');
+  const target={portal:'http://127.0.0.1:4780/',worktree:'local-example'};
+  const manifest={repo:'shop',products:['billing']};
+  const check=request=>workspaceIssue(target,manifest,request);
+  const directory=worktree=>Response.json({workspaces:[{scope:{worktree,product:'billing',repo:'shop'}}]});
+  let count=0;
+  assert.equal(await check(async()=>++count===1?new Response('',{status:503}):directory(target.worktree)),'');
+  assert.equal(count,2);
+  assert.match(await check(async()=>new Response('',{status:409})),/HTTP 409.*local guide/);
+  assert.match(await check(async()=>directory('different')),/port and worktree/);
+});

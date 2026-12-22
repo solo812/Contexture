@@ -119,6 +119,7 @@ pub async fn serve(bind: SocketAddr) -> Result<()> {
     let readers = Router::new()
         .route(workspace, get(status))
         .route(&format!("{workspace}/context/search"),get(handbook_search))
+        .route(&format!("{workspace}/context/detail"),get(read_detail))
         .route(&format!("{workspace}/context/ontology"),get(read_ontology))
         .route(&format!("{workspace}/context/captures/{{digest}}"),get(captured_library))
         .route(&format!("{workspace}/context"), get(read_library))
@@ -157,6 +158,7 @@ pub async fn serve(bind: SocketAddr) -> Result<()> {
             post(import_library).layer(DefaultBodyLimit::max(32 * 1024 * 1024)),
         )
         .route(&format!("{workspace}/context/edit"), post(edit_library))
+        .route(&format!("{workspace}/context/detail"),post(save_detail).layer(DefaultBodyLimit::max(12 * 1024 * 1024)))
         .route(&format!("{workspace}/catalog"), post(publish_catalog))
         .route(
             &format!("{workspace}/proposals/{{id}}/review"),
@@ -730,6 +732,23 @@ async fn edit_library(
     Ok(Json(
         library::edit(&app.pool, validated(scope)?, input).await?,
     ))
+}
+
+#[derive(Deserialize)]
+struct DetailQuery { id: String }
+
+async fn read_detail(
+    Extension(role): Extension<Role>, State(app): State<App>, Path(scope): Path<Scope>,
+    Query(query): Query<DetailQuery>,
+) -> ApiResult<serde_json::Value> {
+    Ok(Json(app.pool.with(&validated(scope)?, |d|
+        app.pool.detail(d, &query.id, role == Role::Owner, None, false))?))
+}
+
+async fn save_detail(
+    State(app): State<App>, Path(scope): Path<Scope>, Json(input): Json<store::details::Edit>,
+) -> ApiResult<serde_json::Value> {
+    Ok(Json(app.pool.save_detail(&validated(scope)?, input)?))
 }
 
 async fn lookup_library(

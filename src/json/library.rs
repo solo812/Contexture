@@ -674,15 +674,23 @@ pub async fn lookup(pool: &Store, scope: Scope, request: Lookup) -> Result<Value
             if !request.owner && !reader_allowed(d.record(id)?) {
                 return Err(Missing("record not found"));
             }
-            crate::tasks::scoped_brief(d, id, objective, request.case_id.as_deref())
+            let mut brief = crate::tasks::scoped_brief(d, id, objective, request.case_id.as_deref())?;
+            if let Ok(detail) = pool.detail(d, id, request.owner, None, true) {
+                if !detail.is_null() { brief["detail"] = detail; }
+            }
+            Ok(brief)
         });
     }
     if request.case_id.is_some() {
         return Err(Invalid("use a plan objective with an incident".into()));
     }
-    let (book, outcomes) = pool.with(&scope, |d| {
+    let (book, outcomes, detail) = pool.with(&scope, |d| {
         let book = visible_snapshot(d, request.capture.as_deref(), request.owner)?;
-        Ok((book, studio_outcomes(d, &request)))
+        let detail = request.id.as_deref()
+            .filter(|_| request.capture.is_none() && !request.tests && request.excerpt.is_none())
+            .and_then(|id| pool.detail(d, id, request.owner, None, true).ok())
+            .filter(|value| !value.is_null());
+        Ok((book, studio_outcomes(d, &request), detail))
     })?;
     let records = book["records"].as_array().ok_or(Missing("no records"))?;
     let rev = &book["revision"];
@@ -783,6 +791,7 @@ pub async fn lookup(pool: &Store, scope: Scope, request: Lookup) -> Result<Value
                 brief["criterion_count"] = json!(outcomes.len());
                 brief["evidence"] = json!(outcomes.iter().take(30).collect::<Vec<_>>());
             }
+            if let Some(value) = detail { brief["detail"] = value; }
             return Ok(brief);
         }
         let mut related = neighbors
@@ -806,9 +815,9 @@ pub async fn lookup(pool: &Store, scope: Scope, request: Lookup) -> Result<Value
             .unwrap_or_default();
         let tests: Vec<Value> = excerpts.iter().filter(|e| e["kind"]=="test").map(|e|
             json!({"business_outcome":e["outcome"],"test_name":e["title"],"path":e["path"],"line":e["line"],"execution":"not recorded"})).collect();
-        return Ok(
-            json!({"business_area":record["fields"]["Business area"],"written_tests":tests,"scope":scope,"revision":rev,"record":record,"version":version,"related":related,"next_offset":next}),
-        );
+        let mut result = json!({"business_area":record["fields"]["Business area"],"written_tests":tests,"scope":scope,"revision":rev,"record":record,"version":version,"related":related,"next_offset":next});
+        if let Some(value) = detail { result["detail"] = value; }
+        return Ok(result);
     }
 
     if let Some(trigger) = &request.trigger {

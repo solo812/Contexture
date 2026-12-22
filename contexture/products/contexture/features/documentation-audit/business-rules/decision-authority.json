@@ -1,0 +1,8 @@
+{
+  "format": "contexture-feature-link/1",
+  "id": "business-rule:decision-authority",
+  "title": "Keep recommendations separate",
+  "record": "../../../business-rules/decision-authority.json",
+  "detail": "../../../business-rules/decision-authority_extended.html",
+  "digest": "323fc5d522330d8138483e65f6c1d98ec87cee6ad4ad7a0f2fb29412877024ed"
+}

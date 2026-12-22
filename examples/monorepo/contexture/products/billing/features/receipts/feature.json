@@ -1,0 +1,8 @@
+{
+  "format": "contexture-feature-link/1",
+  "id": "feature:receipts",
+  "title": "Receipts",
+  "record": "../receipts.json",
+  "detail": "receipts_extended.html",
+  "digest": "47ed7c8284d878c9b2dc5f79a9e6ef0e2f6c750a783d454cdbc75a73dce031d5"
+}

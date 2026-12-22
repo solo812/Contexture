@@ -3,7 +3,7 @@
   "kind": "test",
   "key": "verify-delivery",
   "title": "Verify distribution and upgrade",
-  "summary": "Source-owned guides and both CLIs use the major.minor release from the manifest.",
+  "summary": "Source-owned guides and both CLIs use the major.minor release from the manifest. On upgrade, queue business titles for code-like names. Organize feature folders with links to each rule and optional detail document. Keep shared rules authoritative in one place.",
   "source": "Repository",
   "row": 0,
   "links": [
@@ -12,16 +12,16 @@
   ],
   "fields": {
     "Title": "Verify distribution and upgrade",
-    "Description": "Source-owned guides and both CLIs use the major.minor release from the manifest.",
+    "Description": "Source-owned guides and both CLIs use the major.minor release from the manifest. On upgrade, queue business titles for code-like names. Organize feature folders with links to each rule and optional detail document. Keep shared rules authoritative in one place.",
     "Related records": "feature:delivery\nbusiness-rule:model-version",
     "Business area": "Distribution and upgrade",
-    "Implemented in": "distribution/version.mjs\ndistribution/cli/cli.mjs\nsrc/main.rs\nsrc/json/store.rs",
-    "Tests": "tests/version.test.mjs\ntests/json-workspace.test.mjs",
-    "Verification": "node --test tests/version.test.mjs tests/json-workspace.test.mjs",
+    "Implemented in": "distribution/version.mjs\ndistribution/cli/cli.mjs\nsrc/main.rs\nsrc/json/store.rs\ndistribution/manage.mjs\nmigrations/engine.mjs\nmigrations/registry.json\nplugins/contexture/skills/contexture-maintain/scripts/organization.mjs\nplugins/contexture/skills/document-product/scripts/regenerate.mjs",
+    "Tests": "tests/version.test.mjs\ntests/json-workspace.test.mjs\ntests/legacy-cli.test.mjs\ntests/release-tag.test.mjs",
+    "Verification": "node --test tests/version.test.mjs tests/json-workspace.test.mjs\nnode --test tests/legacy-cli.test.mjs\nnode --test tests/release-tag.test.mjs",
     "Execution": "See the verification report for observed runs.",
     "Given": "The source checkout includes a native build, the npm CLI and sample guides.",
     "When": "A maintainer checks the CLI versions and tests a minor upgrade in a disposable copy.",
-    "Criteria": "[{\"key\":\"delivery\",\"rule\":\"business-rule:model-version\",\"setup\":\"A disposable release fixture includes this guide and both example manifests.\",\"level\":\"Integration\",\"then\":\"Each source-owned manifest adopts the new schema version.\",\"path\":\"tests/version.test.mjs\",\"line\":33,\"end\":33,\"assertion\":\"assert.equal(json(name+'/manifest.json').schemaVersion,next);\"},{\"key\":\"cli-release\",\"rule\":\"business-rule:model-version\",\"setup\":\"Build the native binary and run both CLIs with --version.\",\"level\":\"Integration\",\"then\":\"Both CLIs print the release from the root manifest using major.minor.\",\"path\":\"tests/json-workspace.test.mjs\",\"line\":672,\"end\":672,\"assertion\":\"assert.equal(output,'contexture '+release);\"}]"
+    "Criteria": "[{\"key\":\"delivery\",\"rule\":\"business-rule:model-version\",\"setup\":\"A disposable release fixture includes this guide and both example manifests.\",\"level\":\"Integration\",\"then\":\"Each source-owned manifest adopts the new schema version.\",\"path\":\"tests/version.test.mjs\",\"line\":33,\"end\":33,\"assertion\":\"assert.equal(json(name+'/manifest.json').schemaVersion,next);\"},{\"key\":\"cli-release\",\"rule\":\"business-rule:model-version\",\"setup\":\"Build the native binary and run both CLIs with --version.\",\"level\":\"Integration\",\"then\":\"Both CLIs print the release from the root manifest using major.minor.\",\"path\":\"tests/json-workspace.test.mjs\",\"line\":672,\"end\":672,\"assertion\":\"assert.equal(output,'contexture '+release);\"},{\"key\":\"titles\",\"rule\":\"business-rule:model-version\",\"setup\":\"Upgrade a guide with a feature named A4 and a rule named D1.\",\"level\":\"Integration\",\"then\":\"The business title changes and the rule identifier stays D1.\",\"path\":\"tests/legacy-cli.test.mjs\",\"line\":223,\"end\":223,\"assertion\":\"assert.equal(read(file('pay')).fields['Rule ID'],'D1');\"},{\"key\":\"folders\",\"rule\":\"business-rule:model-version\",\"setup\":\"Two features use one rule with an existing HTML supplement.\",\"level\":\"Integration\",\"then\":\"Both generated links resolve to the same supplement.\",\"path\":\"tests/legacy-cli.test.mjs\",\"line\":231,\"end\":231,\"assertion\":\"assert.equal(join(folder,link.detail),extended);\"},{\"key\":\"friendly-links\",\"rule\":\"business-rule:model-version\",\"setup\":\"A rule has a legacy short key and a descriptive title.\",\"level\":\"Integration\",\"then\":\"The new link starts with the business name and points to the original rule.\",\"path\":\"tests/release-tag.test.mjs\",\"line\":236,\"end\":236,\"assertion\":\"assert.equal(links.get(folder+'business-rules/verify-the-reservation--d1.json').record,'../../../business-rules/d1.json');\"}]"
   },
   "editable": [
     "Title",

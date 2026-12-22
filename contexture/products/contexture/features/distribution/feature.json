@@ -1,0 +1,8 @@
+{
+  "format": "contexture-feature-link/1",
+  "id": "feature:distribution",
+  "title": "Installation and migrations",
+  "record": "../distribution.json",
+  "detail": "distribution_extended.html",
+  "digest": "11febd2a6225ecb76fc870b25e35fae8464331bab45a30e7f8f027db69273a05"
+}

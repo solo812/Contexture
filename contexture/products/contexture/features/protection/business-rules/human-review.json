@@ -1,0 +1,8 @@
+{
+  "format": "contexture-feature-link/1",
+  "id": "business-rule:human-review",
+  "title": "Humans decide protected changes",
+  "record": "../../../business-rules/human-review.json",
+  "detail": "../../../business-rules/human-review_extended.html",
+  "digest": "dc1466d5d2e5d4eb34ac735a5bc2ebf8b5b2db7a6da6f469a776432a02f926c1"
+}

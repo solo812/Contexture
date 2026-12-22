@@ -280,7 +280,7 @@ async fn read(root: &std::path::Path, suffix: &str) -> Result<()> {
 }
 
 macro_rules! refresh_scripts{($($name:literal),*)=>{&[$(($name,include_str!(concat!("../plugins/contexture/skills/contexture-maintain/scripts/",$name)))),*]}}
-const REFRESH_SCRIPTS:&[(&str,&str)]=refresh_scripts!("apply.mjs","signatures.mjs","test-explanations.mjs","reference.mjs","pages.mjs","pages/csharp.mjs","pages/aspnet.mjs","pages/web.mjs","pages/handlers.mjs","pages/text.mjs","pages/surface.mjs");
+const REFRESH_SCRIPTS:&[(&str,&str)]=refresh_scripts!("apply.mjs","organization.mjs","signatures.mjs","test-explanations.mjs","reference.mjs","pages.mjs","pages/csharp.mjs","pages/aspnet.mjs","pages/web.mjs","pages/handlers.mjs","pages/text.mjs","pages/surface.mjs");
 fn assess(root:&std::path::Path,repo:Option<String>,product:Option<String>,roots:Vec<String>,staged:bool,working_tree:bool,quiet:bool)->Result<()>{
     // The CLI carries the plugin's refresh scripts, so it works without an installed plugin.
     let scripts=tempfile::tempdir()?;

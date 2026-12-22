@@ -1,6 +1,6 @@
 {
   "format": "contexture/1",
-  "schemaVersion": "1.6",
+  "schemaVersion": "1.7",
   "repo": "contexture",
   "products": [
     "contexture"

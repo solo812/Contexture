@@ -1,7 +1,7 @@
 [
   {
     "path": "src/api.rs",
-    "digest": "19b30765082de5af5296cb235d80c71d3f731b17015d9b024a8c731c41a16683"
+    "digest": "131a654d1996d607bceb081fb175f6280677032508fc995fd2d9a3122f3f5fba"
   },
   {
     "path": "src/api/approvers.rs",
@@ -29,7 +29,7 @@
   },
   {
     "path": "src/api/usage.rs",
-    "digest": "0121b686cf7ed58e670308206013648a137f5c9f2b01df2e30218609d9bdbd86"
+    "digest": "e2e33ef370c1a3b3247b9f372329056e84df711d12d9bc2222a8850d8565f0c6"
   },
   {
     "path": "src/cases.rs",
@@ -48,8 +48,12 @@
     "digest": "bf62792b7f95db8242fa8b97447d79c45c6e2c418a2e3ee462ac6d4c5ade27c5"
   },
   {
+    "path": "src/json/details.rs",
+    "digest": "f14e9999c3ea59cfef0da54bc04b9b9bd2f92f9b4d4565b62825808c46e72df0"
+  },
+  {
     "path": "src/json/library.rs",
-    "digest": "71019c10d3065569639bd9fa241f6c894fe6303a054139706a8605f6ea79244b"
+    "digest": "ca1c0e72025d884be0562edf9a6186c05b5af105a32e2fa0361740c47774bbac"
   },
   {
     "path": "src/json/publication.rs",
@@ -61,15 +65,15 @@
   },
   {
     "path": "src/json/store.rs",
-    "digest": "bbb539ae6fb52102cd290a552a406d08c3f9ee09edc24b1f90c57e54590f6767"
+    "digest": "e4cd675b1010049dc54be6fcae050cd4ad621fc04985e7125836dd918653b74d"
   },
   {
     "path": "src/main.rs",
-    "digest": "8e2d02e2e11d7f43f8068fc8058f9e97d28d3ede311a498e4317d75ef5654c06"
+    "digest": "785dcba1b065379abdfdd03fa20c9619302b1a90ef34c80ec32702aac97e48e3"
   },
   {
     "path": "src/mcp.rs",
-    "digest": "12f4d9e7437cb22b5aa881c86b012f4a7e92748e816818da8ba18fe8ee251654"
+    "digest": "b5dee884361a19486e4dd2c15aec81c296ac9ff56ee943c5a2b47140fc83523a"
   },
   {
     "path": "src/model.rs",

@@ -1,0 +1,8 @@
+{
+  "format": "contexture-feature-link/1",
+  "id": "feature:documentation-audit",
+  "title": "Audit product documentation",
+  "record": "../documentation-audit.json",
+  "detail": "documentation-audit_extended.html",
+  "digest": "9694b41c828859aa15ccfba557efd2c5a35911f560852f2359ce7f223be9703c"
+}

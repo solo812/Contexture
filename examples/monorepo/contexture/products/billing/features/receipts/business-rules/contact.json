@@ -1,0 +1,8 @@
+{
+  "format": "contexture-feature-link/1",
+  "id": "business-rule:contact",
+  "title": "Choose the verified billing contact",
+  "record": "../../../business-rules/contact.json",
+  "detail": "../../../business-rules/contact_extended.html",
+  "digest": "23f7aa3fdef371210a0a1998a371c8896d048d55005abce2e7e29490083862d1"
+}

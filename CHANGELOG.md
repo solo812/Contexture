@@ -1,6 +1,13 @@
 # Changelog
 
-## 1.6 (unreleased)
+## 1.7 (unreleased)
+
+- Check Codex hook trust, registration and workspace access independently during installation and inspection. Recover verified legacy registrations and missing generated references when safe.
+- Add optional illustrated HTML details to a feature or business rule from Overview. Paste images directly into the editor.
+- Find features and their rules in linked folders. Upgrades queue business names for coded titles while retaining stable IDs.
+- Supply relevant features, rules, tests and detail excerpts on matching agent prompts. Refresh code and test references for standalone rules after a source page is removed.
+
+## 1.6
 
 - Write business rules in the product’s own terms. Documentation coverage flags likely implementation details for review. The Oceanside Realty guide now describes what buyers, brokers and partners can expect.
 - Upgrading from 1.5 automatically regenerates business rule titles and wording with the local Codex or Claude Code client. Protected rules retain their wording and get drafts for review. [Choose a client or disable model calls](contexture-developer-guide.md#regenerate-selected-guide-fields) before upgrading.

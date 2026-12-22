@@ -3,7 +3,7 @@
   "kind": "feature",
   "key": "navigation",
   "title": "Product map",
-  "summary": "Explore business areas, relationships, related records and direct feedback from a development screen.",
+  "summary": "Explore business areas, relationships, related records and direct feedback from a development screen. Open optional detailed context for a live feature or business rule. Owners can format examples and paste pictures into the linked HTML document.",
   "source": "Repository",
   "row": 0,
   "links": [
@@ -17,13 +17,13 @@
   ],
   "fields": {
     "Title": "Product map",
-    "Description": "Explore business areas, relationships, related records and direct feedback from a development screen.",
+    "Description": "Explore business areas, relationships, related records and direct feedback from a development screen. Open optional detailed context for a live feature or business rule. Owners can format examples and paste pictures into the linked HTML document.",
     "Related records": "business-rule:linked-scope\ntest:verify-navigation\ndecision:stakeholder\ntest:verify-stakeholder\ndecision:branding\ndecision:documentation\nfeature:documentation-audit",
     "Business area": "Product map",
-    "Implemented in": "web/src/product-map.tsx\nweb/src/handbook.tsx\nsrc/json/search.rs\nweb/src/components.tsx\nweb/src/theme.css\ntools/guide-pages.mjs\nweb/docs/build.mjs\nweb/docs/versions.mjs\nweb/docs/navigation.js\nplugins/contexture/skills/setup/inspector/contexture-blade.js\nplugins/contexture/skills/setup/inspector/build.mjs\nplugins/contexture/skills/contexture-maintain/scripts/reference.mjs\nplugins/contexture/skills/contexture-maintain/scripts/pages/surface.mjs",
+    "Implemented in": "web/src/product-map.tsx\nweb/src/handbook.tsx\nsrc/json/search.rs\nweb/src/components.tsx\nweb/src/theme.css\ntools/guide-pages.mjs\nweb/docs/build.mjs\nweb/docs/versions.mjs\nweb/docs/navigation.js\nplugins/contexture/skills/setup/inspector/contexture-blade.js\nplugins/contexture/skills/setup/inspector/build.mjs\nplugins/contexture/skills/contexture-maintain/scripts/reference.mjs\nplugins/contexture/skills/contexture-maintain/scripts/pages/surface.mjs\nsrc/api.rs\nsrc/json/details.rs\nweb/src/detail-editor.tsx\nweb/src/detail-editor.css",
     "Branding": "The portal, inspector, plugin icons and documentation use the Facet C. The shared theme uses blue for links, actions and selections. Status colors retain their meaning.",
     "Development inspector": "The floating switch shows the inspector release. The hint icon and violet outline follow the selected element’s stacking order. A modal covers background hints while its own controls remain inspectable. Dock the icon on either side and slide it up or down. The tab stays in view on resize and remembers its distance from the nearer end. Drag inward or use the inward arrow key to reveal the switch without changing its setting. On mapped screens, unmarked controls show the rules cited by the nearest identified view or partial, limited to the current screen. Page context is labeled separately when no template matches. Explicit component mappings take precedence.",
-    "Tests": "tests/inspector.test.mjs\ntests/oceanside-realty-stakeholder.mjs\ntests/consumer-journey.test.mjs\ntests/project.test.mjs\ntests/docs-versions.test.mjs\ntests/oceanside-real-estate-screens.mjs",
+    "Tests": "tests/inspector.test.mjs\ntests/oceanside-realty-stakeholder.mjs\ntests/consumer-journey.test.mjs\ntests/project.test.mjs\ntests/docs-versions.test.mjs\ntests/oceanside-real-estate-screens.mjs\ntests/json-workspace.test.mjs",
     "Docking": "Docking on either edge clears component hints and pauses hover, focus and the inspector shortcut. The page button remains usable. Pulling the tab inward restores the saved preference."
   },
   "editable": [

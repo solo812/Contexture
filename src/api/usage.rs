@@ -273,7 +273,8 @@ struct Pages<'a> {
 }
 
 impl<'a> Pages<'a> {
-    fn new(records: &'a BTreeMap<String, Value>) -> Self {
+    fn new(data: &'a crate::store::Data) -> Self {
+        let records = &data.records;
         let mut neighbors: BTreeMap<&str, BTreeSet<&str>> = BTreeMap::new();
         let mut rules_by_file: BTreeMap<&str, Vec<&str>> = BTreeMap::new();
         for (id, record) in records {
@@ -282,7 +283,9 @@ impl<'a> Pages<'a> {
                 neighbors.entry(link).or_default().insert(id);
             }
             if record["kind"] == "business-rule" {
-                for line in record["fields"]["Implemented in"].as_str().unwrap_or_default().lines() {
+                let files = data.rule_citation(record, "Implemented in")
+                    .or_else(|| record["fields"]["Implemented in"].as_str()).unwrap_or_default();
+                for line in files.lines() {
                     let path = line.split(" · ").next().unwrap_or_default().trim();
                     if !path.is_empty() {
                         rules_by_file.entry(path).or_default().push(id);
@@ -378,7 +381,7 @@ pub(super) async fn list(State(app): State<App>, Path(scope): Path<Scope>) -> Ap
         pool.with(&scope, |d| {
             let empty = Value::Null;
             let surface = d.reference.as_ref().map_or(&empty, |r| &r.surface);
-            let pages = Pages::new(&d.records);
+            let pages = Pages::new(d);
             let refreshed = refreshed_at(&dir);
             let mut closed = 0;
             let mut open = vec![];

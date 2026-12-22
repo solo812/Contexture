@@ -91,6 +91,14 @@ export function productRecords(root,warnings=[]){
     const reference=JSON.parse(readFileSync(file));
     if(reference?.format!=='contexture-reference/1')warnings.push('Ignored reference.json: unknown format.');
     else{
+      // Only augment visible authored rules. Never create a rule from a citation.
+      for(const [id,row] of Object.entries(reference.ruleEvidence||{})){
+        const rule=all.get(id);
+        if(rule?.kind!=='business-rule'||!row?.ruleId||rule.fields?.['Rule ID']?.trim().toUpperCase()!==row.ruleId)continue;
+        if(typeof row['Implemented in']==='string'&&!rule.fields['Protected paths']?.trim())
+          rule.fields['Implemented in']=row['Implemented in'];
+        if(typeof row.Tests==='string')rule.fields.Tests=row.Tests;
+      }
       for(const record of reference.records||[])
         if(Object.values(folders).includes(record?.kind)&&!all.has(record.id)&&shareable(record))
           all.set(record.id,{...record,links:Array.isArray(record.links)?record.links:[]});

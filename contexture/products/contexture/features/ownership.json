@@ -3,7 +3,7 @@
   "kind": "feature",
   "key": "ownership",
   "title": "Product knowledge ownership",
-  "summary": "Keep approved facts separate from source observations, reports, local receipts and implementation decisions. Review both branches when they change the same source or guide file.",
+  "summary": "Keep approved facts separate from source observations, reports, local receipts and implementation decisions. Refresh code and test citations for written rules without rewriting their files. Review both branches when they change the same source or guide file.",
   "source": "Repository",
   "row": 0,
   "links": [
@@ -15,11 +15,11 @@
   ],
   "fields": {
     "Title": "Product knowledge ownership",
-    "Description": "Keep approved facts separate from source observations, reports, local receipts and implementation decisions. Review both branches when they change the same source or guide file.",
+    "Description": "Keep approved facts separate from source observations, reports, local receipts and implementation decisions. Refresh code and test citations for written rules without rewriting their files. Review both branches when they change the same source or guide file.",
     "Related records": "business-rule:decision-authority\nbusiness-rule:private-extension\ntest:verify-ownership\ndecision:merge\nfeature:documentation-audit",
     "Business area": "Product knowledge ownership",
-    "Implemented in": "src/json/store.rs\nplugins/contexture/skills/contexture-maintain/scripts/handbook.mjs\nplugins/contexture/skills/contexture-maintain/scripts/merge.mjs\nplugins/contexture/skills/contexture-maintain/scripts/apply.mjs\ntools/guide-pages.mjs",
-    "Tests": "tests/maintenance.test.mjs\ntests/documentation.test.mjs",
+    "Implemented in": "src/json/store.rs\nplugins/contexture/skills/contexture-maintain/scripts/handbook.mjs\nplugins/contexture/skills/contexture-maintain/scripts/merge.mjs\nplugins/contexture/skills/contexture-maintain/scripts/apply.mjs\ntools/guide-pages.mjs\nplugins/contexture/skills/contexture-maintain/scripts/reference.mjs\nplugins/contexture/skills/contexture-maintain/scripts/directory.mjs\nplugins/contexture/skills/contexture-maintain/scripts/drift.mjs\nplugins/contexture/skills/setup/inspector/build.mjs\nsrc/api/usage.rs",
+    "Tests": "tests/maintenance.test.mjs\ntests/documentation.test.mjs\ntests/reference.test.mjs\ntests/json-workspace.test.mjs\ntests/inspector.test.mjs",
     "Offline guide": "docs/merge-review.html"
   },
   "editable": [

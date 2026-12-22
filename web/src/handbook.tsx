@@ -7,6 +7,7 @@ import { Telemetry } from './telemetry';
 import { HandbookExport } from './handbook-export';
 import { readerGroups } from './record-fields';
 import { Diagram, DocumentReader, diagramTitle, diagramLinks } from './document-reader';
+import {DetailEditor} from './detail-editor';
 import { Publication } from './publication';
 import { CaptureCoverage } from './capture-coverage';
 import { BehaviorInspector } from './behavior-inspector';
@@ -738,6 +739,7 @@ function Dossier({ route, record, index, scope, navigate, back, backLabel, edit,
         <h3>To-dos ({todos.length})</h3>
         <RecordLinks records={todos} open={open} caption={item => item.fields.Status || item.summary}/>
       </section>}
+      {(feature || businessRule) && investigate && <DetailEditor key={investigate.path+record.id} path={investigate.path} record={record} canEdit={!!edit && !edit.propose && !isProtected(record) && !record.fields['Protected paths']?.trim()}/>}
       {feature && <FeatureRules record={record} index={index} route={route} open={openScoped}/>}
       {businessRule && <RuleReference record={record} index={index} open={open}/>}
       {businessRule && <RuleDecisions record={record}/>}

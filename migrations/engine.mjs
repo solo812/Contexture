@@ -3,6 +3,7 @@ export {hash,read,save};
 import {existsSync,readFileSync,readdirSync,cpSync,rmSync,lstatSync} from 'node:fs';
 import {join,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
+import {needsBusinessTitle} from '../plugins/contexture/skills/contexture-maintain/scripts/organization.mjs';
 import {upgrade,assets} from '../plugins/contexture/skills/setup/scripts/upgrade.mjs';
 
 const here=dirname(fileURLToPath(import.meta.url));
@@ -142,7 +143,7 @@ function checkIndexes(dir){
 // Queue new drafts, never erase the live record or its protections. A source page
 // may be represented only in the derived reference, or shadowed by a written rule.
 function regeneration(dir,product,steps,retry){
-  if(!steps.some(step=>step.products.dropAndRegenerate?.length))return [];
+  if(!steps.some(step=>step.products.dropAndRegenerate?.length||step.products.businessTitles))return [];
   const queue=join(dir,'migration-tasks.json');
   if(retry&&!existsSync(queue))return [];
   const records=new Map(),ruleIds=new Set();
@@ -164,9 +165,11 @@ function regeneration(dir,product,steps,retry){
   const tasks=[];
   for(const step of steps){
     for(const [entity,r] of records){
-      if(/^(retired|archived)$/i.test(String(r.fields?.Lifecycle??'').trim()))continue;
+      if(/^(retired|archived|deleted|draft)$/i.test(String(r.fields?.Lifecycle??'').trim()))continue;
       const fields=[...new Set((step.products.dropAndRegenerate??[])
         .filter(s=>entity.startsWith(s.kind+':')&&(!s.ids||s.ids.includes(entity))).flatMap(s=>s.fields))];
+      if(step.products.businessTitles&&needsBusinessTitle(r)&&
+        !tasks.some(t=>t.entity===entity&&t.fields.includes('Title')))fields.push('Title');
       if(!fields.length)continue;
       const action='drop-and-regenerate';
       const id=hash(JSON.stringify([product,entity,action,step.to]));
@@ -180,7 +183,7 @@ function regeneration(dir,product,steps,retry){
   return tasks.sort((a,b)=>a.id.localeCompare(b.id));
 }
 
-export function migrate({data,state,worktree,repo,target,backup,entries=registry,plan=false,localVersion,onRegenerate}){
+export function migrate({data,state,worktree,repo,target,backup,entries=registry,plan=false,localVersion,onRegenerate,onOrganize}){
   if(lstatSync(data,{throwIfNoEntry:false})?.isSymbolicLink())throw Error('Unexpected handbook link');
   const manifest=join(data,'manifest.json'),fresh=!existsSync(manifest);
   if(fresh&&['tasks','products','inspector','deployment.json'].some(f=>existsSync(join(data,f))))
@@ -221,7 +224,11 @@ export function migrate({data,state,worktree,repo,target,backup,entries=registry
   const retry=!fresh&&!steps.length;
   const profiles=retry?entries.filter(e=>e.to===target).map(e=>({to:e.to,products:e.up.products})):steps;
   const regenerate=Object.fromEntries(m.products.map(p=>[p,regeneration(join(data,'products',p),p,profiles,retry)]));
-  if(plan)return {fresh,legacy,products:m.products,legacyPrivateProducts,from,target,steps,privateSteps,regenerate,
+  const organize=steps.filter(step=>step.products.featureFolders).flatMap(step=>m.products.map(product=>({
+    id:hash(JSON.stringify([product,'organize-feature-folders',step.to])),entity:'product:'+product,
+    action:'organize-feature-folders',field:'Feature folders',version:step.to,status:'pending'
+  })));
+  if(plan)return {fresh,legacy,products:m.products,legacyPrivateProducts,from,target,steps,privateSteps,regenerate,organize,
     preservedOnDowngrade:steps.flatMap(s=>[...(s.products.archive||[]),...(s.private.archive||[])])};
   const restore=snapshot({data,state,worktree,backup},m);
   try{
@@ -238,6 +245,7 @@ export function migrate({data,state,worktree,repo,target,backup,entries=registry
         const tasks=existsSync(queue)?read(queue):[];
         const known=new Set(tasks.map(t=>t.id));
         tasks.push(...regenerate[product].filter(t=>t.version===step.to&&!known.has(t.id)));
+        tasks.push(...organize.filter(t=>t.entity==='product:'+product&&t.version===step.to&&!known.has(t.id)));
         for(const folder of readdirSync(dir,{withFileTypes:true}).filter(d=>d.isDirectory())){
           for(const name of readdirSync(join(dir,folder.name)).filter(f=>f.endsWith('.json'))){
             validate(read(join(dir,folder.name,name)),name);
@@ -268,6 +276,8 @@ export function migrate({data,state,worktree,repo,target,backup,entries=registry
     // Only consuming upgrades supply the plugin. Building release fixtures stays offline.
     const regenerationReport=Object.values(regenerate).some(tasks=>tasks.length)
       ?onRegenerate?.(regenerate):undefined;
+    if(onOrganize&&profiles.some(step=>step.products.featureFolders))
+      for(const product of m.products)onOrganize(join(data,'products',product),product);
     save(join(backup,'migration.json'),{from,target,steps,privateSteps,regenerationReport,completed:new Date().toISOString()});
     return {fresh,from,target,steps,restore,repo:m.repo,regenerationReport};
   }catch(error){restore();throw error}

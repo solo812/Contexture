@@ -1,0 +1,8 @@
+{
+  "format": "contexture-feature-link/1",
+  "id": "business-rule:linked-scope",
+  "title": "Show real relationships",
+  "record": "../../../business-rules/linked-scope.json",
+  "detail": "../../../business-rules/linked-scope_extended.html",
+  "digest": "d77585a09105cec1ca3998e2f2e2b29080382b20b9dd68cb9785b302ebad9238"
+}

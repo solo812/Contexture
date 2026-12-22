@@ -1,0 +1,8 @@
+{
+  "format": "contexture-feature-link/1",
+  "id": "feature:integration",
+  "title": "Coding clients",
+  "record": "../integration.json",
+  "detail": "integration_extended.html",
+  "digest": "3b458d7ac9cbf3486e43cfa178b742dbb49cce5a2ba5d505bf48b7621fdb261b"
+}

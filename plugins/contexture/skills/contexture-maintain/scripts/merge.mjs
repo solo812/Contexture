@@ -134,7 +134,7 @@ function sourceReviews(scope,{contexts,staged,stale,reviewed},tracked,snapshot,a
     const mapped=new Map(overlaps.map(({path})=>[path,new Set()]));
     const neighbors=new Map();
     for(const record of [...authored,...reference.records]){
-      for(const path of mappedPaths(record))mapped.get(path)?.add(record.id);
+      for(const path of mappedPaths(record,reference))mapped.get(path)?.add(record.id);
       for(const linked of [...record.links,...(reference.links[record.id]??[])]){
         if(!neighbors.has(linked))neighbors.set(linked,new Set());
         if(!neighbors.has(record.id))neighbors.set(record.id,new Set());

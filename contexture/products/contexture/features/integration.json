@@ -3,7 +3,7 @@
   "kind": "feature",
   "key": "integration",
   "title": "Coding clients",
-  "summary": "Load scoped rules for coding work. Deny unsupported edits in protected workspaces and report skipped checks. Flag manual source changes and overlapping source and guide edits before refreshing affected products.",
+  "summary": "Load scoped rules for coding work. Deny unsupported edits in protected workspaces and report skipped checks. Flag manual source changes and overlapping source and guide edits before refreshing affected products. For a matching prompt, provide the relevant feature, governing rules and linked test expectations. Flag gaps and keep image bytes and owner-only records out of the prompt.",
   "source": "Repository",
   "row": 0,
   "links": [
@@ -13,13 +13,14 @@
   ],
   "fields": {
     "Title": "Coding clients",
-    "Description": "Load scoped rules for coding work. Deny unsupported edits in protected workspaces and report skipped checks. Flag manual source changes and overlapping source and guide edits before refreshing affected products.",
+    "Description": "Load scoped rules for coding work. Deny unsupported edits in protected workspaces and report skipped checks. Flag manual source changes and overlapping source and guide edits before refreshing affected products. For a matching prompt, provide the relevant feature, governing rules and linked test expectations. Flag gaps and keep image bytes and owner-only records out of the prompt.",
     "Related records": "business-rule:pre-edit\ntest:verify-integration\ndecision:fingerprints",
     "Business area": "Coding clients",
-    "Implemented in": "plugins/contexture/skills/contexture-maintain/scripts/agent.mjs\nplugins/contexture/skills/contexture-maintain/scripts/preflight.mjs\nplugins/contexture/skills/contexture-maintain/scripts/drift.mjs\nplugins/contexture/skills/contexture-maintain/scripts/directory.mjs\nplugins/contexture/skills/contexture-maintain/scripts/merge.mjs",
+    "Implemented in": "plugins/contexture/skills/contexture-maintain/scripts/agent.mjs\nplugins/contexture/skills/contexture-maintain/scripts/preflight.mjs\nplugins/contexture/skills/contexture-maintain/scripts/drift.mjs\nplugins/contexture/skills/contexture-maintain/scripts/directory.mjs\nplugins/contexture/skills/contexture-maintain/scripts/merge.mjs\nplugins/contexture/skills/contexture-maintain/scripts/brief.mjs\nsrc/json/library.rs\nsrc/mcp.rs\nplugins/contexture/skills/contexture-maintain/scripts/health.mjs",
     "Tests": "tests/agent-hooks.test.mjs\ntests/command-gate.test.mjs",
     "Offline guide": "docs/file-fingerprints.html",
-    "Workbook guidance": "Removing workbook and trigger settings keeps client commands and protected edit checks running. New directions require matching confirmation. A change to product scope still requires the owner."
+    "Workbook guidance": "Removing workbook and trigger settings keeps client commands and protected edit checks running. A historical manifest can establish an older registration only if its full policy matches the saved hash and the current scope is unchanged. New directions require matching confirmation. A change to product scope still requires the owner.",
+    "Hook recovery": "Check Codex trust and local registration independently of hook execution. Diagnose service failures and scope changes. Repair a missing generated reference only with unchanged inputs and no tracked deletion."
   },
   "editable": [
     "Title",

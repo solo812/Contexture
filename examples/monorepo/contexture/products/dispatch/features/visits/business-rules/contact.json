@@ -1,0 +1,8 @@
+{
+  "format": "contexture-feature-link/1",
+  "id": "business-rule:contact",
+  "title": "Choose the site contact",
+  "record": "../../../business-rules/contact.json",
+  "detail": "../../../business-rules/contact_extended.html",
+  "digest": "b805b9b4c44d3f255d267312e39b412e27dbce7b08dd947998dcc7f7e5b8a3e4"
+}

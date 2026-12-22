@@ -45,7 +45,7 @@
         "Title": "Scripts",
         "Description": "Not documented yet.",
         "Documentation status": "Undocumented",
-        "frontend": "plugins/contexture/skills/contexture-maintain/scripts/agent.mjs\nplugins/contexture/skills/contexture-maintain/scripts/apply.mjs\nplugins/contexture/skills/contexture-maintain/scripts/audit.mjs\nplugins/contexture/skills/contexture-maintain/scripts/deployment.mjs\nplugins/contexture/skills/contexture-maintain/scripts/directory.mjs\nplugins/contexture/skills/contexture-maintain/scripts/drift.mjs\nplugins/contexture/skills/contexture-maintain/scripts/evidence.mjs\nplugins/contexture/skills/contexture-maintain/scripts/handbook.mjs\nplugins/contexture/skills/contexture-maintain/scripts/legacy.mjs\nplugins/contexture/skills/contexture-maintain/scripts/merge.mjs\nplugins/contexture/skills/contexture-maintain/scripts/ontology.mjs\nplugins/contexture/skills/contexture-maintain/scripts/pages.mjs\nplugins/contexture/skills/contexture-maintain/scripts/pages/aspnet.mjs\nplugins/contexture/skills/contexture-maintain/scripts/pages/csharp.mjs\nplugins/contexture/skills/contexture-maintain/scripts/pages/handlers.mjs\nplugins/contexture/skills/contexture-maintain/scripts/pages/surface.mjs\nplugins/contexture/skills/contexture-maintain/scripts/pages/text.mjs\nplugins/contexture/skills/contexture-maintain/scripts/pages/web.mjs\nplugins/contexture/skills/contexture-maintain/scripts/preflight.mjs\nplugins/contexture/skills/contexture-maintain/scripts/product-audit.mjs\nplugins/contexture/skills/contexture-maintain/scripts/protection.mjs\nplugins/contexture/skills/contexture-maintain/scripts/reference.mjs\nplugins/contexture/skills/contexture-maintain/scripts/signatures.mjs\nplugins/contexture/skills/contexture-maintain/scripts/test-explanations.mjs\nplugins/contexture/skills/contexture-maintain/scripts/todo.mjs\nplugins/contexture/skills/contexture-maintain/scripts/trace.mjs\nplugins/contexture/skills/contexture-maintain/scripts/usage.mjs",
+        "frontend": "plugins/contexture/skills/contexture-maintain/scripts/agent.mjs\nplugins/contexture/skills/contexture-maintain/scripts/apply.mjs\nplugins/contexture/skills/contexture-maintain/scripts/audit.mjs\nplugins/contexture/skills/contexture-maintain/scripts/brief.mjs\nplugins/contexture/skills/contexture-maintain/scripts/deployment.mjs\nplugins/contexture/skills/contexture-maintain/scripts/directory.mjs\nplugins/contexture/skills/contexture-maintain/scripts/drift.mjs\nplugins/contexture/skills/contexture-maintain/scripts/evidence.mjs\nplugins/contexture/skills/contexture-maintain/scripts/handbook.mjs\nplugins/contexture/skills/contexture-maintain/scripts/health.mjs\nplugins/contexture/skills/contexture-maintain/scripts/legacy.mjs\nplugins/contexture/skills/contexture-maintain/scripts/merge.mjs\nplugins/contexture/skills/contexture-maintain/scripts/ontology.mjs\nplugins/contexture/skills/contexture-maintain/scripts/organization.mjs\nplugins/contexture/skills/contexture-maintain/scripts/pages.mjs\nplugins/contexture/skills/contexture-maintain/scripts/pages/aspnet.mjs\nplugins/contexture/skills/contexture-maintain/scripts/pages/csharp.mjs\nplugins/contexture/skills/contexture-maintain/scripts/pages/handlers.mjs\nplugins/contexture/skills/contexture-maintain/scripts/pages/surface.mjs\nplugins/contexture/skills/contexture-maintain/scripts/pages/text.mjs\nplugins/contexture/skills/contexture-maintain/scripts/pages/web.mjs\nplugins/contexture/skills/contexture-maintain/scripts/preflight.mjs\nplugins/contexture/skills/contexture-maintain/scripts/product-audit.mjs\nplugins/contexture/skills/contexture-maintain/scripts/protection.mjs\nplugins/contexture/skills/contexture-maintain/scripts/reference.mjs\nplugins/contexture/skills/contexture-maintain/scripts/signatures.mjs\nplugins/contexture/skills/contexture-maintain/scripts/test-explanations.mjs\nplugins/contexture/skills/contexture-maintain/scripts/todo.mjs\nplugins/contexture/skills/contexture-maintain/scripts/trace.mjs\nplugins/contexture/skills/contexture-maintain/scripts/usage.mjs",
         "backend": "",
         "tests": "",
         "documentation": ""
@@ -73,8 +73,8 @@
         "Title": "Src",
         "Description": "Not documented yet.",
         "Documentation status": "Undocumented",
-        "frontend": "src/tasks/provider.mjs\nsrc/views/ontology.html\nweb/src/api.ts\nweb/src/assets.d.ts\nweb/src/atlas-art.tsx\nweb/src/atlas-detail.tsx\nweb/src/atlas.css\nweb/src/atlas.tsx\nweb/src/audit-override.tsx\nweb/src/behavior-inspector.tsx\nweb/src/capture-coverage.tsx\nweb/src/cases.css\nweb/src/cases.tsx\nweb/src/catalog-graph.tsx\nweb/src/catalog-model.ts\nweb/src/catalog.css\nweb/src/catalog.tsx\nweb/src/components.tsx\nweb/src/context-actions.tsx\nweb/src/context-model.ts\nweb/src/context-neighborhood.tsx\nweb/src/coverage-findings.tsx\nweb/src/diagram-reader.tsx\nweb/src/document-reader.tsx\nweb/src/feedback.css\nweb/src/feedback.tsx\nweb/src/forms.tsx\nweb/src/guide-model.ts\nweb/src/guide-views.tsx\nweb/src/handbook-export.tsx\nweb/src/handbook-paths.tsx\nweb/src/handbook-search.ts\nweb/src/handbook.css\nweb/src/handbook.tsx\nweb/src/knowledge.tsx\nweb/src/main.tsx\nweb/src/mapping-review.tsx\nweb/src/navigation.ts\nweb/src/ontology-data.ts\nweb/src/ontology.ts\nweb/src/operation-rules.tsx\nweb/src/plan.tsx\nweb/src/preferences.ts\nweb/src/product-map.css\nweb/src/product-map.tsx\nweb/src/protection.css\nweb/src/protection.tsx\nweb/src/publication.tsx\nweb/src/reader-evidence.tsx\nweb/src/readers.css\nweb/src/record-answers.tsx\nweb/src/record-fields.ts\nweb/src/record-investigation.tsx\nweb/src/routes.ts\nweb/src/search-controls.tsx\nweb/src/search-fields.ts\nweb/src/source-reader.tsx\nweb/src/studio-fields.tsx\nweb/src/studio.css\nweb/src/studio.tsx\nweb/src/style.css\nweb/src/telemetry.tsx\nweb/src/theme.css\nweb/src/workspace-shell.tsx\nweb/src/workspace-tools.css\nweb/src/workspace-tools.tsx",
-        "backend": "src/api.rs\nsrc/api/approvers.rs\nsrc/api/atlas.rs\nsrc/api/documentation.rs\nsrc/api/feedback.rs\nsrc/api/protection.rs\nsrc/api/rule_lock.rs\nsrc/api/usage.rs\nsrc/cases.rs\nsrc/catalog.rs\nsrc/client.rs\nsrc/explorer.rs\nsrc/json/library.rs\nsrc/json/publication.rs\nsrc/json/search.rs\nsrc/json/store.rs\nsrc/main.rs\nsrc/mcp.rs\nsrc/model.rs\nsrc/ontology.rs\nsrc/studio.rs\nsrc/studio/evidence.rs\nsrc/studio/guide.rs\nsrc/tasks.rs\nsrc/tasks/observations.rs\nsrc/tasks/provider.rs\nsrc/workspace.rs",
+        "frontend": "src/tasks/provider.mjs\nsrc/views/ontology.html\nweb/src/api.ts\nweb/src/assets.d.ts\nweb/src/atlas-art.tsx\nweb/src/atlas-detail.tsx\nweb/src/atlas.css\nweb/src/atlas.tsx\nweb/src/audit-override.tsx\nweb/src/behavior-inspector.tsx\nweb/src/capture-coverage.tsx\nweb/src/cases.css\nweb/src/cases.tsx\nweb/src/catalog-graph.tsx\nweb/src/catalog-model.ts\nweb/src/catalog.css\nweb/src/catalog.tsx\nweb/src/components.tsx\nweb/src/context-actions.tsx\nweb/src/context-model.ts\nweb/src/context-neighborhood.tsx\nweb/src/coverage-findings.tsx\nweb/src/detail-editor.css\nweb/src/detail-editor.tsx\nweb/src/diagram-reader.tsx\nweb/src/document-reader.tsx\nweb/src/feedback.css\nweb/src/feedback.tsx\nweb/src/forms.tsx\nweb/src/guide-model.ts\nweb/src/guide-views.tsx\nweb/src/handbook-export.tsx\nweb/src/handbook-paths.tsx\nweb/src/handbook-search.ts\nweb/src/handbook.css\nweb/src/handbook.tsx\nweb/src/knowledge.tsx\nweb/src/main.tsx\nweb/src/mapping-review.tsx\nweb/src/navigation.ts\nweb/src/ontology-data.ts\nweb/src/ontology.ts\nweb/src/operation-rules.tsx\nweb/src/plan.tsx\nweb/src/preferences.ts\nweb/src/product-map.css\nweb/src/product-map.tsx\nweb/src/protection.css\nweb/src/protection.tsx\nweb/src/publication.tsx\nweb/src/reader-evidence.tsx\nweb/src/readers.css\nweb/src/record-answers.tsx\nweb/src/record-fields.ts\nweb/src/record-investigation.tsx\nweb/src/routes.ts\nweb/src/search-controls.tsx\nweb/src/search-fields.ts\nweb/src/source-reader.tsx\nweb/src/studio-fields.tsx\nweb/src/studio.css\nweb/src/studio.tsx\nweb/src/style.css\nweb/src/telemetry.tsx\nweb/src/theme.css\nweb/src/workspace-shell.tsx\nweb/src/workspace-tools.css\nweb/src/workspace-tools.tsx",
+        "backend": "src/api.rs\nsrc/api/approvers.rs\nsrc/api/atlas.rs\nsrc/api/documentation.rs\nsrc/api/feedback.rs\nsrc/api/protection.rs\nsrc/api/rule_lock.rs\nsrc/api/usage.rs\nsrc/cases.rs\nsrc/catalog.rs\nsrc/client.rs\nsrc/explorer.rs\nsrc/json/details.rs\nsrc/json/library.rs\nsrc/json/publication.rs\nsrc/json/search.rs\nsrc/json/store.rs\nsrc/main.rs\nsrc/mcp.rs\nsrc/model.rs\nsrc/ontology.rs\nsrc/studio.rs\nsrc/studio/evidence.rs\nsrc/studio/guide.rs\nsrc/tasks.rs\nsrc/tasks/observations.rs\nsrc/tasks/provider.rs\nsrc/workspace.rs",
         "tests": "web/src/guide-model.test.mjs\nweb/src/navigation.test.mjs\nweb/src/ontology.test.mjs",
         "documentation": ""
       },
@@ -370,9 +370,9 @@
         "Description": "Checks that page key equals the fixture text. 6 more checks follow.",
         "Scope": "feature:tests",
         "Scenario": "Markdown rule pages use headings, keep paragraphs and take the key from the file stem",
-        "Source location": "tests/reference.test.mjs:32",
+        "Source location": "tests/reference.test.mjs:33",
         "Test analysis": "Static source review",
-        "Expected outcomes": "Line 54 · page key equals the fixture text\nLine 55 · page title equals the fixture text\nLine 56 · page summary equals the fixture text\nLine 57 · page rules.map(r => [r id, r title, r touches]) matches [[the fixture text, the fixture text, the fixture text], [the fixture text, the fixture text, the fixt…\nLine 59 · page rules[0].text equals the fixture text\nLine 60 · page rules[1].text equals the fixture text\nLine 61 · parse markdown(the fixture text) rules length equals 0",
+        "Expected outcomes": "Line 55 · page key equals the fixture text\nLine 56 · page title equals the fixture text\nLine 57 · page summary equals the fixture text\nLine 58 · page rules.map(r => [r id, r title, r touches]) matches [[the fixture text, the fixture text, the fixture text], [the fixture text, the fixture text, the fixt…\nLine 60 · page rules[0].text equals the fixture text\nLine 61 · page rules[1].text equals the fixture text\nLine 62 · parse markdown(the fixture text) rules length equals 0",
         "Failure means": "A failed assertion contradicts the corresponding expectation above for this scenario. A setup error leaves it untested.",
         "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
         "Execution": "No run evidence from source analysis."
@@ -433,6 +433,36 @@
         "Source location": "tests/inspector.test.mjs:508",
         "Test analysis": "Static source review",
         "Expected outcomes": "Line 524 · data does not match /private|not for display/\nLine 528 · select(the fixture text) matches [the fixture text,the fixture text]\nLine 529 · select(the fixture text) matches [the fixture text]\nLine 530 · select(the fixture text) matches []\nLine 531 · select(the fixture text) matches [the fixture text]\nLine 532 · select(the fixture text,the fixture text) matches []\nLine 533 · build throws an error\nLine 534 · build throws an error\nLine 535 · build throws an error\nLine 537 · build throws an error",
+        "Failure means": "A failed assertion contradicts the corresponding expectation above for this scenario. A setup error leaves it untested.",
+        "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
+        "Execution": "No run evidence from source analysis."
+      },
+      "editable": [],
+      "title_field": "Title",
+      "summary_field": "Description",
+      "version": 1,
+      "history": [],
+      "generated": true
+    },
+    {
+      "id": "test:case-05d9cf529aaa880e28593ca7",
+      "kind": "test",
+      "key": "case-05d9cf529aaa880e28593ca7",
+      "title": "1.7 organizes shared rules and regenerates code titles while keeping rule IDs and wording",
+      "summary": "Checks that preview regenerate.billing map(t=>t entity) sort matches [the fixture text,the fixture text]. 16 more checks follow.",
+      "source": "Test source",
+      "row": 0,
+      "links": [
+        "feature:tests"
+      ],
+      "fields": {
+        "Title": "1.7 organizes shared rules and regenerates code titles while keeping rule IDs and wording",
+        "Description": "Checks that preview regenerate.billing map(t=>t entity) sort matches [the fixture text,the fixture text]. 16 more checks follow.",
+        "Scope": "feature:tests",
+        "Scenario": "1 7 organizes shared rules and regenerates code titles while keeping rule IDs and wording\nmanifest uses join(root,the fixture text)\nrule uses {...original,title:the fixture text,links:[the fixture text,the fixture text],fields:...original field…\nextended uses join(dir,the fixture text)\npreview uses JSON parse(run(the fixture text,,the fixture text) stdout)",
+        "Source location": "tests/legacy-cli.test.mjs:198",
+        "Test analysis": "Static source review",
+        "Expected outcomes": "Line 216 · preview regenerate.billing map(t=>t entity) sort matches [the fixture text,the fixture text]\nLine 217 · preview regenerate.billing every(t=>t fields.join===the fixture text) is truthy\nLine 218 · preview organize.length equals 1\nLine 219 · exists sync(queue) equals false\nLine 220 · r status equals 0\nLine 222 · read(file(the fixture text)) title equals the fixture text\nLine 223 · read(file(the fixture text)) fields[the fixture text] equals the fixture text\nLine 224 · read(file(the fixture text)) fields[the fixture text] equals rule fields[the fixture text]\nLine 225 · read(join(dir,the fixture text)) title equals the fixture text\nLine 226 · read(queue) every(t=>t status===“completed”) is truthy\nLine 229 · link id equals rule id\nLine 230 · join(folder,link record) equals file(the fixture text)\nLine 231 · join(folder,link detail) equals extended\nLine 233 · read file sync(extended,the fixture text) equals the fixture text\nLine 236 · read(queue) matches tasks\nLine 239 · run(the fixture text,,the fixture text) stderr matches /Review edited feature link/\nLine 240 · read(edited) title equals the fixture text",
         "Failure means": "A failed assertion contradicts the corresponding expectation above for this scenario. A setup error leaves it untested.",
         "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
         "Execution": "No run evidence from source analysis."
@@ -880,9 +910,9 @@
         "Description": "Checks that reference pages.map(p => [p path, p feature, p rules]) matches [[the fixture text, the fixture text, 1], [the fixture text, the fixture text, 1], [the fixture text, …. 17 more checks follow.",
         "Scope": "feature:tests",
         "Scenario": "a refresh writes one deterministic reference with real features, rule evidence and coverage\nreport uses apply(root, product is the fixture text, working tree is true)\nreference uses read(the fixture text)\nby id uses new Map(reference records.map(r => [r id, r]))\nrule uses by id get(the fixture text)",
-        "Source location": "tests/reference.test.mjs:126",
+        "Source location": "tests/reference.test.mjs:128",
         "Test analysis": "Static source review",
-        "Expected outcomes": "Line 131 · reference pages.map(p => [p path, p feature, p rules]) matches [[the fixture text, the fixture text, 1], [the fixture text, the fixture text, 1], [the fixture text, …\nLine 134 · by id get(the fixture text) fields backend equals the fixture text\nLine 135 · by id get(the fixture text) fields backend equals the fixture text\nLine 136 · by id get(the fixture text) fields backend equals the fixture text\nLine 137 · by id get(the fixture text) summary equals the fixture text\nLine 138 · by id get(the fixture text) fields[the fixture text] equals the fixture text\nLine 140 · rule title equals the fixture text\nLine 141 · rule links matches [the fixture text]\nLine 142 · rule fields[the fixture text] equals the fixture text\nLine 143 · rule fields[the fixture text] equals the fixture text\nLine 144 · rule fields.Tests equals the fixture text\nLine 145 · reference records.every(r => r generated && r links.every(l => by id has(l))) is truthy\nLine 146 · reference coverage.rules matches total is 3, implemented is 2, tested is 1\nLine 147 · report coverage.files total equals 9\nLine 149 · apply(root, product is the fixture text, working tree is true) changed equals 0\nLine 152 · apply(root, product is the fixture text, working tree is true) changed > 0 is truthy\nLine 153 · read file sync(join(root, the fixture text)) matches before\nLine 158 · read file sync(join(root, the fixture text)) matches before",
+        "Expected outcomes": "Line 133 · reference pages.map(p => [p path, p feature, p rules]) matches [[the fixture text, the fixture text, 1], [the fixture text, the fixture text, 1], [the fixture text, …\nLine 136 · by id get(the fixture text) fields backend equals the fixture text\nLine 137 · by id get(the fixture text) fields backend equals the fixture text\nLine 138 · by id get(the fixture text) fields backend equals the fixture text\nLine 139 · by id get(the fixture text) summary equals the fixture text\nLine 140 · by id get(the fixture text) fields[the fixture text] equals the fixture text\nLine 142 · rule title equals the fixture text\nLine 143 · rule links matches [the fixture text]\nLine 144 · rule fields[the fixture text] equals the fixture text\nLine 145 · rule fields[the fixture text] equals the fixture text\nLine 146 · rule fields.Tests equals the fixture text\nLine 147 · reference records.every(r => r generated && r links.every(l => by id has(l))) is truthy\nLine 148 · reference coverage.rules matches total is 3, implemented is 2, tested is 1\nLine 149 · report coverage.files total equals 9\nLine 151 · apply(root, product is the fixture text, working tree is true) changed equals 0\nLine 154 · apply(root, product is the fixture text, working tree is true) changed > 0 is truthy\nLine 155 · read file sync(join(root, the fixture text)) matches before\nLine 160 · read file sync(join(root, the fixture text)) matches before",
         "Failure means": "A failed assertion contradicts the corresponding expectation above for this scenario. A setup error leaves it untested.",
         "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
         "Execution": "No run evidence from source analysis."
@@ -1240,9 +1270,9 @@
         "Description": "Checks that answer feature.id equals the fixture text. 2 more checks follow.",
         "Scope": "feature:tests",
         "Scenario": "what governs a page covers its owner feature and the related ones\nsave uses record => write(the fixture text + record kind + the fixture text + record key + the fixture text, rec…\nmanifest uses JSON parse(read file sync(join(root, the fixture text), the fixture text))\nanswer uses governs(root, directory(root, manifest, the fixture text), the fixture text)",
-        "Source location": "tests/reference.test.mjs:276",
+        "Source location": "tests/reference.test.mjs:278",
         "Test analysis": "Static source review",
-        "Expected outcomes": "Line 286 · answer feature.id equals the fixture text\nLine 287 · answer rules.feature map(r => r rule id) matches [the fixture text]\nLine 288 · answer related features map(f => [f id, f rules.map(r => r rule id)]) matches [[the fixture text, [the fixture text]]]",
+        "Expected outcomes": "Line 288 · answer feature.id equals the fixture text\nLine 289 · answer rules.feature map(r => r rule id) matches [the fixture text]\nLine 290 · answer related features map(f => [f id, f rules.map(r => r rule id)]) matches [[the fixture text, [the fixture text]]]",
         "Failure means": "A failed assertion contradicts the corresponding expectation above for this scenario. A setup error leaves it untested.",
         "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
         "Execution": "No run evidence from source analysis."
@@ -1752,7 +1782,7 @@
         "Scenario": "packaged update regenerates before startup, and failed startup restores both rules and tasks\nbundle uses stage bundle(join(work,the fixture text))\nreceipt uses join(work,the fixture text),worktree=the fixture text+hash(root) slice(0,24)\ntools uses join(work,the fixture text)\ndeploy uses fail=>spawn sync(process exec path,[the fixture text,the fixture text,the fixture text",
         "Source location": "tests/legacy-cli.test.mjs:147",
         "Test analysis": "Static source review",
-        "Expected outcomes": "Line 171 · failure status differs from 0\nLine 172 · failure stderr matches /Service failed at/\nLine 173 · read(file(the fixture text)) matches original\nLine 174 · !exists sync(queue) is truthy\nLine 175 · read(receipt) version equals the fixture text\nLine 177 · ok status equals 0\nLine 178 · read(receipt) version equals read(join(bundle,the fixture text)) version\nLine 179 · read(file(the fixture text)) version equals 2\nLine 180 · read(queue) filter(t=>t status===“completed”) length equals 1",
+        "Expected outcomes": "Line 171 · failure status differs from 0\nLine 172 · failure stderr matches /Service failed at/\nLine 173 · read(file(the fixture text)) matches original\nLine 174 · !exists sync(queue) is truthy\nLine 175 · read(receipt) version equals the fixture text\nLine 177 · ok status equals 0\nLine 178 · read(receipt) version equals read(join(bundle,the fixture text)) version\nLine 179 · read(file(the fixture text)) version equals 2\nLine 180 · read(queue) filter(t=>t action===the fixture text&&t status===“completed”) length equals 1",
         "Failure means": "A failed assertion contradicts the corresponding expectation above for this scenario. A setup error leaves it untested.",
         "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
         "Execution": "No run evidence from source analysis."
@@ -2039,7 +2069,7 @@
       "kind": "test",
       "key": "case-24f9c16e4d7e9a2ffd42a4b7",
       "title": "citations are whole tokens and tests are named per language",
-      "summary": "Checks that Object from entries([...cs].map(([id, names]) => [id, [...names]])) matches the fixture text is [the fixture text], the fixture text is [the fixture text], the fixture text is [t…. 3 more checks follow.",
+      "summary": "Checks that Object from entries([...cs].map(([id, names]) => [id, [...names]])) matches the fixture text is [the fixture text], the fixture text is [the fixture text], the fixture text is [t…. 4 more checks follow.",
       "source": "Test source",
       "row": 0,
       "links": [
@@ -2047,12 +2077,12 @@
       ],
       "fields": {
         "Title": "citations are whole tokens and tests are named per language",
-        "Description": "Checks that Object from entries([...cs].map(([id, names]) => [id, [...names]])) matches the fixture text is [the fixture text], the fixture text is [the fixture text], the fixture text is [t…. 3 more checks follow.",
+        "Description": "Checks that Object from entries([...cs].map(([id, names]) => [id, [...names]])) matches the fixture text is [the fixture text], the fixture text is [the fixture text], the fixture text is [t…. 4 more checks follow.",
         "Scope": "feature:tests",
         "Scenario": "citations are whole tokens and tests are named per language\ncs uses cite(the fixture text\njs uses cite(the fixture text, the fixture text)",
-        "Source location": "tests/reference.test.mjs:72",
+        "Source location": "tests/reference.test.mjs:73",
         "Test analysis": "Static source review",
-        "Expected outcomes": "Line 82 · Object from entries([...cs].map(([id, names]) => [id, [...names]])) matches the fixture text is [the fixture text], the fixture text is [the fixture text], the fixture text is [t…\nLine 85 · [...js get(the fixture text)] matches [the fixture text]\nLine 86 · [...js get(the fixture text)] matches [the fixture text]\nLine 87 · [...cite(the fixture text, null) keys] matches [the fixture text, the fixture text]",
+        "Expected outcomes": "Line 83 · Object from entries([...cs].map(([id, names]) => [id, [...names]])) matches the fixture text is [the fixture text], the fixture text is [the fixture text], the fixture text is [t…\nLine 86 · [...js get(the fixture text)] matches [the fixture text]\nLine 87 · [...js get(the fixture text)] matches [the fixture text]\nLine 88 · [...cite(the fixture text, null) keys] matches [the fixture text, the fixture text]\nLine 89 · [...cite(the fixture text,null) keys] matches [the fixture text,the fixture text]",
         "Failure means": "A failed assertion contradicts the corresponding expectation above for this scenario. A setup error leaves it untested.",
         "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
         "Execution": "No run evidence from source analysis."
@@ -2215,6 +2245,36 @@
       "generated": true
     },
     {
+      "id": "test:case-26c93e2599b7a53bf1f85acc",
+      "kind": "test",
+      "key": "case-26c93e2599b7a53bf1f85acc",
+      "title": "the workspace check retries transient failures and reports incompatible or wrong workspaces",
+      "summary": "Checks that check(async=>++count===1?new Response(the fixture text,status:503):directory(target worktree)) equals the fixture text. 3 more checks follow.",
+      "source": "Test source",
+      "row": 0,
+      "links": [
+        "feature:tests"
+      ],
+      "fields": {
+        "Title": "the workspace check retries transient failures and reports incompatible or wrong workspaces",
+        "Description": "Checks that check(async=>++count===1?new Response(the fixture text,status:503):directory(target worktree)) equals the fixture text. 3 more checks follow.",
+        "Scope": "feature:tests",
+        "Scenario": "the workspace check retries transient failures and reports incompatible or wrong workspaces\ntarget uses portal:the fixture text,worktree:the fixture text\nmanifest uses repo:the fixture text,products:[the fixture text]\ncheck uses request=>workspace issue(target,manifest,request)\ndirectory uses worktree=>Response json({workspaces:[{scope:worktree,product:the fixture text,repo:the fixture text}]})",
+        "Source location": "tests/agent-hooks.test.mjs:696",
+        "Test analysis": "Static source review",
+        "Expected outcomes": "Line 703 · check(async=>++count===1?new Response(the fixture text,status:503):directory(target worktree)) equals the fixture text\nLine 704 · count equals 2\nLine 705 · check(async=>new Response(the fixture text,status:409)) matches /HTTP 409.*local guide/\nLine 706 · check(async=>directory(the fixture text)) matches /port and worktree/",
+        "Failure means": "A failed assertion contradicts the corresponding expectation above for this scenario. A setup error leaves it untested.",
+        "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
+        "Execution": "No run evidence from source analysis."
+      },
+      "editable": [],
+      "title_field": "Title",
+      "summary_field": "Description",
+      "version": 1,
+      "history": [],
+      "generated": true
+    },
+    {
       "id": "test:case-2887b7472762ac93860a0259",
       "kind": "test",
       "key": "case-2887b7472762ac93860a0259",
@@ -2290,9 +2350,9 @@
         "Description": "Checks that work.some(i => i id.starts with(the fixture text)) is truthy. 1 more checks follow.",
         "Scope": "feature:tests",
         "Scenario": "removed trace items without results, claims or history are dropped\nwork uses  => read(the fixture text) items",
-        "Source location": "tests/reference.test.mjs:266",
+        "Source location": "tests/reference.test.mjs:268",
         "Test analysis": "Static source review",
-        "Expected outcomes": "Line 270 · work.some(i => i id.starts with(the fixture text)) is truthy\nLine 273 · !work.some(i => i id.starts with(the fixture text)) is truthy",
+        "Expected outcomes": "Line 272 · work.some(i => i id.starts with(the fixture text)) is truthy\nLine 275 · !work.some(i => i id.starts with(the fixture text)) is truthy",
         "Failure means": "A failed assertion contradicts the corresponding expectation above for this scenario. A setup error leaves it untested.",
         "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
         "Execution": "No run evidence from source analysis."
@@ -3430,9 +3490,9 @@
         "Description": "Checks that exists sync(join(root, dir + the fixture text)) equals false. 14 more checks follow.",
         "Scope": "feature:tests",
         "Scenario": "old placeholders migrate, authored records win, and differing wording is reported\ndir uses the fixture text\nplaceholder uses name => ({id: the fixture text + name, kind: the fixture text, key: name, title: name, summary: the fi…\nlegacy uses read(dir + the fixture text)\nedited uses read(dir + the fixture text)",
-        "Source location": "tests/reference.test.mjs:161",
+        "Source location": "tests/reference.test.mjs:163",
         "Test analysis": "Static source review",
-        "Expected outcomes": "Line 178 · exists sync(join(root, dir + the fixture text)) equals false\nLine 179 · exists sync(join(root, dir + the fixture text)) equals false\nLine 181 · legacy managed equals undefined\nLine 182 · legacy evidence equals undefined\nLine 183 · legacy fields.backend equals undefined\nLine 184 · legacy history matches []\nLine 186 · edited summary equals the fixture text\nLine 187 · edited history matches [field is the fixture text, actor is the fixture text]\nLine 189 · !reference records.some(r => r kind === the fixture text && /^BIL-(001|PAY-001)$/.test(r fields[the fi… is truthy\nLine 190 · reference links matches the fixture text is [the fixture text], the fixture text is [the fixture text]\nLine 191 · reference drift.map(d => [d id, d text]) matches [[the fixture text, the fixture text]]\nLine 192 · apply(root, product is the fixture text, working tree is true) changed equals 0\nLine 194 · view records.find(r => r id === the fixture text) links matches [the fixture text]\nLine 195 · view records.some(r => r id === the fixture text && r generated) is truthy\nLine 196 · search(view records, the fixture text)[0].record id equals the fixture text",
+        "Expected outcomes": "Line 180 · exists sync(join(root, dir + the fixture text)) equals false\nLine 181 · exists sync(join(root, dir + the fixture text)) equals false\nLine 183 · legacy managed equals undefined\nLine 184 · legacy evidence equals undefined\nLine 185 · legacy fields.backend equals undefined\nLine 186 · legacy history matches []\nLine 188 · edited summary equals the fixture text\nLine 189 · edited history matches [field is the fixture text, actor is the fixture text]\nLine 191 · !reference records.some(r => r kind === the fixture text && /^BIL-(001|PAY-001)$/.test(r fields[the fi… is truthy\nLine 192 · reference links matches the fixture text is [the fixture text], the fixture text is [the fixture text]\nLine 193 · reference drift.map(d => [d id, d text]) matches [[the fixture text, the fixture text]]\nLine 194 · apply(root, product is the fixture text, working tree is true) changed equals 0\nLine 196 · view records.find(r => r id === the fixture text) links matches [the fixture text]\nLine 197 · view records.some(r => r id === the fixture text && r generated) is truthy\nLine 198 · search(view records, the fixture text)[0].record id equals the fixture text",
         "Failure means": "A failed assertion contradicts the corresponding expectation above for this scenario. A setup error leaves it untested.",
         "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
         "Execution": "No run evidence from source analysis."
@@ -4435,6 +4495,66 @@
       "generated": true
     },
     {
+      "id": "test:case-560d6f2110a5515397b77809",
+      "kind": "test",
+      "key": "case-560d6f2110a5515397b77809",
+      "title": "standalone rule citations reach readers and search without entering edits or locks",
+      "summary": "Checks that row fields[the fixture text] equals source. 9 more checks follow.",
+      "source": "Test source",
+      "row": 0,
+      "links": [
+        "feature:tests"
+      ],
+      "fields": {
+        "Title": "standalone rule citations reach readers and search without entering edits or locks",
+        "Description": "Checks that row fields[the fixture text] equals source. 9 more checks follow.",
+        "Scope": "feature:tests",
+        "Scenario": "standalone rule citations reach readers and search without entering edits or locks\nfixture uses host(t)\ndir uses join(root,the fixture text)\npath uses join(dir,the fixture text)\nrule uses entry(the fixture text,the fixture text,the fixture text,the fixture text,[],{",
+        "Source location": "tests/json-workspace.test.mjs:1043",
+        "Test analysis": "Static source review",
+        "Expected outcomes": "Line 1061 · row fields[the fixture text] equals source\nLine 1062 · row fields.Tests equals test file+the fixture text\nLine 1063 · !row editable.includes(the fixture text) is truthy\nLine 1064 · (request(the fixture text+encode uRIComponent(source)))[0].id equals rule id\nLine 1067 · saved fields[the fixture text] equals the fixture text\nLine 1068 · saved fields.Tests equals the fixture text\nLine 1069 · saved editable matches rule editable\nLine 1070 · (read) fields[the fixture text] equals source\nLine 1072 · (read) fields[the fixture text] equals the fixture text\nLine 1073 · JSON parse(read file sync(path)) matches saved",
+        "Failure means": "A failed assertion contradicts the corresponding expectation above for this scenario. A setup error leaves it untested.",
+        "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
+        "Execution": "No run evidence from source analysis."
+      },
+      "editable": [],
+      "title_field": "Title",
+      "summary_field": "Description",
+      "version": 1,
+      "history": [],
+      "generated": true
+    },
+    {
+      "id": "test:case-57d4d4c45782ed5f2fa4b67f",
+      "kind": "test",
+      "key": "case-57d4d4c45782ed5f2fa4b67f",
+      "title": "written rules follow citations after a page is removed without changing the authored files",
+      "summary": "Checks that refresh.coverage rules matches total:3,implemented:2,tested:1,standalone:1. 15 more checks follow.",
+      "source": "Test source",
+      "row": 0,
+      "links": [
+        "feature:tests"
+      ],
+      "fields": {
+        "Title": "written rules follow citations after a page is removed without changing the authored files",
+        "Description": "Checks that refresh.coverage rules matches total:3,implemented:2,tested:1,standalone:1. 15 more checks follow.",
+        "Scope": "feature:tests",
+        "Scenario": "written rules follow citations after a page is removed without changing the authored files\ndir uses the fixture text\npath uses dir + the fixture text\nrule uses {id:the fixture text,kind:the fixture text,key:the fixture text,title:the fixture text,links:[],\nrefresh uses  => apply(root,product:the fixture text,working tree:true)",
+        "Source location": "tests/reference.test.mjs:317",
+        "Test analysis": "Static source review",
+        "Expected outcomes": "Line 332 · refresh.coverage rules matches total:3,implemented:2,tested:1,standalone:1\nLine 333 · current.fields[the fixture text] equals the fixture text\nLine 334 · current.fields Tests equals the fixture text\nLine 335 · current.fields[the fixture text] equals the fixture text\nLine 336 · !read(dir+the fixture text) records some(r=>r id===rule id) is truthy\nLine 337 · refresh.changed equals 0\nLine 345 · impact filter(r=>r id===rule id) map(r=>r path) sort matches [the fixture text,the fixture text]\nLine 347 · drift(root,full:true) products[0].changes find(c=>c path===the fixture text) records includes(rule id) is truthy\nLine 349 · current.fields Tests equals the fixture text\nLine 350 · refresh.coverage rules matches total:3,implemented:2,tested:0,standalone:1\nLine 351 · current.fields[the fixture text] equals the fixture text\nLine 352 · current.fields Tests equals the fixture text\nLine 354 · refresh.coverage rules.implemented equals 1\nLine 355 · current.fields[the fixture text] equals the fixture text\nLine 356 · read(path) matches rule\nLine 358 · current.fields[the fixture text] equals the fixture text",
+        "Failure means": "A failed assertion contradicts the corresponding expectation above for this scenario. A setup error leaves it untested.",
+        "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
+        "Execution": "No run evidence from source analysis."
+      },
+      "editable": [],
+      "title_field": "Title",
+      "summary_field": "Description",
+      "version": 1,
+      "history": [],
+      "generated": true
+    },
+    {
       "id": "test:case-57e3699460e01b0eed30d6f8",
       "kind": "test",
       "key": "case-57e3699460e01b0eed30d6f8",
@@ -4660,9 +4780,9 @@
         "Description": "Checks that tab links matches [the fixture text, the fixture text, the fixture text, the fixture text]. 9 more checks follow.",
         "Scope": "feature:tests",
         "Scenario": "screens get their own rules, an owner feature, up to three related ones and an honest description\nscan uses scanner\nadd uses (path, layer, text) => scan visit(path, layer, Buffer from(text))\nlayers uses frontend is [], backend is [], tests is [], documentation is []\nscreens uses [",
-        "Source location": "tests/reference.test.mjs:229",
+        "Source location": "tests/reference.test.mjs:231",
         "Test analysis": "Static source review",
-        "Expected outcomes": "Line 252 · tab links matches [the fixture text, the fixture text, the fixture text, the fixture text]\nLine 253 · tab fields[the fixture text] equals the fixture text\nLine 254 · tab summary equals the fixture text\nLine 255 · tab fields[the fixture text] equals the fixture text\nLine 258 · home fields.Feature equals the fixture text\nLine 259 · home summary equals the fixture text\nLine 260 · home fields[the fixture text] equals the fixture text\nLine 261 · reference coverage.screens described equals 1\nLine 262 · by id get(the fixture text) links matches [the fixture text]\nLine 263 · by id get(the fixture text) links matches [the fixture text]",
+        "Expected outcomes": "Line 254 · tab links matches [the fixture text, the fixture text, the fixture text, the fixture text]\nLine 255 · tab fields[the fixture text] equals the fixture text\nLine 256 · tab summary equals the fixture text\nLine 257 · tab fields[the fixture text] equals the fixture text\nLine 260 · home fields.Feature equals the fixture text\nLine 261 · home summary equals the fixture text\nLine 262 · home fields[the fixture text] equals the fixture text\nLine 263 · reference coverage.screens described equals 1\nLine 264 · by id get(the fixture text) links matches [the fixture text]\nLine 265 · by id get(the fixture text) links matches [the fixture text]",
         "Failure means": "A failed assertion contradicts the corresponding expectation above for this scenario. A setup error leaves it untested.",
         "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
         "Execution": "No run evidence from source analysis."
@@ -4780,9 +4900,9 @@
         "Description": "Checks that pages map(p => [p path, p rules.map(r => r id)]) matches [[the fixture text, [the fixture text, the fixture text]], [the fixture text, [the fixture text]]]. 1 more checks follow.",
         "Scope": "feature:tests",
         "Scenario": "duplicates keep the first page and are reported; detection needs two rule headings\ndocs uses new Map([[the fixture text, the fixture text], [the fixture text, the fixture text],",
-        "Source location": "tests/reference.test.mjs:64",
+        "Source location": "tests/reference.test.mjs:65",
         "Test analysis": "Static source review",
-        "Expected outcomes": "Line 68 · pages map(p => [p path, p rules.map(r => r id)]) matches [[the fixture text, [the fixture text, the fixture text]], [the fixture text, [the fixture text]]]\nLine 69 · warnings[0] matches /PAY-001 appears in a\\/one\\.md and b\\/two\\.md/",
+        "Expected outcomes": "Line 69 · pages map(p => [p path, p rules.map(r => r id)]) matches [[the fixture text, [the fixture text, the fixture text]], [the fixture text, [the fixture text]]]\nLine 70 · warnings[0] matches /PAY-001 appears in a\\/one\\.md and b\\/two\\.md/",
         "Failure means": "A failed assertion contradicts the corresponding expectation above for this scenario. A setup error leaves it untested.",
         "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
         "Execution": "No run evidence from source analysis."
@@ -4870,9 +4990,9 @@
         "Description": "Checks that reference coverage.rules matches total:1,implemented:1,tested:1,standalone:1.",
         "Scope": "feature:tests",
         "Scenario": "coverage includes written rules without a rule page and separates linked tests from execution\nscan uses scanner",
-        "Source location": "tests/reference.test.mjs:303",
+        "Source location": "tests/reference.test.mjs:305",
         "Test analysis": "Static source review",
-        "Expected outcomes": "Line 312 · reference coverage.rules matches total:1,implemented:1,tested:1,standalone:1",
+        "Expected outcomes": "Line 314 · reference coverage.rules matches total:1,implemented:1,tested:1,standalone:1",
         "Failure means": "The observed reference coverage.rules differs from total:1,implemented:1,tested:1,standalone:1. Check the fixture and the implementation before changing the rule.",
         "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
         "Execution": "No run evidence from source analysis."
@@ -4960,9 +5080,39 @@
         "Description": "Checks that apply(root, product is the fixture text, working tree is true) product equals the fixture text. 2 more checks follow.",
         "Scope": "feature:tests",
         "Scenario": "a lock names its holder, and a lock left by a finished process is cleared\nlock uses join(root, the fixture text, the fixture text)",
-        "Source location": "tests/reference.test.mjs:199",
+        "Source location": "tests/reference.test.mjs:201",
         "Test analysis": "Static source review",
-        "Expected outcomes": "Line 203 · apply(root, product is the fixture text, working tree is true) product equals the fixture text\nLine 204 · exists sync(lock) equals false\nLine 205 ·  => with lock(root,  => apply(root, product is the fixture text), the fixture text) throws an error",
+        "Expected outcomes": "Line 205 · apply(root, product is the fixture text, working tree is true) product equals the fixture text\nLine 206 · exists sync(lock) equals false\nLine 207 ·  => with lock(root,  => apply(root, product is the fixture text), the fixture text) throws an error",
+        "Failure means": "A failed assertion contradicts the corresponding expectation above for this scenario. A setup error leaves it untested.",
+        "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
+        "Execution": "No run evidence from source analysis."
+      },
+      "editable": [],
+      "title_field": "Title",
+      "summary_field": "Description",
+      "version": 1,
+      "history": [],
+      "generated": true
+    },
+    {
+      "id": "test:case-65075a55cf277dc71e582e5c",
+      "kind": "test",
+      "key": "case-65075a55cf277dc71e582e5c",
+      "title": "live detail files survive refresh, respect locks and never send image bytes in agent lookups",
+      "summary": "Checks that first html equals the fixture text. 6 more checks follow.",
+      "source": "Test source",
+      "row": 0,
+      "links": [
+        "feature:tests"
+      ],
+      "fields": {
+        "Title": "live detail files survive refresh, respect locks and never send image bytes in agent lookups",
+        "Description": "Checks that first html equals the fixture text. 6 more checks follow.",
+        "Scope": "feature:tests",
+        "Scenario": "live detail files survive refresh, respect locks and never send image bytes in agent lookups\nfixture uses host(t),root=fixture\ndir uses join(root,the fixture text)\nrule uses entry(the fixture text,the fixture text,the fixture text,the fixture text,[the fixture text])\nid uses rule id,path=join(dir,the fixture text)",
+        "Source location": "tests/json-workspace.test.mjs:1076",
+        "Test analysis": "Static source review",
+        "Expected outcomes": "Line 1086 · first html equals the fixture text\nLine 1096 · doc html equals html\nLine 1097 · doc path equals the fixture text\nLine 1098 · read file sync(join(root,doc path),the fixture text) ends with(html) is truthy\nLine 1099 · JSON parse(read file sync(path)) matches rule\nLine 1102 · result detail.text matches /Call the issuer/\nLine 1103 · JSON stringify(result) does not match /base64/",
         "Failure means": "A failed assertion contradicts the corresponding expectation above for this scenario. A setup error leaves it untested.",
         "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
         "Execution": "No run evidence from source analysis."
@@ -5353,6 +5503,36 @@
         "Source location": "tests/json-workspace.test.mjs:527",
         "Test analysis": "Static source review",
         "Expected outcomes": "Line 555 · JSON stringify(value) does not match /private-sentinel|owner-source|draft-sentinel|retired-sentinel|private text|secret code/i\nLine 559 · raw capture differs from book capture\nLine 560 · raw records.some((r) => r id === hidden id) is truthy\nLine 562 · visible links matches [current id]\nLine 563 · visible evidence matches [path is the fixture text]\nLine 564 · visible fields[the fixture text] equals current id\nLine 565 · visible history matches []\nLine 568 · brief capture equals book capture\nLine 569 · brief applicable instructions map((r) => r id) matches [current id]\nLine 572 · trigger guidance.map((r) => r id) matches [current id]\nLine 574 · (lookup(tests is true, id is record id)) cases matches [id is the fixture text]\nLine 588 · (request) capture differs from raw capture\nLine 589 · read matches book\nLine 591 · (read) capture differs from book capture\nLine 592 · request(the fixture text + book capture, undefined, agent) matches book\nLine 597 · JSON stringify(archived) does not match /public-rule/\nLine 600 · request(the fixture text + raw capture) matches raw",
+        "Failure means": "A failed assertion contradicts the corresponding expectation above for this scenario. A setup error leaves it untested.",
+        "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
+        "Execution": "No run evidence from source analysis."
+      },
+      "editable": [],
+      "title_field": "Title",
+      "summary_field": "Description",
+      "version": 1,
+      "history": [],
+      "generated": true
+    },
+    {
+      "id": "test:case-70ac494eb9ae352e35225953",
+      "kind": "test",
+      "key": "case-70ac494eb9ae352e35225953",
+      "title": "a failed client probe and invalid scope give actionable diagnostics without granting permissions",
+      "summary": "Checks that report ready equals false. 7 more checks follow.",
+      "source": "Test source",
+      "row": 0,
+      "links": [
+        "feature:tests"
+      ],
+      "fields": {
+        "Title": "a failed client probe and invalid scope give actionable diagnostics without granting permissions",
+        "Description": "Checks that report ready equals false. 7 more checks follow.",
+        "Scope": "feature:tests",
+        "Scenario": "a failed client probe and invalid scope give actionable diagnostics without granting permissions\nreport uses agent(the fixture text)\nissue uses event(the fixture text,prompt:the fixture text)",
+        "Source location": "tests/agent-hooks.test.mjs:678",
+        "Test analysis": "Static source review",
+        "Expected outcomes": "Line 683 · report ready equals false\nLine 684 · report registration equals the fixture text\nLine 685 · report issues.join(the fixture text) matches /Could not verify Codex hooks/\nLine 689 · issue hook specific output additional context matches /scope changed.*doctor/\nLine 690 · issue system message matches /owner/\nLine 691 · event(the fixture text) decision equals the fixture text\nLine 692 · event(the fixture text,stop hook active:true) decision equals undefined\nLine 693 · =>agent(the fixture text) throws an error",
         "Failure means": "A failed assertion contradicts the corresponding expectation above for this scenario. A setup error leaves it untested.",
         "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
         "Execution": "No run evidence from source analysis."
@@ -5995,6 +6175,36 @@
       "generated": true
     },
     {
+      "id": "test:case-854e48a73d9c8a0692d4c7cc",
+      "kind": "test",
+      "key": "case-854e48a73d9c8a0692d4c7cc",
+      "title": "the prompt hook restores only a missing derived reference with unchanged source, preserving deletions and authored work",
+      "summary": "Checks that submit matches /Restored the missing generated reference/. 5 more checks follow.",
+      "source": "Test source",
+      "row": 0,
+      "links": [
+        "feature:tests"
+      ],
+      "fields": {
+        "Title": "the prompt hook restores only a missing derived reference with unchanged source, preserving deletions and authored work",
+        "Description": "Checks that submit matches /Restored the missing generated reference/. 5 more checks follow.",
+        "Scope": "feature:tests",
+        "Scenario": "the prompt hook restores only a missing derived reference with unchanged source, preserving deletions …\nfile uses the fixture text,prior=read(file)\nsubmit uses =>event(the fixture text,prompt:the fixture text) hook specific output additional context",
+        "Source location": "tests/agent-hooks.test.mjs:643",
+        "Test analysis": "Static source review",
+        "Expected outcomes": "Line 649 · submit matches /Restored the missing generated reference/\nLine 650 · read(file) matches prior\nLine 654 · submit matches /Inspect deletions/\nLine 655 · exists sync(join(root,file)) equals false\nLine 659 · submit matches /Missing reference/\nLine 660 · exists sync(join(root,file)) equals false",
+        "Failure means": "A failed assertion contradicts the corresponding expectation above for this scenario. A setup error leaves it untested.",
+        "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
+        "Execution": "No run evidence from source analysis."
+      },
+      "editable": [],
+      "title_field": "Title",
+      "summary_field": "Description",
+      "version": 1,
+      "history": [],
+      "generated": true
+    },
+    {
       "id": "test:case-85ad0d44bf34e13053b50c77",
       "kind": "test",
       "key": "case-85ad0d44bf34e13053b50c77",
@@ -6280,9 +6490,9 @@
         "Description": "Checks that route key(the fixture text) equals route key(the fixture text). 4 more checks follow.",
         "Scope": "feature:tests",
         "Scenario": "routes compare without optional params or case and match concrete addresses",
-        "Source location": "tests/reference.test.mjs:90",
+        "Source location": "tests/reference.test.mjs:92",
         "Test analysis": "Static source review",
-        "Expected outcomes": "Line 91 · route key(the fixture text) equals route key(the fixture text)\nLine 92 · route matches(the fixture text, the fixture text) is truthy\nLine 93 · route matches(the fixture text, the fixture text) is truthy\nLine 94 · !route matches(the fixture text, the fixture text) is truthy\nLine 95 · route matches(the fixture text, the fixture text) is truthy",
+        "Expected outcomes": "Line 93 · route key(the fixture text) equals route key(the fixture text)\nLine 94 · route matches(the fixture text, the fixture text) is truthy\nLine 95 · route matches(the fixture text, the fixture text) is truthy\nLine 96 · !route matches(the fixture text, the fixture text) is truthy\nLine 97 · route matches(the fixture text, the fixture text) is truthy",
         "Failure means": "A failed assertion contradicts the corresponding expectation above for this scenario. A setup error leaves it untested.",
         "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
         "Execution": "No run evidence from source analysis."
@@ -6493,6 +6703,36 @@
         "Source location": "tests/rebuild.test.mjs:396",
         "Test analysis": "Static source review",
         "Expected outcomes": "Line 408 · result existing.mode equals the fixture text\nLine 409 · result suggested.mode equals the fixture text\nLine 410 · result suggested.port equals server address.port",
+        "Failure means": "A failed assertion contradicts the corresponding expectation above for this scenario. A setup error leaves it untested.",
+        "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
+        "Execution": "No run evidence from source analysis."
+      },
+      "editable": [],
+      "title_field": "Title",
+      "summary_field": "Description",
+      "version": 1,
+      "history": [],
+      "generated": true
+    },
+    {
+      "id": "test:case-912f37ababc1e06ee0bc7772",
+      "kind": "test",
+      "key": "case-912f37ababc1e06ee0bc7772",
+      "title": "1.7 includes short legacy keys with vague titles and uses readable names for folder links",
+      "summary": "Checks that plan regenerate.app map(t=>t entity) sort matches [rule id,feature id]. 6 more checks follow.",
+      "source": "Test source",
+      "row": 0,
+      "links": [
+        "feature:tests"
+      ],
+      "fields": {
+        "Title": "1.7 includes short legacy keys with vague titles and uses readable names for folder links",
+        "Description": "Checks that plan regenerate.app map(t=>t entity) sort matches [rule id,feature id]. 6 more checks follow.",
+        "Scope": "feature:tests",
+        "Scenario": "1 7 includes short legacy keys with vague titles and uses readable names for folder links\nfeature uses {id:the fixture text,kind:the fixture text,key:the fixture text,title:the fixture text,fields:,links:[]}\nrule uses {id:the fixture text,kind:the fixture text,key:the fixture text,title:the fixture text,fields:the fixt…\nplan uses run(the fixture text,plan:true)\nfolder uses the fixture text",
+        "Source location": "tests/release-tag.test.mjs:224",
+        "Test analysis": "Static source review",
+        "Expected outcomes": "Line 232 · plan regenerate.app map(t=>t entity) sort matches [rule id,feature id]\nLine 235 · links get(folder+the fixture text) detail equals the fixture text\nLine 236 · links get(folder+the fixture text) record equals the fixture text\nLine 239 · tasks length equals 3\nLine 241 · read(join(product,the fixture text)) matches tasks\nLine 243 · read(join(product,the fixture text)) matches rule\nLine 244 · =>read(join(product,the fixture text)) throws an error",
         "Failure means": "A failed assertion contradicts the corresponding expectation above for this scenario. A setup error leaves it untested.",
         "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
         "Execution": "No run evidence from source analysis."
@@ -7000,9 +7240,9 @@
         "Description": "Checks that run(the fixture text) stdout matches /no generated reference yet/. 7 more checks follow.",
         "Scope": "feature:tests",
         "Scenario": "apply mjs --coverage reports plain words and fails only on malformed data\nrun uses (...args) => spawn sync(process exec path, [script, the fixture text, root, ...args], encoding is the …\nresult uses run(the fixture text, the fixture text, the fixture text)\nfile uses join(root, the fixture text)\nvalue uses JSON parse(read file sync(file, the fixture text))",
-        "Source location": "tests/reference.test.mjs:208",
+        "Source location": "tests/reference.test.mjs:210",
         "Test analysis": "Static source review",
-        "Expected outcomes": "Line 211 · run(the fixture text) stdout matches /no generated reference yet/\nLine 212 · run(the fixture text) stdout equals the fixture text\nLine 214 · result status equals 0\nLine 215 · result stdout matches /Rules: 3 on rule pages; 2 cited in code \\(67%\\)\nLine 216 · result stdout matches /Largest undocumented features: app\nLine 222 · run(the fixture text) status equals 1\nLine 224 · run(the fixture text) status equals 0\nLine 226 · run(the fixture text) status equals 1",
+        "Expected outcomes": "Line 213 · run(the fixture text) stdout matches /no generated reference yet/\nLine 214 · run(the fixture text) stdout equals the fixture text\nLine 216 · result status equals 0\nLine 217 · result stdout matches /Rules: 3 on rule pages; 2 cited in code \\(67%\\)\nLine 218 · result stdout matches /Largest undocumented features: app\nLine 224 · run(the fixture text) status equals 1\nLine 226 · run(the fixture text) status equals 0\nLine 228 · run(the fixture text) status equals 1",
         "Failure means": "A failed assertion contradicts the corresponding expectation above for this scenario. A setup error leaves it untested.",
         "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
         "Execution": "No run evidence from source analysis."
@@ -8185,6 +8425,36 @@
       "generated": true
     },
     {
+      "id": "test:case-b87e8b58f660378a91f4d5e2",
+      "kind": "test",
+      "key": "case-b87e8b58f660378a91f4d5e2",
+      "title": "a legacy receipt still supplies prompt evidence after a committed guidance removal, but never accepts new scope",
+      "summary": "Checks that agent(the fixture text) accepted equals true. 4 more checks follow.",
+      "source": "Test source",
+      "row": 0,
+      "links": [
+        "feature:tests"
+      ],
+      "fields": {
+        "Title": "a legacy receipt still supplies prompt evidence after a committed guidance removal, but never accepts new scope",
+        "Description": "Checks that agent(the fixture text) accepted equals true. 4 more checks follow.",
+        "Scope": "feature:tests",
+        "Scenario": "a legacy receipt still supplies prompt evidence after a committed guidance removal, but never accepts …\nreceipt uses join(env XDG CONFIG HOME,the fixture text,create hash(the fixture text) update(JSON stringify(root)) d…\noriginal uses JSON stringify(root,repo,policy)\ncommit uses =>{\nsubmit uses =>event(the fixture text,prompt:the fixture text)",
+        "Source location": "tests/agent-hooks.test.mjs:615",
+        "Test analysis": "Static source review",
+        "Expected outcomes": "Line 632 · agent(the fixture text) accepted equals true\nLine 633 · read file sync(receipt,the fixture text) equals original\nLine 635 · submit.hook specific output additional context matches /business-rule:pay-001/\nLine 639 · =>agent(the fixture text) throws an error\nLine 640 · submit.system message matches /scope changed/",
+        "Failure means": "A failed assertion contradicts the corresponding expectation above for this scenario. A setup error leaves it untested.",
+        "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
+        "Execution": "No run evidence from source analysis."
+      },
+      "editable": [],
+      "title_field": "Title",
+      "summary_field": "Description",
+      "version": 1,
+      "history": [],
+      "generated": true
+    },
+    {
       "id": "test:case-b8a5fb211f4eedea206bf61c",
       "kind": "test",
       "key": "case-b8a5fb211f4eedea206bf61c",
@@ -8455,6 +8725,36 @@
       "generated": true
     },
     {
+      "id": "test:case-bd780988f9893a130130e5f3",
+      "kind": "test",
+      "key": "case-bd780988f9893a130130e5f3",
+      "title": "standalone citations fill missing fields and respect curated and protected mappings",
+      "summary": "Checks that fields(the fixture text)[the fixture text] equals the fixture text. 6 more checks follow.",
+      "source": "Test source",
+      "row": 0,
+      "links": [
+        "feature:tests"
+      ],
+      "fields": {
+        "Title": "standalone citations fill missing fields and respect curated and protected mappings",
+        "Description": "Checks that fields(the fixture text)[the fixture text] equals the fixture text. 6 more checks follow.",
+        "Scope": "feature:tests",
+        "Scenario": "standalone citations fill missing fields and respect curated and protected mappings\nsave uses (key,fields) => write(the fixture text+key+the fixture text,\nfields uses key=>records find(r=>r id===the fixture text+key) fields",
+        "Source location": "tests/reference.test.mjs:361",
+        "Test analysis": "Static source review",
+        "Expected outcomes": "Line 375 · fields(the fixture text)[the fixture text] equals the fixture text\nLine 376 · fields(the fixture text)[the fixture text] equals the fixture text\nLine 377 · fields(the fixture text) Tests equals the fixture text\nLine 378 · fields(the fixture text)[the fixture text] equals the fixture text\nLine 379 · fields(the fixture text) Tests equals the fixture text\nLine 380 · fields(the fixture text)[the fixture text] equals the fixture text\nLine 381 · records some(r=>r kind===the fixture text&&r links.includes(the fixture text)) is truthy",
+        "Failure means": "A failed assertion contradicts the corresponding expectation above for this scenario. A setup error leaves it untested.",
+        "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
+        "Execution": "No run evidence from source analysis."
+      },
+      "editable": [],
+      "title_field": "Title",
+      "summary_field": "Description",
+      "version": 1,
+      "history": [],
+      "generated": true
+    },
+    {
       "id": "test:case-bdff88e10ee1e1de0eadf226",
       "kind": "test",
       "key": "case-bdff88e10ee1e1de0eadf226",
@@ -8470,9 +8770,9 @@
         "Description": "Checks that Object keys(reference) slice(-2) matches [the fixture text, the fixture text]. 2 more checks follow.",
         "Scope": "feature:tests",
         "Scenario": "the reference carries the crawled surface after coverage, and only when the page reader found one\nscan uses scanner\nlayers uses {frontend: [path is the fixture text, digest is the fixture text], backend: [], tests: [], documentati…\nsurface uses {actions: [route is the fixture text, methods is [the fixture text], path is the fixture text], contro…\nscreens uses Object assign([route is the fixture text, title is the fixture text, template is the fixture text, fil…",
-        "Source location": "tests/reference.test.mjs:291",
+        "Source location": "tests/reference.test.mjs:293",
         "Test analysis": "Static source review",
-        "Expected outcomes": "Line 298 · Object keys(reference) slice(-2) matches [the fixture text, the fixture text]\nLine 299 · reference surface matches surface\nLine 300 · build(repo is the fixture text, product is the fixture text, roots is [the fixture text], layers, scan… equals undefined",
+        "Expected outcomes": "Line 300 · Object keys(reference) slice(-2) matches [the fixture text, the fixture text]\nLine 301 · reference surface matches surface\nLine 302 · build(repo is the fixture text, product is the fixture text, roots is [the fixture text], layers, scan… equals undefined",
         "Failure means": "A failed assertion contradicts the corresponding expectation above for this scenario. A setup error leaves it untested.",
         "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
         "Execution": "No run evidence from source analysis."
@@ -8773,6 +9073,36 @@
         "Source location": "tests/await-npm.test.mjs:26",
         "Test analysis": "Static source review",
         "Expected outcomes": "Line 29 · publish matches /environment: release/\nLine 30 · publish matches /id-token: write/\nLine 31 · publish matches /npm publish .*--tag candidate --provenance/\nLine 32 · publish matches /npm dist-tag add .* latest/\nLine 33 · workflow does not match /NPM TOKEN|NODE AUTH TOKEN|npm stage publish/",
+        "Failure means": "A failed assertion contradicts the corresponding expectation above for this scenario. A setup error leaves it untested.",
+        "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
+        "Execution": "No run evidence from source analysis."
+      },
+      "editable": [],
+      "title_field": "Title",
+      "summary_field": "Description",
+      "version": 1,
+      "history": [],
+      "generated": true
+    },
+    {
+      "id": "test:case-c6f50e8dcb2913032fe1e79b",
+      "kind": "test",
+      "key": "case-c6f50e8dcb2913032fe1e79b",
+      "title": "Codex health reports missing, disabled and untrusted handlers independently of plugin installation",
+      "summary": "Checks that audit hooks(hooks,plugin id) issues matches []. 2 more checks follow.",
+      "source": "Test source",
+      "row": 0,
+      "links": [
+        "feature:tests"
+      ],
+      "fields": {
+        "Title": "Codex health reports missing, disabled and untrusted handlers independently of plugin installation",
+        "Description": "Checks that audit hooks(hooks,plugin id) issues matches []. 2 more checks follow.",
+        "Scope": "feature:tests",
+        "Scenario": "Codex health reports missing, disabled and untrusted handlers independently of plugin installation\nplugin id uses the fixture text\nhooks uses [the fixture text,the fixture text,the fixture text,the fixture text,the fixture text]\nreport uses audit hooks(hooks,plugin id)",
+        "Source location": "tests/agent-hooks.test.mjs:663",
+        "Test analysis": "Static source review",
+        "Expected outcomes": "Line 668 · audit hooks(hooks,plugin id) issues matches []\nLine 674 · report issues.join(the fixture text) matches /Missing.*session start.*disabled.*2 Contexture hooks need trust review/\nLine 675 · JSON stringify(report) does not match /node agent/",
         "Failure means": "A failed assertion contradicts the corresponding expectation above for this scenario. A setup error leaves it untested.",
         "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
         "Execution": "No run evidence from source analysis."
@@ -10030,9 +10360,9 @@
         "Description": "Checks that page key equals the fixture text. 6 more checks follow.",
         "Scope": "feature:tests",
         "Scenario": "HTML rule pages give clean text, titles, touches and the feature key\npage uses parse html(the fixture text",
-        "Source location": "tests/reference.test.mjs:13",
+        "Source location": "tests/reference.test.mjs:14",
         "Test analysis": "Static source review",
-        "Expected outcomes": "Line 22 · page key equals the fixture text\nLine 23 · page title equals the fixture text\nLine 24 · page summary equals the fixture text\nLine 25 · page rules.map(r => r id) matches [the fixture text, the fixture text, the fixture text]\nLine 26 · page rules[0] matches id is the fixture text, title is the fixture text, touches is the fixture text, text is the fixture text\nLine 28 · page rules[1].title equals the fixture text\nLine 29 · page rules[2].text equals the fixture text",
+        "Expected outcomes": "Line 23 · page key equals the fixture text\nLine 24 · page title equals the fixture text\nLine 25 · page summary equals the fixture text\nLine 26 · page rules.map(r => r id) matches [the fixture text, the fixture text, the fixture text]\nLine 27 · page rules[0] matches id is the fixture text, title is the fixture text, touches is the fixture text, text is the fixture text\nLine 29 · page rules[1].title equals the fixture text\nLine 30 · page rules[2].text equals the fixture text",
         "Failure means": "A failed assertion contradicts the corresponding expectation above for this scenario. A setup error leaves it untested.",
         "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
         "Execution": "No run evidence from source analysis."
@@ -10405,6 +10735,36 @@
       "generated": true
     },
     {
+      "id": "test:case-e69fd57ce79038422563ce5f",
+      "kind": "test",
+      "key": "case-e69fd57ce79038422563ce5f",
+      "title": "the development map follows standalone rule citations without publishing source paths",
+      "summary": "Checks that map records[the fixture text].rules includes(the fixture text) is truthy. 2 more checks follow.",
+      "source": "Test source",
+      "row": 0,
+      "links": [
+        "feature:tests"
+      ],
+      "fields": {
+        "Title": "the development map follows standalone rule citations without publishing source paths",
+        "Description": "Checks that map records[the fixture text].rules includes(the fixture text) is truthy. 2 more checks follow.",
+        "Scope": "feature:tests",
+        "Scenario": "the development map follows standalone rule citations without publishing source paths\nfixture uses host(t)\nreference uses records(fixture)\nmap uses JSON parse(read file sync(join(mount,version,the fixture text),the fixture text))",
+        "Source location": "tests/inspector.test.mjs:1265",
+        "Test analysis": "Static source review",
+        "Expected outcomes": "Line 1277 · map records[the fixture text].rules includes(the fixture text) is truthy\nLine 1278 · map records[the fixture text].tests matches [the fixture text]\nLine 1279 · !JSON stringify(map) includes(the fixture text) is truthy",
+        "Failure means": "A failed assertion contradicts the corresponding expectation above for this scenario. A setup error leaves it untested.",
+        "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
+        "Execution": "No run evidence from source analysis."
+      },
+      "editable": [],
+      "title_field": "Title",
+      "summary_field": "Description",
+      "version": 1,
+      "history": [],
+      "generated": true
+    },
+    {
       "id": "test:case-e7ba90095c2306ff41e2b629",
       "kind": "test",
       "key": "case-e7ba90095c2306ff41e2b629",
@@ -10663,6 +11023,36 @@
         "Source location": "tests/placement.test.cjs:29",
         "Test analysis": "Static source review",
         "Expected outcomes": "Line 30 · select(the fixture text,the fixture text,the fixture text) equals null\nLine 31 · select(the fixture text,the fixture text) equals null\nLine 32 · select(the fixture text,the fixture text) equals null\nLine 33 · blade selection(...config,origins:[],the fixture text,the fixture text,the fixture text) equals null",
+        "Failure means": "A failed assertion contradicts the corresponding expectation above for this scenario. A setup error leaves it untested.",
+        "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
+        "Execution": "No run evidence from source analysis."
+      },
+      "editable": [],
+      "title_field": "Title",
+      "summary_field": "Description",
+      "version": 1,
+      "history": [],
+      "generated": true
+    },
+    {
+      "id": "test:case-eb430885bbadaab74ecbdbc3",
+      "kind": "test",
+      "key": "case-eb430885bbadaab74ecbdbc3",
+      "title": "detail editor resizes pasted files and embedded images and reopens a feature document",
+      "summary": "Checks that sizes matches [[1600,800],[533,1600],[40,10]]. 2 more checks follow.",
+      "source": "Test source",
+      "row": 0,
+      "links": [
+        "feature:tests"
+      ],
+      "fields": {
+        "Title": "detail editor resizes pasted files and embedded images and reopens a feature document",
+        "Description": "Checks that sizes matches [[1600,800],[533,1600],[40,10]]. 2 more checks follow.",
+        "Scope": "feature:tests",
+        "Scenario": "detail editor resizes pasted files and embedded images and reopens a feature document\nfixture uses host(t)\nbrowser uses chromium launch(executable path:process env.CONTEXTURE CHROMIUM,headless:true)\npage uses browser new page\nerrors uses []",
+        "Source location": "tests/json-workspace.test.mjs:1111",
+        "Test analysis": "Static source review",
+        "Expected outcomes": "Line 1146 · sizes matches [[1600,800],[533,1600],[40,10]]\nLine 1148 · html matches /Before<img src=the fixture text]+the fixture text\">After/\nLine 1149 · errors matches []",
         "Failure means": "A failed assertion contradicts the corresponding expectation above for this scenario. A setup error leaves it untested.",
         "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
         "Execution": "No run evidence from source analysis."
@@ -10963,6 +11353,36 @@
         "Source location": "tests/command-gate.test.mjs:241",
         "Test analysis": "Static source review",
         "Expected outcomes": "Line 244 · shell(the fixture text) equals null\nLine 245 · shell(write(source,the fixture text)) reason matches /undid/\nLine 246 · text(source) equals the fixture text",
+        "Failure means": "A failed assertion contradicts the corresponding expectation above for this scenario. A setup error leaves it untested.",
+        "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
+        "Execution": "No run evidence from source analysis."
+      },
+      "editable": [],
+      "title_field": "Title",
+      "summary_field": "Description",
+      "version": 1,
+      "history": [],
+      "generated": true
+    },
+    {
+      "id": "test:case-f48f3461581915d450757737",
+      "kind": "test",
+      "key": "case-f48f3461581915d450757737",
+      "title": "staged checks and merge reviews follow standalone rule citations",
+      "summary": "Checks that result merge.sources[0].records includes(the fixture text) is truthy. 2 more checks follow.",
+      "source": "Test source",
+      "row": 0,
+      "links": [
+        "feature:tests"
+      ],
+      "fields": {
+        "Title": "staged checks and merge reviews follow standalone rule citations",
+        "Description": "Checks that result merge.sources[0].records includes(the fixture text) is truthy. 2 more checks follow.",
+        "Scope": "feature:tests",
+        "Scenario": "staged checks and merge reviews follow standalone rule citations\nhost uses native(t),root,git,write,dir,refresh=host\nsource uses (days,fee)=>write file sync(join(root,the fixture text),\nresult uses check(root)\nfile uses dir+the fixture text",
+        "Source location": "tests/maintenance.test.mjs:349",
+        "Test analysis": "Static source review",
+        "Expected outcomes": "Line 361 · result merge.sources[0].records includes(the fixture text) is truthy\nLine 362 · result stale matches []\nLine 367 · check(root) stale some(r=>r path===file&&r reason===the fixture text) is truthy",
         "Failure means": "A failed assertion contradicts the corresponding expectation above for this scenario. A setup error leaves it untested.",
         "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
         "Execution": "No run evidence from source analysis."
@@ -11383,6 +11803,36 @@
         "Source location": "tests/usage-page.test.mjs:50",
         "Test analysis": "Static source review",
         "Expected outcomes": "Line 55 · times[475]<1 is truthy",
+        "Failure means": "A failed assertion contradicts the corresponding expectation above for this scenario. A setup error leaves it untested.",
+        "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
+        "Execution": "No run evidence from source analysis."
+      },
+      "editable": [],
+      "title_field": "Title",
+      "summary_field": "Description",
+      "version": 1,
+      "history": [],
+      "generated": true
+    },
+    {
+      "id": "test:case-fc4ef168f06a78fe158af267",
+      "kind": "test",
+      "key": "case-fc4ef168f06a78fe158af267",
+      "title": "a matching question supplies the feature, rule, linked assertion and safe detail excerpt before edits",
+      "summary": "Checks that additional context includes(text) is truthy. 3 more checks follow.",
+      "source": "Test source",
+      "row": 0,
+      "links": [
+        "feature:tests"
+      ],
+      "fields": {
+        "Title": "a matching question supplies the feature, rule, linked assertion and safe detail excerpt before edits",
+        "Description": "Checks that additional context includes(text) is truthy. 3 more checks follow.",
+        "Scope": "feature:tests",
+        "Scenario": "a matching question supplies the feature, rule, linked assertion and safe detail excerpt before edits\nbase uses the fixture text\nkey uses the fixture text\nid uses access to lower case",
+        "Source location": "tests/agent-hooks.test.mjs:596",
+        "Test analysis": "Static source review",
+        "Expected outcomes": "Line 609 · additional context includes(text) is truthy\nLine 610 · additional context does not match /test:owner|Accept owner|base64|ADMIN-001/\nLine 611 · lookup(the fixture text,the fixture text) results[0].detail text equals the fixture text\nLine 612 · event(the fixture text,prompt:the fixture text) hook specific output additional context matches /No matching evidence/",
         "Failure means": "A failed assertion contradicts the corresponding expectation above for this scenario. A setup error leaves it untested.",
         "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
         "Execution": "No run evidence from source analysis."

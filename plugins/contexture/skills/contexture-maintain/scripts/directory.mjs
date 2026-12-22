@@ -3,7 +3,8 @@ import {lstatSync,readdirSync,realpathSync} from 'node:fs';
 import {join} from 'node:path';
 import {digestOf,diskBytes,inventory,read} from './apply.mjs';
 import {reviewPages} from '../../setup/scripts/workflows.mjs';
-import {cite,guide,routeMatches,ruleIdOf,search} from './reference.mjs';
+import {reader} from './brief.mjs';
+import {cite,guide,readReference,routeMatches,ruleIdOf,search,withRuleEvidence} from './reference.mjs';
 
 export function localJson(root,path){
   const file=join(root,path);
@@ -95,7 +96,7 @@ export function directory(root,manifest,product,summary=false,{evidence=false,wo
       rules:[...new Set([...(existing.rules||[]),...page.rules])]});
     else items.push(page);
   }
-  return {product,items,fingerprint,reference:view.reference};
+  return {product,items,fingerprint,reference:view.reference,detail:reader(root,product,view.records).detail};
 }
 
 const brief=({id,title,kind,feature,route,ruleId,path,generated})=>({id,kind,title,...(ruleId?{ruleId}:{}),
@@ -115,6 +116,8 @@ export function lookup(index,{query='',id,kind,offset=0,limit=8}){
       for(const name of ['frontend','backend','tests','documentation','Files'])delete fields[name];
       if(Object.keys(fields).length)entry.fields=fields;
       if(summary)entry.summary=summary;
+      const detail=record&&index.detail?.(record);
+      if(detail)entry.detail=detail;
       if(files)Object.assign(entry,{files:files.slice(offset,offset+20),totalFiles:files.length});
       if(decisions)Object.assign(entry,{decisions:decisions.slice(offset,offset+20),totalDecisions:decisions.length});
       if(changedEvidence)Object.assign(entry,{changedEvidence:changedEvidence.slice(offset,offset+20),totalChangedEvidence:changedEvidence.length});
@@ -194,8 +197,8 @@ export function fileChanges(product,previous,index){
 }
 
 // Explicit mappings are useful even on records without evidence hashes.
-export function mappedPaths(record){
-  const fields=record.fields??{};
+export function mappedPaths(record,reference){
+  const fields=withRuleEvidence(record,reference).fields??{};
   const paths=new Set((record.evidence??[]).map(e=>e.path));
   for(const name of [...fileFields,'Files','Implemented in','Tests','Protected paths','Canonical source','Source location']){
     for(const row of lines(fields[name]))paths.add(row.split(' · ')[0].split('#')[0].replace(/:\d+$/,'').trim());
@@ -211,8 +214,9 @@ export function mappedPaths(record){
 export function changes(root,product,previous,index){
   const edits=fileChanges(product,previous,index),mapped=new Set(),rows=[];
   if(edits.size){
+    const reference=readReference(join(root,'contexture','products',product),product);
     for(const {guidePath,record} of guideRecords(root,product)){
-      for(const path of mappedPaths(record)){
+      for(const path of mappedPaths(record,reference)){
         if(!edits.has(path))continue;
         mapped.add(path);
         const anchors=(record.evidence??[]).filter(e=>e.path===path);

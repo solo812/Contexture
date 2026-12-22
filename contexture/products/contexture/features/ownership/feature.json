@@ -1,0 +1,8 @@
+{
+  "format": "contexture-feature-link/1",
+  "id": "feature:ownership",
+  "title": "Product knowledge ownership",
+  "record": "../ownership.json",
+  "detail": "ownership_extended.html",
+  "digest": "65d3f0e4a291c9738c9b905f86eceee76e5ed8a45deeb2c673329f91f7f1f868"
+}

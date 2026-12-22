@@ -10,6 +10,8 @@ import {git,mergeScope,reviewMerge,sourceOverlaps} from './merge.mjs';
 import {compare} from './audit.mjs';
 import {drift} from './drift.mjs';
 import {teamConstraints} from './ontology.mjs';
+import {mergeRecords} from './reference.mjs';
+import {featureLinks,linkFormat} from './organization.mjs';
 import {reviewPages} from '../../setup/scripts/workflows.mjs';
 
 const digest = data => createHash('sha256').update(data).digest('hex');
@@ -77,6 +79,13 @@ export function snapshot(repo,rev) {
     if(path==='contexture/config.json'){read(path);continue}
     const index=path.match(/^contexture\/products\/([a-z0-9-]+)\/(frontend|backend|tests|documentation|catalog|trace-work|migration-tasks|index|reference)\.json$/);
     if(index && products.includes(index[1])){read(path);continue}
+    const folder=path.match(/^contexture\/products\/([a-z0-9-]+)\/features\/(?:[\w-]+|unassigned\.rules)\/(?:feature|business-rules\/[\w-]+)\.json$/);
+    if(folder&&products.includes(folder[1])){
+      requireValue(read(path)?.format===linkFormat,'Invalid feature link '+path);
+      continue;
+    }
+    const detail=path.match(/^contexture\/products\/([a-z0-9-]+)\/(?:features\/([\w-]+)\/\2|business-rules\/[\w-]+)_extended\.html$/);
+    if(detail&&products.includes(detail[1]))continue;
     const match=recordPath.exec(path);
     requireValue(match && products.includes(match[1]) && match[3],'Unsupported record path or product.');
     const [,product,kind,id]=match;
@@ -168,6 +177,7 @@ export function check(root,options={}) {
   const config=parse(repo.blob('',manifest));
   const staged=new Map(),reviews=new Map(),contexts=new Map();
   const tracked=new Set(repo.text('ls-files','-z','--','contexture/products').split('\0'));
+  const edited=new Set(repo.text('diff','--cached','--no-renames','--name-only','-z','--','contexture/products').split('\0'));
   const maps=new Set(repo.text('ls-files','-z','--','contexture/inspector').split('\0'));
   if(config.roots)for(const product of config.products){
     const roots=config.roots[product];
@@ -177,6 +187,17 @@ export function check(root,options={}) {
     const dir='contexture/products/'+product+'/';
     const stagedRecords=[...after].filter(([path])=>path.startsWith(dir)).map(([,r])=>r);
     const built=generate(root,{repo:config.repo,product,roots,manifest:config,layers,scan,stagedRecords});
+    if(config.schemaVersion?.localeCompare('1.7','en',{numeric:true})>=0){
+      const expected=featureLinks(mergeRecords(root,built.reference,stagedRecords.map(record=>({record,file:''}))));
+      // Portal edits can arrive before refresh. Check only links being submitted
+      // in this candidate, leaving missing links to the next authorized refresh.
+      for(const [name,row] of expected){
+        const path=dir+name;
+        if(edited.has(path)&&(!tracked.has(path)||!isDeepStrictEqual(parse(repo.blob('',path)),row)))stale.push({path,reason:'feature link changed'});
+      }
+      for(const path of edited)if(tracked.has(path)&&path.startsWith(dir+'features/')&&path.endsWith('.json')&&
+        path.slice(dir.length).split('/').length>2&&!expected.has(path.slice(dir.length)))stale.push({path,reason:'obsolete feature link'});
+    }
     if(scope?.sources.length)contexts.set(product,{roots,authored:stagedRecords,reference:built.reference});
     const indexPath=dir+'index.json';
     const previous=repo.text('ls-tree','--name-only',repo.head,'--',indexPath)?parse(repo.blob(repo.head,indexPath)):null;
@@ -190,7 +211,8 @@ export function check(root,options={}) {
     if(tracked.has(referencePath)){
       // A portal edit turns a generated record into a written one. The next refresh drops the
       // generated copy, so that alone does not block a commit.
-      const source=({pages,records,drift})=>({pages,drift,records:records.filter(r=>!tracked.has('contexture/products/'+product+'/'+r.kind+'s/'+r.key+'.json'))});
+      const source=({pages,records,drift,ruleEvidence})=>({pages,drift,ruleEvidence,
+        records:records.filter(r=>!tracked.has('contexture/products/'+product+'/'+r.kind+'s/'+r.key+'.json'))});
       const actual=parse(repo.blob('',referencePath));
       const current=scope?.paths.includes(referencePath)?isDeepStrictEqual(actual,built.reference):
         isDeepStrictEqual(source(actual),source(built.reference));
@@ -221,6 +243,14 @@ export function check(root,options={}) {
       const path='contexture/products/'+product+'/'+key+'.json';
       if(!tracked.has(path)||!isDeepStrictEqual(files,parse(repo.blob('',path))))stale.push({path,reason:'inventory changed'});
     }
+  }
+  for(const path of edited){
+    const match=path.match(/^contexture\/products\/([a-z0-9-]+)\/business-rules\/([\w-]+)_extended\.html$/);
+    if(!match)continue;
+    const file=path.replace(/_extended\.html$/,'.json'),id='business-rule:'+match[2];
+    const review=reviews.get(match[1]);
+    if(ruleLocked(before.get(file),review?.priorLocks?.[id])||ruleLocked(after.get(file),review?.locks?.[id]))
+      stale.push({path,reason:'locked rule details cannot be changed'});
   }
   const protection=stagedProtection(repo,before,after,reviews,{root:realpathSync(root),name:config.repo,product:config.products[0]});
   const merge=scope&&reviewMerge(repo,scope,index,{staged,stale,contexts,after,reviewed:options.reviewed??[]});

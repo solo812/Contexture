@@ -1,0 +1,8 @@
+{
+  "format": "contexture-feature-link/1",
+  "id": "feature:examples",
+  "title": "Consumer verification",
+  "record": "../examples.json",
+  "detail": "examples_extended.html",
+  "digest": "fd15ced4408bec11777227723a210e77354a6ae9a3c1f90d82f40109068384a8"
+}

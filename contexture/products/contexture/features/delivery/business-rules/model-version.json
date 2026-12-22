@@ -1,0 +1,8 @@
+{
+  "format": "contexture-feature-link/1",
+  "id": "business-rule:model-version",
+  "title": "Keep guides compatible",
+  "record": "../../../business-rules/model-version.json",
+  "detail": "../../../business-rules/model-version_extended.html",
+  "digest": "fee3eb0a79e5750284ed5b83864c47c1b8ed3ea08fed3b18416134b2b8f37ec6"
+}

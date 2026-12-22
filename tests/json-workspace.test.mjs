@@ -69,7 +69,7 @@ test('protected authority survives revision, denial, indirect writes and a fresh
   const current=path=>JSON.parse(readFileSync(join(root,path)));
   const save=(path,row)=>writeFileSync(join(root,path),JSON.stringify(row));
   mkdirSync(join(root,product,'business-rules'));
-  mkdirSync(join(root,product,'features'));
+  mkdirSync(join(root,product,'features'),{recursive:true});
   save(feature,entry('feature','authority','Profile recovery','Read reviewed profiles.',[id]));
   save(rule,entry('business-rule','authority','Authority','Only reviewed profiles are authoritative.',
     ['feature:accounts'],{'Protected paths':source}));
@@ -1038,4 +1038,113 @@ test('the owner can switch the documentation override on and off in Coverage', {
   await click('Turn off override');
   await page.getByText(/Override off for portal/).waitFor();
   assert.equal((await request('/documentation-override')).sequence,2);
+});
+
+test('standalone rule citations reach readers and search without entering edits or locks',async t=>{
+  const fixture=host(t);
+  const {root}=fixture;
+  const dir=join(root,'contexture/products/portal/business-rules');
+  mkdirSync(dir);
+  const path=join(dir,'profile.json');
+  const rule=entry('business-rule','profile','My profile','Members only.',[],{
+    'Rule ID':'PRO-010','Verification status':'Authored in Contexture from the former rule page profile.html on 2026-12-22',
+    'Implemented in':'old.cs',Tests:'old.test.js'});
+  rule.editable.push('Implemented in','Tests');
+  writeFileSync(path,JSON.stringify(rule));
+  const source='src/Features/Accounts/Profile.cs',testFile='src/Features/Accounts/Profile.test.js';
+  writeFileSync(join(root,source),'// PRO-010');
+  writeFileSync(join(root,testFile),"test('private', () => { /* PRO-010 */ });");
+  apply({root,workingTree:true});
+  const {request}=await start(t,fixture);
+  const read=async()=>(await request()).records.find(r=>r.id===rule.id);
+  const row=await read();
+  assert.equal(row.fields['Implemented in'],source);
+  assert.equal(row.fields.Tests,testFile+' · private');
+  assert.ok(!row.editable.includes('Tests'));
+  assert.equal((await request('/search?q='+encodeURIComponent(source)))[0].id,rule.id);
+  await request('/edit',{id:rule.id,version:1,field:'Title',value:'Member profile',reason:'Clarify'});
+  const saved=JSON.parse(readFileSync(path));
+  assert.equal(saved.fields['Implemented in'],'old.cs');
+  assert.equal(saved.fields.Tests,'old.test.js');
+  assert.deepEqual(saved.editable,rule.editable);
+  assert.equal((await read()).fields['Implemented in'],source);
+  await request('/rule-lock',{id:rule.id,version:2,locked:true,sequence:0});
+  assert.equal((await read()).fields['Implemented in'],'old.cs');
+  assert.deepEqual(JSON.parse(readFileSync(path)),saved);
+});
+
+test('live detail files survive refresh, respect locks and never send image bytes in agent lookups',async t=>{
+  const fixture=host(t),{root}=fixture;
+  const dir=join(root,'contexture/products/portal/business-rules');
+  mkdirSync(dir,{recursive:true});
+  const rule=entry('business-rule','refund','Return payments','Return the amount to the original card.',['feature:accounts']);
+  const id=rule.id,path=join(dir,'refund.json');
+  writeFileSync(path,JSON.stringify(rule));
+  const {request}=await start(t,fixture);
+  const get=()=>request('/detail?id='+id);
+  const first=await get();
+  assert.equal(first.html,'');
+  const html='<h2>When a card expires</h2><p>Call the issuer.</p><img src="data:image/jpeg;base64,/9j/AAAA" alt="">';
+  const edit={id,version:1,revision:first.revision,html};
+  await request('/detail',edit,agent,403);
+  for(const html of ['<script>alert(1)</script>','<a href="javascript:alert(1)">x</a>','<img src="https://example.com">','<p onclick="bad()">Event</p>'])
+    await request('/detail',{...edit,html},owner,422);
+  await request('/detail',edit);
+  await request('/detail',edit,owner,409);
+  apply({root});
+  const doc=await get();
+  assert.equal(doc.html,html);
+  assert.equal(doc.path,'contexture/products/portal/business-rules/refund_extended.html');
+  assert.ok(readFileSync(join(root,doc.path),'utf8').endsWith(html));
+  assert.deepEqual(JSON.parse(readFileSync(path)),rule);
+  for(const brief of [false,true]){
+    const result=await request('/lookup',{id,brief},agent);
+    assert.match(result.detail.text,/Call the issuer/);
+    assert.doesNotMatch(JSON.stringify(result),/base64/);
+  }
+  await request('/rule-lock',{id,version:1,locked:true,sequence:0});
+  await request('/detail',{...edit,revision:doc.revision},owner,409);
+  rmSync(join(root,doc.path));symlinkSync(path,join(root,doc.path));
+  await request('/detail?id='+id,undefined,owner,422);
+});
+
+test('detail editor resizes pasted files and embedded images and reopens a feature document',{skip:!process.env.CONTEXTURE_PLAYWRIGHT_MODULE},async t=>{
+  const {chromium}=await import(process.env.CONTEXTURE_PLAYWRIGHT_MODULE);
+  const fixture=host(t);
+  const {base}=await start(t,fixture);
+  const browser=await chromium.launch({executablePath:process.env.CONTEXTURE_CHROMIUM,headless:true});
+  t.after(()=>browser.close());
+  const page=await browser.newPage();
+  page.setDefaultTimeout(6000);
+  const errors=[];
+  page.on('pageerror',e=>errors.push(e.message));
+  await page.goto(base+'/#guide?'+new URLSearchParams({repo:'example',worktree:fixture.report.worktree,product:'portal',section:'features',id:'feature:accounts'}));
+  const click=name=>page.getByRole('button',{name,exact:true}).click();
+  await click('Add details');
+  const editor=page.getByRole('textbox',{name:'Detailed context editor'});
+  await editor.fill('How to update your profile');
+  await editor.press('End');
+  for(const [w,h,kind] of [[2400,1200,'file'],[800,2400,'html'],[40,10,'text']]){
+    await editor.evaluate(async (el,[w,h,kind])=>{
+      const c=document.createElement('canvas');c.width=w;c.height=h;
+      const dt=new DataTransfer();
+      if(kind==='file'){
+        const blob=await new Promise(resolve=>c.toBlob(resolve));
+        dt.items.add(new File([blob],'example.png',{type:'image/png'}));
+      }else if(kind==='text')dt.setData('text/plain',c.toDataURL());else dt.setData('text/html','<p>Before<img src="'+c.toDataURL()+'">After</p>');
+      el.dispatchEvent(new ClipboardEvent('paste',{clipboardData:dt,bubbles:true,cancelable:true}));
+    },[w,h,kind]);
+    await page.getByRole('button',{name:'Save details',exact:true,disabled:false}).waitFor();
+  }
+  await click('Save details');
+  await page.getByText('Details saved.').waitFor();
+  await page.reload();
+  await page.getByRole('button',{name:'Edit details'}).waitFor();
+  const sizes=await page.locator('.cx-detail-body img').evaluateAll(async imgs=>Promise.all(imgs.map(async img=>{
+    await img.decode();return [img.naturalWidth,img.naturalHeight];
+  })));
+  assert.deepEqual(sizes,[[1600,800],[533,1600],[40,10]]);
+  const html=readFileSync(join(fixture.root,'contexture/products/portal/features/accounts/accounts_extended.html'),'utf8');
+  assert.match(html,/Before<img src="data:image\/jpeg;base64,[^"]+" alt="">After/);
+  assert.deepEqual(errors,[]);
 });

@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Generated from contexture-developer-guide.md by tools/guide-pages.mjs. Implementation SHA-256 8d3a0be14b0443d65bcddfec78f3e8c1449714d106fd8a177ce1fbdc2055e4da -->
+<!-- Generated from contexture-developer-guide.md by tools/guide-pages.mjs. Implementation SHA-256 b0f4dbef6c5a529cb3e9d3889b4e746b2d28bdcce469173820873a9110c9e581 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -183,6 +183,7 @@ const fee = 2;
 <p>Read <code>resolution</code> as a comparison with the original versions. A value of <code>combined</code> means the candidate differs from both parents and the base. It can still omit a requirement. The other values are <code>left</code>, <code>right</code>, <code>base</code>, <code>deleted</code> and <code>excluded</code>. A missing or excluded file has no current source hash. Check the removal or coverage gap explicitly.</p></section>
 <section><h2 id="validate-the-behavior">Validate the behavior</h2>
 <p>Start with the reported files, direct mappings, linked business rules and tests. Inspect the callers and any unmapped code too. Contexture rechecks evidence hashes and quoted assertions against the staged files and flags affected rule wording that differs from its canonical page. A fresh inventory alone cannot establish that the implementation satisfies a rule.</p>
+<p>For a rule without a page, the checker rebuilds citations from the staged source and compares them with <code>ruleEvidence</code> in the staged reference. If the two disagree, check the Rule ID and refresh the staged product. Review deleted citations against both branches.</p>
 <p>For example, branch A extends the refund window from 7 to 14 days. Branch B raises the fee from $1 to $2. Check that a refund on day 10 is allowed and costs $2. Also test the last eligible day and the first ineligible day. Execute the tests against the candidate and record the results separately. If the two requirements disagree, ask the owner to decide.</p>
 <p>For guide JSON, <code>merge.records</code> shows the changes on each side and the fields that differ from the result. If A moves the denial assertion from line 270 to 284 and B changes its expected outcome in <code>tests/verify-stakeholder.json</code>, preserve both changes and verify the actual assertion. The checker compares criteria by key. A changed assertion or range still blocks after acknowledgement.</p></section>
 <section><h2 id="run-the-staged-check">Run the staged check</h2>

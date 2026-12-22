@@ -87,8 +87,9 @@ export function drift(root,{product,full}={}){
     const inputs=Object.fromEntries(Object.values(saved).flat().map(f=>[f.path,f.digest]));
     const edits=fileChanges(product,{inputs,fingerprint},current);
     const staleEvidence=[],records=new Map([...edits.keys()].map(path=>[path,new Set()]));
+    const reference=edits.size?readReference(join(root,folder(product)),product):null;
     const match=record=>{
-      for(const path of mappedPaths(record))records.get(path)?.add(record.id);
+      for(const path of mappedPaths(record,reference))records.get(path)?.add(record.id);
     };
     for(const {record} of guideRecords(root,product)){
       if(edits.size)match(record);
@@ -98,7 +99,6 @@ export function drift(root,{product,full}={}){
       }
     }
     if(edits.size){
-      const reference=readReference(join(root,folder(product)),product);
       for(const record of reference?.records??[])match(record);
       for(const page of current.pages)for(const [path,ids] of records){
         if(page.paths.some(p=>p.endsWith('/')?path.startsWith(p):p===path))ids.add(page.review.id);

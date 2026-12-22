@@ -220,3 +220,26 @@ test('regeneration selectors narrow by kind, identity and field, and malformed f
   const tasks=read(join(product,'migration-tasks.json'));
   assert.deepEqual(tasks.map(t=>[t.entity,t.fields]),[['feature:a',['Description']]]);
 });
+
+test('1.7 includes short legacy keys with vague titles and uses readable names for folder links',async t=>{
+  const {featureLinks}=await import('../plugins/contexture/skills/contexture-maintain/scripts/organization.mjs');
+  const {run,product}=fixture(t);
+  run('1.6');
+  const feature={id:'feature:a4',kind:'feature',key:'a4',title:'Check in a guest',fields:{},links:[]};
+  const rule={id:'business-rule:d1',kind:'business-rule',key:'d1',title:'Verify the reservation',fields:{'Rule ID':'D1'},links:[feature.id]};
+  for(const r of [rule,feature])save(join(product,r.kind+'s',r.key+'.json'),r);
+  const plan=run('1.7',{plan:true});
+  assert.deepEqual(plan.regenerate.app.map(t=>t.entity).sort(),[rule.id,feature.id]);
+  const folder='features/check-in-a-guest--a4/';
+  const links=featureLinks([feature,rule]);
+  assert.equal(links.get(folder+'feature.json').detail,'../a4/a4_extended.html');
+  assert.equal(links.get(folder+'business-rules/verify-the-reservation--d1.json').record,'../../../business-rules/d1.json');
+  const result=run('1.7');
+  const tasks=read(join(product,'migration-tasks.json'));
+  assert.equal(tasks.length,3);
+  run('1.7');
+  assert.deepEqual(read(join(product,'migration-tasks.json')),tasks);
+  result.restore();
+  assert.deepEqual(read(join(product,'business-rules/d1.json')),rule);
+  assert.throws(()=>read(join(product,'migration-tasks.json')),/ENOENT/);
+});

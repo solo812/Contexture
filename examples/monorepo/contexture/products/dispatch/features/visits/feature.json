@@ -1,0 +1,8 @@
+{
+  "format": "contexture-feature-link/1",
+  "id": "feature:visits",
+  "title": "Visits",
+  "record": "../visits.json",
+  "detail": "visits_extended.html",
+  "digest": "4420b8416cc6a0c57ae95350e706de7a79ba57142c5dfde36f79641d2db36cdc"
+}

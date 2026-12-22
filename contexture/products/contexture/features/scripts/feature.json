@@ -1,0 +1,8 @@
+{
+  "format": "contexture-feature-link/1",
+  "id": "feature:scripts",
+  "title": "Plugin lifecycle",
+  "record": "../scripts.json",
+  "detail": "scripts_extended.html",
+  "digest": "de078946b42e16f01a35df83f6e4b8fa57175b269267012eed01c983c365e44a"
+}

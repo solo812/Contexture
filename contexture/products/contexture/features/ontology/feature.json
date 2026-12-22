@@ -1,0 +1,8 @@
+{
+  "format": "contexture-feature-link/1",
+  "id": "feature:ontology",
+  "title": "Relationships and glossary",
+  "record": "../ontology.json",
+  "detail": "ontology_extended.html",
+  "digest": "959ead67c6c42bbeba33b5010a74804711a936db099b4aa1129c804365384688"
+}

@@ -1,0 +1,8 @@
+{
+  "format": "contexture-feature-link/1",
+  "id": "business-rule:pre-edit",
+  "title": "Bind client checks to the checkout",
+  "record": "../../../business-rules/pre-edit.json",
+  "detail": "../../../business-rules/pre-edit_extended.html",
+  "digest": "1035b57672ce60163f45f6727b5604a01e3a636fa92a398c7057e63810026193"
+}

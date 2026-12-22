@@ -1261,3 +1261,20 @@ test('the component icon and outline stay in the target layer below modals and w
   assert.equal(await page.locator('.picker,.ring,[data-contexture-blade]').count(),0);
   assert.deepEqual(errors,[]);
 });
+
+test('the development map follows standalone rule citations without publishing source paths',t=>{
+  const fixture=host(t);
+  const {hosting,install,write,run}=fixture;
+  hosting('--confirm','offline','enable');
+  const {directory,version}=install();
+  const reference=records(fixture);
+  write('contexture/products/sample/business-rules/extra.json',JSON.stringify({
+    id:'business-rule:extra',kind:'business-rule',title:'Line total',links:[],fields:{'Rule ID':'ORD-9'}}));
+  reference.ruleEvidence={'business-rule:extra':{ruleId:'ORD-9','Implemented in':'app/Orders.cshtml',Tests:'tests/internal.test.js · sums lines'}};
+  write('contexture/products/sample/reference.json',JSON.stringify(reference));
+  const {mount}=run(join(directory,'build.mjs'),'--development');
+  const map=JSON.parse(readFileSync(join(mount,version,'contexture-map.json'),'utf8'));
+  assert.ok(map.records['screen:orders'].rules.includes('business-rule:extra'));
+  assert.deepEqual(map.records['business-rule:extra'].tests,['sums lines']);
+  assert.ok(!JSON.stringify(map).includes('tests/internal.test.js'));
+});

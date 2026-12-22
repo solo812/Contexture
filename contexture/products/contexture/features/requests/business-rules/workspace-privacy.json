@@ -1,0 +1,8 @@
+{
+  "format": "contexture-feature-link/1",
+  "id": "business-rule:workspace-privacy",
+  "title": "Keep requests in the selected workspace",
+  "record": "../../../business-rules/workspace-privacy.json",
+  "detail": "../../../business-rules/workspace-privacy_extended.html",
+  "digest": "262639a536321d621caf90165b3919af2196fb6691a0671c74c25436ed6a1f82"
+}

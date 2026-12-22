@@ -9,5 +9,13 @@
     ],
     "version": "1.6",
     "status": "pending"
+  },
+  {
+    "id": "2ca9663d529227bbc488c1ab92eee965956a3902740d8ee950d7b7bd3802ed3c",
+    "entity": "product:billing",
+    "action": "organize-feature-folders",
+    "field": "Feature folders",
+    "version": "1.7",
+    "status": "completed"
   }
 ]

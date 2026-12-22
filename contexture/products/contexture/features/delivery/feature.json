@@ -1,0 +1,8 @@
+{
+  "format": "contexture-feature-link/1",
+  "id": "feature:delivery",
+  "title": "Distribution and upgrade",
+  "record": "../delivery.json",
+  "detail": "delivery_extended.html",
+  "digest": "5fabc6f40216dbbfd862e461ecea2d459e2e24def3185e6024fa7930ddb60e22"
+}

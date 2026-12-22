@@ -1,0 +1,8 @@
+{
+  "format": "contexture-feature-link/1",
+  "id": "feature:tests",
+  "title": "Verification suites",
+  "record": "../tests.json",
+  "detail": "tests_extended.html",
+  "digest": "4a6e9e35577b7a4fae01131ae4ddfb2da3911c225d224cefd8cfa935149e3480"
+}

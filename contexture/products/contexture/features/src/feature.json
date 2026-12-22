@@ -1,0 +1,8 @@
+{
+  "format": "contexture-feature-link/1",
+  "id": "feature:src",
+  "title": "Workspace service and portal",
+  "record": "../src.json",
+  "detail": "src_extended.html",
+  "digest": "6cf4374a7f1fc6795938cd3934388409279df5b5112fd55b50007e4a051b7360"
+}

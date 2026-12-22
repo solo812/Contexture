@@ -1,0 +1,8 @@
+{
+  "format": "contexture-feature-link/1",
+  "id": "feature:tools",
+  "title": "Developer operations",
+  "record": "../tools.json",
+  "detail": "tools_extended.html",
+  "digest": "0202fcf8d380c77ae811bfe302509fe28a33d7076453b2fb18ea4214007aec47"
+}

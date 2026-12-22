@@ -1,0 +1,8 @@
+{
+  "format": "contexture-feature-link/1",
+  "id": "feature:requests",
+  "title": "Stakeholder requests",
+  "record": "../requests.json",
+  "detail": "requests_extended.html",
+  "digest": "fa6527dafdd53ccb25e8d3d791dbd46e9d186507323a5e219c527c33eb20447e"
+}

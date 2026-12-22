@@ -2,6 +2,8 @@
 import {execFileSync} from 'node:child_process';
 import {lstatSync,realpathSync} from 'node:fs';
 import {join} from 'node:path';
+import {fileURLToPath} from 'node:url';
+import {doctorReport} from '../../contexture-maintain/scripts/health.mjs';
 import {setupStatus} from '../../setup/scripts/hosting.mjs';
 import {parseArgs} from 'node:util';
 import {apply,inspectProduct,read,save,summary,withLock} from '../../contexture-maintain/scripts/apply.mjs';
@@ -10,6 +12,7 @@ import {line,missed} from '../../contexture-maintain/scripts/usage.mjs';
 import {documents} from '../../contexture-maintain/scripts/legacy.mjs';
 import {expireClaims} from '../../contexture-maintain/scripts/trace.mjs';
 import {describeCoverage,guide,readReference} from '../../contexture-maintain/scripts/reference.mjs';
+import {codedTitle} from '../../contexture-maintain/scripts/organization.mjs';
 import {ruleLocked} from '../../contexture-maintain/scripts/signatures.mjs';
 
 const layers=['backend','frontend','tests','documentation','provider'];
@@ -52,7 +55,7 @@ function migrationWork(root,product,manifest){
   return pending.map(task=>{
     if(task.action!=='drop-and-regenerate')return task;
     const r=records.get(task.entity);
-    if(!r||/^(retired|archived)$/i.test(String(r.fields.Lifecycle??'').trim()))return {...task,source:'unavailable'};
+    if(!r||/^(retired|archived|draft|deleted)$/i.test(String(r.fields.Lifecycle??'').trim()))return {...task,source:'unavailable'};
     const source=r.generated?'source-page':r.kind==='business-rule'&&ruleLocked(r,locks?.[r.id])?'protected':'record';
     return {...task,source,recordVersion:r.version,draft:Object.fromEntries(task.fields.map(f=>[f,'']))};
   });
@@ -69,8 +72,8 @@ function verifyRegeneration(root,manifest,input){
     const task=tasks.find(t=>t.id===id&&t.action==='drop-and-regenerate'&&applies(t,manifest));
     if(!task)throw Error('No applicable pending regeneration task');
     const record=guide(root,product).records.find(r=>r.id===task.entity);
-    if(!record||/^(retired|archived)$/i.test(String(record.fields.Lifecycle??'').trim())||
-       !draft||Object.keys(draft).length!==task.fields.length||!task.fields.every(f=>
+    if(!record||/^(retired|archived|draft|deleted)$/i.test(String(record.fields.Lifecycle??'').trim())||
+       !draft||task.fields.length===1&&task.fields[0]==='Title'&&codedTitle(record,draft.Title)||Object.keys(draft).length!==task.fields.length||!task.fields.every(f=>
          Object.hasOwn(draft,f)&&typeof draft[f]==='string'&&draft[f].trim()&&record.fields[f]===draft[f]))
       throw Error('Verify the complete replacement against the saved record before closing this task');
     save(path,tasks.map(t=>t===task?{...t,status:'completed'}:t),tasks);
@@ -93,7 +96,10 @@ function documentProduct(inspect,verification){
   const previews=keys.map(key=>inspectProduct(root,key));
   if(verification)return verifyRegeneration(root,manifest,verification);
   const {setupRequired,inspector}=setupStatus(root,manifest.repo);
-  if(setupRequired&&!inspect)return {root,repo:manifest.repo,mode:'setup-required',setupRequired,
+  const codex=process.env.CODEX_PLUGIN_ROOT||process.env.CODEX_THREAD_ID||import.meta.url.includes('/.codex/plugins/');
+  const health=manifest.agent?.enabled&&codex?{hookHealth:doctorReport(root,
+    fileURLToPath(new URL('../../contexture-maintain/scripts/agent.mjs',import.meta.url)))}:{};
+  if(setupRequired&&!inspect)return {root,...health,repo:manifest.repo,mode:'setup-required',setupRequired,
     products:keys.map(product=>({product})),next:'Run the setup skill and wait for the missing hosting or inspector choice before refreshing.'};
   const legacy=documents(root,manifest,{write:!inspect});
   // Every registered product is refreshed; none has to be named.
@@ -107,7 +113,7 @@ function documentProduct(inspect,verification){
     return {...report,product,...(migrationTasks.length?{migrationTasks}:{}),roots:manifest.roots[product],coverage:describeCoverage(reference,product),work:summary(queue.items),
       providers:queue.providers.length,leads:leads.map(({path,hints})=>({path,hints})),next:next(reference,queue.items,missed(root,manifest.repo,product))};
   });
-  return {root,repo:manifest.repo,setupRequired,inspector,mode:inspect?'inspect':'working-tree',legacy,products};
+  return {root,...health,repo:manifest.repo,setupRequired,inspector,mode:inspect?'inspect':'working-tree',legacy,products};
 }
 try{
   const {values}=parseArgs({options:{inspect:{type:'boolean',default:false},'verify-regeneration':{type:'string'}}});

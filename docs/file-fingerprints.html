@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Generated from contexture-developer-guide.md by tools/guide-pages.mjs. Implementation SHA-256 44217d3bde10597cc73cde3cad770e10df81e9bca8cf8696ef892cd2fc117c5a -->
+<!-- Generated from contexture-developer-guide.md by tools/guide-pages.mjs. Implementation SHA-256 dc86484761fd0edf3137191b6635ae42fe8359b6b0338d2198e3159aae066ab7 -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -197,6 +197,7 @@ const fee = 1;
 node "$SCRIPTS/handbook.mjs" drift --root .
 node "$SCRIPTS/handbook.mjs" drift --root . --full --product bookings</code></pre>
 <p>Check <code>stats.hashed</code> and <code>stats.reused</code> for the amount of work. Each entry in <code>changes</code> shows an added, modified or removed path and candidate record IDs. Inspect the diff even if no ID is listed. The report keeps <code>staleEvidence</code> and <code>stalePages</code> separate. Exit 2 means differences remain, 1 means validation could not finish and 0 means the mapped checks passed.</p>
+<p>For a written rule without a page, the last refresh supplies code and test citations from <code>reference.json</code>. Removing a citation can still flag the rule in a drift check before the next refresh. Check the original rule and the diff before dropping a link.</p>
 <p>To verify, edit a mapped file outside an agent session and run both commands. Restore the original bytes and repeat. Expect the path to disappear from <code>changes</code>. Review older evidence separately. Inspect any inconsistent index before refreshing it. Retry if a file changed during the read.</p></section>
 <section><h2 id="what-the-check-can-miss">What the check can miss</h2>
 <p>Fast checks can miss a change when every metadata field stays identical. Use <code>--full</code> for an independent read. Set <code>CONTEXTURE_FULL_SCAN=1</code> in the client environment to do this on prompts and impact checks too. A scan observes the saved state at read time. It cannot identify the editor, see unsaved buffers or reconstruct an edit reverted between scans.</p>

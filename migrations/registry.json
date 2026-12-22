@@ -177,5 +177,31 @@
       },
       "inspector": "preserve"
     }
+  },
+  {
+    "from": "1.6",
+    "to": "1.7",
+    "up": {
+      "products": {
+        "rename": {},
+        "analyze": [],
+        "businessTitles": true,
+        "featureFolders": true
+      },
+      "private": {
+        "rename": {}
+      },
+      "inspector": "preserve"
+    },
+    "down": {
+      "products": {
+        "rename": {},
+        "analyze": []
+      },
+      "private": {
+        "rename": {}
+      },
+      "inspector": "preserve"
+    }
   }
 ]

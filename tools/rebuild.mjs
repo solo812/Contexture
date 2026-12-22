@@ -8,6 +8,7 @@ import {homedir} from 'node:os';
 import {basename,dirname,join,resolve} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {setTimeout as wait} from 'node:timers/promises';
+import {doctorReport} from '../plugins/contexture/skills/contexture-maintain/scripts/health.mjs';
 import {missingReleases,upgrade} from '../plugins/contexture/skills/setup/scripts/upgrade.mjs';
 
 const app=realpathSync(fileURLToPath(new URL('../',import.meta.url)));
@@ -65,7 +66,7 @@ export function pluginInfo(source,manual){
     codex.interface?.defaultPrompt?.[0]==='$contexture:document-product','Missing setup or default documentation action');
   for(const required of [
     logo,'hooks/gemini.json',
-    ...['agent','apply','legacy','reference','directory','drift','handbook','merge','preflight','protection','audit','deployment','signatures','evidence','test-explanations','todo','usage'].map(s=>'skills/contexture-maintain/scripts/'+s+'.mjs'),
+    ...['agent','brief','health','apply','organization','legacy','reference','directory','drift','handbook','merge','preflight','protection','audit','deployment','signatures','evidence','test-explanations','todo','usage'].map(s=>'skills/contexture-maintain/scripts/'+s+'.mjs'),
     ...['analysis/package.json','analysis/package-lock.json','scripts/inspector.mjs','scripts/upgrade.mjs','scripts/embed.mjs','scripts/verify.mjs','inspector/ContextureEmbedding.cs','inspector/releases.json','scripts/analyze.mjs','scripts/workflows.mjs','inspection.md',
       'inspector/contexture.css','inspector/contexture-blade.js','inspector/contexture-inspect.svg','inspector/build.mjs'].map(p=>'skills/setup/'+p),
     'skills/setup/scripts/hosting.mjs','skills/setup/agents/openai.yaml','skills/document-product/scripts/document-product.mjs','skills/document-product/scripts/regenerate.mjs','skills/document-product/agents/openai.yaml',
@@ -171,6 +172,13 @@ export function installPlugins(host,bundle,version,{codex,claude}){
     }
   }
   console.log('Verified '+[codex&&'Codex',claude&&'Claude'].filter(Boolean).join(' and ')+' plugin files for '+version);
+  if(codex){
+    const script=join(paths[0],'skills/contexture-maintain/scripts/agent.mjs');
+    const report=doctorReport(host,script,{...process.env,CONTEXTURE_CODEX_BIN:codex,
+      CONTEXTURE_MARKETPLACE:basename(bundle)==='release-marketplace'?'contexture-release':'contexture-local'});
+    if(report.ready)console.log('Verified Contexture hook trust and checkout registration.');
+    else for(const issue of report.issues)console.warn('Contexture hook check: '+issue);
+  }
 }
 
 // Claude Code loads a directory marketplace in place. Its update command resolves

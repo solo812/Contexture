@@ -9,7 +9,7 @@
   },
   {
     "path": "distribution/manage.mjs",
-    "digest": "c64d8e3b91c786d8f30594df4bc725b7ea718bea7821185e7eeb18b23b95af40"
+    "digest": "82da07bd11d033f2c46ea1bcaf296916304e87e8aad2dd5315872121d80887d0"
   },
   {
     "path": "distribution/mcp.cjs",
@@ -29,15 +29,19 @@
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/agent.mjs",
-    "digest": "a60e766f467e0ce04b911ce49166c2b34cacb259f8492f4e42159237e6938dcb"
+    "digest": "b0c6005ad0bf3e0ca97f0115a22222e8b83e668fcc1b1f81d594e0d9b176a93d"
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/apply.mjs",
-    "digest": "c2ce35e51d2df2e325404f65f0b6caa129291653593cba527b2236aac6e80bc8"
+    "digest": "0de6ab96e62e43f524afad8d40c0382c8b54f796fdb380ea6f80275bfe543ac7"
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/audit.mjs",
     "digest": "dbd0dae74be268e40d49d465212c5718110a4f4bf93e44c8cc344c5162894453"
+  },
+  {
+    "path": "plugins/contexture/skills/contexture-maintain/scripts/brief.mjs",
+    "digest": "6c7a8a55844dd2eacfe854ff95a7a5f24f4b5bea3a663e10436544b8b294b25b"
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/deployment.mjs",
@@ -45,11 +49,11 @@
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/directory.mjs",
-    "digest": "f131747b3d57b4b82853d5ec465f51cc248167a6071bc55ce9e5e3b94f501369"
+    "digest": "62d57330f2d1d04344904ef25b07da1a150d431772c5a4175d0ad12ec218d353"
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/drift.mjs",
-    "digest": "ebf127b14f1c1c1f6460b5bda99812bcb0518b1f8fa0ff242c01f93fee5ffe48"
+    "digest": "0783bc1fcb459b1465ab7111e74ffc259c583d47218ab551b60a87e1ed9b7c78"
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/evidence.mjs",
@@ -57,7 +61,11 @@
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/handbook.mjs",
-    "digest": "7ff19c2b387b8f63edc748588a51da82300d7c84a3d25a0dc6d3b99d012cade8"
+    "digest": "02af4f631b2d378f8cd0f0a62f1120e6371061305d4507a7c3d2010db96e3890"
+  },
+  {
+    "path": "plugins/contexture/skills/contexture-maintain/scripts/health.mjs",
+    "digest": "8ffdf8f2a19db0cf4701cdc52e84f54abdc9a5a979066297f401022b69b34f44"
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/legacy.mjs",
@@ -65,11 +73,15 @@
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/merge.mjs",
-    "digest": "47e49ca078131bbc1b072ea712ed53850a5606f4799740459d8a1540bed29d9c"
+    "digest": "71b57d47c6e6752cc181327a8d407f2608969167cb76474294c12ecd1e8cbe59"
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/ontology.mjs",
     "digest": "64ac8828cdd3b890673bf317096e1f71594ae5a4779ca90b461fec4c1e2c8f8f"
+  },
+  {
+    "path": "plugins/contexture/skills/contexture-maintain/scripts/organization.mjs",
+    "digest": "6ab214508ea414c67f6ff60b4c8bb21f46d6b535b01a9b2fe49daefb2c7d28b2"
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/pages.mjs",
@@ -113,7 +125,7 @@
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/reference.mjs",
-    "digest": "529e6c5ec5704f412b8198fe97a86b409e11ece69289236f7a4fcf87ea497bca"
+    "digest": "b82bf8383958afd8e0931d1ecde5ce52cb137f84a814c660cf8062b69e3e0b5d"
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/signatures.mjs",
@@ -157,7 +169,7 @@
   },
   {
     "path": "tools/rebuild.mjs",
-    "digest": "e223ec0f743759c3d0e6ee4aaa1454264ff8670fb29d4060f9b4631bcd62a894"
+    "digest": "cd984aae981deb841af05e532a9cd4767d54005f5f8c1bc614d5e7b401e38d0f"
   },
   {
     "path": "tools/run.mjs",
@@ -252,6 +264,14 @@
     "digest": "c249ede5036e350843a6a11345169664d4a4b0f4d4c2a32954ae9c28a76fe1e6"
   },
   {
+    "path": "web/src/detail-editor.css",
+    "digest": "5bcac2d339f5542ffd46ae776c6f350dfd2746f27d640e99699b67b05b5b519a"
+  },
+  {
+    "path": "web/src/detail-editor.tsx",
+    "digest": "e09fbdbc687052721bd56f82ad7e7220386184f372981f84fa3e43894d736e95"
+  },
+  {
     "path": "web/src/diagram-reader.tsx",
     "digest": "79cd8b3c7d18d68aeae073c1f691249f1244d245e5248940222d6b1bc6c53af2"
   },
@@ -297,7 +317,7 @@
   },
   {
     "path": "web/src/handbook.tsx",
-    "digest": "6f950e9cc0c20d7fa3b08ef466fc8970b587e20cae5cef5bb30f17cc77294d66"
+    "digest": "345a2c4cf5f10222f8b0a45056ccfb32106d028b31f58e910661b8f6d0c26aed"
   },
   {
     "path": "web/src/knowledge.tsx",

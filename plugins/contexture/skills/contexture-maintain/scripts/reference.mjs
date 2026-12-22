@@ -245,7 +245,8 @@ export function rulePages(docs,dirs){
 
 // Rule IDs cited by a file, read once during the inventory. Test files also note the
 // test that holds each citation, where a cheap per-language pattern finds it.
-const citation=/(?<![A-Za-z0-9_-])[A-Z0-9][A-Z0-9_]*(?:-+[A-Z0-9_]+)+(?![A-Za-z0-9_]|-[A-Za-z0-9])/g;
+// Short identifiers are often ordinary symbols. Require a label for those.
+const citation=/(?<![A-Za-z0-9_-])(?:[A-Z0-9][A-Z0-9_]*(?:-+[A-Z0-9_]+)+|Rules?:[ \t]+([A-Z0-9_]+))(?![A-Za-z0-9_]|-[A-Za-z0-9])/g;
 function testDeclarations(text,path){
   const found=[];
   if(/\.cs$/i.test(path)){
@@ -264,11 +265,12 @@ function testDeclarations(text,path){
 const onlyCommentsBetween=text=>text.split('\n').every(line=>/^\s*(?:$|\/\/|\/\*|\*|\[|#)/.test(line));
 export function cite(text,testPath){
   const found=new Map();
-  if(!/[A-Z0-9]-[A-Z0-9]/.test(text))return found;
+  if(!/[A-Z0-9]-[A-Z0-9]|Rules?:/.test(text))return found;
   let tests=null;
   for(const m of text.matchAll(citation)){
-    if(!/[A-Z]/.test(m[0]))continue;
-    if(!found.has(m[0]))found.set(m[0],new Set());
+    const id=m[1]||m[0];
+    if(!/[A-Z]/.test(id))continue;
+    if(!found.has(id))found.set(id,new Set());
     if(!testPath)continue;
     tests??=testDeclarations(text,testPath);
     let name='';
@@ -278,7 +280,7 @@ export function cite(text,testPath){
     if(next&&lineEnd>=0&&lineEnd<=next.start&&/^\s*(?:\/\/|\/\*|\*|#)/.test(text.slice(lineStart,m.index))&&
       onlyCommentsBetween(text.slice(lineEnd+1,next.start)))name=next.name;
     else name=tests.findLast(t=>t.start<=m.index)?.name||'';
-    found.get(m[0]).add(name);
+    found.get(id).add(name);
   }
   return found;
 }
@@ -412,6 +414,40 @@ export function authoredRecords(dir,{strict=false}={}){
   return {records,managed};
 }
 
+function citationFields(found){
+  const code=[...(found?.code||[])].sort(order);
+  const tests=[...(found?.tests||[])].sort((a,b)=>order(a[0],b[0])).flatMap(([path,set])=>{
+    const named=[...set].filter(Boolean).sort(order);
+    return named.length?named.map(name=>path+' · '+name):[path];
+  });
+  return {'Implemented in':cap(code).join('\n'),Tests:cap(tests).join('\n')};
+}
+
+// A former page's copied lists are snapshots. An empty result must mask them too.
+// Keep curated lists, subsequent edits and the owner's protection scope intact.
+function writtenEvidence(rule,found){
+  const snapshot=String(rule.fields['Verification status']||'').startsWith('Authored in Contexture from the former rule page ');
+  const fields=citationFields(found);
+  for(const name of Object.keys(fields)){
+    const saved=String(rule.fields[name]||'').trim();
+    const protectedFiles=name==='Implemented in'&&String(rule.fields['Protected paths']||'').trim();
+    const edited=Array.isArray(rule.history)&&rule.history.some(row=>row?.field===name);
+    if(protectedFiles||edited||(saved?!snapshot:!fields[name]))delete fields[name];
+  }
+  return fields;
+}
+
+export function withRuleEvidence(record,reference){
+  const row=reference?.ruleEvidence?.[record.id];
+  if(!row?.ruleId||record.generated||ruleIdOf(record)?.toUpperCase()!==row.ruleId)return record;
+  const fields={...record.fields};
+  for(const name of ['Implemented in','Tests']){
+    if(name==='Implemented in'&&String(fields['Protected paths']||'').trim())continue;
+    if(typeof row[name]==='string')fields[name]=row[name];
+  }
+  return {...record,fields};
+}
+
 export function build({repo,product,roots,layers,scan,rules:ruleDirs,authored=[],screens=[]}){
   const files=layerNames.flatMap(layer=>(layers[layer]||[]).map(f=>({path:f.path,layer})));
   const layerOf=new Map(files.map(f=>[f.path,f.layer]));
@@ -424,17 +460,24 @@ export function build({repo,product,roots,layers,scan,rules:ruleDirs,authored=[]
     }else pageOf.set(page.key,{...page,rules:[...page.rules]});
   }
   const ruleFeature=new Map();
-  for(const page of pageOf.values())for(const rule of page.rules)if(rule.id.includes('-'))ruleFeature.set(rule.id,page.key);
+  for(const page of pageOf.values())for(const rule of page.rules)ruleFeature.set(rule.id,page.key);
   const {owner,names}=assign(files,roots,new Set(pageOf.keys()),ruleFeature,scan.citations);
   for(const page of pages)owner.set(page.path,page.key);
 
-  // Evidence: exact, whole-token citations of hyphenated Rule IDs outside the docs.
+  const authoredRules=new Map(),authoredRoutes=new Map(),authoredIds=new Set();
+  for(const r of authored){
+    authoredIds.add(r.id);
+    const ruleId=ruleIdOf(r);
+    if(ruleId)authoredRules.set(ruleId.toUpperCase(),r);
+    if(r.kind==='screen'&&typeof r.fields?.Route==='string')authoredRoutes.set(routeKey(r.fields.Route),r);
+  }
+  // Evidence: exact, whole-token citations of known Rule IDs outside the docs.
   const evidence=new Map();
   for(const [path,found] of scan.citations){
     const layer=layerOf.get(path);
     if(!layer||layer==='documentation')continue;
     for(const [id,tests] of found){
-      if(!ruleFeature.has(id))continue;
+      if(!ruleFeature.has(id)&&!authoredRules.has(id))continue;
       if(!evidence.has(id))evidence.set(id,{code:new Set(),tests:new Map()});
       if(layer==='tests'){
         const names=evidence.get(id).tests.get(path)||new Set();
@@ -442,13 +485,6 @@ export function build({repo,product,roots,layers,scan,rules:ruleDirs,authored=[]
         evidence.get(id).tests.set(path,names);
       }else evidence.get(id).code.add(path);
     }
-  }
-  const authoredRules=new Map(),authoredRoutes=new Map(),authoredIds=new Set();
-  for(const r of authored){
-    authoredIds.add(r.id);
-    const ruleId=r.kind==='business-rule'&&r.fields?.['Rule ID'];
-    if(typeof ruleId==='string'&&ruleId.trim())authoredRules.set(ruleId.trim().toUpperCase(),r);
-    if(r.kind==='screen'&&typeof r.fields?.Route==='string')authoredRoutes.set(routeKey(r.fields.Route),r);
   }
   const records=[],links=new Map(),drift=[];
   const link=(id,target)=>{if(!links.has(id))links.set(id,new Set());links.get(id).add(target)};
@@ -478,17 +514,13 @@ export function build({repo,product,roots,layers,scan,rules:ruleDirs,authored=[]
   }
 
   // Rules
+  const ruleEvidence=new Map();
   let implemented=0,tested=0,total=0;
   for(const page of pageOf.values())for(const rule of page.rules){
     total++;
-    const found=evidence.get(rule.id);
-    const code=[...(found?.code||[])].sort(order);
-    const tests=[...(found?.tests||[])].sort((a,b)=>order(a[0],b[0])).flatMap(([path,set])=>{
-      const named=[...set].filter(Boolean).sort(order);
-      return named.length?named.map(name=>path+' · '+name):[path];
-    });
-    if(code.length)implemented++;
-    if(tests.length)tested++;
+    const citations=citationFields(evidence.get(rule.id));
+    if(citations['Implemented in'])implemented++;
+    if(citations.Tests)tested++;
     const feature='feature:'+page.key;
     const source=page.path+'#'+rule.id;
     const mine=authoredRules.get(rule.id.toUpperCase());
@@ -499,31 +531,33 @@ export function build({repo,product,roots,layers,scan,rules:ruleDirs,authored=[]
     }
     const fields={Title:rule.title,'Rule ID':rule.id,'Canonical text':rule.text,'Canonical source':source,Scope:feature};
     if(rule.touches)fields.Touches=rule.touches;
-    fields['Implemented in']=cap(code).join('\n');
-    fields.Tests=cap(tests).join('\n');
+    Object.assign(fields,citations);
     fields['Verification status']='Approved wording from the rule page.';
     records.push(record('business-rule',keyOf(rule.id),rule.title,short(rule.text),'Rule page',[feature],fields,'Canonical text'));
   }
 
   // Count standalone written rules alongside rule pages, once per identity.
   // A pointer is traceability only. Never promote a link to a verified outcome.
-  const pageRules=new Set([...ruleFeature.keys()].map(k=>k.toUpperCase()));
   const linkedTests=new Set(authored.filter(r=>r.kind==='test'&&r.fields?.Criteria).flatMap(t=>t.links||[]));
   let standalone=0;
   for(const r of authored){
-    if(r.kind!=='business-rule'||pageRules.has(String(r.fields?.['Rule ID']).trim().toUpperCase()))continue;
+    const ruleId=ruleIdOf(r)?.toUpperCase();
+    if(r.kind!=='business-rule'||ruleFeature.has(ruleId))continue;
     standalone++;
     total++;
-    const sourcePaths=[r.fields?.['Implemented in'],r.fields?.['Protected paths']]
+    const citations=isRuleId(ruleId)?writtenEvidence(r,evidence.get(ruleId)):{};
+    if(Object.keys(citations).length)ruleEvidence.set(r.id,{ruleId,...citations});
+    const fields={...r.fields,...citations};
+    const sourcePaths=[fields['Implemented in'],fields['Protected paths']]
       .flatMap(raw=>String(raw||'').split('\n')).concat((r.evidence||[]).map(e=>e.path));
     if(sourcePaths.some(path=>['frontend','backend'].includes(layerOf.get(path))))implemented++;
-    if(linkedTests.has(r.id)||String(r.fields?.Tests||'').split('\n')
+    if(linkedTests.has(r.id)||String(fields.Tests||'').split('\n')
       .some(row=>layerOf.get(row.split(' · ')[0])==='tests'))tested++;
   }
 
   // Static explanations are leads. A cited rule, test name or assertion never creates a runner receipt.
   const ruleByKey=new Map([...authored,...records].filter(r=>r.kind==='business-rule')
-    .map(r=>[String(r.fields?.['Rule ID']||r.key).toUpperCase(),r.id]));
+    .map(r=>[String(ruleIdOf(r)||r.key).toUpperCase(),r.id]));
   for(const {path} of layers.tests||[]){
     const text=scan.contents.get(path)?.toString('utf8');
     if(!text)continue;
@@ -647,6 +681,7 @@ export function build({repo,product,roots,layers,scan,rules:ruleDirs,authored=[]
     pages:pages.map(p=>({path:p.path,feature:'feature:'+p.key,rules:p.rules.length})),
     records,
     links:Object.fromEntries([...links].sort((a,b)=>order(a[0],b[0])).map(([id,set])=>[id,[...set].sort(order)])),
+    ...(ruleEvidence.size?{ruleEvidence:Object.fromEntries([...ruleEvidence].sort(([a],[b])=>order(a,b)))}:{}),
     drift:drift.sort((a,b)=>order(a.id,b.id)||order(a.rule,b.rule)),
     ...(keyed.some(([,item])=>item.rules.length)?{templates:Object.fromEntries(keyed)}:{}),
     coverage};
@@ -695,7 +730,7 @@ export function guide(root,product){
 // An audit uses the freshly rebuilt view even when the saved copy is missing or stale.
 export function mergeRecords(root,reference,mine,managed=[]){
   const merged=new Map();
-  for(const {record,file} of mine)merged.set(record.id,{...record,guidePath:file.slice(root.length+1)});
+  for(const {record,file} of mine)merged.set(record.id,{...withRuleEvidence(record,reference),guidePath:file.slice(root.length+1)});
   // An older host without reference.json still shows its source-map features.
   if(!reference)for(const {record,file} of managed)if(!merged.has(record.id))merged.set(record.id,{...record,guidePath:file.slice(root.length+1)});
   const ruleIds=new Set(),routes=new Set();

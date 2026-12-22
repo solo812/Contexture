@@ -1,0 +1,8 @@
+{
+  "format": "contexture-feature-link/1",
+  "id": "feature:protection",
+  "title": "Rule protection",
+  "record": "../protection.json",
+  "detail": "protection_extended.html",
+  "digest": "df209836ab88f5dd3dd0abf6f5510b73ba82f331b67d54ec03af42b6cb46749a"
+}

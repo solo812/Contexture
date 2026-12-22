@@ -1,4 +1,6 @@
 //! Single local writer. Tracked records and private review state never share a directory.
+#[path = "details.rs"]
+pub mod details;
 use crate::{
     catalog::{CatalogEdge, Publish},
     model::{Decision, Inventory, Refresh, Review, Scope, Submission, hash, validate_scope_key},
@@ -61,6 +63,7 @@ pub struct Store {
 pub struct Reference {
     pub records: BTreeMap<String, Value>,
     links: BTreeMap<String, Vec<String>>,
+    rule_evidence: BTreeMap<String, BTreeMap<String, String>>,
     pub drift: Vec<Value>,
     pub coverage: Value,
     /// What a browser can reach: server actions, named controls, scripts and page links.
@@ -113,12 +116,16 @@ fn parse_reference(value: Value, scope: &Scope) -> std::result::Result<Reference
         Value::Null => BTreeMap::new(),
         raw => serde_json::from_value(raw.clone()).map_err(|_| "links must map record IDs to lists")?,
     };
+    let rule_evidence = match &value["ruleEvidence"] {
+        Value::Null => BTreeMap::new(),
+        raw => serde_json::from_value(raw.clone()).map_err(|_| "invalid ruleEvidence")?,
+    };
     let drift = match &value["drift"] {
         Value::Null => vec![],
         Value::Array(rows) => rows.clone(),
         _ => return Err("drift must be a list".into()),
     };
-    Ok(Reference { records, links, drift, coverage: value["coverage"].clone(), surface: value["surface"].clone() })
+    Ok(Reference { records, links, rule_evidence, drift, coverage: value["coverage"].clone(), surface: value["surface"].clone() })
 }
 pub(crate) const RELEASE: &str = concat!(env!("CARGO_PKG_VERSION_MAJOR"), ".", env!("CARGO_PKG_VERSION_MINOR"));
 
@@ -319,6 +326,22 @@ impl Data {
     pub(crate) fn rule_locked(&self, rule: &Value) -> bool {
         rule_locked(&self.meta, rule)
     }
+    // Only project citations for readers. Writes, signatures and protection reviews
+    // must always operate on the author's actual fields.
+    pub(crate) fn rule_citation(&self, record: &Value, field: &str) -> Option<&str> {
+        if record["kind"] != "business-rule" || record["generated"] == true
+            || !matches!(field, "Implemented in" | "Tests")
+            || (field == "Implemented in" && (self.rule_locked(record) || crate::library::protected(record)))
+        {
+            return None;
+        }
+        let row = self.reference.as_ref()?.rule_evidence.get(record["id"].as_str()?)?;
+        let id = record["fields"]["Rule ID"].as_str()?.trim();
+        if id.is_empty() || !id.eq_ignore_ascii_case(row.get("ruleId")?) {
+            return None;
+        }
+        row.get(field).map(String::as_str)
+    }
     pub fn record(&self, id: &str) -> Result<&Value> {
         self.records.get(id).ok_or(Missing("record not found"))
     }
@@ -357,6 +380,14 @@ impl Data {
                 if record["generated"] != true {
                     let history = lock["history"].as_array().cloned().unwrap_or_default();
                     record["ruleLock"] = json!({"locked":self.rule_locked(record),"history":history});
+                    for field in ["Implemented in", "Tests"] {
+                        if let Some(value) = self.rule_citation(record, field) {
+                            record["fields"][field] = json!(value);
+                            if let Some(editable) = record["editable"].as_array_mut() {
+                                editable.retain(|name| name != field);
+                            }
+                        }
+                    }
                 }
             }
         }

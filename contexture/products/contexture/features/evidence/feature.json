@@ -1,0 +1,8 @@
+{
+  "format": "contexture-feature-link/1",
+  "id": "feature:evidence",
+  "title": "Test explanations",
+  "record": "../evidence.json",
+  "detail": "evidence_extended.html",
+  "digest": "c1fc74698660f4df6ba1604adabd3c99dc6ad03209598be46535f519015f85d6"
+}

@@ -177,7 +177,7 @@ test('packaged update regenerates before startup, and failed startup restores bo
   assert.equal(ok.status,0,ok.stderr);
   assert.equal(read(receipt).version,read(join(bundle,'manifest.json')).version);
   assert.equal(read(file('pay')).version,2);
-  assert.equal(read(queue).filter(t=>t.status==='completed').length,1);
+  assert.equal(read(queue).filter(t=>t.action==='drop-and-regenerate'&&t.status==='completed').length,1);
 });
 
 test('no model calls when disabled, and a draft that drops a numeric limit stays open',t=>{
@@ -193,4 +193,49 @@ test('no model calls when disabled, and a draft that drops a numeric limit stays
   assert(existsSync(log));
   assert.deepEqual(read(file('pay')),rule);
   assert.equal(read(queue).find(t=>t.entity===rule.id).status,'pending');
+});
+
+test('1.7 organizes shared rules and regenerates code titles while keeping rule IDs and wording',t=>{
+  const {root,dir,bin,queue,file,original,run}=regenerationFixture(t);
+  const manifest=join(root,'contexture/manifest.json');
+  save(manifest,{...read(manifest),schemaVersion:'1.6'});
+  for(const [key,title] of [['sale','A4'],['receipt','Send receipts'],['age','Age 18']]){
+    save(join(dir,'features',key+'.json'),{...original,kind:'feature',key,id:'feature:'+key,title,fields:{Title:title,Description:'Customers pay for an order.'},
+      summary_field:'Description',editable:['Title','Description']});
+  }
+  const rule={...original,title:'D1',links:['feature:sale','feature:receipt'],fields:{...original.fields,Title:'D1','Rule ID':'D1','Canonical text':'Send a receipt to the buyer.'}};
+  save(file('pay'),rule);
+  const extended=join(dir,'business-rules/pay_extended.html');
+  writeFileSync(extended,'<p>Existing detail</p>');
+  writeFileSync(bin,`#!/usr/bin/env node
+const [prompt,input]=require('node:fs').readFileSync(0,'utf8').split('\\n'),items=JSON.parse(input);
+console.log(JSON.stringify(items.map(({id,entity})=>prompt.includes('identify the policy')?{id,facts:'Buyers receive a receipt.'}:
+  prompt.includes('Regenerate only')?{id,draft:{Title:entity==='feature:sale'?'Pay for an order':'Send a receipt after payment'}}:id)));
+`);
+  const preview=JSON.parse(run('plan',{},'1.7').stdout);
+  assert.deepEqual(preview.regenerate.billing.map(t=>t.entity).sort(),['business-rule:pay','feature:sale']);
+  assert.ok(preview.regenerate.billing.every(t=>t.fields.join()==='Title'));
+  assert.equal(preview.organize.length,1);
+  assert.equal(existsSync(queue),false);
+  const migrate=()=>{const r=run('migrate',{},'1.7');assert.equal(r.status,0,r.stderr)};
+  migrate();
+  assert.equal(read(file('pay')).title,'Send a receipt after payment');
+  assert.equal(read(file('pay')).fields['Rule ID'],'D1');
+  assert.equal(read(file('pay')).fields['Canonical text'],rule.fields['Canonical text']);
+  assert.equal(read(join(dir,'features/sale/feature.json')).title,'Pay for an order');
+  assert.ok(read(queue).every(t=>t.status==='completed'));
+  for(const key of ['sale','receipt']){
+    const folder=join(dir,'features',key,'business-rules'),link=read(join(folder,'pay.json'));
+    assert.equal(link.id,rule.id);
+    assert.equal(join(folder,link.record),file('pay'));
+    assert.equal(join(folder,link.detail),extended);
+  }
+  assert.equal(readFileSync(extended,'utf8'),'<p>Existing detail</p>');
+  const tasks=read(queue);
+  migrate();
+  assert.deepEqual(read(queue),tasks);
+  const edited=join(dir,'features/sale/feature.json');
+  save(edited,{...read(edited),title:'Local edit'});
+  assert.match(run('migrate',{},'1.7').stderr,/Review edited feature link/);
+  assert.equal(read(edited).title,'Local edit');
 });

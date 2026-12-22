@@ -7,6 +7,7 @@ import {join} from 'node:path';
 import {parseArgs,isDeepStrictEqual} from 'node:util';
 import {pathToFileURL} from 'node:url';
 import * as reference from './reference.mjs';
+import {organize} from './organization.mjs';
 import {digest,honest,pathsOf} from './signatures.mjs';
 
 export const sha=bytes=>createHash('sha256').update(bytes).digest('hex');
@@ -360,7 +361,7 @@ function refresh({root,repo,product,include=[],staged=false,workingTree=false,in
   requireThat(!old?.roots[product]||isDeepStrictEqual(old.roots[product],roots),'Review changed source roots in the manifest first');
   const {layers,scan,providers}=snapshot(root,{revision,roots,staged,workingTree});
   const fingerprint=sha(JSON.stringify(layers));
-  const manifest=structuredClone(old||{format:'contexture/1',repo,products:[],roots:{}});
+  const manifest=structuredClone(old||{format:'contexture/1',schemaVersion:'1.7',repo,products:[],roots:{}});
   if(!manifest.products.includes(product))manifest.products.push(product);
   manifest.roots[product]=roots;
   const dir=join(data,'products',product);
@@ -400,6 +401,7 @@ function refresh({root,repo,product,include=[],staged=false,workingTree=false,in
   const file=join(dir,'reference.json');
   changed+=save(file,built.reference,read(file));
   changed+=migrate(built);
+  if(manifest.schemaVersion?.localeCompare('1.7','en',{numeric:true})>=0)changed+=organize(dir,product,save);
   const queue=workIndex(dir,repo,product,layers,providers,built.groups);
   changed+=queue.changed;
   return {repo,product,counts,work:queue.work,coverage:{...built.reference.coverage,undocumented:built.reference.coverage.undocumented.length,

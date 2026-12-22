@@ -7,6 +7,7 @@ import {delimiter,isAbsolute,join,sep} from 'node:path';
 import {isDeepStrictEqual} from 'node:util';
 import {diskBytes,read,save,sha,withLock} from '../../contexture-maintain/scripts/apply.mjs';
 import {guide,parsePage} from '../../contexture-maintain/scripts/reference.mjs';
+import {codedTitle} from '../../contexture-maintain/scripts/organization.mjs';
 import {ruleLocked} from '../../contexture-maintain/scripts/signatures.mjs';
 import {guard} from '../../contexture-maintain/scripts/protection.mjs';
 import {vocabulary} from '../../contexture-maintain/scripts/ontology.mjs';
@@ -58,12 +59,13 @@ const extract='For each item, identify the policy facts supported by the current
   'Return [{id, facts}] with the exact task id and a concise string of subject, condition, limits, exceptions and consequence. '+
   'Do not copy the wording or infer business policy from implementation alone. Omit disputed or unsupported items.';
 const write='Regenerate only the blank fields from the facts. Return [{id,draft}] with the exact task id and field names. '+
+  'For a Title alone, name the business action or outcome, never a code such as D1 or A4. Keep the feature or rule identifier separate. '+
   'Use the glossary and the language of the product. For business rules give a short title and state who is affected, when and what happens in everyday business terms. '+
   'Keep every exception and exact numerical limit. Exclude code, storage mechanisms and instructions for developers. Omit uncertain items.';
 const review='Compare each replacement with the live policy and evidence. Return an array of exact task id strings only for replacements that preserve all conditions, '+
   'limits, beneficiaries, outcomes and exceptions, add no new policy and can be understood by a nontechnical stakeholder. Omit doubtful cases.';
 
-const contextFields=['Title','Description','Definition','Avoid','Business area','Roles','Rationale','Business steps','Expected outcome','Exceptions','Conditions'];
+const contextFields=['Title','Description','Canonical text','Definition','Avoid','Business area','Roles','Rationale','Business steps','Expected outcome','Exceptions','Conditions'];
 const describe=(record,omit=[])=>Object.fromEntries(contextFields.filter(f=>!omit.includes(f)&&typeof record.fields[f]==='string')
   .map(f=>[f,record.fields[f].slice(0,800)]));
 function evidence(task,record,records){
@@ -77,7 +79,10 @@ function valid(task,record,draft){
     !task.fields.every(f=>Object.hasOwn(draft,f)&&typeof draft[f]==='string'&&draft[f].trim()&&draft[f].length<=(f==='Title'?180:4000)))return false;
   // Require a review if numerical limits have changed, even if a model misses it.
   const numbers=value=>String(value??'').match(/\d+(?:[.,]\d+)*/g)?.sort()??[];
-  if(!task.fields.every(f=>isDeepStrictEqual(numbers(record.fields[f]),numbers(draft[f]))))return false;
+  if(draft.Title&&codedTitle(record,draft.Title))return false;
+  if(!task.fields.every(f=>f==='Title'&&task.fields.length===1
+    ?numbers(draft.Title).every(n=>numbers(record.summary).includes(n))
+    :isDeepStrictEqual(numbers(record.fields[f]),numbers(draft[f]))))return false;
   const fields={...record.fields,...draft};
   return !vocabulary([{...record,fields}]).some(row=>row.code==='technical-rule-wording');
 }

@@ -97,5 +97,13 @@
     ],
     "version": "1.6",
     "status": "pending"
+  },
+  {
+    "id": "64f6fe4d27fb9ce6c1e88536b0af65c7a0a10b00de623ca7fb32e3100d562fbb",
+    "entity": "product:contexture",
+    "action": "organize-feature-folders",
+    "field": "Feature folders",
+    "version": "1.7",
+    "status": "completed"
   }
 ]

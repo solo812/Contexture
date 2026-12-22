@@ -1,7 +1,7 @@
 [
   {
     "path": "tests/agent-hooks.test.mjs",
-    "digest": "0c888c8bf11c6e8422b1fb960bc3c10eda5987d13e7918b3497ef16ae05cb56b"
+    "digest": "8079a1d43e568b677fb3382c7e5d2ec652f12aad0aa08159af44591495188e53"
   },
   {
     "path": "tests/await-npm.test.mjs",
@@ -85,15 +85,15 @@
   },
   {
     "path": "tests/inspector.test.mjs",
-    "digest": "fd522286a49a2e87b38c3b34f8e50799c8b49619619dd26dc51f453d2279e095"
+    "digest": "beecd038b8b1758fdd3b91563a4f7a30c5845f99d09285f5540417d315b18c10"
   },
   {
     "path": "tests/json-workspace.test.mjs",
-    "digest": "401a09235ec65568b098604fa58a2c29f3ca0efa83bd11dc8e9f41c9e2575c72"
+    "digest": "77fb2833bd8187be867af625ea90064bf1e05c8c2ddd957285bc5573a9132e58"
   },
   {
     "path": "tests/legacy-cli.test.mjs",
-    "digest": "349d19f03f997267eb3d6a21042ea49224c74c8600f0350e73d114559ff53bcb"
+    "digest": "af8743d5d1e6b9d05838e1b957e82c571c588afce5e3050a438a44165278ba25"
   },
   {
     "path": "tests/legacy-migration.test.mjs",
@@ -105,7 +105,7 @@
   },
   {
     "path": "tests/maintenance.test.mjs",
-    "digest": "792f12a0a8b0a5e0440088a4d8304ab3090a98f258f07db78a1e81480e69af1d"
+    "digest": "3532c00c749a59bc0e3a74df82065fd68db014ad632cbad6701e3a9db19ee3ad"
   },
   {
     "path": "tests/monorepo.test.mjs",
@@ -177,11 +177,11 @@
   },
   {
     "path": "tests/reference.test.mjs",
-    "digest": "777cff2840e4dbefaceaa246578174bb4eaedd8ec85e958c134ba9130240e489"
+    "digest": "9656983bc2fd5822f67205a2af4951a41e459e8cde01331e8496ff7fba251ac3"
   },
   {
     "path": "tests/release-tag.test.mjs",
-    "digest": "e6084711958f4f2425c61b5484f3b2a98a2b7554c91a4068364d7fcad40819df"
+    "digest": "a084e3a8111bd5f6c8ffb3ac9b82b11fcd906f4daec2232a1b71591c52becd95"
   },
   {
     "path": "tests/search_smoke.mjs",

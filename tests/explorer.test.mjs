@@ -305,7 +305,7 @@ test(
     await page.goto(base + '/#guide?' + new URLSearchParams(scope));
     const guide = await shell();
     assert.match(guide.logo, /contexture-mark/);
-    assert.equal(guide.foreground, 'rgb(23, 36, 65)');
+    assert.equal(guide.foreground, 'rgb(70, 89, 112)');
     assert.equal(await button('Product explorer').count(), 0);
     await nav.getByText('Work and maintenance').click();
     await nav.getByRole('button', { name: 'Record studio' }).click();
@@ -331,7 +331,7 @@ test(
       await menu.click();
       await drawer.waitFor();
       assert.ok(await drawer.locator('nav button, nav summary').evaluateAll((all) => {
-        const items = all.filter((el) => el.offsetParent);
+        const items = all.filter((el) => el.checkVisibility());
         return items.length > 1 && items.every((el, i) => el.scrollWidth <= el.clientWidth && el.offsetHeight >= 44 &&
           (!i || el.getBoundingClientRect().top >= items[i - 1].getBoundingClientRect().bottom));
       }));

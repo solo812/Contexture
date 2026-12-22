@@ -356,7 +356,7 @@
         "web/src/protection.tsx",
         "web/src/publication.tsx"
       ],
-      "fingerprint": "3f52aaf6476a3d0466b1f41e41ff491f7dc937d9ffb2721a1c30d28f71b013df",
+      "fingerprint": "fc56f55a6f049b57dfb1a3100c944662d191708219ac66580f540e4f44b3dcf0",
       "state": "review",
       "history": []
     },
@@ -448,7 +448,7 @@
         "tests/json-workspace.test.mjs",
         "tests/legacy-cli.test.mjs"
       ],
-      "fingerprint": "c633bb8eb6297b86fba9953346c512653ee702ae3087350d17b13eb2201f687c",
+      "fingerprint": "17b1b82c504548d9deb423a526084427cbe2036949564250e98cb3ef2c478908",
       "state": "review",
       "history": []
     },

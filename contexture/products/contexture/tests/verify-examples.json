@@ -21,7 +21,7 @@
     "Execution": "See the verification report for observed runs.",
     "Given": "The verifier checks both synthetic market implementations.",
     "When": "The test compares the disposable checkout with its baseline.",
-    "Criteria": "[{\"key\":\"examples\",\"rule\":\"business-rule:synthetic\",\"setup\":\"The verifier checks both synthetic market implementations.\",\"level\":\"Integration\",\"then\":\"The application tests leave the fixture Git tree clean.\",\"path\":\"tests/real-estate.test.mjs\",\"line\":76,\"end\":76,\"assertion\":\"assert.deepEqual(execFileSync('git',['status','--porcelain'],{cwd:host,env,encoding:'utf8'}),'');\"}]"
+    "Criteria": "[{\"key\":\"examples\",\"rule\":\"business-rule:synthetic\",\"setup\":\"The verifier checks both synthetic market implementations.\",\"level\":\"Integration\",\"then\":\"The application tests leave the fixture Git tree clean.\",\"path\":\"tests/real-estate.test.mjs\",\"line\":78,\"end\":78,\"assertion\":\"assert.deepEqual(execFileSync('git',['status','--porcelain'],{cwd:host,env,encoding:'utf8'}),'');\"}]"
   },
   "editable": [
     "Title",

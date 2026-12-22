@@ -119,6 +119,7 @@ pub async fn serve(bind: SocketAddr) -> Result<()> {
     let readers = Router::new()
         .route(workspace, get(status))
         .route(&format!("{workspace}/context/search"),get(handbook_search))
+        .route(&format!("{workspace}/context/ontology"),get(read_ontology))
         .route(&format!("{workspace}/context/captures/{{digest}}"),get(captured_library))
         .route(&format!("{workspace}/context"), get(read_library))
         .route(&format!("{workspace}/usage"), get(usage::list))
@@ -921,4 +922,23 @@ async fn preview_search(State(app):State<App>,Path(scope):Path<Scope>,Query(inpu
         Ok(Json(library::search(book["records"].as_array().unwrap(), &input.q, None,
             input.source, if input.short {6} else {20000}, 0)))
     }
+}
+
+#[derive(Deserialize)]
+struct OntologyQuery {focus:Option<String>, depth:Option<usize>}
+// The typed relationships, constraint findings and glossary of one product guide.
+async fn read_ontology(
+    State(app): State<App>,
+    Path(scope): Path<Scope>,
+    Query(input): Query<OntologyQuery>,
+) -> ApiResult<serde_json::Value> {
+    let book = reader_copy(library::read(&app.pool, validated(scope)?, false).await?);
+    let extra = app.pool.team_ontology()?;
+    let records: Vec<&serde_json::Value> = book["records"].as_array().into_iter().flatten().collect();
+    if let Some(focus) = input.focus.as_deref() {
+        if !records.iter().any(|r| r["id"] == focus) {
+            return Err(StoreError::Missing("record not found").into());
+        }
+    }
+    Ok(Json(crate::ontology::view(&records, &extra, input.focus.as_deref(), input.depth.unwrap_or(1))))
 }

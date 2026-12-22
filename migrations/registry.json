@@ -144,5 +144,38 @@
       },
       "inspector": "preserve"
     }
+  },
+  {
+    "from": "1.5",
+    "to": "1.6",
+    "up": {
+      "products": {
+        "rename": {},
+        "analyze": [],
+        "dropAndRegenerate": [
+          {
+            "kind": "business-rule",
+            "fields": [
+              "Title",
+              "Canonical text"
+            ]
+          }
+        ]
+      },
+      "private": {
+        "rename": {}
+      },
+      "inspector": "preserve"
+    },
+    "down": {
+      "products": {
+        "rename": {},
+        "analyze": []
+      },
+      "private": {
+        "rename": {}
+      },
+      "inspector": "preserve"
+    }
   }
 ]

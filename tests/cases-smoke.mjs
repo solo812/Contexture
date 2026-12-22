@@ -57,7 +57,7 @@ test('P07–P08 · report from a placement, pause, confirm a bounded change and 
   assert.equal(new URLSearchParams(new URL(page.url()).hash.split('?')[1]).get('path'),'held');
   await page.goBack();
   await state('On hold');
-  await click('Review inbox');
+  await click('Reported discrepancies');
   await panel.getByText('Scope · Orders & returns').waitFor();
   const row=panel.locator('button[data-case-id="'+heldCase+'"]');
   assert.match(await row.innerText(),/Review the exact boundary first/);
@@ -127,8 +127,8 @@ test('P07–P08 · report from a placement, pause, confirm a bounded change and 
   assert.match(await second.innerText(),/operation:return/);
   await page.setViewportSize({width:390,height:844});
   await screenshot('P08-phone-candidate');
-  await click('Review inbox');
-  await state('Review inbox');
+  await click('Reported discrepancies');
+  await state('Reported discrepancies');
   await panel.getByRole('button',{name:/A rule gave the wrong result/}).click();
   await state('Awaiting replay');
   const original=new URLSearchParams(new URL(page.url()).hash.split('?')[1]).get('edge');

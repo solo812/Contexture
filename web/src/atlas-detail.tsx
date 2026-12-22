@@ -420,18 +420,24 @@ export function Detail({
   pinned,
   owner,
   retry,
+  embedded,
+  agent = true,
 }: Controls & {
   data: Projection;
   pin: (id: string) => void;
   pinned: boolean;
   owner: boolean;
   retry: () => void;
+  /** Shown as one part of the record's page: no second heading, tabs or record actions. */
+  embedded?: 'implementation' | 'tests' | 'related' | 'history';
+  /** The session may prepare agent tasks. */
+  agent?: boolean;
 }) {
   const detail = data.detail!;
   const { card, linked, spans, outcomes } = detail;
   const perspectives = presentations.filter(p=>p!=='AI agent'||data.access==='agent'||owner);
   const selected = perspectives.find((p) => p === route.presentation) || perspectives[0];
-  const tab =
+  const tab = embedded ||
     (tabs.some(([key]) => key === route.only) ? route.only : undefined) ||
     ({ Developer: 'implementation', 'QA lead': 'tests', Stakeholder: 'docs' } as Record<string, string>)[selected] ||
     'overview';
@@ -479,8 +485,8 @@ export function Detail({
             {title} <span className="ax-pill">{count(name)}</span>
           </h2>
           {count(name) > 0 && (
-            <button className="ax-link" onClick={() => (tab !== name ? selectTab(name) : showAll())}>
-              {tab === name ? 'All related' : 'View all'}
+            <button className="ax-link" onClick={() => (tab !== name && tab !== 'related' ? selectTab(name) : showAll())}>
+              {tab === name || tab === 'related' ? 'All related' : 'View all'}
               <ArrowRight size={14} />
             </button>
           )}
@@ -522,7 +528,7 @@ export function Detail({
       <header>
         <h2>Test coverage</h2>
         <button className="ax-link" onClick={() => tool('coverage')}>
-          Open coverage <ArrowRight size={14} />
+          Open run evidence <ArrowRight size={14} />
         </button>
       </header>
       <p className="ax-pad">
@@ -549,8 +555,30 @@ export function Detail({
       ))}
     </section>
   );
+  const related_ = ['rules', 'overview', 'implementation', 'work', 'docs'].filter((name) => count(name) > 0);
   return (
     <>
+      {embedded && (
+        <div className="ax-actions ax-embedded-actions">
+          <Pin pinned={pinned} title={cardTitle(card)} toggle={() => pin(card.id)} />
+          <button className="button" onClick={() => tool('cases')}>
+            {data.access==='reader'?'View cases':'Report discrepancy'}
+          </button>
+          {owner && canEdit && (
+            <button className="button" onClick={() => navigate({ ...clearedSelection, section: target(card), id: card.id, only: target(card) === 'studio' ? 'edit' : undefined })}>
+              <Pencil size={15} />
+              Edit in Record studio
+            </button>
+          )}
+          {agent && (
+            <button className="button" onClick={() => tool('tasks')}>
+              <Braces size={15} />
+              Agent brief
+            </button>
+          )}
+        </div>
+      )}
+      {!embedded && <>
       <div className="ax-back">
         <button
           className="ax-link"
@@ -605,6 +633,7 @@ export function Detail({
           </button>
         ))}
       </nav>
+      </>}
       {(concern || !!urgent.length || !!detail.cases.length || detail.incomplete || boundary) && (
         <section className="ax-notice">
           <h3>
@@ -630,7 +659,7 @@ export function Detail({
               <Impact key={selectedPath!.id} boundary={boundary} span={comparison} open={open} releases={detail.releases}/>
             </>
           )}
-          {detail.incomplete && <p>Source analysis is incomplete. Open the product guide for the complete captured fields.</p>}
+          {detail.incomplete && <p>Source analysis is incomplete. Overview and AI &amp; source data hold the complete captured fields.</p>}
           {!!urgent.length && (
             <button className="ax-link" onClick={() => selectTab('tests')}>
               {urgent.map((s) => outcomeCounts[s] + ' ' + s).join(' · ')} <ChevronRight size={15} />
@@ -711,7 +740,17 @@ export function Detail({
             : tab === 'implementation' && <p>No accessible source excerpts.</p>}
         </div>
       )}
-      {tab === 'history' ? (
+      {tab === 'related' && (
+        <div className="ax-stack">
+          {related_.length ? related_.map((name) =>
+            panel(name, ({ rules: 'Rules & decisions', overview: 'Where used', implementation: 'Shared implementation', work: 'Work & notes', docs: 'Documents' } as Record<string, string>)[name]))
+            : <p>No other records are linked to this one.</p>}
+          <button className="ax-link" onClick={() => showAll()}>
+            <FileSearch size={15} /> All related records
+          </button>
+        </div>
+      )}
+      {tab === 'related' ? null : tab === 'history' ? (
         <section className="ax-card ax-pad">
           <h2>Recent changes</h2>
           {detail.history.map((h, i) => (
@@ -739,20 +778,19 @@ export function Detail({
           <RefreshCw size={14} />
           Reload
         </button>
+        {!embedded && <>
         <button className="ax-link" onClick={() => showAll()}>
           <FileSearch size={15} />
           All related
         </button>
-        <button className="ax-link" onClick={() => tool('tasks')}>
+        {agent && <button className="ax-link" onClick={() => tool('tasks')}>
           <Braces size={15} />
           Agent brief
-        </button>
+        </button>}
         <button className="ax-link" onClick={() => navigate({ ...clearedSelection, view: 'guide', section:'map', id: card.id })}>
           <Network size={15} /> View on map
         </button>
-        <button className="ax-link" onClick={() => navigate({ ...clearedSelection, view: 'guide', id: card.id })}>
-          Product guide record
-        </button>
+        </>}
       </footer>
     </>
   );

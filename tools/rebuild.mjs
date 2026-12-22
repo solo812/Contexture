@@ -19,7 +19,7 @@ const requireThat=(ok,message)=>{if(!ok)throw Error(message)};
 const run=(cmd,args,cwd=app)=>execFileSync(cmd,args,{cwd,stdio:'inherit'});
 const output=(cmd,args,cwd)=>execFileSync(cmd,args,{cwd,encoding:'utf8',stdio:['ignore','pipe','inherit']}).trim();
 const marker='<!-- Contexture developer guide · maintained in the Contexture repository -->';
-const appleCodex='/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex';
+export const appleCodex='/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex';
 
 function files(root,folder=''){
   const entries=readdirSync(join(root,folder),{withFileTypes:true});
@@ -65,10 +65,10 @@ export function pluginInfo(source,manual){
     codex.interface?.defaultPrompt?.[0]==='$contexture:document-product','Missing setup or default documentation action');
   for(const required of [
     logo,'hooks/gemini.json',
-    ...['agent','apply','reference','directory','drift','handbook','merge','preflight','protection','audit','deployment','signatures','evidence','test-explanations','todo','usage'].map(s=>'skills/contexture-maintain/scripts/'+s+'.mjs'),
+    ...['agent','apply','legacy','reference','directory','drift','handbook','merge','preflight','protection','audit','deployment','signatures','evidence','test-explanations','todo','usage'].map(s=>'skills/contexture-maintain/scripts/'+s+'.mjs'),
     ...['analysis/package.json','analysis/package-lock.json','scripts/inspector.mjs','scripts/upgrade.mjs','scripts/embed.mjs','scripts/verify.mjs','inspector/ContextureEmbedding.cs','inspector/releases.json','scripts/analyze.mjs','scripts/workflows.mjs','inspection.md',
       'inspector/contexture.css','inspector/contexture-blade.js','inspector/contexture-inspect.svg','inspector/build.mjs'].map(p=>'skills/setup/'+p),
-    'skills/setup/scripts/hosting.mjs','skills/setup/agents/openai.yaml','skills/document-product/scripts/document-product.mjs','skills/document-product/agents/openai.yaml',
+    'skills/setup/scripts/hosting.mjs','skills/setup/agents/openai.yaml','skills/document-product/scripts/document-product.mjs','skills/document-product/scripts/regenerate.mjs','skills/document-product/agents/openai.yaml',
     'skills/audit-product/scripts/audit-product.mjs','skills/audit-product/agents/openai.yaml',
     'skills/deliver-redesign/agents/openai.yaml','skills/contexture/references/assessment.md',
     'skills/contexture/references/drafts.md','skills/contexture/references/workbook-evidence.md','skills/contexture/references/handbook-authoring.md',

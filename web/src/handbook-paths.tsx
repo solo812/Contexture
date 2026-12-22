@@ -1,4 +1,5 @@
 import { useState } from 'react';
+import { testCount } from './navigation';
 import { isProtected } from './protection';
 import { ChevronRight, ShieldCheck } from 'lucide-react';
 import { isDocumented, listed, ruleCode } from './guide-model';
@@ -120,7 +121,8 @@ export function PathDirectory({index, records, kind, area, order, filtered, open
   const row = (record: ContextRecord, operation?: ContextRecord, feature?: ContextRecord) => {
     const near = index.neighbors(record);
     const rules = features ? near.filter(item => item.kind === 'business-rule').length : 0;
-    const tests = features ? listed(record.fields.tests).length : 0;
+    // Linked test records first; a scanned feature without them still counts its listed test files.
+    const tests = features ? testCount(index, record) || listed(record.fields.tests).length : 0;
     const code = features ? '' : ruleCode(record);
     return <li key={record.id} className="hb-directory-row">
       <button className="text-button" onClick={() => open(record, operation, feature)}>{record.title}</button>

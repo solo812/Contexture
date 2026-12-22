@@ -18,7 +18,8 @@
     "Business area": "Coding clients",
     "Implemented in": "plugins/contexture/skills/contexture-maintain/scripts/agent.mjs\nplugins/contexture/skills/contexture-maintain/scripts/preflight.mjs\nplugins/contexture/skills/contexture-maintain/scripts/drift.mjs\nplugins/contexture/skills/contexture-maintain/scripts/directory.mjs\nplugins/contexture/skills/contexture-maintain/scripts/merge.mjs",
     "Tests": "tests/agent-hooks.test.mjs\ntests/command-gate.test.mjs",
-    "Offline guide": "docs/file-fingerprints.html"
+    "Offline guide": "docs/file-fingerprints.html",
+    "Workbook guidance": "Removing workbook and trigger settings keeps client commands and protected edit checks running. New directions require matching confirmation. A change to product scope still requires the owner."
   },
   "editable": [
     "Title",

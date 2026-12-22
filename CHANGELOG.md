@@ -1,6 +1,15 @@
 # Changelog
 
-## 1.5 (unreleased)
+## 1.6 (unreleased)
+
+- Write business rules in the product’s own terms. Documentation coverage flags likely implementation details for review. The Oceanside Realty guide now describes what buyers, brokers and partners can expect.
+- Upgrading from 1.5 automatically regenerates business rule titles and wording with the local Codex or Claude Code client. Protected rules retain their wording and get drafts for review. [Choose a client or disable model calls](contexture-developer-guide.md#regenerate-selected-guide-fields) before upgrading.
+- Use one portal for each product. Product guide and Product explorer are merged into a single sidebar, search box and record page. Records open on Overview, Implementation, Verification, Related, History or AI & source data, and older explorer links open the matching part. Workspace tools sit in the same navigation: Run evidence under Tests, Reported discrepancies and Stakeholder requests under Needs attention, and Record studio, Agent tasks and Indexing under Work and maintenance.
+- The portal now follows relationships for the reader. Screens open with the tasks, features and rules that apply there. Rules show where they apply, why and how they are checked. Terms show where they are used and which records still say an avoided word. Coverage adds a filterable findings list. Search filters rules by screen and suggests the preferred term. Back returns to the page you came from, with its filters and scroll position.
+- Type the relationships between guide records, such as a rule that governs a feature or a test that verifies a rule. Existing links are read as typed relations where their kinds allow only one. Add team constraints in `contexture/ontology.json`, and define the product's words, aliases, retired words and code names as glossary terms. See [relationships, constraints and the glossary](contexture-developer-guide.md#relationships-constraints-and-the-glossary).
+- Open an interactive relationship map, glossary and findings list inside MCP Apps clients such as Claude with the `explore_product_ontology` tool.
+
+## 1.5
 
 - Run GitHub Pages and software publication through one pipeline after shared checks. Documentation-only pushes and manual site rebuilds skip software publication.
 - Use the Facet logo and blue theme across the portal, inspector, client icons, guides, screenshots and offline examples.

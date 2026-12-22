@@ -5,6 +5,7 @@ import {join} from 'node:path';
 import {isDeepStrictEqual as same} from 'node:util';
 import {buildWork,digestOf,diskBytes,generate,sha,snapshot,summary,validRoots} from './apply.mjs';
 import {localJson,mappedPaths} from './directory.mjs';
+import {analyze,conflicts,readTeam} from './ontology.mjs';
 import {checkAssertions} from './merge.mjs';
 import {authoredRecords,mergeRecords,ruleIdOf} from './reference.mjs';
 import {pathsOf} from './signatures.mjs';
@@ -305,6 +306,14 @@ function inspect(root,manifest,product,previous){
       [signatures.get(id),related.map(id=>signatures.get(id)),files.map(p=>inputs.get(p))]);
   }
 
+  // Relations must be valid. Base expectations are advisory and appear in the
+  // relationship view; team constraints and glossary wording are explicit asks.
+  const team=readTeam(join(root,'contexture'));
+  for(const f of analyze(records,team).findings)
+    if(f.severity==='error'||f.team||f.code==='avoided-wording')
+      issue(f.code==='constraint'?'relation-constraint':f.code,{id:f.id,message:f.message,
+        ...(f.constraint?{constraint:f.constraint}:{}),...(f.term?{term:f.term,word:f.word,field:f.field}:{})});
+
   // Never take the saved task list (or the first preview) as the denominator.
   const old=load('trace-work');
   // Trace submissions pin the file on disk, before the read view adds links and guidePath.
@@ -353,14 +362,14 @@ function inspect(root,manifest,product,previous){
   const usage=missed(root,repo,product);
   for(const {kind,page,shape} of usage)issue('used-but-unprofiled',{kind,page,shape});
   const migration=load('migration-tasks')??[];
-  for(const {entity,field,status,version} of migration)
+  for(const {entity,field,action,fields,status,version} of migration)
     if(status!=='completed'&&manifest.schemaVersion?.localeCompare(version,'en',{numeric:true})>=0)
-      issue('migration-gap',{id:entity,field});
+      issue('migration-gap',{id:entity,...(action==='drop-and-regenerate'?{action,fields}:{field})});
 
   // The final reconciliation covers things the parser cannot infer, including
   // missing entry points, exclusions, indirect consumers and live authorities.
   const catalog=load('catalog');
-  const fingerprint=digestOf([scope,layers,skipped,providers,authored,reference,work,inspector,migration,catalog,usage,savedIndex?.rule_locks]);
+  const fingerprint=digestOf([scope,layers,skipped,providers,authored,reference,work,inspector,migration,catalog,usage,savedIndex?.rule_locks,...(team.length?[team]:[])]);
   add({id:'scope',kind:'scope',area:'Whole product',workbook:!!manifest.agent?.workbooks?.[product],
     catalog:!!catalog},fingerprint);
   unique(checks,c=>c.id);
@@ -410,5 +419,10 @@ export function auditProduct(root,previous){
     catch(error){return {product,status:'error',error:error instanceof SyntaxError?'Invalid JSON in this product.':error.message}}
   });
   const status=['error','incomplete','overridden','reviewed'].find(s=>products.some(p=>p.status===s));
-  return {format,repo:manifest.repo,checkout,status,products};
+  // Advisory: one word defined differently by two products of the same checkout.
+  const terms=Object.fromEntries(keys.map(product=>{
+    try{return [product,authoredRecords(join(root,'contexture/products',product)).records.map(r=>r.record)]}
+    catch{return [product,[]]}
+  }));
+  return {format,repo:manifest.repo,checkout,status,products,termConflicts:conflicts(terms)};
 }

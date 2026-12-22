@@ -135,7 +135,7 @@ export async function pilotReleaseStatus({ origin, owner, agent, browser, caseId
       .waitFor();
     await page.goBack();
     await changed.waitFor();
-    await panel.getByRole('button', { name: 'Review inbox', exact: true }).click();
+    await panel.getByRole('button', { name: 'Reported discrepancies', exact: true }).click();
     const row = panel.locator('button[data-case-id="' + caseId + '"]');
     await row.waitFor();
     assert.ok((await row.innerText()).includes(expected[operation]));

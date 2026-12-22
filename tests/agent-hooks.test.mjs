@@ -528,3 +528,67 @@ test('Stop pauses a source-only merge even if neither branch refreshed the guide
   assert.match(result.reason,/Automatic refresh paused/);
   assert.equal(git('diff','--name-only','--','contexture'),'');
 });
+
+test('removing sheet guidance mid-turn heals without a registration write or a weaker scope',t=>{
+  const {agent,event,write,manifest,env,root}=fixture(t);
+  agent('enable');
+  const receipt=join(env.XDG_CONFIG_HOME,'contexture/agents',createHash('sha256').update(JSON.stringify(root)).digest('hex')+'.json');
+  const original=readFileSync(receipt,'utf8');
+  event('UserPromptSubmit');
+  delete manifest.agent.workbooks;
+  delete manifest.agent.when;
+  write('contexture/manifest.json',manifest);
+  const check=()=>event('PreToolUse',{tool_name:'Bash',tool_input:{command:'git status'}});
+  assert.equal(check(),null);
+  assert.equal(event('PostToolUse',{tool_name:'Bash',tool_input:{command:'git status'}}),null);
+  assert.equal(event('Stop'),null);
+  assert.equal(readFileSync(receipt,'utf8'),original);
+  assert.equal(agent('reconcile').accepted,true);
+  assert.doesNotMatch(event('SessionStart').hookSpecificOutput.additionalContext,/shop_workbook|reconcile --guidance/);
+  manifest.agent.rules.shop=[];
+  write('contexture/manifest.json',manifest);
+  assert.match(JSON.stringify(check()),/scope changed/);
+  assert.throws(()=>agent('reconcile'),/scope changed/);
+});
+
+test('old hash-only receipt recovers from verified index, quarantines new prompts and rejects new roots',t=>{
+  const {agent,event,write,manifest,env,root}=fixture(t);
+  agent('enable');
+  const receipt=join(env.XDG_CONFIG_HOME,'contexture/agents',createHash('sha256').update(JSON.stringify(root)).digest('hex')+'.json');
+  const {policy,repo}=JSON.parse(readFileSync(receipt));
+  writeFileSync(receipt,JSON.stringify({root,repo,policy}));
+  execFileSync('git',['add','contexture/manifest.json'],{cwd:root});
+  delete manifest.agent.when;
+  delete manifest.agent.workbooks;
+  write('contexture/manifest.json',manifest);
+  assert.equal(agent('reconcile').accepted,true);
+  event('SessionStart');
+  assert.ok(JSON.parse(readFileSync(receipt)).scope);
+  manifest.agent.when={Planning:'Unapproved prompt'};
+  manifest.agent.workbooks={shop:'new_workbook'};
+  write('contexture/manifest.json',manifest);
+  const {guidance,accepted}=agent('reconcile');
+  assert.equal(accepted,false);
+  const start=()=>event('SessionStart').hookSpecificOutput.additionalContext;
+  assert.doesNotMatch(start(),/Unapproved prompt|new_workbook/);
+  assert.match(start(),/reconcile --guidance/);
+  assert.throws(()=>agent('reconcile','--guidance','old'),/changed again/);
+  agent('reconcile','--guidance',guidance);
+  assert.match(start(),/Unapproved prompt/);
+  manifest.roots.shop=['office'];
+  write('contexture/manifest.json',manifest);
+  assert.throws(()=>agent('reconcile','--guidance',guidance),/scope changed/);
+});
+
+test('session discovery asks for new documents without leaking text or re-asking for saved dispositions',t=>{
+  const {agent,event,write,root,env}=fixture(t);
+  agent('enable');
+  const start=()=>event('SessionStart').hookSpecificOutput.additionalContext;
+  assert.match(start(),/consolidate, supplement/);
+  for(const product of ['shop','desk'])execFileSync(process.execPath,
+    [join(dirname(script),'legacy.mjs'),'--product',product,'--choose','review'],{cwd:root,env});
+  assert.doesNotMatch(start(),/consolidate, supplement/);
+  write('app/notes.md','Never repeat my private notes.');
+  assert.match(start(),/1 existing document/);
+  assert.doesNotMatch(start(),/private notes/);
+});

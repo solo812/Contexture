@@ -2,6 +2,7 @@ import { useEffect, useRef, useState, type FormEvent, type ReactNode } from 'rea
 import {
   ArrowLeft,
   ArrowRight,
+  BookA,
   Bot,
   CheckCircle2,
   ChevronRight,
@@ -20,7 +21,7 @@ import {
   Trash2,
   X,
 } from 'lucide-react';
-import { getJson, errorText, ApiError, type Scope } from './api';
+import { getJson, errorText, ApiError, workspaceChanged, type Scope } from './api';
 import { clearedSelection, type Route, type Navigate } from './routes';
 import type { ContextRecord } from './context-model';
 import {
@@ -492,6 +493,8 @@ function Editor({
     };
     try {
       const result = await getJson<Preview>(connection.path, { body });
+      // A decided change alters the records every other page shows.
+      if (decision) workspaceChanged();
       if (decision) done(decision === 'accept' || r ? id : undefined);
       else setPreview(result);
     } catch (e) {
@@ -806,6 +809,7 @@ const glyph: Record<string, typeof Scale> = {
   test: TestTubeDiagonal,
   'agent-skill': Bot,
   'agent-rule': Bot,
+  term: BookA,
 };
 export function Studio({ path, route, navigate, owner = false }: Props) {
   const connection = { path: path + '/context/studio' };
@@ -875,7 +879,7 @@ export function Studio({ path, route, navigate, owner = false }: Props) {
     navigate({ id: value, only: undefined, handbookFeature: target || route.handbookFeature }, true);
   };
   const count = Object.values(page?.counts || {}).reduce((a, b) => a + b, 0);
-  const title = coverage ? 'Test cases' : guides ? 'Documents' : 'Record studio';
+  const title = coverage ? 'Run evidence' : guides ? 'Published guides' : 'Record studio';
   const choose = act || (route.only === 'edit' ? 'save' : '');
   const edit = owner && single?.detail.editable && choose;
   const reload = <button onClick={() => retry((t) => t + 1)}>Retry</button>;

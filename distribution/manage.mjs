@@ -6,12 +6,22 @@ import {basename,dirname,join,resolve} from 'node:path';
 import {pathToFileURL,fileURLToPath} from 'node:url';
 import {copyFileSync,cpSync,existsSync,lstatSync,mkdirSync,readFileSync,realpathSync,renameSync,rmSync,writeFileSync} from 'node:fs';
 import {placement,verifyProject,remember} from '../tools/hosting.mjs';
-import {installPlugins} from '../tools/rebuild.mjs';
+import {appleCodex,installPlugins} from '../tools/rebuild.mjs';
+import {regenerateFields} from '../plugins/contexture/skills/document-product/scripts/regenerate.mjs';
 import {locked,snapshot,restoreSnapshot} from '../migrations/recovery.mjs';
 import {compare,migrate,read,save,version} from '../migrations/engine.mjs';
 
 const docker=args=>execFileSync('docker',args,{encoding:'utf8'}).trim();
 const guide='contexture-developer-guide.md';
+// Run while the service is stopped, inside the migration snapshot and install lock.
+// Never dispatch during a preview, a software build or an integration-only reload.
+function migrateHost(root,options){
+  return migrate({...options,onRegenerate:work=>{
+    const report=regenerateFields(root,work,appleCodex);
+    console.log('Guide regeneration',report);
+    return report;
+  }});
+}
 async function available(port){
   return new Promise((ok,fail)=>{
     const socket=createServer();
@@ -131,7 +141,7 @@ export async function deployRelease({root,bundle,command,active,receipt,team}){
     if(active)compose(old,'stop');
     let result;
     try{
-      result=migrate(options);
+      result=migrateHost(root,options);
       console.log('Recovery snapshot '+backup);
       compose(dir,'up','-d','--wait');
       const url='http://127.0.0.1:'+plan.port;
@@ -177,7 +187,7 @@ if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.u
   }else{
     await checkStopped(plan);
     const backup=join(base,String(Date.now()));
-    const result=await locked(base,()=>migrate({...options,backup}));
+    const result=await locked(base,()=>migrateHost(root,{...options,backup}));
     console.log({from:result.from,target,steps:result.steps.map(s=>s.to),backup});
   }
 }

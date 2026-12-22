@@ -18,6 +18,14 @@ Human readers see business areas, outcomes, exact rules, test explanations, sour
 
 To save the generated complete capture when authorized, run `contexture import-context --root CHECKOUT --file CAPTURE.json` with the local owner connection. Verify the receipt and use the same workspace for MCP readback. The service commits the records together and recognizes a repeated capture.
 
+## Business rule wording
+
+Write the title and rule for the person who makes or lives with the decision. Use the product’s preferred business terms. Name who or what is affected, the condition, and the observable entitlement, obligation or consequence. Keep exact limits, dates, units, exceptions and refusal outcomes where supported. Test the wording with a concrete case on each side of a boundary. Can a colleague decide both cases from the rule alone?
+
+For example, “Validate the request timestamp” leaves the decision open. “Customers can cancel up to 24 hours before the visit, including exactly 24 hours before it starts” gives a decision. Only use a cutoff the authority actually specifies.
+
+Keep routes, data structures, status codes, storage mechanisms, test instructions and function names in implementation evidence or agent context. If only a technical constraint is known, document it as an architecture rule or evidence and leave the business question open. Preserve exact quotations in source captures. Never rewrite a quotation, infer a policy from a code path alone or silently replace owner wording. For a technical canonical rule, propose the supported wording at its authoritative source and retain any unresolved conflict.
+
 ## Operation, feature and rule navigation
 
 - Link each operation to the features it uses. Link each business rule to the features whose behavior it constrains. Link the rule to every operation for which source or reviewed policy establishes applicability. The handbook nests a rule under a feature where all three links exist. A rule with an operation link and no shared feature appears under that operation on its own. Preserve feature-only and unlinked rules when their operation scope is unknown.

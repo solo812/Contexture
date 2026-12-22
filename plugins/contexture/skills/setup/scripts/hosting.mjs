@@ -184,7 +184,7 @@ async function recordChoice(host,repo,mode,inspector,keepHosting=false){
   return setupStatus(host,repo);
 }
 
-if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.url){
+if(process.argv[1]&&existsSync(process.argv[1])&&pathToFileURL(realpathSync(process.argv[1])).href===import.meta.url){
   const root=realpathSync(execFileSync('git',['rev-parse','--show-toplevel'],{encoding:'utf8'}).trim());
   const path=join(root,'contexture','manifest.json');
   const manifest=existsSync(path)?JSON.parse(readFileSync(path,'utf8')):{};

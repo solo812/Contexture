@@ -275,7 +275,7 @@ test('P02.1–4 bounded search, scope, caller expectations, cursor invalidation 
 });
 
 test(
-  'Product guide and Product explorer share navigation on first load, return and phone',
+  'Guide pages and workspace tools share one navigation on first load, return and phone',
   { skip: !process.env.CONTEXTURE_PLAYWRIGHT_MODULE },
   async (t) => {
     const { base, scope } = await explorerFixture(t);
@@ -286,34 +286,37 @@ test(
     const page = await browser.newPage({ viewport: { width: 1440, height: 900 } });
     page.setDefaultTimeout(6000);
     const button = (name) => page.getByRole('button', { name, exact: true });
-    const shell = async (destination) => {
+    const nav = page.getByRole('navigation', { name: 'Product sections' });
+    const shell = async () => {
       await page.mouse.move(0, 0);
       await page.locator('main h1').first().waitFor();
-      return button(destination).evaluate((el) => {
+      return nav.getByRole('button', { name: 'Product map' }).evaluate((el) => {
         const style = getComputedStyle(el);
         const sidebar = el.closest('aside');
         const heading = getComputedStyle(document.querySelector('main h1'));
         return {
-          foreground: style.color, background: style.backgroundColor,
-          rail: getComputedStyle(sidebar).backgroundColor, logo: sidebar.querySelector('img')?.src,
-          font: heading.fontFamily, size: heading.fontSize,
-          primary: heading.getPropertyValue('--primary'),
+          foreground: style.color, rail: getComputedStyle(sidebar).backgroundColor, logo: sidebar.querySelector('img')?.src,
+          font: heading.fontFamily, size: heading.fontSize, primary: heading.getPropertyValue('--primary'),
+          entries: [...sidebar.querySelectorAll('nav[aria-label="Product sections"] > button, nav[aria-label="Product sections"] [role=group] > button')].map((b) => b.textContent.replace(/\d+$/, '')),
         };
       });
     };
-    // A fresh guide document has never requested the lazy explorer stylesheet.
+    // A fresh guide document has never requested the lazy tool stylesheet. Tools open in the same shell and navigation.
     await page.goto(base + '/#guide?' + new URLSearchParams(scope));
-    const guide = await shell('Product explorer');
+    const guide = await shell();
     assert.match(guide.logo, /contexture-mark/);
-    assert.equal(guide.background, 'rgb(246, 248, 253)');
-    assert.equal(guide.foreground, 'rgb(23, 36, 65)');
-    await button('Product explorer').click();
-    await page.getByRole('heading', { name: 'Feature explorer' }).waitFor();
-    assert.deepEqual(await shell('Product guide'), guide);
+    assert.equal(guide.foreground, 'rgb(70, 89, 112)');
+    assert.equal(await button('Product explorer').count(), 0);
+    await nav.getByText('Work and maintenance').click();
+    await nav.getByRole('button', { name: 'Record studio' }).click();
+    await page.getByRole('heading', { name: 'Record studio' }).waitFor();
+    assert.deepEqual(await shell(), guide);
     await page.reload();
-    assert.deepEqual(await shell('Product guide'), guide);
-    await button('Product guide').click();
-    assert.deepEqual(await shell('Product explorer'), guide);
+    assert.deepEqual(await shell(), guide);
+    // An older explorer link to a record opens the record's own page on the matching part.
+    await page.goto(base + '/#atlas?' + new URLSearchParams({ ...scope, section: 'features', id: 'feature:payments', only: 'tests' }));
+    await page.waitForURL(/#guide\?.*part=verification/);
+    await page.getByRole('button', { name: 'Verification', pressed: true }).waitFor();
 
     await page.setViewportSize({ width: 390, height: 844 });
     const menu = button('Menu');
@@ -324,17 +327,19 @@ test(
     await drawer.waitFor({ state: 'hidden' });
     await page.getByRole('heading', { name: 'Features', exact: true }).waitFor();
     assert.ok(await page.locator('main').evaluate((el) => el === document.activeElement));
-    for (const destination of ['Product explorer', 'Product guide']) {
-      assert.equal(await button(destination).isVisible(), false);
+    for (const destination of ['Indexing', 'Product map']) {
       await menu.click();
       await drawer.waitFor();
-      assert.ok(await drawer.locator('nav button').evaluateAll((items) =>
-        items.length > 1 && items.every((el, i) => el.scrollWidth <= el.clientWidth && el.offsetHeight >= 44 &&
-          (!i || el.getBoundingClientRect().top >= items[i - 1].getBoundingClientRect().bottom))));
+      assert.ok(await drawer.locator('nav button, nav summary').evaluateAll((all) => {
+        const items = all.filter((el) => el.checkVisibility());
+        return items.length > 1 && items.every((el, i) => el.scrollWidth <= el.clientWidth && el.offsetHeight >= 44 &&
+          (!i || el.getBoundingClientRect().top >= items[i - 1].getBoundingClientRect().bottom));
+      }));
       await page.keyboard.press('Escape');
       assert.ok(await menu.evaluate((el) => el === document.activeElement));
       await menu.click();
-      await button(destination).click();
+      if (destination === 'Indexing') await drawer.getByText('Work and maintenance').click();
+      await drawer.getByRole('button', { name: destination, exact: true }).click();
       await drawer.waitFor({ state: 'hidden' });
       await page.locator('main h1').first().waitFor();
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
@@ -379,7 +384,7 @@ test(
     const visible = (s) => page.getByText(s, { exact: true }).first().waitFor();
     const fits = async () =>
       assert.ok(await page.evaluate(() => document.documentElement.scrollWidth <= innerWidth));
-    await page.goto(url({ section: 'operations', id: 'operation:refund' }));
+    await page.goto(url({ section: 'operations', id: 'operation:refund', only: 'implementation' }));
     await visible('Settle and send receipt');
     await fits();
     if (captures) {
@@ -490,17 +495,13 @@ test(
     await page.setViewportSize({ width: 1440, height: 960 });
     await page.goto(url({ section: 'operations', id: 'operation:refund' }, 'handbook'));
     await page.getByRole('article', { name: 'Issue a refund' }).waitFor();
-    await click('Product explorer');
+    // Implementation is a part of the same record page, not a second view.
+    await click('Implementation');
     await visible('Settle and send receipt');
-    const perspective = page.getByRole('combobox', { name: 'Reading perspective' });
-    const before = await page.locator('.ax-footer small').innerText();
-    for (const name of ['Developer', 'QA lead', 'Stakeholder', 'AI agent', 'Product owner']) {
-      await perspective.selectOption(name);
-      assert.equal(await page.locator('.ax-footer small').innerText(), before);
-    }
+    await page.getByRole('heading', { name: 'Issue a refund' }).first().waitFor();
     const choose = (product) =>
       page.getByLabel('Workspace', { exact: true }).selectOption('/api/v1/workspaces/sample/local/' + product);
-    await choose('scale');
+    await page.goto(url({ product: 'scale', section: 'features' }));
     await page.locator('.ax-areas button').filter({ hasText: 'Service scheduling' }).click();
     await page.getByRole('button', { name: 'Clear area filter Service scheduling' }).waitFor();
     await click('Pin Schedule a service visit');
@@ -515,7 +516,7 @@ test(
     assert.ok(
       !JSON.stringify(await page.evaluate(() => Object.entries(localStorage))).includes('Service scheduling')
     );
-    await choose('commerce');
+    await page.goto(url({ product: 'commerce', section: 'features' }));
     await visible('Process refunds');
     assert.equal(await page.getByRole('button', { name: 'Restore saved view' }).count(), 0);
     await choose('scale');
@@ -534,6 +535,7 @@ test(
     await page.getByRole('button', { name: 'Clear area filter Service scheduling' }).waitFor();
     await capture('features', { fullPage: true });
     await page.locator('.ax-result').filter({ hasText: 'Schedule a service visit' }).first().click();
+    await click('Related');
     await page.locator('.ax-related').filter({ hasText: 'NotificationPolicy' }).first().click();
     await click('Compare 52 callers');
     if (captures) {
@@ -563,10 +565,10 @@ test(
     await limited.goto(url({ ...forgery, id: 'feature:locked' }));
     assert.doesNotMatch(await (await denied).text(), /internal-only-example|HiddenSentinel/);
     await limited.getByRole('alert').filter({ hasText: 'current access' }).waitFor();
-    await limited.goto(url({ ...forgery, id: 'feature:payments' }));
-    await limited.getByRole('heading', { name: /Process refunds/ }).waitFor();
+    await limited.goto(url({ ...forgery, id: 'feature:payments', only: 'history' }));
+    await limited.getByRole('heading', { name: /Process refunds/ }).first().waitFor();
     assert.match(await limited.locator('.ax-footer small').innerText(), /agent/);
-    assert.equal(await limited.getByRole('button', { name: 'Edit', exact: true }).count(), 0);
+    assert.equal(await limited.getByRole('button', { name: 'Edit in Record studio', exact: true }).count(), 0);
     await limited.close();
     // Fail only the diagram renderer in a fresh document. The ordered steps
     // and source must stay usable even when that optional chunk is broken.

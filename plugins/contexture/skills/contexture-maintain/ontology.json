@@ -1,0 +1,132 @@
+{
+  "format": "contexture-ontology/1",
+  "about": "The shared vocabulary of guide records: which kinds exist, how they may be related and which relationships each kind is expected to have. Rust, Node checks, the portal and the MCP views all read this file. A team can add constraints in contexture/ontology.json beside its manifest. An untyped link whose two kinds allow exactly one relation is read as that relation and marked inferred.",
+  "kinds": {
+    "feature": "Feature",
+    "operation": "Business operation",
+    "screen": "Screen",
+    "business-rule": "Business rule",
+    "architecture-rule": "Architecture rule",
+    "agent-rule": "Agent rule",
+    "decision": "Decision",
+    "test": "Test",
+    "job": "Job",
+    "document": "Document",
+    "term": "Term"
+  },
+  "relations": [
+    {
+      "key": "governed-by", "inverse": "governs",
+      "label": "is governed by", "inverseLabel": "governs",
+      "from": ["feature", "operation", "screen", "job"],
+      "to": ["business-rule", "architecture-rule", "agent-rule"]
+    },
+    {
+      "key": "covered-by", "inverse": "verifies",
+      "label": "is verified by", "inverseLabel": "verifies",
+      "from": ["feature", "operation", "screen", "business-rule", "architecture-rule", "job"],
+      "to": ["test"]
+    },
+    {
+      "key": "has-feature", "inverse": "supports",
+      "label": "uses feature", "inverseLabel": "supports",
+      "from": ["operation"],
+      "to": ["feature"]
+    },
+    {
+      "key": "part-of", "inverse": "includes",
+      "label": "is part of", "inverseLabel": "includes",
+      "from": ["feature", "screen"],
+      "to": ["feature"]
+    },
+    {
+      "key": "appears-on", "inverse": "shows",
+      "label": "appears on", "inverseLabel": "shows",
+      "from": ["feature", "operation", "business-rule"],
+      "to": ["screen"]
+    },
+    {
+      "key": "depends-on", "inverse": "is-needed-by",
+      "label": "depends on", "inverseLabel": "is needed by",
+      "from": ["feature", "job", "screen"],
+      "to": ["feature", "job"]
+    },
+    {
+      "key": "decided-by", "inverse": "decides",
+      "label": "was decided by", "inverseLabel": "decides",
+      "from": ["business-rule", "architecture-rule", "agent-rule", "feature", "operation"],
+      "to": ["decision"]
+    },
+    {
+      "key": "supersedes", "inverse": "superseded-by",
+      "label": "supersedes", "inverseLabel": "is superseded by",
+      "from": ["business-rule", "architecture-rule", "agent-rule", "decision", "document", "term"],
+      "to": ["business-rule", "architecture-rule", "agent-rule", "decision", "document", "term"],
+      "sameKind": true
+    },
+    {
+      "key": "uses-term", "inverse": "term-of",
+      "label": "uses term", "inverseLabel": "is used by",
+      "from": ["feature", "operation", "screen", "business-rule", "architecture-rule", "agent-rule", "decision", "test", "job", "document"],
+      "to": ["term"]
+    },
+    {
+      "key": "broader", "inverse": "narrower",
+      "label": "is a kind of", "inverseLabel": "includes the kind",
+      "from": ["term"],
+      "to": ["term"]
+    },
+    {
+      "key": "documents", "inverse": "documented-by",
+      "label": "documents", "inverseLabel": "is documented by",
+      "from": ["document"],
+      "to": ["feature", "operation", "screen", "business-rule", "architecture-rule", "agent-rule", "decision", "job", "term"]
+    },
+    {
+      "key": "related-to", "inverse": "related-to",
+      "label": "relates to", "inverseLabel": "relates to",
+      "from": ["*"],
+      "to": ["*"]
+    }
+  ],
+  "constraints": [
+    {
+      "id": "rule-governs",
+      "kind": "business-rule",
+      "relation": "governs",
+      "min": 1,
+      "severity": "warning",
+      "message": "A business rule should govern at least one feature, operation, screen or job."
+    },
+    {
+      "id": "rule-verified",
+      "kind": "business-rule",
+      "relation": "covered-by",
+      "min": 1,
+      "severity": "warning",
+      "message": "No test is recorded as verifying this business rule."
+    },
+    {
+      "id": "test-verifies",
+      "kind": "test",
+      "relation": "verifies",
+      "min": 1,
+      "severity": "warning",
+      "message": "A test should state which record it verifies."
+    },
+    {
+      "id": "term-broader",
+      "kind": "term",
+      "relation": "broader",
+      "max": 1,
+      "severity": "warning",
+      "message": "A term should have at most one broader term."
+    }
+  ],
+  "terms": {
+    "fields": ["Definition", "Aliases", "Avoid", "Code names"],
+    "required": ["Definition"],
+    "implementation": ["API", "HTTP", "JSON", "SQL", "endpoint", "query parameter", "localStorage", "local storage", "browser storage", "app origin", "browser origin", "runtime isolation", "immutable snapshot", "sort key", "viewport", "server process", "database table"],
+    "scanned": ["Title", "Description", "Canonical text", "Summary"]
+  }
+}

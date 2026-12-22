@@ -180,3 +180,9 @@ export function Dialog({ title, close, busy, children }: {
     </dialog>
   );
 }
+
+/** Shown when a page's code can no longer be fetched, usually because the portal was updated while it was open. */
+export function StaleBuild() {
+  return <div className="content" role="alert"><p>This part of Contexture was updated while the page was open.</p>
+    <button className="button" onClick={() => location.reload()}>Reload to continue</button></div>;
+}

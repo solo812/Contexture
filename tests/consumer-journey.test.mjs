@@ -250,12 +250,12 @@ test('Oceanside Realty buyer, stakeholder, coding agent and synthetic reviewer c
     await click('Rule');
     await page.getByText('Review pending change',{exact:true}).waitFor();
     await capture('rule');
-    await page.getByText('Change approvals needed',{exact:true}).first().click();
+    await page.getByText('Rule approvals',{exact:true}).first().click();
     const queue=page.getByRole('region',{name:'Pending changes'});
     await queue.getByRole('button',{name:/Minimum notice/}).waitFor();
     assert.equal(await queue.getByRole('button').count(),1);
     assert.equal(await page.locator('.pr-subnav .nav-count:visible').first().innerText(),'1');
-    assert.equal(await page.locator('.pr-subnav:visible').first().evaluate(b=>b.previousElementSibling?.querySelector('span')?.textContent),'Business rules');
+    assert.equal(await page.getByRole('button',{name:/Rule approvals/}).evaluate(b=>b.previousElementSibling?.querySelector('span')?.textContent),'Business rules');
     await capture('approvals');
     await queue.getByRole('button').click();
     const selection=url=>Object.fromEntries(new URLSearchParams(new URL(url).hash.split('?')[1]));

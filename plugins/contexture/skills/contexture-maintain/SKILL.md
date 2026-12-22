@@ -11,6 +11,8 @@ Use for a maintenance request, a feature change or a pre-commit review in an opt
 
 For a new installation, complete [hosting setup](../setup/SKILL.md) after registering the products. For tracing or resuming work, follow [Coordinate a Git product guide assessment](tracing.md). Check existing context providers before dispatch and reconcile each finding before filing it.
 
+Apply [Business rule wording](../contexture/references/handbook-authoring.md#business-rule-wording) to new and changed rules. Write for the decision maker, using the agreed terminology, conditions, exceptions and consequences. If the guide has pending regeneration tasks, follow [Document product](../document-product/SKILL.md#regenerate-selected-fields) for the affected scope. A migration grants no editing or decision authority.
+
 ## Save a deferred change
 
 In an opted-in checkout, when asking whether to implement a concrete suggestion now, say that “no” saves it for later and “drop it” discards it. Save a no to that proposal, “no, add it to to-dos” or an explicit deferral, even with no code changes. Skip unrelated negatives, permission or rule rejections, explicit discards and speculative options. Never implement the deferred work, approve a rule or create an agent task.
@@ -64,7 +66,13 @@ Use [Investigate a discrepancy](../contexture/references/assessment.md#investiga
 
 Focused scan mappings accept only simple relative source paths and common code, HTML and Markdown extensions. A Git author with local filesystem access can bypass the checker. Require separate review in shared delivery workflows.
 
+## Existing host documents
+
+When session discovery reports documents or a change adds documentation, use the installed [legacy.mjs](scripts/legacy.mjs) inventory and the [Document product choices](../document-product/SKILL.md#existing-documents). Recheck affected supplements. Report unresolved claims without interrupting unrelated coding work. Keep document decisions separate from rule approvals.
+
 ## Context for coding sessions
+
+After an owner-requested change to `agent.when` or `agent.workbooks` in Contexture’s manifest, run the installed `agent.mjs reconcile` yourself. A cleared pair heals automatically. For a new reference, check the exact requested change and pass the returned digest to `reconcile --guidance DIGEST` only when authorized. Ask about unexpected guidance in plain language and continue ordinary work with those instructions paused. Never use `enable` to repair routine edits. A real scope mismatch requires owner review. Leave application configuration alone.
 
 With specific owner authorization run `node /installed/skills/contexture-maintain/scripts/agent.mjs enable` in the host to opt its registered roots and routing into the plugin lifecycle. Disable with `disable`. In an enabled host use the installed script from that checkout. Before coding, follow host instructions and any required live workbook rows. Use `lookup --product PRODUCT --when "Planning or coding"` for applicable guidance and `lookup --product PRODUCT --query "subject"` to find a relevant ID.
 

@@ -1,0 +1,13 @@
+[
+  {
+    "id": "c786afa94a30c1560aee09fc0f91671501764b0ef59e533c3b9e61ef539f355a",
+    "action": "drop-and-regenerate",
+    "entity": "business-rule:contact",
+    "fields": [
+      "Title",
+      "Canonical text"
+    ],
+    "version": "1.6",
+    "status": "pending"
+  }
+]

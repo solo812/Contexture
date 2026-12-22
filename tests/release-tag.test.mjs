@@ -173,3 +173,50 @@ test('unpacked bundle includes license notices, pinned services and Docker MCP m
     assert.doesNotMatch(mcp.args[1],/\.config\/contexture\/bin/);
   }
 });
+
+test('1.6 asks for fresh business wording once, including rule pages, with live records left intact',t=>{
+  const {run,product,data}=fixture(t);
+  run('1.5');
+  const f=join(product,'business-rules/price.json'),ref=join(product,'reference.json'),queue=join(product,'migration-tasks.json');
+  const rule={id:'business-rule:price',kind:'business-rule',fields:{'Rule ID':'PRICE-01','Canonical text':'Return JSON.','Protected paths':'src/file.ts'},history:[{version:2}],version:2};
+  save(f,rule);
+  save(join(product,'features/price.json'),{id:'feature:price',fields:{Title:'Pricing'}});
+  save(join(product,'business-rules/retired.json'),{id:'business-rule:retired',fields:{Lifecycle:'Retired'}});
+  save(ref,{records:[{...rule,id:'business-rule:alias'},{...rule,id:'business-rule:other',fields:{'Rule ID':'OTHER-01'}}]});
+  const before=readFileSync(f);
+  const plan=run('1.6',{plan:true}).regenerate.app;
+  assert.deepEqual(plan.map(t=>t.entity).sort(),['business-rule:other','business-rule:price']);
+  assert(plan.every(t=>t.action==='drop-and-regenerate'&&t.status==='pending'&&t.version==='1.6'));
+  assert.deepEqual(plan[0].fields,['Title','Canonical text']);
+  assert.throws(()=>read(queue),/ENOENT/);
+  assert.equal(read(join(data,'manifest.json')).schemaVersion,'1.5');
+  const result=run('1.6');
+  assert.deepEqual(read(queue),plan);
+  assert.deepEqual(readFileSync(f),before);
+  result.restore();
+  assert.throws(()=>read(queue),/ENOENT/);
+  run('1.6');
+  plan[0].status='completed';
+  save(queue,plan);
+  run('1.5');
+  run('1.6');
+  assert.deepEqual(read(queue),plan);
+  assert.deepEqual(readFileSync(f),before);
+});
+
+test('regeneration selectors narrow by kind, identity and field, and malformed filters never widen scope',t=>{
+  const {run,product}=fixture(t);
+  run('1.5');
+  for(const key of ['a','b'])save(join(product,'features',key+'.json'),{id:'feature:'+key,fields:{Description:'Old'}});
+  const entries=structuredClone(registry);
+  const profile=entries.find(e=>e.to==='1.6').up.products;
+  const selector={kind:'feature',ids:['feature:a'],fields:['Description']};
+  for(const invalid of [true,{},[],{...selector,ids:[]},{...selector,ids:['test:a']},{...selector,fields:[]},{...selector,id:'feature:b'}]){
+    profile.dropAndRegenerate=[invalid];
+    assert.throws(()=>run('1.6',{entries}),/Invalid dropAndRegenerate/);
+  }
+  profile.dropAndRegenerate=[selector,selector];
+  run('1.6',{entries});
+  const tasks=read(join(product,'migration-tasks.json'));
+  assert.deepEqual(tasks.map(t=>[t.entity,t.fields]),[['feature:a',['Description']]]);
+});

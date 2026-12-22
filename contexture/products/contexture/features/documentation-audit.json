@@ -19,11 +19,12 @@
     "Description": "Check each product guide against the current checkout. See missing coverage, stale evidence and unfinished reviews by product. Owners can let a hotfix proceed while keeping the findings visible.",
     "Related records": "feature:ownership\nfeature:navigation\nbusiness-rule:decision-authority\nbusiness-rule:test-evidence\ndecision:documentation-audit\ntest:verify-documentation-audit",
     "Business area": "Product knowledge ownership",
-    "Implemented in": "plugins/contexture/skills/contexture-maintain/scripts/product-audit.mjs\nplugins/contexture/skills/contexture-maintain/scripts/apply.mjs\nplugins/contexture/skills/contexture-maintain/scripts/reference.mjs\nsrc/api.rs\nsrc/api/documentation.rs\nweb/src/guide-views.tsx\nweb/src/audit-override.tsx\ntools/rebuild.mjs",
-    "Tests": "tests/product-audit.test.mjs\ntests/json-workspace.test.mjs\ntests/rebuild.test.mjs",
+    "Implemented in": "plugins/contexture/skills/contexture-maintain/scripts/product-audit.mjs\nplugins/contexture/skills/contexture-maintain/scripts/apply.mjs\nplugins/contexture/skills/contexture-maintain/scripts/reference.mjs\nsrc/api.rs\nsrc/api/documentation.rs\nweb/src/guide-views.tsx\nweb/src/audit-override.tsx\ntools/rebuild.mjs\nplugins/contexture/skills/contexture-maintain/scripts/legacy.mjs",
+    "Tests": "tests/product-audit.test.mjs\ntests/json-workspace.test.mjs\ntests/rebuild.test.mjs\ntests/legacy.test.mjs",
     "Entry point": "$contexture:audit-product",
     "Owner control": "Coverage → Documentation audit. The override persists for this product and checkout until the owner restores checks.",
-    "Review limits": "A cited review describes the checked scope. Reviewers still compare behavior and external sources. Approval and execution evidence remain independent."
+    "Review limits": "A cited review describes the checked scope. Reviewers still compare behavior and external sources. Approval and execution evidence remain independent.",
+    "Existing documentation": "Ask how to handle existing documents by product, category or file. Consolidation removes verified copies and keeps unique or questionable material available for review. Supplements stay at their original paths."
   },
   "editable": [
     "Title",

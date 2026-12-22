@@ -12,33 +12,42 @@ import { CaptureCoverage } from './capture-coverage';
 import { BehaviorInspector } from './behavior-inspector';
 import { ReaderEvidence, OperationEvidence, shortCommit } from './reader-evidence';
 import { ContextNeighborhood, NeighborhoodPage } from './context-neighborhood';
+import { termList } from './ontology';
+import { useOntology } from './ontology-data';
+import { preferredTerm, screensOf, viaText } from './navigation';
+import { answered, Connections, RecordFindings, RuleAnswer, ScreenAnswer, TermsRow, TermUsage, TestTargets, VerificationSummary } from './record-answers';
 import { ProductMap } from './product-map';
 import { isProtected, ProtectionList, RuleLock, RuleReview, useApprovalQueue } from './protection';
 import { Feedback } from './feedback';
 import { ContextActions } from './context-actions';
-import { Fragment, useEffect, useMemo, useRef, useState, type FormEvent, type ReactNode } from 'react';
+import { Children, Fragment, isValidElement, lazy, Suspense, useEffect, useMemo, useRef, useState, type FormEvent, type ReactElement, type ReactNode } from 'react';
 import {
-  ArrowLeft, Eye, FileCheck2, FlaskConical, MessagesSquare, Network, AppWindow, ChartNoAxesCombined, Info, Bot, Boxes, CalendarClock, ChevronRight, CircleDashed, ClipboardCopy, Compass, DraftingCompass,
+  ArrowLeft, BookA, Eye, FileCheck2, FlaskConical, MessagesSquare, Network, AppWindow, ChartNoAxesCombined, Info, Bot, Boxes, CalendarClock, ChevronRight, CircleDashed, ClipboardCopy, Compass, DraftingCompass,
+  Bookmark, BookmarkCheck, ChevronDown, Code2, Inbox, Layers,
   FileText, GitFork, Lightbulb, Link2, ListTodo, Milestone, PenTool, Pencil, Plus, RefreshCw, Scale, Search, StickyNote, Tag, X,
 } from 'lucide-react';
-import { ApiError, errorText, formatDate, getJson, refreshing, type Scope } from './api';
+import { ApiError, errorText, formatDate, getJson, onWorkspaceChange, refreshing, type Scope } from './api';
 import { productName } from './guide-model';
-import { Dialog, Empty, Failure, type Suggestion } from './components';
+import { Dialog, Empty, Failure, StaleBuild, type Suggestion } from './components';
 import {
-  applyFacets, buildIndex, canonicalText, defaultSection, facetsFor, fieldEntries, fieldRole,
+  businessRuleHint, applyFacets, buildIndex, canonicalText, defaultSection, facetsFor, fieldEntries, fieldRole,
   fieldValue, fieldsWithRole, groupByKind, isRule, kindName, recordKind,
   searchRecords, searchSection, sectionFor, sectionOfKind, sections, statusOf,
   taskContext, type ContextIndex, type ContextPayload, type ContextRecord, type Hit, type Section,
 } from './context-model';
-import { clearedSelection, routeHash, type Navigate, type Route } from './routes';
+import { clearedSelection, goBack, previousPage, recordIn, routeHash, type Navigate, type RecordPart, type Route } from './routes';
+import { restoredScroll, type Preferences } from './preferences';
 import { agentField, isDocumented, ownerText, ruleCode, type GuideStatus } from './guide-model';
 import { CoveragePage, DecisionNotices, FeatureFiles, RuleReference, traced, useGuideStatus } from './guide-views';
 import './handbook.css';
 
+// Live details load with the explorer's code only when a reader opens them.
+const RecordInvestigation = lazy(() => import('./record-investigation').catch(() => ({ default: StaleBuild })));
+
 const kindIcons: Record<string, typeof Compass> = {
   decision: FileCheck2, test: FlaskConical, screen: AppWindow, coverage: ChartNoAxesCombined, start: Compass, operation: GitFork, feature: Boxes, 'business-rule': Scale, 'architecture-rule': DraftingCompass,
   todo: ListTodo, idea: Lightbulb, gap: CircleDashed, tag: Tag, note: StickyNote, work: Milestone, design: PenTool,
-  'agent-rule': Bot, job: CalendarClock, document: FileText,
+  'agent-rule': Bot, job: CalendarClock, document: FileText, term: BookA,
 };
 
 function KindIcon({ kind, size = 18 }: {kind: string; size?: number}) {
@@ -80,6 +89,8 @@ export function useContextData(path: string | undefined, capture?:string, authen
     });
     return () => controller.abort();
   }, [path, attempt]);
+  // A record saved in Record studio or elsewhere changes the guide, its search and the navigation counts.
+  useEffect(() => path && !capture ? onWorkspaceChange(() => setAttempt(value => value + 1)) : undefined, [path, capture]);
   const payload = loaded && loaded.path === path ? loaded.payload : undefined;
   const index = useMemo(() => payload && buildIndex(payload), [payload]);
   const approvals=useApprovalQueue(live,index,approvalView);
@@ -105,16 +116,55 @@ function openTarget(record: ContextRecord, operation?: ContextRecord, feature?: 
     handbookOperation: operation?.id, handbookFeature: feature?.id };
 }
 
-export function HandbookNav({ data, route, navigate, afterNavigate, authenticated }: {
+// Guide lists with a live filter page: role, shared code, risk and linked records, or every rule type together.
+const filterPage: Record<string, [string, string]> = {
+  features: ['features', 'More filters: role, shared code, risk'],
+  operations: ['operations', 'More filters: role, shared code, risk'],
+  'business-rules': ['rules', 'Search all rules and decisions'],
+  decisions: ['rules', 'Search all rules and decisions'],
+};
+
+/** Tools that live on their own pages and work on the current workspace only. */
+type Tool = { id: string; label: string; icon: ReactNode; agent?: boolean; manage?: boolean };
+const tools: Record<string, Tool> = {
+  coverage: { id: 'coverage', label: 'Run evidence', icon: <FlaskConical size={16} aria-hidden="true"/> },
+  cases: { id: 'cases', label: 'Reported discrepancies', icon: <Inbox size={18} aria-hidden="true"/> },
+  shared: { id: 'shared', label: 'Shared code', icon: <Code2 size={18} aria-hidden="true"/> },
+  guides: { id: 'guides', label: 'Published guides', icon: <FileText size={18} aria-hidden="true"/> },
+  studio: { id: 'studio', label: 'Record studio', icon: <Pencil size={18} aria-hidden="true"/> },
+  tasks: { id: 'tasks', label: 'Agent tasks', icon: <Bot size={18} aria-hidden="true"/>, agent: true },
+  indexing: { id: 'indexing', label: 'Indexing', icon: <Layers size={18} aria-hidden="true"/> },
+};
+// The guide list each filter page belongs to, so the reader can see where they are.
+const filterHome: Record<string, string> = { features: 'features', operations: 'operations', rules: 'business-rules', work: 'work' };
+
+/**
+ * The product's one navigation. Guide sections and the workspace tools sit together, grouped by what the reader wants
+ * to do, so nobody has to know which view holds an answer.
+ */
+export function HandbookNav({ data, route, navigate, afterNavigate, authenticated, agent, preferences, live: workspaceLive = true }: {
+  /** The workspace is read live, not from a preview. */
+  live?: boolean;
   authenticated: boolean;
+  /** The session may prepare agent tasks. */
+  agent?: boolean;
   data: ContextData;
   route: Route;
   navigate: Navigate;
   afterNavigate: () => void;
+  /** Pins and the saved view kept in this browser, when the live workspace is open. */
+  preferences?: Preferences;
 }) {
-  const current = locate(route, data.index).section;
+  const tool = route.view === 'atlas' ? route.section || 'features' : undefined;
+  const current = tool ? filterHome[tool] ?? '' : locate(route, data.index).section;
+  // Captures and previews are read from a fixed snapshot. Tools work on the live workspace only.
+  const live = !route.capture && workspaceLive;
   const go = (section: string) => {
     navigate({ ...clearedSelection, view: 'guide', section });
+    afterNavigate();
+  };
+  const open = (section: string) => {
+    navigate({ ...clearedSelection, view: 'atlas', section });
     afterNavigate();
   };
   const index = data.index;
@@ -126,50 +176,88 @@ export function HandbookNav({ data, route, navigate, afterNavigate, authenticate
     ? !['feature','business-rule','screen'].some(kind => index!.byKind.has(kind)) : countOf(section) === 0);
   const listedSections = sections.filter(section => !['in-flight','ideas'].includes(section.id));
   const more = listedSections.filter(section => !['test','decision'].includes(section.kind) && empty(section));
-  const groups = [...new Set(listedSections.filter(section => !empty(section)).map(section => section.group))];
   const isCurrent = (section: Section) => current === section.id || section.id==='work' && ['in-flight','ideas'].includes(current);
+  const toolEntry = (item: Tool, sub = false) => live && (!item.agent || agent) && (!item.manage || authenticated) &&
+    <button type="button" key={item.id} className={sub ? 'pr-subnav' : undefined} aria-current={tool === item.id ? 'page' : undefined}
+      onClick={() => open(item.id)}>{!sub && item.icon}<span>{item.label}</span></button>;
   const entry = (section: Section) => {
     const count = countOf(section);
     return <Fragment key={section.id}><button type="button" aria-current={isCurrent(section) ? 'page' : undefined} onClick={() => go(section.id)}>
       <KindIcon kind={section.kind} /><span>{section.label}</span>
       {!!count && <span className="nav-count" aria-label={count + (count === 1 ? ' record' : ' records')}>{count}</span>}
     </button>
-    {section.kind==='business-rule' && authenticated && !route.capture &&
+    {section.kind==='test' && toolEntry(tools.coverage, true)}
+    {section.kind==='business-rule' && authenticated && live &&
       <button type="button" className="pr-subnav" aria-current={current==='reviews'?'page':undefined} onClick={()=>go('reviews')}>
-        <span>Change approvals needed</span>
+        <span>Rule approvals</span>
         <span className="nav-count" aria-label="Pending changes">{data.approvals.pending?.length ?? (data.approvals.error?'?':'…')}</span>
       </button>}
     </Fragment>;
   };
+  const shown = (group: string) => listedSections.filter(section => section.group === group && !empty(section));
+  const sharedCode = ['component','symbol','shared-code'].some(kind => index?.byKind.has(kind));
+  // Each group: its guide sections, then the tools that belong with them. Reference and maintenance fold away.
+  const groups: [string, ReactNode[], boolean][] = [
+    ['Product', shown('Product').map(entry), false],
+    ['Rules', shown('Rules').map(entry), false],
+    ['Needs attention', [...shown('Needs attention').map(entry), toolEntry(tools.cases),
+      authenticated && live && <button type="button" key="feedback" aria-current={current === 'feedback' ? 'page' : undefined} onClick={() => go('feedback')}>
+        <MessagesSquare size={18} aria-hidden="true"/><span>Stakeholder requests</span></button>], false],
+    ['Reference', [...shown('Reference').map(entry), sharedCode && toolEntry(tools.shared), toolEntry(tools.guides)], true],
+    ['Work and maintenance', [...shown('Work and maintenance').map(entry), toolEntry(tools.studio), toolEntry(tools.tasks),
+      authenticated && <button type="button" key="memory" aria-current={current === 'memory' ? 'page' : undefined} onClick={()=>go('memory')}>
+        <Bot size={18} aria-hidden="true"/><span>Agent memory</span></button>,
+      toolEntry(tools.indexing)], true],
+  ];
+  const restore = () => {
+    const { scroll, ...saved } = preferences!.saved!;
+    const next: Route = { ...clearedSelection, view: 'atlas', scope: route.scope, ...saved };
+    restoredScroll.set(routeHash(next), scroll);
+    const same = routeHash(next) === window.location.hash;
+    navigate({ ...clearedSelection, view: 'atlas', ...saved });
+    afterNavigate();
+    // Already on the saved list: nothing reloads, so return to the saved position here.
+    if (same) window.setTimeout(() => window.scrollTo(0, scroll), 0);
+  };
   return (
-    <nav className="navigation hb-nav" aria-label="Product guide sections">
+    <nav className="navigation hb-nav" aria-label="Product sections">
       <button type="button" aria-current={current === 'map' ? 'page' : undefined} onClick={() => go('map')}>
         <Network size={18} aria-hidden="true"/><span>Product map</span>
       </button>
       <button type="button" aria-current={current === searchSection ? 'page' : undefined} onClick={() => go(searchSection)}>
         <Search size={18} aria-hidden="true" /><span>Search</span>
       </button>
-      {authenticated && !route.capture && <>
-        <button type="button" aria-current={current === 'feedback' ? 'page' : undefined} onClick={() => go('feedback')}>
-          <MessagesSquare size={18} aria-hidden="true"/><span>Requests</span>
-        </button>
-      </>}
-      {authenticated && <button type="button" aria-current={current === 'memory' ? 'page' : undefined} onClick={()=>go('memory')}>
-        <Bot size={18} aria-hidden="true"/><span>Agent memory</span>
+      {live && !!preferences?.pins.length && <button type="button" aria-current={tool === 'pins' ? 'page' : undefined} onClick={() => open('pins')}>
+        <Bookmark size={18} aria-hidden="true"/><span>Pinned</span><span className="nav-count">{preferences.pins.length}</span>
       </button>}
-      {groups.map(group => (
-        <div key={group} role="group" aria-label={group} className="hb-nav-group">
-          <span className="nav-group" aria-hidden="true">{group}</span>
-          {listedSections.filter(section => section.group === group && !empty(section)).map(entry)}
-        </div>
-      ))}
+      {live && preferences?.saved && <button type="button" onClick={restore}>
+        <BookmarkCheck size={18} aria-hidden="true"/><span>Restore saved view</span>
+      </button>}
+      {groups.map(([group, items, folds]) => {
+        const present = items.filter(Boolean);
+        if (!present.length) return null;
+        const body = <>{present}</>;
+        return folds
+          ? <details key={group} className="hb-nav-group hb-nav-fold" open={present.some(item => isValidElement(item) && navCurrent(item)) || undefined}>
+              <summary className="nav-group">{group}<ChevronDown size={14} aria-hidden="true"/></summary>{body}</details>
+          : <div key={group} role="group" aria-label={group} className="hb-nav-group">
+              <span className="nav-group" aria-hidden="true">{group}</span>{body}</div>;
+      })}
       {authenticated && more.length > 0 && <details className="nav-more" open={more.some(isCurrent) || undefined}>
         <summary><Plus size={18} aria-hidden="true" /><span>Add more</span></summary>
         <p>Nothing recorded yet. Open one to add the first record.</p>
         {more.map(entry)}
+        {!sharedCode && toolEntry(tools.shared)}
       </details>}
     </nav>
   );
+}
+
+/** Whether a navigation entry, or the first entry in a fragment, marks the current page. */
+function navCurrent(item: ReactElement): boolean {
+  const props = item.props as { 'aria-current'?: string; children?: ReactNode };
+  if (props['aria-current']) return true;
+  return Children.toArray(props.children).some(child => isValidElement(child) && navCurrent(child));
 }
 
 export function handbookSuggestions(index: ContextIndex | undefined, query: string, ranked?:RankedMatch[], structure?:SearchIndex): Suggestion[] {
@@ -185,10 +273,17 @@ export function handbookSuggestions(index: ContextIndex | undefined, query: stri
   }
   if(structure) for(const record of index.records)
     if(!found.has(record.id)&&fieldMatch(structure.get(record.id),record.title,query))results.push({record,reason:'Matching field or link'});
+  // A word from the glossary brings its preferred term up, second so the best task match stays first.
+  const preferred=preferredTerm(index,query);
+  if(preferred){
+    const at=results.findIndex(r=>r.record.id===preferred.term.id);
+    if(at>=0)results.splice(at,1);
+    results.splice(Math.min(1,results.length),0,{record:preferred.term,reason:''});
+  }
   return results.map(({record,reason}) => ({
     id: record.id,
     title: record.title || record.key,
-    caption: [recordKind(record), isProtected(record) ? 'Protected' : '',
+    caption: preferred?.term===record ? 'Preferred term'+(preferred.avoided ? ' · use instead of “'+preferred.matched+'”' : '')+' · '+(record.fields.Definition || record.summary || '').slice(0,200) : [recordKind(record), isProtected(record) ? 'Protected' : '',
       ownerText((record.kind==='business-rule' && record.fields['Canonical text']?.trim()) || record.summary || '').slice(0,250)
       || reason].filter(Boolean).join(' · '),
     icon: <span className="type-icon hb-type"><KindIcon kind={record.kind} /></span>,
@@ -274,6 +369,7 @@ function EditField({ initial, propose, record, field, path, close, saved, reload
             <textarea rows={Math.min(14, Math.max(3, original.split('\n').length + 2))} value={value} disabled={busy}
               onChange={event => setValue(event.target.value)} />
           </label>
+          {record.kind==='business-rule' && ['Title','Canonical text'].includes(field) && <p className="hb-note">{businessRuleHint}</p>}
           {field==='Detail document' && <label className="field">Import document<input type="file" accept=".html,.md,.mmd,.mermaid" onChange={async e=>{const file=e.target.files?.[0];if(!file)return;if(file.size>65000){setFailure({message:'Choose a document under 65 KB.',conflict:false});return;}const text=await file.text();setValue(/\.(mmd|mermaid)$/i.test(file.name)?'```mermaid\n'+text+'\n```':text);}}/></label>}
           {field==='Related records' && <p>Enter one stable record ID per line, including tags and notes.</p>}
           <label className="field">Reason for the change
@@ -421,7 +517,7 @@ function WorkbookEvidence({record}:{record:ContextRecord}) {
     {record.fields['Checkout rule wording'] && <details><summary>Compare checkout wording</summary><p>{record.fields['Checkout rule wording']}</p></details>}</section>;
 }
 
-function TestExplanation({fields}: {fields:ContextRecord['fields']}) {
+function TestExplanation({fields, explore}: {fields:ContextRecord['fields']; explore?: () => void}) {
   if (fields.Criteria && !fields['Test analysis']) {
     type Criterion = {then:string; level?:string; path?:string; line?:number; assertion?:string};
     let rows:Criterion[] = [];
@@ -440,7 +536,8 @@ function TestExplanation({fields}: {fields:ContextRecord['fields']}) {
         {r.path && <div><code>{r.path}{r.line ? ' · Line '+r.line : ''}</code></div>}
         {r.assertion && <details><summary>Source assertion</summary><code>{r.assertion}</code></details>}
       </li>)}</ul> : <p className="feedback warning">No readable outcomes. Check the test source.</p>}
-      <dl><div><dt>Execution</dt><dd>{fields.Execution || 'See Test coverage in Product explorer for run evidence.'}</dd></div></dl>
+      <dl><div><dt>Execution</dt><dd>{fields.Execution || 'No run is recorded in the guide.'}
+        {explore && <> <button type="button" className="text-button" onClick={explore}>Open run evidence</button></>}</dd></div></dl>
     </section>;
   }
   const [scenario,...inputs] = (fields.Scenario ?? '').split('\n');
@@ -456,12 +553,34 @@ function TestExplanation({fields}: {fields:ContextRecord['fields']}) {
       return <li key={i}>{line && <span>Line {line}</span>}{outcome || check}</li>;
     })}</ul>
     <dl>{['Failure means','Limits','Execution'].map(field =>
-      <div key={field}><dt>{field}</dt><dd>{fields[field]}</dd></div>)}</dl>
+      <div key={field}><dt>{field}</dt><dd>{fields[field]}
+        {field==='Execution' && explore && <> <button type="button" className="text-button" onClick={explore}>Open run evidence</button></>}</dd></div>)}</dl>
   </section>;
 }
 
-function Dossier({ route, record, index, scope, navigate, back, backLabel, edit, guide }: {
+/** A term's meaning and the words around it. Words to avoid are named as such, not only struck through. */
+function TermDetail({record, edit}: {record: ContextRecord; edit?: ReactNode}) {
+  const definition = record.fields.Definition?.trim() || record.summary?.trim();
+  const aliases = termList(record.fields.Aliases);
+  const avoid = termList(record.fields.Avoid);
+  const code = termList(record.fields['Code names']);
+  return <section className="hb-block hb-term" aria-labelledby="hb-term-definition">
+    <h3 id="hb-term-definition">Definition {edit}</h3>
+    {definition ? <p className="hb-term-definition">{definition}</p> : <p className="hb-absent">No definition is recorded for this term.</p>}
+    {(aliases.length > 0 || avoid.length > 0 || code.length > 0) && <dl>
+      {aliases.length > 0 && <div><dt>Also called</dt><dd>{aliases.map(word => <span key={word} className="hb-tag">{word}</span>)}</dd></div>}
+      {avoid.length > 0 && <div><dt>Words to avoid</dt><dd>{avoid.map(word => <span key={word} className="hb-tag"><s>{word}</s></span>)}</dd></div>}
+      {code.length > 0 && <div><dt>Names used in code</dt><dd>{code.map(word => <code key={word}>{word}</code>)}</dd></div>}
+    </dl>}
+  </section>;
+}
+
+function Dossier({ route, record, index, scope, navigate, back, backLabel, edit, guide, ontologyPath, investigate }: {
   guide: GuideStatus;
+  /** Live workspace access for the record's implementation, verification, related records and history. */
+  investigate?: {path: string; owner: boolean; agent: boolean};
+  /** Where the relationship findings are read from. Absent for captures and previews, which have no ontology route. */
+  ontologyPath?: string;
   record: ContextRecord;
   index: ContextIndex;
   scope: Scope;
@@ -472,8 +591,9 @@ function Dossier({ route, record, index, scope, navigate, back, backLabel, edit,
   edit?: {path: string; reload: () => void; propose:boolean; error:string};
 }) {
   const reviewing = !!(route.review || route.ruleHistory);
-  const technical = !reviewing && route.tab === 'evidence';
-  const setTechnical=(on:boolean)=>navigate({tab:on?'evidence':undefined,id:record.id});
+  const technical = !reviewing && (route.tab === 'evidence' || route.part === 'source');
+  const part = !reviewing && investigate && route.part && route.part !== 'source' ? route.part : undefined;
+  const showPart=(next?: RecordPart)=>navigate({tab:next==='source'?'evidence':undefined,part:next==='source'?undefined:next,id:record.id,path:undefined,step:undefined});
   const root = useRef<HTMLElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(()=>{if(technical) root.current?.querySelector('#hb-provenance')?.scrollIntoView({block:'nearest'});},[technical]);
@@ -528,7 +648,9 @@ function Dossier({ route, record, index, scope, navigate, back, backLabel, edit,
     return position(a.id)-position(b.id);
   });
   const todos = feature ? near.filter(item => item.kind === 'todo') : [];
-  const related = groupByKind(near.filter(item => item.kind !== 'gap' && !(feature && item.kind === 'todo') && !(operation && (isRule(item) || item.kind === 'feature')) && !(businessRule && ['operation','feature'].includes(item.kind))));
+  const view = useOntology(ontologyPath, index);
+  const shown = useMemo(() => answered(index, record), [index, record]);
+  const showScreenRules = () => navigate({...clearedSelection, view: 'guide', section: searchSection, criteria: {screen: record.id}, only: 'business-rule'});
   const wording = canonicalText(record);
   const rationale = fieldsWithRole(record, 'rationale');
   const editable = edit && !isProtected(record) && typeof record.version === 'number' ? (record.editable ?? []).filter(f=>!['Candidate decisions','Rule mapping status'].includes(f)) : [];
@@ -560,7 +682,7 @@ function Dossier({ route, record, index, scope, navigate, back, backLabel, edit,
         </div>
         <Heading id="hb-record-title" ref={heading} tabIndex={-1}>{record.title || record.key}</Heading>
         {businessRule && decision && decision !== record.title && <p className="hb-rule-decision">{decision} {editButton('Requirement')}</p>}
-        {!operation && !businessRule && !analyzedTest && ownerText(record.summary) && record.summary !== record.title && record.summary !== wording && <p className="hb-summary">{ownerText(record.summary)}</p>}
+        {!operation && !businessRule && !analyzedTest && record.kind!=='term' && ownerText(record.summary) && record.summary !== record.title && record.summary !== wording && <p className="hb-summary">{ownerText(record.summary)}</p>}
         <div className="hb-lead-actions">
           {businessRule && editable.includes('Canonical text') && <button className="text-button hb-map-link" onClick={()=>setEditing('Canonical text')}><Pencil size={14}/>{edit?.propose?'Suggest a change':'Edit rule'}</button>}
           <button className="text-button hb-map-link" onClick={()=>navigate({...clearedSelection,view:'guide',section:'map',id:record.id})}><Network size={14}/>View on map</button>
@@ -584,14 +706,23 @@ function Dossier({ route, record, index, scope, navigate, back, backLabel, edit,
       </header>
 
       {reviewAccess ? <RuleReview index={index} path={reviewAccess.path} record={record} route={route} navigate={navigate}
-        owner={!reviewAccess.propose} reload={reviewAccess.reload} error={reviewAccess.error}/> :
-      <div className="hb-reader-switch" role="group" aria-label="Record view">
-        <button aria-pressed={!technical} onClick={()=>setTechnical(false)}>Product guide</button>
-        <button aria-pressed={technical} onClick={()=>setTechnical(true)}>AI &amp; source data</button>
-      </div>}
-      {!technical && !reviewing && <>
-      {analyzedTest && <TestExplanation fields={record.fields}/>}
+        owner={!reviewAccess.propose} reload={reviewAccess.reload} error={reviewAccess.error} live={!!investigate}/> :
+      <nav className="hb-reader-switch" aria-label="Record parts">
+        {([['overview','Overview'],...(investigate ? [['implementation','Implementation'],['verification','Verification'],['related','Related'],['history','History']] : []),['source','AI & source data']] as [RecordPart|'overview',string][]).map(([id,label])=>{
+          const on = id==='overview' ? !technical && !part : id==='source' ? technical : part===id;
+          return <button key={id} aria-pressed={on} aria-current={on ? 'page' : undefined} onClick={()=>showPart(id==='overview' ? undefined : id)}>{label}</button>;
+        })}
+      </nav>}
+      {part && investigate && <Suspense fallback={<p role="status">Loading live workspace details…</p>}>
+        <RecordInvestigation path={investigate.path} id={record.id} part={part} route={route} navigate={navigate} owner={investigate.owner} agent={investigate.agent}/>
+      </Suspense>}
+      {!technical && !reviewing && !part && <>
+      {analyzedTest && <TestExplanation fields={record.fields} explore={route.capture ? undefined : () => navigate({...clearedSelection, view: 'atlas', section: 'coverage', id: record.id})}/>}
       <DecisionNotices record={record} index={index} status={guide} open={open}/>
+      {record.kind==='term' && <TermDetail record={record} edit={editButton('Definition')}/>}
+      {record.kind==='term' && <TermUsage record={record} index={index} open={open} view={view}/>}
+      {record.kind==='test' && <TestTargets record={record} index={index} open={open}/>}
+      {record.kind==='screen' && <ScreenAnswer record={record} index={index} open={open} showRules={showScreenRules}/>}
       {!detailed && !businessRule && <DocumentReader record={record} index={index} open={open}/>}
       {record.kind==='coverage' && <CaptureCoverage record={record} index={index} open={open}/>}
       {operation && <>
@@ -611,9 +742,11 @@ function Dossier({ route, record, index, scope, navigate, back, backLabel, edit,
       {businessRule && <RuleReference record={record} index={index} open={open}/>}
       {businessRule && <RuleDecisions record={record}/>}
       {businessRule && <RuleApplicability record={record} index={index} open={openScoped}/>}
+      {businessRule && <RuleAnswer record={record} index={index} open={open}/>}
+      {(businessRule || feature || operation) && <VerificationSummary record={record} index={index} open={open}/>}
+      {(businessRule || feature || operation || record.kind==='screen') && <TermsRow record={record} index={index} open={open}/>}
       {businessRule && isTraced && <ReaderEvidence record={record} notes={false} summaryOnly/>}
       {(detailed || businessRule) && <DocumentReader record={record} index={index} open={open}/>}
-      {record.kind==='screen' && near.some(r=>r.kind==='operation' || r.kind==='business-rule') && <section className="hb-block"><h3>Applicable operations and rules</h3><RecordLinks records={near.filter(r=>r.kind==='operation' || r.kind==='business-rule')} open={open}/></section>}
       {['Process flow','Request and response'].map(name=>record.fields[name] && <details key={name} id={name==='Process flow'?'operation-flow':undefined} tabIndex={-1} className="hb-block"><summary>{diagramTitle(record,name)}</summary>{editButton(name)}<Diagram source={record.fields[name]} title={diagramTitle(record,name)+' · '+record.title} revision={index.capture || index.revision} links={diagramLinks(record,name,index,open)} /></details>)}
       {operation && isTraced && <section id="operation-code" tabIndex={-1} className="hb-block"><h3>Code evidence</h3><OperationEvidence record={record} gaps={gaps} capture={index.capture} worktree={scope.worktree}/></section>}
       {['Requirement','Instruction','Decision'].filter(name=>record.fields[name] && record.fields[name]!==record.summary && !(businessRule && name==='Requirement')).map(name=><section className="hb-block" key={name}><h3>{name} {editButton(name)}</h3><p>{record.fields[name]}</p></section>)}
@@ -635,12 +768,8 @@ function Dossier({ route, record, index, scope, navigate, back, backLabel, edit,
         {rationale.map(([name, value]) => <div key={name} className="hb-rationale"><span>{name}</span><p><RichValue value={value} index={index} self={record} open={open} /></p></div>)}
       </section>}
 
-      {related.filter(g=>!( ['feature','screen','business-rule'].includes(record.kind) && ['operation','business-rule'].includes(g.kind)) && !(businessRule && g.kind==='screen')).map(group => (
-        <section className="hb-block" key={group.kind} aria-label={group.label}>
-          <h3>{group.label} <span className="hb-count">{group.records.length}</span></h3>
-          {detailed && isRule(group.records[0]) ? <RuleEntries rules={group.records} open={open} /> : <RecordLinks records={group.records} open={open} />}
-        </section>
-      ))}
+      <Connections record={record} index={index} open={open} shown={shown}/>
+      <RecordFindings record={record} index={index} open={open} view={view}/>
 
       {!operation && gaps.length>0 && <section className="hb-block"><h3>Known gaps</h3><RecordLinks records={gaps} open={open} caption={gap=>ownerText(gap.summary)}/></section>}
       {Object.entries(readerGroups).map(([heading,names])=>{
@@ -727,6 +856,35 @@ function TodoGroups({ index, hits, selected, searching, pick }: {
   );
 }
 
+/** Back names where the reader came from: the previous record, list or search, or the section list for a fresh link. */
+function trailLabel(index: ContextIndex, selected: ContextRecord, fallback: string): string {
+  const prev = previousPage();
+  if (!prev) return fallback;
+  const from = index.byId.get(recordIn(prev) ?? '');
+  if (from && from.id !== selected.id) return 'Back to ' + (from.title || from.key);
+  const params = new URLSearchParams(prev.split('?')[1] ?? '');
+  // Another part of this same record.
+  if (from) return 'Back to ' + ({implementation:'Implementation',verification:'Verification',related:'Related',history:'History'}[params.get('part') ?? ''] ?? (params.get('tab')==='evidence' ? 'AI & source data' : 'Overview'));
+  const section = params.get('section');
+  if (section === searchSection) return 'Back to search results';
+  if (section === 'map') return 'Back to the product map';
+  if (prev.startsWith('#atlas')) return 'Back to ' + ({cases:'reported discrepancies',coverage:'run evidence',studio:'Record studio',tasks:'agent tasks',indexing:'indexing',pins:'pinned records',guides:'published guides'}[section ?? ''] ?? 'the previous page');
+  const list = sectionFor(section ?? undefined);
+  return list ? 'Back to ' + list.label.toLowerCase() : 'Back';
+}
+
+/** When a search uses a glossary word, name the preferred term without hiding the task results. */
+function PreferredTerm({index, query, open}: {index: ContextIndex; query: string; open: (record: ContextRecord) => void}) {
+  const found = preferredTerm(index, query);
+  if (!found) return null;
+  const {term, matched, avoided} = found;
+  return <p className="hb-preferred" role="note"><BookA size={15} aria-hidden="true"/>
+    {avoided ? <>The glossary says to avoid “{matched}”. The preferred term is </> : <>Glossary term: </>}
+    <button type="button" className="text-button" onClick={() => open(term)}>{term.title}</button>
+    {(term.fields.Definition || term.summary) && <span className="muted"> · {term.fields.Definition || term.summary}</span>}
+  </p>;
+}
+
 function ResultList({ hits, selected, searching, showKind, pick }: {
   hits: Hit[];
   selected?: ContextRecord;
@@ -756,7 +914,7 @@ function ResultList({ hits, selected, searching, showKind, pick }: {
               <span className="hb-row-text">
                 <strong>{record.title || record.key}</strong>
                 {showKind && searching && ownerText(record.summary) && <small>{ownerText(record.summary)}</small>}
-                <small>{[showKind ? kindName(record.kind) : '', record.kind==='test' ? [recordKind(record),record.fields['Source location']].filter(Boolean).join(' · ') : record.kind==='operation' ? ownerText(record.summary) || record.fields['Business area'] : '', searching && reason ? reason : statusOf(record)].filter(Boolean).join(' · ')}</small>
+                <small>{[showKind ? kindName(record.kind) : '', record.kind==='test' ? [recordKind(record),record.fields['Source location']].filter(Boolean).join(' · ') : record.kind==='operation' ? ownerText(record.summary) || record.fields['Business area'] : '', reason && (searching || reason.startsWith('On ')) ? reason : statusOf(record)].filter(Boolean).join(' · ')}</small>
               </span>
               <ChevronRight size={15} aria-hidden="true" />
             </button>
@@ -850,7 +1008,7 @@ function AgentMemory({index,route,navigate,scope,path,owner,reload,loading,error
   }
   return <div className="content hb">
     <header className="page-heading catalog-heading">
-      <div><p className="catalog-crumb">{productName(scope.product)} / Private product guide</p>
+      <div><p className="catalog-crumb">{productName(scope.product)} / Agent memory</p>
         <h1>Agent memory</h1>
         <p>Inspect the context agents receive with each record. Changes are saved in the product guide in Git. Keep credentials and personal data out.</p>
       </div>
@@ -909,7 +1067,9 @@ function AgentMemory({index,route,navigate,scope,path,owner,reload,loading,error
   </div>;
 }
 
-export function Handbook({ data, route, navigate, scope, path, owner, scoped }: {
+export function Handbook({ data, route, navigate, scope, path, owner, scoped, agent = owner }: {
+  /** The session may prepare agent tasks. */
+  agent?: boolean;
   data: ContextData;
   route: Route;
   navigate: Navigate;
@@ -949,6 +1109,12 @@ export function Handbook({ data, route, navigate, scope, path, owner, scoped }: 
     if(query.trim())for(const record of filtered)
       if(allowed.has(record.id)&&fieldMatch(structure.get(record.id),record.title,query))
         hits.push({record,rank:40,reason:'Matching field or link'});
+    const screen=route.criteria?.screen ? index.byId.get(route.criteria.screen) : undefined;
+    // Say how each result reaches the chosen screen, so an indirect match is not a mystery.
+    if(screen)for(const hit of hits)if(!index.neighbors(hit.record).includes(screen)){
+      const reached=screensOf(index,hit.record).find(item=>item.record.id===screen.id);
+      if(reached && viaText(reached.via))hit.reason='On '+screen.title+' '+viaText(reached.via);
+    }
     return sortResults(hits,route.sort,structure,h=>h.record.id,h=>h.record.title);
   },[ranked,index,pool,section,route.facets,route.criteria,route.sort,structure,query,route.sourceSearch]);
   if (!index) return (
@@ -1024,6 +1190,8 @@ export function Handbook({ data, route, navigate, scope, path, owner, scoped }: 
       </div>
       {structure && <SearchControls index={options} selection={{criteria:route.criteria ?? {},sort:route.sort}}
         change={value=>navigate({...value,id:undefined})}/>}
+      {!route.id && !route.capture && !path.includes('/preview/') && filterPage[where.section] && <button type="button" className="text-button hb-more-filters"
+        onClick={()=>navigate({...clearedSelection,view:'atlas',section:filterPage[where.section][0]})}>{filterPage[where.section][1]}</button>}
       {searching && <label><input type="checkbox" checked={route.sourceSearch} onChange={e=>navigate({sourceSearch:e.target.checked})}/> Search source paths and excerpts</label>}
       {searching && kinds.length > 1 && <div className="catalog-filters" role="group" aria-label="Record type">
         <button type="button" aria-pressed={!route.only} onClick={() => navigate({ view: 'guide', section: where.section, only: undefined })}>All <span>{matches.length}</span></button>
@@ -1067,7 +1235,7 @@ export function Handbook({ data, route, navigate, scope, path, owner, scoped }: 
     <div className="content hb">
       <header className={'page-heading catalog-heading hb-directory-heading'+(taskDetail ? ' hb-compact-heading' : '')}>
         <div>
-          <p className="catalog-crumb">{product} / Product guide / {title}</p>
+          <p className="catalog-crumb">{product} / {title}</p>
           <h1>{title}</h1>
           <p>{searching ? 'Search every record in this workspace: ' + index.records.length + ' across ' + index.byKind.size + ' types.' : section!.about}</p>
         </div>
@@ -1083,6 +1251,8 @@ export function Handbook({ data, route, navigate, scope, path, owner, scoped }: 
       {['work','in-flight','ideas'].includes(where.section) && <nav className="hb-reader-switch" aria-label="Work collections">{['work','in-flight','ideas'].map(id=>{const tab=sectionFor(id)!;return <button key={id} aria-pressed={id===where.section} onClick={()=>navigate({...clearedSelection,view:'guide',section:id})}>{tab.label} ({index.byKind.get(tab.kind)?.length || 0})</button>;})}</nav>}
       {route.tab==='relationships' && selected ? <NeighborhoodPage record={selected} index={index} route={route} navigate={navigate}/>
         : coveragePage ? <CoveragePage index={index} status={guide} ledgers={pool} path={path}
+            ontologyPath={!route.capture && !path.includes('/preview/') ? path : undefined}
+            showRecords={kind=>navigate({...clearedSelection,view:'guide',section:sectionOfKind(kind)?.id ?? searchSection})}
             ownerProduct={owner && !scoped && !route.capture && !path.includes('/preview/') ? scope.product : undefined}
             open={record=>navigate(openTarget(record))}/> : asDocument ? <>
         {(pool.length>1 || filtered) && toolbar}
@@ -1092,6 +1262,7 @@ export function Handbook({ data, route, navigate, scope, path, owner, scoped }: 
           {!taskDetail && <div className="hb-list-pane">
             {section?.kind==='operation' && route.facets?.['Business area'] && <nav className="hb-area-nav" aria-label="Business areas"><button className="text-button" onClick={()=>setFacet('Business area','')}>All areas</button>{[...new Set(pool.map(r=>r.fields['Business area']).filter(Boolean))].sort().map(area=><button key={area} className="text-button" aria-pressed={route.facets?.['Business area']===area} onClick={()=>setFacet('Business area',area)}>{area}</button>)}</nav>}
             {(pool.length>0 || searching) && toolbar}
+            {searching && <PreferredTerm index={index} query={query} open={pick}/>}
             <section aria-label={title + ' list'}>
               {section?.kind === 'todo' && hits.length ?
                 <TodoGroups index={index} hits={hits} selected={selected} searching={Boolean(query)} pick={pick}/> :
@@ -1099,9 +1270,11 @@ export function Handbook({ data, route, navigate, scope, path, owner, scoped }: 
                 area={directoryArea} order={route.handbookOrder} filtered={filtered} open={pick}/> : groupAreas && hits.length ? [...new Set(hits.map(h=>h.record.fields['Business area'] || 'Area awaiting review'))].sort().map(area=><section key={area} className="hb-area"><h2>{area}</h2><ResultList hits={hits.filter(h=>(h.record.fields['Business area'] || 'Area awaiting review')===area)} selected={selected} searching={Boolean(query)} showKind={false} pick={pick}/></section>) : hits.length ? <ResultList key={where.section} hits={hits} selected={selected} searching={Boolean(query)} showKind={searching} pick={pick} /> : nothing}
             </section>
           </div>}
-          {selected && <Dossier guide={guide} route={route} key={selected.id} record={selected} index={index} scope={scope} navigate={navigate} back={back}
-            backLabel={searching ? 'Search results' : 'All ' + title.toLowerCase()}
-            edit={!scoped && !route.capture ? {path,reload,propose:!owner,error} : undefined} />}
+          {selected && <Dossier guide={guide} route={route} key={selected.id} record={selected} index={index} scope={scope} navigate={navigate} back={()=>goBack(back)}
+            backLabel={trailLabel(index, selected, searching ? 'Search results' : 'All ' + (section?.kind==='term' ? 'terms' : title.toLowerCase()))}
+            edit={!scoped && !route.capture ? {path,reload,propose:!owner,error} : undefined}
+            ontologyPath={!route.capture && !path.includes('/preview/') ? path : undefined}
+            investigate={!route.capture && !path.includes('/preview/') ? {path, owner, agent} : undefined} />}
         </div>
       )}
     </div>

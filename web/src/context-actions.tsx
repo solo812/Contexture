@@ -3,7 +3,7 @@ import { getJson, errorText } from './api';
 import { clearedSelection } from './routes';
 import { Inbox, Plus, ScrollText } from 'lucide-react';
 import { Dialog, Failure } from './components';
-import { sectionOfKind, sections, type ContextIndex } from './context-model';
+import { businessRuleHint, sectionOfKind, sections, type ContextIndex } from './context-model';
 import type { Navigate } from './routes';
 
 type Mode = 'new' | 'review' | 'decisions';
@@ -63,11 +63,11 @@ export function ContextActions({index, path, owner, reload, navigate, selected, 
     {name:'Awaiting review',records:index.records.filter(r=>r.fields.Status?.toLowerCase()==='needs review')},
   ];
   return <>
-    <button className="button" onClick={()=>open('decisions')}><Inbox size={15}/>Review inbox</button>
+    <button className="button" onClick={()=>open('decisions')}><Inbox size={15}/>Documentation checklist</button>
     {owner && selected?.startsWith('gap:') && <button className="button" onClick={()=>open('new','todo')}>Create work from gap</button>}
-    {owner && <><button className="button" onClick={()=>open('review')}><ScrollText size={15}/>Review changes</button>
+    {owner && <><button className="button" onClick={()=>open('review')}><ScrollText size={15}/>Proposed changes</button>
       <button className="button primary" onClick={()=>open('new',defaultKind==='coverage'||defaultKind==='decision'?'business-rule':defaultKind)}><Plus size={15}/>New record</button></>}
-    {mode && <Dialog title={mode==='new'?'Create a context record':mode==='review'?'Review proposed changes':'Review inbox'} busy={busy} close={()=>setMode(undefined)}>
+    {mode && <Dialog title={mode==='new'?'Create a context record':mode==='review'?'Review proposed changes':'Documentation checklist'} busy={busy} close={()=>setMode(undefined)}>
       {mode==='new' ? <form onSubmit={create}><div className="dialog-body">
         <label className="field">Record type<select value={kind} onChange={e=>setKind(e.target.value)}>
           {sections.filter(s=>['operation','feature','screen','business-rule','architecture-rule','agent-rule','todo','work','document','start','tag','idea','design','gap','note','job'].includes(s.kind)).map(s=><option key={s.kind} value={s.kind}>{s.singular}</option>)}
@@ -75,6 +75,7 @@ export function ContextActions({index, path, owner, reload, navigate, selected, 
         {kind==='operation' && <label className="field">Business area<input required maxLength={120} list="business-areas" value={area} onChange={e=>setArea(e.target.value)}/><datalist id="business-areas">{[...new Set(index.records.map(r=>r.fields['Business area']).filter(Boolean))].map(a=><option key={a}>{a}</option>)}</datalist></label>}
         <label className="field">Stable key<input required pattern="[A-Za-z0-9\-]+" maxLength={80} value={key} onChange={e=>setKey(e.target.value)}/></label>
         <label className="field">Title<input required maxLength={300} value={title} onChange={e=>setTitle(e.target.value)}/></label>
+        {kind==='business-rule' && <p className="hb-note">{businessRuleHint}</p>}
         <label className="field">Full text<textarea required rows={5} value={body} onChange={e=>setBody(e.target.value)}/></label>
         {diagrammed && <><label className="field">Mermaid process flow<textarea rows={4} value={flow} placeholder={'flowchart TD\n  A[Request received] --> B[Outcome]'} onChange={e=>setFlow(e.target.value)}/></label>
           <label className="field">Mermaid request and response<textarea rows={4} value={sequence} placeholder={'sequenceDiagram\n  Caller->>Handler: Request\n  Handler-->>Caller: Result'} onChange={e=>setSequence(e.target.value)}/></label><small>Empty diagrams are marked as awaiting review.</small></>}
@@ -82,7 +83,7 @@ export function ContextActions({index, path, owner, reload, navigate, selected, 
         <label className="field">Reason<input required value={reason} onChange={e=>setReason(e.target.value)}/></label>
         {error && <Failure message={error}/>}</div><footer className="dialog-actions"><button className="button primary" disabled={busy}>Create record</button></footer></form> :
         <div className="dialog-body">{error && <Failure message={error}/>}
-          {owner && <button className="text-button" onClick={()=>{setMode(undefined);navigate({...clearedSelection,view:'guide',section:'reviews'});}}>Change approvals needed</button>}
+          {owner && <button className="text-button" onClick={()=>{setMode(undefined);navigate({...clearedSelection,view:'guide',section:'reviews'});}}>Rule approvals</button>}
           {mode==='decisions' ? queues.map(q=><details key={q.name} open={q===queues[0]}><summary>{q.name} ({q.records.length})</summary>
             {!q.records.length && <p>No records meet this queue’s criteria in this worktree.</p>}<ul>{q.records.map(r=><li key={r.id}><button className="text-button" onClick={()=>visit(r.id)}>{r.title}</button></li>)}</ul></details>) :
           proposals.length===0 && baselines.length===0 ? <p>No pending standard proposals.</p> : <>

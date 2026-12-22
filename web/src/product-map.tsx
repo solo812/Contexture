@@ -1,4 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react';
+import { connections } from './navigation';
 import { arc, pie, type PieArcDatum } from 'd3-shape';
 import { ArrowLeft, ArrowUpRight, ChevronRight, CircleDot, Layers3, Network, RefreshCw, Search, ShieldCheck, X } from 'lucide-react';
 import { Empty, Failure } from './components';
@@ -177,7 +178,30 @@ function Diagram({ groups, index, focus, selectGroup, select }: {
   </div>;
 }
 
-function Directory({ groups, focus, select, group, selectGroup, total }: {
+/** What the connection means from the focused record's side, in the same words as the record page. */
+function relationText(index: ContextIndex, focus: ContextRecord, record: ContextRecord): string {
+  const labels = [...new Set(connections(index, focus).filter(c => c.other.id === record.id).map(c => c.label))];
+  return labels.length ? labels.join(' · ') : 'linked';
+}
+
+/** Starting points by question, so nobody has to know which list comes first. */
+function EntryPoints({ index, navigate }: { index: ContextIndex; navigate: Navigate }) {
+  const count = (kind: string) => index.byKind.get(kind)?.length ?? 0;
+  const entries: [string, string, string, number | undefined][] = [
+    ['operations', 'Find a task', 'What people do and the rules that govern it', count('operation')],
+    ['screens', 'Start from a screen', 'What happens on each screen', count('screen')],
+    ['glossary', 'Look up a word', 'Preferred terms and words to avoid', count('term')],
+    ['coverage', 'What needs attention', 'Untested rules, wording and gaps', undefined],
+  ];
+  return <nav className="map-entries" aria-label="Start from">
+    {entries.filter(([, , , n]) => n === undefined || n > 0).map(([section, title, about, n]) =>
+      <button type="button" key={section} onClick={() => navigate({ ...clearedSelection, view: 'guide', section })}>
+        <strong>{title}{n !== undefined && <span className="hb-count">{n}</span>}</strong><small>{about}</small></button>)}
+  </nav>;
+}
+
+function Directory({ groups, focus, select, group, selectGroup, total, index }: {
+  index: ContextIndex;
   groups: Segment[]; focus?: ContextRecord; select: (record: ContextRecord) => void;
   group?: string; selectGroup: (value: string) => void; total: number;
 }) {
@@ -203,8 +227,7 @@ function Directory({ groups, focus, select, group, selectGroup, total }: {
       {!records.length && <p>No matching records.</p>}
       {records.slice(0,take).map(({record,segment}) => <button key={record.id} onClick={() => select(record)}>
         <span style={{background:segment.color}}/><span>{record.title}
-          <small>{recordKind(record)}{focus && ' · ' + (record.links.includes(focus.id)
-            ? focus.links.includes(record.id) ? 'Mutual link' : 'Links here' : 'Linked from here')}</small></span>
+          <small>{recordKind(record)}{focus && ' · ' + relationText(index, focus, record)}</small></span>
         {isProtected(record) && <ShieldCheck size={16} aria-label="Protected"/>}<ChevronRight size={14}/></button>)}
       {records.length > take && <button className="text-button" onClick={() => setTake(take+50)}>Show more records</button>}
     </div>}
@@ -235,7 +258,7 @@ export function ProductMap({ index, route, product, navigate, reload, open, load
   const guardedCount = (index.byKind.get('business-rule') || []).filter(isProtected).length;
   return <div className="content hb map-page">
     <header className="page-heading catalog-heading">
-      <div><p className="catalog-crumb">{product} / Product guide</p><h1>Product map</h1></div>
+      <div><p className="catalog-crumb">{product}</p><h1>Product map</h1></div>
       <div className="page-actions">
         <div className="map-switch" role="group" aria-label="Group records by">
           {areas.size > 0 && <button aria-pressed={!byType} onClick={() => navigate({presentation:undefined, domain:undefined})}><Layers3 size={14}/>Business area</button>}
@@ -247,6 +270,7 @@ export function ProductMap({ index, route, product, navigate, reload, open, load
     {error && <Failure message={error}/>}
     {route.capture && <p className="feedback">Historical snapshot · {index.revision}</p>}
     {route.id && !focus && <p role="status" className="feedback warning">That record is unavailable in this workspace.</p>}
+    {!focus && !!index.records.length && <EntryPoints index={index} navigate={navigate}/>}
     {!index.records.length ? <Empty title="No records yet"><p>Add a feature or business rule to start mapping this product.</p></Empty> :
       <section className="map-layout panel" aria-label="Record connections">
         <Diagram groups={visible} index={index} focus={focus} select={select} selectGroup={selectGroup}/>
@@ -265,7 +289,7 @@ export function ProductMap({ index, route, product, navigate, reload, open, load
               <ShieldCheck size={17}/>{guardedCount} protected {guardedCount === 1 ? 'rule' : 'rules'}{guarded && <X size={14}/>}
             </button>}
           </>}
-          <Directory key={JSON.stringify([focus?.id, active?.name, guarded, byType])} groups={groups} focus={focus} select={select}
+          <Directory index={index} key={JSON.stringify([focus?.id, active?.name, guarded, byType])} groups={groups} focus={focus} select={select}
             group={active?.name} selectGroup={selectGroup} total={total}/>
         </aside>
       </section>}

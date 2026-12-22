@@ -8,6 +8,7 @@ import {apply} from '../plugins/contexture/skills/contexture-maintain/scripts/ap
 import {guide} from '../plugins/contexture/skills/contexture-maintain/scripts/reference.mjs';
 import {pathsOf} from '../plugins/contexture/skills/contexture-maintain/scripts/signatures.mjs';
 import {guard} from '../plugins/contexture/skills/contexture-maintain/scripts/protection.mjs';
+import {analyze,readTeam} from '../plugins/contexture/skills/contexture-maintain/scripts/ontology.mjs';
 import {synchronize} from '../distribution/version.mjs';
 import {syncGuidePages} from './guide-pages.mjs';
 import {archiveOnBump} from '../web/docs/versions.mjs';
@@ -69,10 +70,14 @@ if(action==='lookup'||action==='record'){
       for(const path of row.kind==='business-rule'?pathsOf(row):[])
         if(!inventory.has(path))throw Error('Missing protected file '+path);
     }
+    const relations=analyze(rows,readTeam(data));
+    const broken=relations.findings.filter(f=>f.severity==='error');
+    if(broken.length)throw Error('Invalid relations: '+broken.map(f=>f.id+' '+f.message).join('; '));
     for(const id of ['business-rule:human-review','business-rule:test-evidence','business-rule:workspace-privacy','decision:review-scope'])
       if(!ids.has(id))throw Error('Missing self-guide record '+id);
     const count=kind=>rows.filter(r=>r.kind===kind).length;
     console.log({model,rules:count('business-rule'),features:count('feature'),
-      decisions:count('decision'),tests:count('test'),files:inventory.size});
+      decisions:count('decision'),tests:count('test'),files:inventory.size,
+      relationships:relations.edges.length,relationWarnings:relations.findings.length});
   }finally{rmSync(scratch,{recursive:true,force:true})}
 }else throw Error('Use check, refresh, guard, lookup, record or decisions.');

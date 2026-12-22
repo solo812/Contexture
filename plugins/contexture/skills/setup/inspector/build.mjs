@@ -72,7 +72,7 @@ export function belongsTo(feature,record,get){
 // reference.json may be missing on an older host.
 const folders={features:'feature',operations:'operation',screens:'screen','business-rules':'business-rule'};
 export function productRecords(root,warnings=[]){
-  const all=new Map(),extra=new Map(),drift=new Set();let surface=null;
+  const all=new Map(),extra=new Map(),drift=new Set(),templates=new Map();let surface=null;
   if(!lstatSync(root,{throwIfNoEntry:false})?.isDirectory())return {all,extra,drift,surface};
   if(realpathSync(root)!==root){warnings.push('Skipped the product records: '+root+' is reached through a symbolic link.');return {all,extra,drift,surface}}
   for(const [folder,kind] of Object.entries(folders)){
@@ -97,9 +97,11 @@ export function productRecords(root,warnings=[]){
       for(const [id,links] of Object.entries(reference.links||{}))if(Array.isArray(links))extra.set(id,links);
       for(const row of reference.drift||[])if(typeof row?.id==='string')drift.add(row.id);
       if(reference.surface&&typeof reference.surface==='object')surface=reference.surface;
+      for(const [path,item] of Object.entries(reference.templates||{}))
+        if(Array.isArray(item?.keys)&&Array.isArray(item.rules))templates.set(path,item);
     }
   }
-  return {all,extra,drift,surface};
+  return {all,extra,drift,surface,templates};
 }
 
 const lines=value=>typeof value==='string'?value.split('\n').map(s=>s.trim()).filter(Boolean):[];
@@ -122,7 +124,12 @@ function testName(line){
 function project(record,{drift,featureRules,screens}){
   const fields=record.fields||{};
   const out={kind:record.kind,title:clip(record.title||fields.Title,200)};
-  const note=clip(fields.Description||record.summary,500);
+  // A rule page with no introduction supplies a path as its internal
+  // description. A generated screen can inherit that same fallback.
+  const description=fields.Description||record.summary;
+  const pathFallback=record.generated&&['feature','screen'].includes(record.kind)&&
+    /^(?:Part of .+?\. )?Documented on /.test(description);
+  const note=pathFallback?'':clip(description,500);
   if(record.kind==='business-rule'){
     const tests=lines(fields.Tests);
     const differs=clip(fields['Where the product differs'],800);
@@ -131,7 +138,7 @@ function project(record,{drift,featureRules,screens}){
     if(differs||/^The product differs/i.test(fields['Verification status']||''))Object.assign(out,{flag:'differs',detail:differs});
     else if(drift.has(record.id))out.flag='drift';
   }else if(record.kind==='feature'){
-    if(placeholder(record))out.undocumented=true;
+    if(placeholder(record)||pathFallback)out.undocumented=true;
     else out.note=note;
     const rules=featureRules.get(record.id);
     if(rules?.length)out.rules=rules;
@@ -142,13 +149,14 @@ function project(record,{drift,featureRules,screens}){
       // An undescribed page keeps its fallback summary as its purpose, and counts as undescribed.
       if(!note||undescribed(record))out.undocumented=true;
       for(const key of ['features','rules','operations'])if(page?.[key].length)out[key]=page[key];
+      if(page?.hints)out.hints=page.hints;
     }
   }
   return out;
 }
 
 // Every screen with a Route becomes a page: its purpose, features, own rules and operations.
-export function generate({all,extra,drift},warnings=[]){
+export function generate({all,extra,drift,templates=new Map()},warnings=[]){
   const linksOf=record=>[...(record.links||[]),...(extra.get(record.id)||[])];
   const linkedTo=new Map();
   for(const record of all.values())for(const id of linksOf(record)){
@@ -182,7 +190,20 @@ export function generate({all,extra,drift},warnings=[]){
       ...files.flatMap(path=>byFile.get(path)||[])]);
     const direct=unique([all.get(fields.Feature)?.kind==='feature'&&fields.Feature,...related(screen,'feature')]);
     const features=direct.length?direct:unique(operations.flatMap(id=>related(all.get(id),'feature')));
-    screens.set(screen.id,{route,features,rules:own,operations});
+    // A key shared by two files (including a hash collision) cannot identify
+    // either one. Never extend the screen's published rule set through a hint.
+    const keys=new Map();
+    for(const path of files){
+      const item=templates.get(path);
+      if(!item)continue;
+      const cited=unique(item.rules.filter(id=>own.includes(id)));
+      for(const key of item.keys){
+        const hash=fnv(key);
+        keys.set(hash,keys.has(hash)?null:cited);
+      }
+    }
+    const hints=[...keys].filter(([,ids])=>ids?.length);
+    screens.set(screen.id,{route,features,rules:own,operations,...(hints.length?{hints:Object.fromEntries(hints)}:{})});
   }
   // The screen named after the route's last literal segment leads a shared route.
   const lead=(id,route)=>{

@@ -418,7 +418,7 @@ test('a deferred feature change opens from Work, its feature and the grouped to-
   await page.getByRole('button',{name:/Offer profile export/}).first().click();
   await page.getByRole('heading',{name:'Offer profile export'}).waitFor();
   await open('atlas','features','feature:accounts');
-  await page.getByRole('button',{name:'To-dos (1)'}).click();
+  await page.getByRole('heading',{name:'To-dos (1)'}).waitFor();
   await page.getByText('Offer profile export',{exact:true}).first().waitFor();
   await open('atlas','work');
   await page.getByRole('button',{name:'To-dos by feature'}).click();
@@ -441,8 +441,8 @@ test('owner manages agent memory in the hosted portal', {skip:!process.env.CONTE
   await page.goto(base+'/#handbook?'+new URLSearchParams({...scope,section:'features'})).catch(()=>{throw Error('Failed to open the local fixture')});
   const click=name=>page.getByRole('button',{name,exact:true}).click();
   assert.equal(await page.getByLabel('Local access token').count(),0);
-  await page.getByRole('navigation',{name:'Product guide sections'}).waitFor();
-  await click('Agent memory');
+  await page.getByRole('navigation',{name:'Product sections'}).waitFor();
+  await page.getByText('Work and maintenance',{exact:true}).click(); await click('Agent memory');
   assert.equal(new URL(page.url()).hash.split('?')[0],'#guide');
   await page.getByRole('searchbox',{name:'Find a record or memory'}).fill('feature:accounts');
   const note='Check invitations before saving.';

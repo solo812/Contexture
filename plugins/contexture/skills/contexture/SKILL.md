@@ -9,7 +9,7 @@ For a whole-guide freshness or completeness audit, use [Audit product](../audit-
 
 For a request to implement a phase of Contexture’s own redesign, use [Deliver a redesign phase](../deliver-redesign/SKILL.md) from the software repository. Treat prototype records and screenshots as design examples only.
 
-For a background request use **Product explorer → Agent tasks** in the authorized workspace. Check the owner’s selected model, effort, transport and exact product. The owner can run a one-off task or subscribe to selected confirmed record changes. Keep provider keys on the service. Review sensitive data before sending any input. The read-only MCP server and session hook cannot dispatch tasks. A suggested change requires separate approval.
+For a background request use **Work and maintenance → Agent tasks** in the portal in the authorized workspace. Check the owner’s selected model, effort, transport and exact product. The owner can run a one-off task or subscribe to selected confirmed record changes. Keep provider keys on the service. Review sensitive data before sending any input. The read-only MCP server and session hook cannot dispatch tasks. A suggested change requires separate approval.
 
 For a Studio request retrieve the current record and version. Check the affected placements, rules and individual assertion evidence. Preserve unresolved gaps, prior customer editions and reviewed references. Leave owner confirmation, release and publication to the designated reviewers.
 
@@ -44,6 +44,8 @@ When the user asks to save the documentation, prepare focused drafts with relati
 For a private product guide change, read the record and expected version, then use the private product guide field proposal in [draft formats](references/drafts.md). Owner review applies it atomically. `lookup.capture` with an exact ID reads the immutable imported baseline whose digest is in the copied context.
 
 ## Human product guide and agent evidence
+
+Use [Business rule wording](references/handbook-authoring.md#business-rule-wording) for every rule title, explanation and change. State the decision in the business team’s words so a reader can tell who qualifies, when and with what result. Keep implementation details in evidence.
 
 List **Business Operations** by business area. Follow [Operation, feature and rule navigation](references/handbook-authoring.md#operation-feature-and-rule-navigation) to preserve explicit applicability and lead rule pages with the business decision. Supply a business area and describe the actor's outcome when authoring an operation. Keep paths, internal enums, contract fields and revision digests in the AI/source view.
 

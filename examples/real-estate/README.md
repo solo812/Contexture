@@ -25,12 +25,18 @@ Preparation creates one isolated Git fixture with a synthetic baseline commit in
 
 Expect 100 listings and 34 open houses. Each product has 10 authored features, 10 operations, 100 [rule statements](scripts/policies.mjs), three protected rules with simulated decision histories, three screens and 14 [HTTP contracts](shared/tests/market.test.mjs). Contexture also generates source groups and analyzes the test declarations. A test can have both a written criterion and a generated source explanation. The demonstration histories are illustrative and grant no edit permission.
 
+## Read a business rule
+
+Open **Documentation coverage** and find **Where saved homes are kept** under the rules without a verifying test. The wording tells a buyer that the shortlist stays in the browser they used and includes only listing numbers. **Implementation** links to the code. **Verification** distinguishes a missing test link from a failed run. Try **Homes at the maximum price** to see whether a buyer with a $750,000 limit will see a $750,000 listing.
+
+New labs use the revised wording. An existing lab keeps its saved guide and owner decisions. A version upgrade queues [regeneration](../../contexture-developer-guide.md#regenerate-selected-guide-fields) for the consuming plugin. Restarting the demo alone preserves the old guide.
+
 ## Walk through a change
 
 1. Open [124 Woodland Way](http://127.0.0.1:24980/homes/H001). Check the photos, the two days on market and the Saturday open house. Try **Schedule a showing** with 23 hours of notice, then exactly 24 hours. Only the second succeeds. No appointment is stored or sent.
 2. Turn on context hints. Focus the scheduling button and press **Alt + Shift + C**. Follow the implementation and tests. Use **New request** to ask about a shorter notice period, select a priority and add context. Use fictional information. Read the conversation with the feedback command below.
 3. In the portal inspect **Minimum notice** (`business-rule:tour-01`). The original policy excluded exactly 24 hours. Discuss a proposed change, revise its implications and inspect the new revision before deciding. A stakeholder comment and a human permission are separate actions. A decision changes the demo guide or authorization only. The matching app code and tests must still be updated.
-4. Compare **Reviewed catalog wins** (`business-rule:source-01`). The feed proposes a one-dollar price and an unreviewed home. The public API still returns $567,000 for H001 and rejects H999. Compare **Direct route survives** (`business-rule:legacy-01`). The [old bookmark](http://127.0.0.1:24981/classic) and [old API](http://127.0.0.1:24981/api/classic) survive removal of the menu link.
+4. Compare **Approved asking prices** (`business-rule:source-01`). The feed proposes a one-dollar price and an unreviewed home. The public API still returns $567,000 for H001 and rejects H999. Compare **Classic bookmarks still work** (`business-rule:legacy-01`). The [old bookmark](http://127.0.0.1:24981/classic) and [old API](http://127.0.0.1:24981/api/classic) survive removal of the menu link.
 
 ## Agent sessions
 

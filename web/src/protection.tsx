@@ -3,7 +3,7 @@ import { diffWordsWithSpace } from 'diff';
 import { Lock, LockOpen, ArrowUpRight, Check, ChevronRight, Files, KeyRound, Link2, Minus, Pencil, Plus, RefreshCw, X } from 'lucide-react';
 import { errorText, getJson } from './api';
 import { Dialog, Failure } from './components';
-import { recordKind, sectionOfKind, type ContextIndex, type ContextRecord } from './context-model';
+import { businessRuleHint, recordKind, sectionOfKind, type ContextIndex, type ContextRecord } from './context-model';
 import { clearedSelection, routeHash, type Navigate, type Route } from './routes';
 import './protection.css';
 
@@ -139,7 +139,7 @@ export function ProtectionList({queue, product, navigate}: {
   const {pending,error,reload}=queue;
   return <div className="content hb pr-page">
     <header className="page-heading catalog-heading">
-      <div><p className="catalog-crumb">{product} / Business rules</p><h1>Change approvals needed {pending && <span className="nav-count">{pending.length}</span>}</h1></div>
+      <div><p className="catalog-crumb">{product} / Business rules</p><h1>Rule approvals {pending && <span className="nav-count">{pending.length}</span>}</h1></div>
       <button className="button" onClick={reload}><RefreshCw size={15}/>Reload</button>
     </header>
     {error ? <Failure message={error}/> : !pending ? <p role="status">Loading approvals…</p> :
@@ -323,6 +323,7 @@ function Draft({record,data,endpoint,close,saved}:{
       {field===pathsField ? <span>You can also enter exact indexed paths from the repository root, one per line, up to 100. Put ! before an implementing file to leave it open.{!!data.paths.length && ' Clear all paths to request removal.'}</span> :
         field===data.summary_field && <span>Keep the wording unchanged to request an implementation change only.</span>}
     </label>
+    {['Canonical text','Title'].includes(field) && <p className="hb-note">{businessRuleHint}</p>}
     <Compare before={before} after={value}/>
     <p className="hb-note">Describe the effect on people and the outcome they need. Keep file names and technical checks in the evidence.</p>
     <label className="field">Why this change<textarea placeholder="What problem does this solve for people?" required rows={2} value={reason} onChange={e=>setReason(e.target.value)} maxLength={2000}/></label>
@@ -393,8 +394,10 @@ function Decision({revision:r, endpoint, data, accept, close, saved, record}:{
   </Dialog>;
 }
 
-export function RuleReview({path, index, record, route, owner, navigate, reload, error}:{
+export function RuleReview({path, index, record, route, owner, navigate, reload, error, live}:{
   path:string;index:ContextIndex;record:ContextRecord;route:Route;owner:boolean;navigate:Navigate;reload:()=>void;error:string;
+  /** The live workspace's implementation, verification and related records can be shown as parts of this page. */
+  live?:boolean;
 }) {
   const [data,setData] = useState<Subject>();
   const [problem,setProblem] = useState('');
@@ -444,7 +447,8 @@ export function RuleReview({path, index, record, route, owner, navigate, reload,
   const locked=isProtected(record);
   const showing=history ? data?.revisions.find(row=>row.revision===selected) : locked && latest?.state!=='superseded' ? latest : undefined;
   const blocked=changed || !!problem || !!error || !!outdated;
-  const go=(next:Partial<Route>)=>navigate({review:undefined,ruleHistory:undefined,tab:undefined,feedback:undefined,...next});
+  const go=(next:Partial<Route>)=>navigate({review:undefined,ruleHistory:undefined,tab:undefined,feedback:undefined,part:undefined,path:undefined,step:undefined,...next});
+  const part=!review && !history && route.part && route.part!=='source' ? route.part : undefined;
   const revise = <button type="button" className="button" disabled={blocked || !locked} onClick={() => setEditing(true)}>
     <Pencil size={15}/>{latest?.state==='pending' ? 'Revise proposal' : data?.paths.length ? 'Propose change' : 'Protect files'}
   </button>;
@@ -454,12 +458,14 @@ export function RuleReview({path, index, record, route, owner, navigate, reload,
   ].sort((a,b)=>b.at.localeCompare(a.at));
   return <>
     <div className="hb-reader-switch pr-tabs" role="group" aria-label="Record view">
-      <button aria-pressed={!review && !history && route.tab!=='evidence'} onClick={()=>go({})}>Rule</button>
+      <button aria-pressed={!review && !history && !part && route.tab!=='evidence'} onClick={()=>go({})}>Rule</button>
+      {live && ([['implementation','Implementation'],['verification','Verification'],['related','Related']] as const).map(([id,label])=>
+        <button key={id} aria-pressed={part===id} onClick={()=>go({part:id})}>{label}</button>)}
       <button aria-pressed={review} onClick={()=>go({review:true})}>Review{locked && latest?.state==='pending' && <span className="pr-dot" aria-hidden="true" title="Needs review"/>}</button>
       <button aria-pressed={history} onClick={()=>go({ruleHistory:true})}>History</button>
       <button aria-pressed={route.tab==='evidence'} onClick={()=>go({tab:'evidence'})}>AI &amp; source data</button>
     </div>
-    {!review && !history && route.tab!=='evidence' && locked &&
+    {!review && !history && !part && route.tab!=='evidence' && locked &&
       <div className="pr-notice">
         <span>Changes to this rule require approval.</span>
         {latest?.state==='pending' && <button className="text-button" onClick={()=>go({review:true})}>Review pending change <ChevronRight size={15}/></button>}

@@ -2,6 +2,8 @@ import { oneEdit, normalize } from './catalog-model';
 import type { Scope } from './api';
 import { recordTitle } from './guide-model';
 
+export const businessRuleHint = 'Use the words your team uses. Who is affected, when does the rule apply, and what happens? Include limits and exceptions. Keep technical details in Implementation.';
+
 export interface ContextEdit {
   field: string;
   previous: string;
@@ -48,20 +50,21 @@ export interface Section {
 }
 
 export const sections: Section[] = [
-  { id: 'start', kind: 'start', label: 'Start here', singular: 'Guidance', group: 'Product guide', about: 'How this workspace is organised, what takes precedence and where to look first.' },
-  { id: 'coverage', kind: 'coverage', label: 'Coverage', singular: 'Discovery ledger', group: 'Product guide', about: 'How much of the product is documented: features, rules with code and tests, and screens.' },
-  { id: 'operations', kind: 'operation', label: 'Business Operations', singular: 'Business operation', group: 'Product guide', about: 'What the product does, with the features involved and the rules that govern each operation.' },
-  { id: 'screens', kind: 'screen', label: 'Screens and placements', singular: 'Screen', group: 'Product guide', about: 'Entry routes, placed components and the actions they start.' },
-  { id: 'features', kind: 'feature', label: 'Features', singular: 'Feature', group: 'Product guide', about: 'Browse product capabilities by business operation or find a feature by name or ID.' },
-  { id: 'tests', kind: 'test', label: 'Tests', singular: 'Test', group: 'Product guide', about: 'Read what each test checks, where it can fail and what still needs verification.' },
+  { id: 'start', kind: 'start', label: 'Start here', singular: 'Guidance', group: 'Product', about: 'How this workspace is organised, what takes precedence and where to look first.' },
+  { id: 'coverage', kind: 'coverage', label: 'Documentation coverage', singular: 'Discovery ledger', group: 'Needs attention', about: 'How much of the product is documented: features, rules with code and tests, and screens.' },
+  { id: 'operations', kind: 'operation', label: 'Business operations', singular: 'Business operation', group: 'Product', about: 'What the product does, with the features involved and the rules that govern each operation.' },
+  { id: 'screens', kind: 'screen', label: 'Screens', singular: 'Screen', group: 'Product', about: 'Entry routes, placed components and the actions they start.' },
+  { id: 'features', kind: 'feature', label: 'Features', singular: 'Feature', group: 'Product', about: 'Browse product capabilities by business operation or find a feature by name or ID.' },
+  { id: 'tests', kind: 'test', label: 'Tests', singular: 'Test', group: 'Product', about: 'Read what each test checks, where it can fail and what still needs verification.' },
   { id: 'business-rules', kind: 'business-rule', label: 'Business rules', singular: 'Business rule', group: 'Rules', about: 'Find the decisions that govern a business operation and the features they apply to.' },
   { id: 'decisions', kind: 'decision', label: 'Decisions', singular: 'Decision', group: 'Rules', about: 'Understand what changed, who owns the decision and which records it affects.' },
   { id: 'architecture-rules', kind: 'architecture-rule', label: 'Architecture rules', singular: 'Architecture rule', group: 'Rules', about: 'Engineering constraints and design rules, kept separate from business logic.' },
   { id: 'agent-rules', kind: 'agent-rule', label: 'Agent rules', singular: 'Agent rule', group: 'Rules', about: 'Operating guidance for agents, by trigger and scope.' },
-  { id: 'work', kind: 'todo', label: 'Work', singular: 'To-do', group: 'Work', about: 'To-dos by feature, including deferred changes, bugs and questions.' },
-  { id: 'in-flight', kind: 'work', label: 'In flight', singular: 'In-flight plan', group: 'Work', about: 'Active plans with checkpoints, verification notes and branch handoff.' },
-  { id: 'ideas', kind: 'idea', label: 'Ideas', singular: 'Idea', group: 'Work', about: 'Future ideas and parked work.' },
-  { id: 'gaps', kind: 'gap', label: 'Gaps', singular: 'Gap', group: 'Work', about: 'Known gaps with the affected behaviour and impact.' },
+  { id: 'work', kind: 'todo', label: 'Work', singular: 'To-do', group: 'Work and maintenance', about: 'To-dos by feature, including deferred changes, bugs and questions.' },
+  { id: 'in-flight', kind: 'work', label: 'In flight', singular: 'In-flight plan', group: 'Work and maintenance', about: 'Active plans with checkpoints, verification notes and branch handoff.' },
+  { id: 'ideas', kind: 'idea', label: 'Ideas', singular: 'Idea', group: 'Work and maintenance', about: 'Future ideas and parked work.' },
+  { id: 'gaps', kind: 'gap', label: 'Gaps', singular: 'Gap', group: 'Work and maintenance', about: 'Known gaps with the affected behaviour and impact.' },
+  { id: 'glossary', kind: 'term', label: 'Glossary', singular: 'Term', group: 'Reference', about: 'The product’s shared vocabulary: preferred words, accepted aliases, words to avoid and the names used in code.' },
   { id: 'tags', kind: 'tag', label: 'Tags', singular: 'Tag', group: 'Reference', about: 'The tag vocabulary and the records each tag is attached to.' },
   { id: 'notes', kind: 'note', label: 'Notes', singular: 'Note', group: 'Reference', about: 'Internal notes attached to the scope they affect.' },
   { id: 'design', kind: 'design', label: 'Design library', singular: 'Design entry', group: 'Reference', about: 'Design and product planning entries. Drafts here are not released behaviour.' },
@@ -248,7 +251,7 @@ export interface KindGroup {
   records: ContextRecord[];
 }
 
-const kindOrder = ['operation', 'feature', 'business-rule', 'test', 'architecture-rule', 'gap', 'todo', 'work', 'idea', 'note', 'design', 'agent-rule', 'tag', 'job', 'document', 'start'];
+const kindOrder = ['operation', 'feature', 'business-rule', 'test', 'architecture-rule', 'gap', 'todo', 'work', 'idea', 'note', 'design', 'agent-rule', 'term', 'tag', 'job', 'document', 'start'];
 
 export function groupByKind(records: ContextRecord[]): KindGroup[] {
   const groups = new Map<string, ContextRecord[]>();

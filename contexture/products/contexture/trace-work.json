@@ -99,7 +99,7 @@
     },
     {
       "path": "docs/file-fingerprints.html",
-      "digest": "5263ad10031ae20c8be3d941c199c747d727de042dcf77e14d5dea6c1c6a065e",
+      "digest": "b3a26b60efdd63d747ad0a44d2b076f9c268e1a3337d0d6ee638b2910599ef91",
       "hints": []
     },
     {
@@ -109,12 +109,12 @@
     },
     {
       "path": "docs/merge-review.html",
-      "digest": "9903a732c589af56b23c5b116304758fe4e4397b9a96179b5c20e25e9c173ee3",
+      "digest": "1ad19e6d88f8841647d9c1d818e0a8f74439ad1af27df4e2bb28dec2dcf125fa",
       "hints": []
     },
     {
       "path": "docs/oceanside-realty-stakeholder-review.md",
-      "digest": "641f6c900fa785857c6556f3d40523b9533defc1ab7762e331b9812c8b2dafea",
+      "digest": "d7a7ae8f865d8e6d3657dac4528d91da1c5f5255c3a688a7e352793d7ea9bad1",
       "hints": []
     },
     {
@@ -193,13 +193,13 @@
         "src/main.rs",
         "src/mcp.rs",
         "src/model.rs",
+        "src/ontology.rs",
         "src/studio.rs",
         "src/studio/evidence.rs",
         "src/studio/guide.rs",
-        "src/tasks.rs",
-        "src/tasks/observations.rs"
+        "src/tasks.rs"
       ],
-      "fingerprint": "f48887fb11c0c6b35aefd2907acb350df7a230ca102b3884003acc42c74af942",
+      "fingerprint": "0d06d92b0d83040a56ed7c54a31717b55b177c749abb5bfc03fc671ca93f5169",
       "state": "review",
       "history": []
     },
@@ -208,10 +208,11 @@
       "layer": "backend",
       "feature": "src",
       "paths": [
+        "src/tasks/observations.rs",
         "src/tasks/provider.rs",
         "src/workspace.rs"
       ],
-      "fingerprint": "dbe056ff9271b7784e13a35a27479441f8565e3b55c28022421436508a1f057c",
+      "fingerprint": "5499e8efa95342f658e3acf29e21811d9dc57159e39363030d71b469789f80a8",
       "state": "review",
       "history": []
     },
@@ -241,7 +242,7 @@
         "distribution/published.mjs",
         "distribution/version.mjs"
       ],
-      "fingerprint": "b7fe408a0f9926cf510e15fc9f0cd9e7bdf4e2198fc1c49231814d8e01c788c6",
+      "fingerprint": "9b4fb998777395ee6890e4ba5bf5887d67f1e7905c1545e6b58528cd60a7ce7e",
       "state": "review",
       "history": []
     },
@@ -258,7 +259,9 @@
         "plugins/contexture/skills/contexture-maintain/scripts/drift.mjs",
         "plugins/contexture/skills/contexture-maintain/scripts/evidence.mjs",
         "plugins/contexture/skills/contexture-maintain/scripts/handbook.mjs",
+        "plugins/contexture/skills/contexture-maintain/scripts/legacy.mjs",
         "plugins/contexture/skills/contexture-maintain/scripts/merge.mjs",
+        "plugins/contexture/skills/contexture-maintain/scripts/ontology.mjs",
         "plugins/contexture/skills/contexture-maintain/scripts/pages.mjs",
         "plugins/contexture/skills/contexture-maintain/scripts/pages/aspnet.mjs",
         "plugins/contexture/skills/contexture-maintain/scripts/pages/csharp.mjs",
@@ -271,11 +274,9 @@
         "plugins/contexture/skills/contexture-maintain/scripts/protection.mjs",
         "plugins/contexture/skills/contexture-maintain/scripts/reference.mjs",
         "plugins/contexture/skills/contexture-maintain/scripts/signatures.mjs",
-        "plugins/contexture/skills/contexture-maintain/scripts/test-explanations.mjs",
-        "plugins/contexture/skills/contexture-maintain/scripts/todo.mjs",
-        "plugins/contexture/skills/contexture-maintain/scripts/trace.mjs"
+        "plugins/contexture/skills/contexture-maintain/scripts/test-explanations.mjs"
       ],
-      "fingerprint": "6c6b5b402decb4e7d6562d0e08dd49ba5139f7c783a487c16653b518515ae1b2",
+      "fingerprint": "7e29bfb3ba3345d9a6588dd693ce81bcdeaafde7aff2144aff20c7021e7dd5bc",
       "state": "review",
       "history": []
     },
@@ -284,9 +285,11 @@
       "layer": "frontend",
       "feature": "scripts",
       "paths": [
+        "plugins/contexture/skills/contexture-maintain/scripts/todo.mjs",
+        "plugins/contexture/skills/contexture-maintain/scripts/trace.mjs",
         "plugins/contexture/skills/contexture-maintain/scripts/usage.mjs"
       ],
-      "fingerprint": "8e9dd408c75b79c096424afc5757e4b9ca395db282e438396727e40399dde1ee",
+      "fingerprint": "5c19a57fc63bc2ef555c6544bf422c7ad0904e8173e0524687e4a148b3ae4806",
       "state": "review",
       "history": []
     },
@@ -296,6 +299,7 @@
       "feature": "src",
       "paths": [
         "src/tasks/provider.mjs",
+        "src/views/ontology.html",
         "web/src/api.ts",
         "web/src/assets.d.ts",
         "web/src/atlas-art.tsx",
@@ -315,12 +319,11 @@
         "web/src/context-actions.tsx",
         "web/src/context-model.ts",
         "web/src/context-neighborhood.tsx",
+        "web/src/coverage-findings.tsx",
         "web/src/diagram-reader.tsx",
-        "web/src/document-reader.tsx",
-        "web/src/feedback.css",
-        "web/src/feedback.tsx"
+        "web/src/document-reader.tsx"
       ],
-      "fingerprint": "c536a17b66046ce584299d58be8003a3e4c2a7b4187d5c0fae34b891738f4869",
+      "fingerprint": "7130c095fc351e8fa013364b65f25aaf17a8b8e204a2ec271b5361f3ff3725ec",
       "state": "review",
       "history": []
     },
@@ -329,6 +332,8 @@
       "layer": "frontend",
       "feature": "src",
       "paths": [
+        "web/src/feedback.css",
+        "web/src/feedback.tsx",
         "web/src/forms.tsx",
         "web/src/guide-model.ts",
         "web/src/guide-views.tsx",
@@ -340,21 +345,19 @@
         "web/src/knowledge.tsx",
         "web/src/main.tsx",
         "web/src/mapping-review.tsx",
+        "web/src/navigation.ts",
+        "web/src/ontology-data.ts",
+        "web/src/ontology.ts",
         "web/src/operation-rules.tsx",
         "web/src/plan.tsx",
+        "web/src/preferences.ts",
         "web/src/product-map.css",
         "web/src/product-map.tsx",
         "web/src/protection.css",
         "web/src/protection.tsx",
-        "web/src/publication.tsx",
-        "web/src/reader-evidence.tsx",
-        "web/src/readers.css",
-        "web/src/record-fields.ts",
-        "web/src/routes.ts",
-        "web/src/search-controls.tsx",
-        "web/src/search-fields.ts"
+        "web/src/publication.tsx"
       ],
-      "fingerprint": "a984d51d0424d2f32d14d8e51330800fc8e44ca010bfdd9819da5c52a83bc493",
+      "fingerprint": "fc56f55a6f049b57dfb1a3100c944662d191708219ac66580f540e4f44b3dcf0",
       "state": "review",
       "history": []
     },
@@ -363,6 +366,14 @@
       "layer": "frontend",
       "feature": "src",
       "paths": [
+        "web/src/reader-evidence.tsx",
+        "web/src/readers.css",
+        "web/src/record-answers.tsx",
+        "web/src/record-fields.ts",
+        "web/src/record-investigation.tsx",
+        "web/src/routes.ts",
+        "web/src/search-controls.tsx",
+        "web/src/search-fields.ts",
         "web/src/source-reader.tsx",
         "web/src/studio-fields.tsx",
         "web/src/studio.css",
@@ -374,7 +385,7 @@
         "web/src/workspace-tools.css",
         "web/src/workspace-tools.tsx"
       ],
-      "fingerprint": "ee41701dfcf93c233f73fa65340646646c04c9f233df633a78b0ece9bbf5be90",
+      "fingerprint": "c867ff029df1280f22c1b9e304ddfad0bae786ca07ab84841d68155fdd02c76f",
       "state": "review",
       "history": []
     },
@@ -391,7 +402,7 @@
         "tools/self.mjs",
         "tools/watch-codex.mjs"
       ],
-      "fingerprint": "71652de58b455256ed9d37a83d88cdf02c9a9bed5cf1b9cdfd9ccfed6b57fba6",
+      "fingerprint": "1b8bac8c2f7d7afc378a701588460216f977eda9c6f87d25e45173f490ee5496",
       "state": "review",
       "history": []
     },
@@ -400,9 +411,11 @@
       "layer": "tests",
       "feature": "src",
       "paths": [
-        "web/src/guide-model.test.mjs"
+        "web/src/guide-model.test.mjs",
+        "web/src/navigation.test.mjs",
+        "web/src/ontology.test.mjs"
       ],
-      "fingerprint": "c110eb9a7d4fc0010a84e8c355c78a98ee8d47881b07f2354153d4c2843a87d7",
+      "fingerprint": "e99aba00a5527ac75a27efa4158cdd4d46ba9122603e8b5b9b735796bb6b6fba",
       "state": "review",
       "history": []
     },
@@ -436,7 +449,7 @@
         "tests/json-workspace.test.mjs",
         "tests/legacy-cli.test.mjs"
       ],
-      "fingerprint": "786b2f91140311cc44522d32cd3d2e0067a328857a518be572894f963e8cfcc2",
+      "fingerprint": "7c3c611f98acbab415e30d55948a71ba576c5cb3f010c1fcbae03de75f6a2439",
       "state": "review",
       "history": []
     },
@@ -446,11 +459,13 @@
       "feature": "tests",
       "paths": [
         "tests/legacy-migration.test.mjs",
+        "tests/legacy.test.mjs",
         "tests/maintenance.test.mjs",
         "tests/monorepo.test.mjs",
         "tests/oceanside-real-estate-screens.mjs",
         "tests/oceanside-realty-stakeholder.mjs",
         "tests/onboarding.test.mjs",
+        "tests/ontology.test.mjs",
         "tests/operation_capture_test.py",
         "tests/pages.test.mjs",
         "tests/pilot-scale.mjs",
@@ -466,11 +481,9 @@
         "tests/reference.test.mjs",
         "tests/release-tag.test.mjs",
         "tests/search_smoke.mjs",
-        "tests/signatures.test.mjs",
-        "tests/studio.test.mjs",
-        "tests/studio_smoke.mjs"
+        "tests/signatures.test.mjs"
       ],
-      "fingerprint": "5654663e418955732faae973f1d6a21b3bb09709773d6f63c163254f9f8a5750",
+      "fingerprint": "6c1aae4a7724f88feea7b2826af2c6d88c3fb5e4aa7ca3d305fd7a7508b4dc0e",
       "state": "review",
       "history": []
     },
@@ -479,6 +492,8 @@
       "layer": "tests",
       "feature": "tests",
       "paths": [
+        "tests/studio.test.mjs",
+        "tests/studio_smoke.mjs",
         "tests/tasks.test.mjs",
         "tests/test-explanations.test.mjs",
         "tests/trace.test.mjs",
@@ -488,7 +503,7 @@
         "tests/version.test.mjs",
         "tests/workbook_release_test.py"
       ],
-      "fingerprint": "c7b08c1ecb22f5e1794d49062856beda389d6e4ad6c499d1748b243f1a26a006",
+      "fingerprint": "4bba93283b8766f35a646a9f89ed47a007c77e3f97b06546f6e86b4e42556184",
       "state": "review",
       "history": []
     },
@@ -697,7 +712,7 @@
       "paths": [
         "docs/file-fingerprints.html"
       ],
-      "fingerprint": "ca34d236a717f8f335f42134cccdfcc0ef1c734bc93260ee5bfd4c0352c91a8d",
+      "fingerprint": "559ba90bc5c833feb2003036b0650a9dab68f2dbe28b49aacc2a95fbbc10bb5e",
       "state": "review",
       "history": []
     },
@@ -719,7 +734,7 @@
       "paths": [
         "docs/merge-review.html"
       ],
-      "fingerprint": "952e1d4e1a2077fa03dc2e9647abde8ea5bb11fae03d3921dcbff541f5d433d8",
+      "fingerprint": "ceb62e3387fc6a570f8213578969aa381828e18f0506115728d68e56f8bcd045",
       "state": "review",
       "history": []
     },
@@ -730,7 +745,7 @@
       "paths": [
         "docs/oceanside-realty-stakeholder-review.md"
       ],
-      "fingerprint": "be9b2cc42d1e1993aaf06bc64f466d84d547dc53cf61eedfd212947ee5ffa028",
+      "fingerprint": "b08956bbc79099a96124641e480a2ccd17a297c03b6c2a8a0d453b978f445ecd",
       "state": "review",
       "history": []
     },

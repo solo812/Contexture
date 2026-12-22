@@ -3,7 +3,7 @@
   "kind": "feature",
   "key": "examples",
   "title": "Consumer verification",
-  "summary": "Reproduce a workflow on distinct running implementations that share synthetic business requirements.",
+  "summary": "Ask buyer and brokerage questions in two fictional markets. Check the same business rules, boundaries and protections against both implementations.",
   "source": "Repository",
   "row": 0,
   "links": [
@@ -14,7 +14,7 @@
   ],
   "fields": {
     "Title": "Consumer verification",
-    "Description": "Reproduce a workflow on distinct running implementations that share synthetic business requirements.",
+    "Description": "Ask buyer and brokerage questions in two fictional markets. Check the same business rules, boundaries and protections against both implementations.",
     "Related records": "business-rule:synthetic\ntest:verify-examples\ndecision:stakeholder\ntest:verify-stakeholder",
     "Business area": "Consumer verification",
     "Implemented in": "examples/real-estate/scripts/prepare.mjs",

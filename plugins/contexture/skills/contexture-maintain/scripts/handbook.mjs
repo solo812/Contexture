@@ -9,6 +9,7 @@ import {approversPath,digest as recordDigest,ruleLocked} from './signatures.mjs'
 import {git,mergeScope,reviewMerge,sourceOverlaps} from './merge.mjs';
 import {compare} from './audit.mjs';
 import {drift} from './drift.mjs';
+import {teamConstraints} from './ontology.mjs';
 import {reviewPages} from '../../setup/scripts/workflows.mjs';
 
 const digest = data => createHash('sha256').update(data).digest('hex');
@@ -72,7 +73,9 @@ export function snapshot(repo,rev) {
     // Inspector assets are not product records. Review the scoped map below
     // using the same staged snapshot as the rest of the product guide.
     if (path===manifest||path===approversPath||path.startsWith('contexture/inspector/')) continue;
-    const index=path.match(/^contexture\/products\/([a-z0-9-]+)\/(frontend|backend|tests|documentation|catalog|trace-work|index|reference)\.json$/);
+    if(path==='contexture/ontology.json'){teamConstraints(read(path));continue}
+    if(path==='contexture/config.json'){read(path);continue}
+    const index=path.match(/^contexture\/products\/([a-z0-9-]+)\/(frontend|backend|tests|documentation|catalog|trace-work|migration-tasks|index|reference)\.json$/);
     if(index && products.includes(index[1])){read(path);continue}
     const match=recordPath.exec(path);
     requireValue(match && products.includes(match[1]) && match[3],'Unsupported record path or product.');

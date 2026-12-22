@@ -383,6 +383,10 @@ impl Data {
             {
                 return Err(Invalid(format!("invalid record or broken links in {id}")));
             }
+            let errors = crate::ontology::check_record(&v, |t| self.records.contains_key(t));
+            if !errors.is_empty() {
+                return Err(Invalid(format!("invalid relations in {id}: {}", errors.join("; "))));
+            }
             out.insert(record_path(id)?, v);
         }
         out.insert("index.json".into(), self.meta.clone());
@@ -462,6 +466,14 @@ impl Store {
             return Ok(None);
         }
         read(&path).map(Some)
+    }
+    /// Team constraints, tracked beside the guide and shared by its products.
+    pub(crate) fn team_ontology(&self) -> Result<Vec<crate::ontology::Constraint>> {
+        let path = self.data.join("ontology.json");
+        if !path.try_exists()? {
+            return Ok(vec![]);
+        }
+        crate::ontology::team_constraints(&read(&path)?).map_err(Invalid)
     }
     pub(crate) fn save_approvers(&self, value: &Value, expected: usize) -> Result<()> {
         let _guard = self

@@ -1,0 +1,32 @@
+{
+  "id": "decision:ontology",
+  "kind": "decision",
+  "key": "ontology",
+  "title": "Type relations without breaking untyped readers",
+  "summary": "Keep links as the untyped union, add typed relations in a Relations text field, infer a relation only when two kinds allow exactly one, and keep built-in constraints advisory.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:ontology"
+  ],
+  "fields": {
+    "Title": "Type relations without breaking untyped readers",
+    "Description": "Keep links as the untyped union, add typed relations in a Relations text field, infer a relation only when two kinds allow exactly one, and keep built-in constraints advisory.",
+    "Related records": "feature:ontology",
+    "Date": "2026-12-21",
+    "Business area": "Product map",
+    "Status": "Proposed for owner review",
+    "Rationale": "Existing guides, readers and the legacy record schema accept only string fields and plain links. Inference gives existing guides typed relations without edits, and advisory built-in constraints avoid duplicating the audit's untested-rule finding. Teams opt into blocking expectations in contexture/ontology.json. The relationship view uses the open MCP Apps standard so Claude, ChatGPT and other compliant clients can render it.",
+    "Release": "1.5"
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records",
+    "Relations"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": []
+}

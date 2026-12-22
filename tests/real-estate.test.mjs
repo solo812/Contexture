@@ -61,7 +61,9 @@ test('Oceanside Realty · both implementations agree with the live portal, inspe
     }
     assert.fail(command+' failed to start. '+log);
   }));
-  const reports=await verify(lab,{compose:false,quiet:true});
+  // Exercise MCP, including the relationship view, through the compiled binary.
+  const reports=await verify(lab,{compose:false,quiet:true,
+    server:{command:binary,args:['mcp'],env:{CONTEXTURE_URL:'http://127.0.0.1:'+ports.portal}}});
   assert.equal(reports.length,2);
   const product='node', id='business-rule:tour-01';
   const call=(action,...args)=>JSON.parse(execFileSync(process.execPath,[agentPath,action,'--product',product,...args],{env,cwd:host}));

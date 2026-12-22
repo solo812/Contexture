@@ -3,8 +3,12 @@ use std::time::Duration;
 use rmcp::{
     ErrorData, ServerHandler, ServiceExt,
     handler::server::{tool::ToolRouter, wrapper::Parameters},
-    model::{CallToolResult, ServerCapabilities, ServerConfig},
-    schemars, tool, tool_handler, tool_router,
+    model::{
+        CallToolResult, ListResourcesResult, MetaObject, PaginatedRequestParams,
+        ReadResourceRequestParams, ReadResourceResponse, ReadResourceResult, Resource,
+        ResourceContents, ServerCapabilities, ServerConfig,
+    },
+    schemars, service::RequestContext, tool, tool_handler, tool_router, RoleServer,
 };
 use serde::Deserialize;
 use serde_json::{Value, json};
@@ -101,6 +105,57 @@ fn exact(value: &Value, kind: &str, key: &str) -> bool {
 }
 
 type ToolResult = Result<CallToolResult, ErrorData>;
+
+/// The MCP Apps view (io.modelcontextprotocol/ui) for typed relationships.
+pub const ONTOLOGY_VIEW: &str = "ui://contexture/ontology.html";
+const APP_MIME: &str = "text/html;profile=mcp-app";
+
+fn view_meta() -> MetaObject {
+    let Value::Object(map) = json!({"ui":{"resourceUri":ONTOLOGY_VIEW},"openai/outputTemplate":ONTOLOGY_VIEW}) else {
+        unreachable!()
+    };
+    MetaObject(map)
+}
+
+/// One self-contained page: shared theme and master logo inlined, no network access.
+pub fn ontology_html() -> String {
+    include_str!("views/ontology.html")
+        .replace("/*THEME*/", include_str!("../web/src/theme.css"))
+        .replace("<!--LOGO-->", include_str!("../plugins/contexture/skills/setup/inspector/contexture-inspect.svg"))
+}
+
+#[derive(Deserialize, schemars::JsonSchema)]
+#[serde(deny_unknown_fields)]
+struct OntologyInput {
+    workspace: WorkspaceInput,
+    /// Optional record ID to centre on, e.g. business-rule:tour-01. Omit for the whole guide.
+    focus: Option<String>,
+    /// Relationship steps around the focus, 1 to 3. Defaults to 1.
+    depth: Option<usize>,
+    /// The tab to open first: map, glossary or findings.
+    view: Option<String>,
+}
+
+// A short text answer for the model; the full view goes to structuredContent.
+fn ontology_text(v: &Value) -> String {
+    let s = &v["summary"];
+    let mut out = format!(
+        "{} records, {} relationships ({} authored, {} inferred, {} untyped links), {} terms, {} errors, {} warnings.",
+        s["records"], s["edges"], s["origins"]["authored"].as_u64().unwrap_or(0),
+        s["origins"]["inferred"].as_u64().unwrap_or(0), s["origins"]["link"].as_u64().unwrap_or(0),
+        s["terms"], s["errors"], s["warnings"]
+    );
+    if let Some(focus) = v["focus"].as_str() {
+        out.push_str(&format!("\nAround {focus}:"));
+        for e in v["edges"].as_array().into_iter().flatten().take(40) {
+            out.push_str(&format!("\n- {} {} {} ({})", text(e, "from"), text(e, "label"), text(e, "to"), text(e, "origin")));
+        }
+    }
+    for f in v["findings"].as_array().into_iter().flatten().take(12) {
+        out.push_str(&format!("\n{}: {} {}", text(f, "severity"), text(f, "id"), text(f, "message")));
+    }
+    out
+}
 
 #[tool_router]
 impl DocumentationTools {
@@ -288,6 +343,41 @@ impl DocumentationTools {
     }
 
     #[tool(
+        description = "Show the product guide's typed relationships, constraint findings and glossary. Each relationship says how two records connect (a rule governs a feature, a test verifies a rule, a record uses a glossary term) and whether it was authored or inferred from an untyped link. Findings flag relationships the guide expects but lacks, invalid relations and wording the glossary asks to avoid. Pass focus with a record ID to see its neighbourhood. Clients that support MCP Apps render an interactive map.",
+        annotations(read_only_hint = true),
+        meta = view_meta()
+    )]
+    async fn explore_product_ontology(&self, Parameters(input): Parameters<OntologyInput>) -> ToolResult {
+        let scope = input.workspace.resolve()?;
+        let depth = input.depth.unwrap_or(1);
+        if !(1..=3).contains(&depth) {
+            return Err(ErrorData::invalid_params("depth must be 1, 2 or 3", None));
+        }
+        let view = input.view.unwrap_or_else(|| "map".into());
+        if !matches!(view.as_str(), "map" | "glossary" | "findings") {
+            return Err(ErrorData::invalid_params("view must be map, glossary or findings", None));
+        }
+        let mut path = format!("{}/context/ontology?depth={depth}", scope.route());
+        if let Some(focus) = &input.focus {
+            if focus.len() > 140 || !focus.contains(':') {
+                return Err(ErrorData::invalid_params("focus must be a record ID such as feature:tour", None));
+            }
+            path.push_str("&focus=");
+            path.push_str(&url::form_urlencoded::byte_serialize(focus.as_bytes()).collect::<String>());
+        }
+        Ok(match lookup::<Value>(&path).await {
+            Ok(mut v) => {
+                v["scope"] = json!(scope);
+                v["view"] = json!(view);
+                let mut result = CallToolResult::structured(v.clone());
+                result.content = vec![rmcp::model::ContentBlock::text(ontology_text(&v))];
+                result
+            }
+            Err(error) => error,
+        })
+    }
+
+    #[tool(
         description = "Read up to 50 owner-reviewed documentation records with provenance and freshness for the exact selected workspace.",
         annotations(read_only_hint = true)
     )]
@@ -325,7 +415,41 @@ impl DocumentationTools {
 #[tool_handler(router = self.tool_router)]
 impl ServerHandler for DocumentationTools {
     fn get_info(&self) -> ServerConfig {
-        ServerConfig::new(ServerCapabilities::builder().enable_tools().build())
+        ServerConfig::new(ServerCapabilities::builder().enable_tools().enable_resources().build())
+    }
+
+    async fn list_resources(
+        &self,
+        _request: Option<PaginatedRequestParams>,
+        _context: RequestContext<RoleServer>,
+    ) -> Result<ListResourcesResult, ErrorData> {
+        let resource: Resource = serde_json::from_value(json!({
+            "uri": ONTOLOGY_VIEW, "name": "contexture-ontology", "title": "Contexture relationships",
+            "description": "Interactive map of typed relationships, constraint findings and glossary terms.",
+            "mimeType": APP_MIME
+        }))
+        .map_err(|e| ErrorData::internal_error(e.to_string(), None))?;
+        Ok(ListResourcesResult { resources: vec![resource], ..Default::default() })
+    }
+
+    async fn read_resource(
+        &self,
+        request: ReadResourceRequestParams,
+        _context: RequestContext<RoleServer>,
+    ) -> Result<ReadResourceResponse, ErrorData> {
+        if request.uri != ONTOLOGY_VIEW {
+            return Err(ErrorData::resource_not_found(format!("unknown resource {}", request.uri), None));
+        }
+        let Value::Object(ui) = json!({"ui":{"prefersBorder":true,"csp":{"connectDomains":[],"resourceDomains":[]}}}) else {
+            unreachable!()
+        };
+        Ok(ReadResourceResult::new(vec![ResourceContents::TextResourceContents {
+            uri: ONTOLOGY_VIEW.into(),
+            mime_type: Some(APP_MIME.into()),
+            text: ontology_html(),
+            meta: Some(MetaObject(ui)),
+        }])
+        .into())
     }
 }
 

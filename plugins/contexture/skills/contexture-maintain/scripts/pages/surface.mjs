@@ -57,7 +57,7 @@ function normalize(actions,pages){
 const controlTag=/^(form|button|input|select|textarea|a|dialog)$/;
 const razor=path=>/\.(cshtml|razor)$/i.test(path);
 export function controls(ctx,sources){
-  const found=new Set();
+  const found=new Set(),identified=identifiedModels(ctx);
   for(const path of sources){
     const text=ctx.text(path);
     if(!text.includes('<')&&!/\.id\s*=|getElementById|[qQ]uerySelector|\$\(|closest\(/.test(text))continue;
@@ -67,6 +67,18 @@ export function controls(ctx,sources){
     }
     // Razor code passes an id to a helper: new { id = "orderForm" }.
     if(razor(path))for(const m of text.matchAll(/\b(id|name)\s*=\s*"([A-Za-z][\w.-]*)"\s*[,}]/g))found.add((m[1]==='id'?'#':'@')+m[2]);
+    if(razor(path)){
+      // A component model takes its id first: new FilterPanelModel("orderFilters", ...), new PillGroup(Model.Id + "-size").
+      for(const m of text.matchAll(/\bnew\s+(?:\w+\.)*([A-Z]\w*)\s*\(\s*((?:[\w.]+\s*\+\s*)?\$?"[^"\n]*")/g))if(identified.has(m[1]))componentKey(found,m[2]);
+      // So does a tag helper named for the component: app-filter-panel="orderFilters".
+      for(const m of text.matchAll(/\s[a-z]+(?:-[a-z]+)*-(?:panel|dialog|modal|drawer|sheet)\s*=\s*"([A-Za-z][\w-]*)"/g))componentKey(found,'"'+m[1]+'"');
+      // An id worked out just above its element: var id = $"{Model.Id}-{option.Value}";
+      const assigned=new Map();
+      for(const m of text.matchAll(/\bvar\s+(\w*[iI]d)\s*=\s*(\$?"[^"\n]*"|[\w.]+\s*\+\s*"[^"\n]*")\s*;/g))
+        (assigned.get(m[1])||assigned.set(m[1],new Set()).get(m[1])).add(m[2]);
+      for(const m of text.matchAll(/(?<![\w-])id\s*=\s*"@(\w+)"|\bnew\s+(?:\w+\.)*([A-Z]\w*)\s*\(\s*(\w+)\s*,/g))
+        if(m[1]||identified.has(m[2]))for(const value of assigned.get(m[1]||m[3])||[])componentKey(found,value,!m[1]);
+    }
     for(const tag of tagsIn(text)){
       const attrs=attributes(tag.attrs);
       const role=(attrs.role||'').toLowerCase(),cls=(attrs.class||attrs.className||'').split(/\s+/);
@@ -92,6 +104,28 @@ export function controls(ctx,sources){
     }
   }
   return [...found].sort(byText);
+}
+// A C# string that names a control. Holes and joined values become one `*`. Text with
+// spaces is a label, a path or an address is not an id, and one plain word is too common to trust.
+// Component models whose first value is the id or name of what they render:
+// record PillGroup(string Name, ...). An icon or a title comes first in others.
+function identifiedModels(ctx){
+  const out=new Set();
+  for(const path of ctx.paths){
+    if(!/\.cs$/i.test(path)||ctx.layer.get(path)==='tests')continue;
+    for(const m of ctx.text(path).matchAll(/\b(?:record(?:\s+class)?|class|public)\s+([A-Z]\w*)\s*\(\s*string\??\s+(\w+)/g))
+      if(/^(?:(?:element|component|control|input|field|group|panel|dialog|modal|drawer|sheet|form|tab|target|html|dom)_?)?(?:id|name)$/i.test(m[2]))out.add(m[1]);
+  }
+  return out;
+}
+function componentKey(found,expr,name=true){
+  const literal=/"([^"]*)"\s*$/.exec(expr)?.[1]??'';
+  let v=expr.includes('$"')?literal.replace(/\{[^{}]*\}/g,'*'):literal;
+  if(/\+/.test(expr))v='*'+v;
+  v=v.replace(/\*+/g,'*');
+  if(!/^[A-Za-z*][\w*-]*$/.test(v)||!/[a-z][A-Z]|[-_]/.test(v)||(v.replace(/[^A-Za-z]/g,'').length<3))return;
+  found.add('#'+v);
+  if(name)found.add('@'+v);
 }
 // An index other than a number is a value at run time.
 function modelControl(found,expr,attrs){

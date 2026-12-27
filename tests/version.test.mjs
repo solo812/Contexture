@@ -86,3 +86,9 @@ test('reject conflicts in any registry including paginated tags and fail closed 
     await assert.rejects(check(conflict),/must be newer/);
   await assert.rejects(check('failure'),/503/);
 });
+
+test('a guide created by the plugin opens in the service of the same release',()=>{
+  const creator='plugins/contexture/skills/contexture-maintain/scripts/apply.mjs';
+  const {schemaVersion}=JSON.parse(readFileSync('contexture/manifest.json'));
+  assert(readFileSync(creator,'utf8').includes("format:'contexture/1',schemaVersion:'"+schemaVersion+"'"),'Set the new guide version in '+creator+' to '+schemaVersion);
+});

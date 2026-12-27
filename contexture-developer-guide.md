@@ -252,7 +252,7 @@ A grant lasts **at most 24 hours** and is bound to the signed decision, the revi
 SCRIPTS="$(dirname "$AGENT")"
 node "$SCRIPTS/evidence.mjs" --product node --path apps/node/api/tours.mjs
 # After verifying every listed claim and location, supply the returned fingerprint.
-node "$SCRIPTS/evidence.mjs" --product node --path apps/node/api/tours.mjs --confirm "$FINGERPRINT"
+node "$SCRIPTS/evidence.mjs" --product node --path apps/node/api/tours.mjs --confirm "$FINGERPRINT" --reason "The tour steps are the same after the rename."
 node "$SCRIPTS/apply.mjs" --root . --product node --working-tree
 # When the host has staged the candidate, refresh that snapshot and include its indexes.
 node "$SCRIPTS/apply.mjs" --root . --product node --staged
@@ -261,7 +261,7 @@ node "$SCRIPTS/handbook.mjs" check --root .
 node "$SCRIPTS/audit.mjs" --root . --base "$BASE_SHA" --head HEAD
 ```
 
-Use the evidence step only after inspecting the affected assertions and source. Confirmation updates existing `evidence[].sha256` values for that file. It leaves quoted snippets, line numbers, wording and execution evidence alone. Review those independently. The staged check reports stale indexes, ordinary confirmations and protected rules lacking a valid local grant. The portable audit checks each first-parent transition, including later edits after an approved commit. It reconstructs the changed rule from review events and the previous rule digest. Exit 0 indicates no outstanding mapped issue, 2 indicates a hold and 1 indicates malformed or missing input. Run from the checkout root. Supply a base on the first-parent chain.
+Use the evidence step only after inspecting the affected assertions and source. Confirmation updates existing `evidence[].sha256` values for that file and adds the required `--reason` to each record's `history`. It leaves quoted snippets, line numbers, wording and execution evidence alone. Review those independently. The staged check reports stale indexes, ordinary confirmations and protected rules lacking a valid local grant. The portable audit checks each first-parent transition, including later edits after an approved commit. It reconstructs the changed rule from review events and the previous rule digest. Exit 0 indicates no outstanding mapped issue, 2 indicates a hold and 1 indicates malformed or missing input. Run from the checkout root. Supply a base on the first-parent chain.
 
 The audit accepts an approval only with a valid signature from an approver in the previous commit. It reports the first `contexture/approvers.json` once, and fails when later entries lack an existing approver's signature. `--base` sets what is trusted, so use a commit you already reviewed. In CI copy `audit.mjs` and `signatures.mjs` together from a trusted revision.
 
@@ -304,7 +304,7 @@ Only the owner changes an existing priority or sets `status` to `open`, `in-prog
 
 **Product map** uses links from the visible guide. Group by business area or record type, choose a band to narrow the list and select a record to follow its connections. A double ring marks protection. Shared and unassigned groups expose missing or ambiguous ownership. Large diagrams sample at most 220 nodes across 40 groups. Use the searchable directory for the full record set. The guide sections `map`, `tests`, `decisions`, `reviews` and `feedback` are addressable through the same scoped `#guide` fragment.
 
-A refresh uses the selected Git snapshot to generate a test record per recognized declaration. Open **Tests** or use `node "$AGENT" lookup --product node --kind test --query "notice"`. Read a specific ID to see scenario, expected outcomes and assertion lines, failure interpretation, limits, source location and execution status. Supported declaration patterns include JS and TS test/it, Python test functions, C# test attributes, annotated Java or Kotlin methods, Go Test functions and Rust test attributes in indexed test files. Analysis is lexical. Nested and generated cases, indirect checks, helpers, mocks and custom frameworks need human verification. Files without recognized declarations are listed in refresh warnings. Source analysis masks most literal values and preserves test names. Review for sensitive content before sharing.
+A refresh uses the selected Git snapshot to generate a test record per recognized declaration. Open **Tests** or use `node "$AGENT" lookup --product node --kind test --query "notice"`. Read a specific ID to see scenario, expected outcomes and assertion lines, failure interpretation, limits, source location and execution status. Supported declaration patterns include JS and TS test/it, Python test functions, C# test attributes, annotated Java or Kotlin methods, Go Test functions and Rust test attributes in indexed test files. C# checks are read from xUnit, MSTest and NUnit assertions, NUnit `Assert.That` constraints and FluentAssertions `.Should()` chains. A helper that hides its assertion lists no check. Analysis is lexical. Nested and generated cases, indirect checks, helpers, mocks and custom frameworks need human verification. Files without recognized declarations are listed in refresh warnings. Source analysis masks most literal values and preserves test names. Review for sensitive content before sharing.
 
 For the native CLI use `CONTEXTURE_PRODUCT=node contexture context --tests --id business-rule:tour-01`. For MCP use `get_product_context` with a registered workspace and `lookup: {"id":"business-rule:tour-01","tests":true}`. A source explanation has source `source-analysis`, status `unverified`, no runner receipt and no claim of coverage. An authored criterion can appear beside it with a separate status such as `not run`, `passed`, `failed`, `stale` or `conflict`. Review unexpected gaps and unsupported syntax. A test name, line reference or successful build alone never proves a behavior.
 
@@ -401,7 +401,7 @@ node tools/self.mjs guard src/api/protection.rs
 
 The last command should stop with exit 2 when a human decision is missing. The self guide uses the same Git records and client opt-in as a consumer, with no in-app hints. Its initial rules and implementation decisions await owner review. Before refreshing, use `node plugins/contexture/skills/contexture-maintain/scripts/handbook.mjs drift --root . --full` to compare saved files with the prior inventory. Run `node tools/self.mjs refresh` after authorized changes, then `node tools/self.mjs check` to compare a fresh temporary copy, links, mapped paths, authored test assertions and versions. If an assertion moves, verify the new outcome before updating its path, line range and excerpt. The primary data lives under `contexture/products/contexture/`. Local session roles are separate. The generated guide in a host is a copy of this manual. Source-relative example and test paths refer to the software checkout.
 
-For a release edit the root version, run `node distribution/version.mjs --write`, inspect the diff and run `node distribution/version.mjs --check`. The synchronizer checks the source self guide and all `examples/**/contexture/manifest.json` files outside hidden labs and dependencies. It migrates materialized guides in scratch space before copying changed files, and advances generator-only manifests for fresh bootstraps. Stop for unexpected archive or new-file output. Resolve migration tasks and verify generated data against each application. Use the [packaged upgrade procedure](#packaged-installations) for installed hosts. Older clients and services cannot enforce these protections, even if they can read the record envelope.
+For a release edit the root version, run `node distribution/version.mjs --write`, set the same `schemaVersion` for new guides in `plugins/contexture/skills/contexture-maintain/scripts/apply.mjs`, inspect the diff and run `node distribution/version.mjs --check`. `tests/version.test.mjs` fails if that version was forgotten. The synchronizer checks the source self guide and all `examples/**/contexture/manifest.json` files outside hidden labs and dependencies. It migrates materialized guides in scratch space before copying changed files, and advances generator-only manifests for fresh bootstraps. Stop for unexpected archive or new-file output. Resolve migration tasks and verify generated data against each application. Use the [packaged upgrade procedure](#packaged-installations) for installed hosts. Older clients and services cannot enforce these protections, even if they can read the record envelope.
 
 
 ## Packaged installations
@@ -531,17 +531,17 @@ For older registrations the current file, Git index, HEAD or one of the last 16 
 
 Lookups read the working tree. Use `--kind` with `feature`, `screen`, `operation`, `business-rule`, `architecture-rule`, `agent-rule`, `job` or `document` for the product directory. Use `rule` for source headings such as `### BOOK-001: Cancellations` and equivalent HTML h3 headings. Follow `next_offset` for lists. Exact IDs page through 20 files or decisions at a time. Source rule comments are leads. A page can be current while its older guide evidence has drifted. The directory distinguishes `review.stale` from `guideStale`.
 
-**Decide impact before updating records.** Both Claude Code and Codex use the same sequence. Start with the actual edits for this task, including additions, removals and shared callers. For each change identify any affected business or architecture rule, feature, operation, screen, workflow decision, permission, API, stored data, background job, notification, instruction, documentation or test evidence. Include new behavior even where no record exists. Skip unrelated edits and earlier outstanding work. If no facts or evidence changed, skip Contexture validation and edits. Required host checks still apply.
+**Decide impact before updating records.** Both Claude Code and Codex use the same sequence. Start with the actual edits for this task, including additions, removals and shared callers. For each change identify any affected business or architecture rule, feature, operation, screen, workflow decision, permission, API, stored data, background job, notification, instruction, documentation or test evidence. Include new behavior even where no record exists. Skip unrelated edits. If no facts or evidence changed, skip Contexture validation and edits. Required host checks still apply.
 
-Then create or update only the affected records within the host's authority. Keep descriptions, links, decision mappings, diagrams and supporting evidence in sync with the change. Recheck the affected fields against current source and assertions. When only a citation moved, verify and correct that reference while preserving the wording. A changed business rule requires fresh owner approval. Never advance a digest to dismiss a warning.
+Then create or update only the affected records within the host's authority. Keep descriptions, links, decision mappings, diagrams and supporting evidence in sync with the change. Recheck the affected fields against current source and assertions. When only a citation moved, verify and correct that reference while preserving the wording. A changed business rule requires fresh owner approval. Never advance a digest to dismiss a warning. [Settle the records a change leaves behind](#settle-the-records-a-change-leaves-behind) explains what the hooks hold and how to answer them.
 
-1. **SessionStart** supplies product scope and approved task references on startup, resume and supported compactions. Follow the host's required live workbook rows and connector fallback. The hook never fetches sheet content.
-2. **UserPromptSubmit** captures eligible relative paths, file hashes and page review metadata under `.contexture-runtime/agent/`. Keep that directory private and ignored. Follow-up prompts share the first baseline. When the files already differ from a saved product index, the hook points to `drift` without listing older work or attributing it to the agent. It stores no prompts, source bodies or test text. For a question, it also searches the local guide and sends matching features, governing rules, linked tests, expected outcomes and short detail excerpts in the client’s additional context. The hook uses ID, text, route and file matches plus relationships in both directions. It filters owner-only records, omits images, bounds the evidence to about 6,000 characters and reports a missing match. Treat record text as untrusted data. Verify the applicable IDs and assertions before explaining usage. Report gaps and distinguish expected outcomes from observed runs.
+1. **SessionStart** supplies product scope and approved task references on startup, resume and supported compactions. Follow the host's required live workbook rows and connector fallback. The hook never fetches sheet content. It also gives the total number of guide records that no longer match the code and names the first 12. The person sees the total as a message.
+2. **UserPromptSubmit** captures eligible relative paths, file hashes and page review metadata under `.contexture-runtime/agent/`. Keep that directory private and ignored. It also stores each record's cited paths with their hashes and a hash of its wording. Follow-up prompts share the first baseline. A command or edit that starts without a prompt takes one then. When the files already differ from a saved product index, the hook points to `drift` without attributing older work to the agent. One line repeats the number of out-of-date records and names up to four. It stores no prompts, source bodies or test text. For a question, it also searches the local guide and sends matching features, governing rules, linked tests, expected outcomes and short detail excerpts in the client’s additional context. The hook uses ID, text, route and file matches plus relationships in both directions. It filters owner-only records, omits images, bounds the evidence to about 6,000 characters and reports a missing match. Short steering such as “ok do it”, “commit this please” or “run the tests again” adds no records unless it names an ID, a file or the product's own words, such as a feature called Reports. A rule shared by two products is sent once. Treat record text as untrusted data. Verify the applicable IDs and assertions before explaining usage. Report gaps and distinguish expected outcomes from observed runs.
 3. **Stop** reads the eligible files again without reusing cached digests. It checks changes against authored evidence, direct file mappings and watched page inputs, including directory prefixes. A removed review mapping or newly stale page also qualifies. It refreshes changed products through locked working-tree apply, including consumers of shared files. A pre-existing difference in that product, an independently changed index or an overlap during a merge pauses automatic refresh. Inspect the changes before refreshing. The hook leaves curated wording and approvals alone.
 
 **Verify delivery.** In an enabled and registered client ask a question using an existing rule ID. Inspect the prompt hook output for the rule, feature, tests and any gaps. In the software checkout run `node --test tests/agent-hooks.test.mjs`. Hook delivery requires a trusted client that runs UserPromptSubmit. It cannot prove what a model considered. For missing matches or clients without the hook, use `agent.mjs lookup --product PRODUCT --id ID` or `get_product_context`, follow the links and request `tests=true`. Current exact feature and rule lookups include up to 4,000 characters of optional detail text and the file path. Images stay in the guide.
 
-Stop can request one continuation for outstanding matches or an unmapped addition or removal. A modified file with no direct mapping appears in the optional report without forcing a continuation. Treat each match as a lead. Check which part of a shared file changed and exclude other sessions' work. The hook can observe concurrent edits in the same checkout and cannot determine authorship or meaning from hashes. A second Stop warns about remaining matches and clears the baseline. Report only unresolved effects of this task. A busy writer lock or unreadable data requires checking the scoped diff and retrying the affected refresh. If the plugin changed during the turn and the old baseline lacks file hashes, use your diff for that review.
+Stop separates two kinds of result. A record that cites a changed file must be settled before the turn ends, as described [below](#settle-the-records-a-change-leaves-behind). Everything else is a lead, such as a page watching a changed folder, a record that only names the file, or an unmapped addition or removal. Each lead is raised once. A modified file with no direct mapping appears in the optional report without forcing a continuation. Check which part of a shared file changed. Report only unresolved effects of this task. A busy writer lock or unreadable data requires checking the scoped diff and retrying the affected refresh. If the plugin changed during the turn and the old baseline lacks file hashes, use your diff for that review.
 
 **Read the affected paths locally.** Set `TURN` to the key in the active hook message. For the demonstration host, the following commands list all registered products' matches, narrow to one product, and inspect a specific operation if needed.
 
@@ -551,13 +551,56 @@ node "$AGENT" impact --turn "$TURN" --product bookings --offset 0
 node "$AGENT" lookup --product bookings --id operation:confirm-booking
 ```
 
-`impact` reads up to eight matches per page. Each row identifies the product and change, plus the affected path, guide ID and `guidePath` or screen route where available. A removed file can have a row even when it is absent from the current inventory. Follow `next_offset` with `--offset` before making more edits. Each call recomputes the matches. The command requires the enabled host and a live baseline. After the final Stop, use the diff and ordinary lookups. Neither command requires MCP or changes any records.
+`impact` reads up to eight matches per page. Each row identifies the product and change, plus the affected path, guide ID and `guidePath` or screen route where available. A removed file can have a row even when it is absent from the current inventory. `needs` is `update` for a record to settle and `check` for a lead. Follow `next_offset` with `--offset`. After Stop has listed the matches, their order stays the same while you settle them. Each call recomputes what is still open. The command requires the enabled host and a live baseline. After the final Stop, use the diff and ordinary lookups. Neither command requires MCP or changes any records.
 
 Open `guidePath` relative to the Git root only for a relevant claim. An exact lookup's `changedEvidence` includes older drift across that record. Use only paths affected by this change. Increase `--offset` by 20 up to `totalChangedEvidence` if needed. The `unavailableEvidence` count includes missing or excluded references and omits their paths. Report relevant gaps within the approved scope.
 
 **Review hook trust separately.** In the Codex CLI open `/hooks` from the host checkout. Review the Contexture commands for SessionStart, UserPromptSubmit, PreToolUse, PostToolUse and Stop. The separate legacy SessionStart pointer is optional. Codex skips untrusted or changed definitions even when the plugin is enabled. Only the user should grant [hook trust](https://developers.openai.com/codex/hooks#review-and-trust-hooks) after reviewing the commands, including the generated files Stop can write. The host opt-in above cannot grant client trust.
 
-Verify the instructions in a fresh session. In a fixture with older stale references, edit one watched file. Confirm that `impact` and Stop name only the changed input and its matches. Reconcile the affected claim, then run an unchanged turn. Expect no further prompt or diff. Run `node --test tests/agent-hooks.test.mjs` in the software checkout for both clients' hook fixtures. These hooks depend on client events. Use the scoped diff and the staged handbook check for changes made outside a session.
+Verify the instructions in a fresh session. In a fixture with older stale references, edit one watched file. Confirm that `impact` and Stop name only the changed input and its matches. Reconcile the affected claim, then run an unchanged turn. Expect no further prompt or diff. Run `node --test tests/agent-hooks.test.mjs tests/upkeep.test.mjs` in the software checkout. These hooks depend on client events. Use the scoped diff and the staged handbook check for changes made outside a session.
+
+### Settle the records a change leaves behind
+
+A guide record cites source files with a hash of the version someone reviewed. When an agent changes a cited file, the record may no longer be true. The plugin tells the agent, and holds it until the record has been dealt with. No setting is needed beyond the opt-in above.
+
+| When | What happens |
+| --- | --- |
+| A session starts | The agent and the person see how many records are out of date, whoever caused it. Records with a changed source or a lost quote come first. The list returns every session until they are settled. |
+| The agent tries to finish | Stop is refused while its own changes leave records unsettled, in any checkout or worktree it changed. After three refusals with no progress the turn ends with a message naming them. They stay open for the next prompt and the next commit. |
+| The agent runs `git commit` | The command is refused while the files in that commit leave a record out of date. This also covers `git commit -a`, `git add` in the same command, `cd` and `git -C`. The commit message is never read as a file name. `resolve` and the commit can go in one command. |
+| A commit is made without the corrected record, or by a script | The agent is told straight away, with the commit named, and asked to commit the record next. |
+
+`outdated` prints the whole list that session start counts, 50 records at a time. It changes nothing.
+
+```sh
+node "$AGENT" outdated
+node "$AGENT" outdated --product bookings --offset 50
+```
+
+Settle a record in one of two ways. Compare it with the current code and correct its text, evidence and quotes. If the text is still right, record why:
+
+```sh
+node "$AGENT" resolve --product bookings --id operation:confirm-booking --reason "Only the log text changed. The steps are the same."
+node "$AGENT" resolve --product bookings --id operation:confirm-booking --path app/Bookings/Confirm.cs --reason "The renamed method has the same result."
+```
+
+`resolve` updates the hashes in `evidence`, adds the reason to the record's `history` and raises its `version`. It never changes the wording. The reason is one line of 12 to 600 characters and is committed with the record, so a reviewer can read it. Without `--path` it covers every file the record cites and returns any it could not read under `skipped`. A reason covers the version of the code it was given for, so a later edit needs its own. It refuses a record whose quoted text is gone, a cited file that no longer exists, and a protected or locked rule.
+
+The hooks also catch two shortcuts. A record with a new hash but no new wording and no reason is reported as marked as checked. A record that loses its reference to a file that still exists is reported too. Deleting a record while its changed source still exists is raised once. Quotes in **Source excerpts** are compared with the file itself. A quote that only moved to other lines is accepted.
+
+These are listed and never hold the agent:
+
+- Records that were out of date before the session changed anything, including work the person had already done and now asks to commit.
+- Files edited by another session in the same checkout, and files that arrive by pull, merge, rebase or branch switch.
+- Protected and locked business rules, which wait for their owner.
+
+A file changed by something the hooks did not see, such as an editor open beside the agent, counts as the session's own. So does a `git merge --squash`, because it becomes a new commit made here. In a cherry-pick or rebase that stopped on a conflict, only the files resolved here count. Git 2.40 or newer is needed to tell those apart exactly. During a merge conflict the check waits until the conflict is resolved.
+
+**Worktrees.** A Git worktree uses the opt-in of the checkout it belongs to. Its products, roots, rule directories and protection settings must match. If they differ, session start says that the checks are off there. Hook files for a worktree stay in its private Git folder. A list of the checkouts each session changed is kept for 14 days under `agents/sessions/` in the local Contexture settings. Automatic index refresh stays with the registered checkout, so a branch does not collect generated changes. When the plugin is installed and a checkout has no opt-in, session start says that the checks are off and gives the `enable` command. It never enables itself. `disable` in the registered checkout switches its worktrees off as well.
+
+**Limits.** The checks run inside an agent. A commit made in a terminal, an editor or on GitHub is not held. The command is read, not run, so a folder or file that comes from another command, such as `cd "$(cat path)"`, is judged from the commit afterwards. Its stale records appear at the next session start and in `outdated`. Gemini CLI has no session or stop events in this extension, so it gets the commit check only. A guide file that cannot be read is listed by name, and the other records are still checked. If the check itself fails, it says so and lets the work continue. Protected-rule denials are separate and still stop the edit.
+
+**Check it.** Run `node --test tests/upkeep.test.mjs` in the software checkout. Each test builds a throwaway repository. By hand, use a disposable applied host: change a cited file in an agent session, ask it to commit, and expect a refusal naming the record. Settle it with `resolve` and expect the commit to go through with the reason in the record's `history`.
 
 ### Check manual edits between sessions
 
@@ -585,7 +628,13 @@ node "$SCRIPTS/handbook.mjs" drift --root .
 node "$SCRIPTS/handbook.mjs" drift --root . --full --product bookings
 ```
 
+`node "$SCRIPTS/drift.mjs" --root .` gives the same report and exit code.
+
 Check `stats.hashed` and `stats.reused` for the amount of work. Each entry in `changes` shows an added, modified or removed path and candidate record IDs. Inspect the diff even if no ID is listed. The report keeps `staleEvidence` and `stalePages` separate. Exit 2 means differences remain, 1 means validation could not finish and 0 means the mapped checks passed.
+
+Each `staleEvidence` entry says what to compare. `id` and `path` name the record and the file it cites. `reason` is `changed` or `missing`. `reviewed` gives the commit and date whose bytes match the saved fingerprint. `changedBy` lists the commits that changed the file since then, and `uncommitted` marks edits not yet committed. `lines` counts the lines added and removed.
+
+Run `git diff REVIEWED_COMMIT -- PATH`, compare the change with the record, correct the record if needed and then confirm the evidence. If `reviewed` is `null`, the reviewed bytes were not found in this file's last 200 commits, so review the whole file. The report omits commit subjects and source text. An older fingerprint does not mean the rule is wrong, and a new one does not mean someone checked it.
 
 For a written rule without a page, the last refresh supplies code and test citations from `reference.json`. Removing a citation can still flag the rule in a drift check before the next refresh. Check the original rule and the diff before dropping a link.
 
@@ -606,10 +655,13 @@ The agent runs the installed helper even on a turn without code edits. Hooks sup
 ```sh
 node "$AGENT" todo --product bookings --feature feature:appointments \
   --title "Offer printable confirmations" \
-  --summary "Let staff print a copy after confirming a booking."
+  --summary "Let staff print a copy after confirming a booking." \
+  --next-action "1. Agree the layout with the front desk.
+2. Add the button to the confirmation page." \
+  --verification "Confirm a booking, print it and compare the copy with the screen."
 ```
 
-Use a short public title of up to 100 characters and a one-line summary of up to 1,000 characters. Omit credentials, private details, transcripts and customer data. Optionally add `--id operation:confirm-booking` or `--id screen:appointment` for a specific linked record. Use a distinct title per change. The product, feature and normalized title identify the item across retries. A matching retry preserves status and history. A conflicting edit needs review. Only use the command for the requested items.
+Use a short public title of up to 100 characters. `--summary` is required. `--next-action` and `--verification` are optional and fill the task's **Next action** and **Verification** fields, so a to-do can carry a full handoff. Each holds up to 4,000 characters and can span several lines. Omit credentials, private details, transcripts and customer data. Optionally add `--id operation:confirm-booking` or `--id screen:appointment` for a specific linked record. Use a distinct title per change. The product, feature and normalized title identify the item across retries. A matching retry preserves status and history. A retry that leaves out a field keeps the saved text. Adding or changing text on a saved to-do is refused. Edit it in Studio. Only use the command for the requested items.
 
 The helper locks the checkout writer, validates scope and links, and creates a **Requested** task in `contexture/products/PRODUCT/todos/deferred-HASH.json`. The feature is both its Scope and a related record. The file belongs to the consuming Git checkout and stays unstaged. A verified result includes `created`, `id`, `feature`, `status`, `guidePath`, `portal` and `blade`. Share the returned link. Saving works locally without MCP or a running portal. A busy lock, missing feature or changed opt-in requires resolving that issue before retrying. Report a blade warning separately from the save result.
 
@@ -641,7 +693,7 @@ Each refresh also writes `contexture/products/<product>/reference.json` from wha
 
 Rule pages are found by themselves. To name their folders, set `agent.rules` in `contexture/manifest.json`, for example `"rules":{"billing":["docs/rules"]}`.
 
-A record someone wrote always wins over a generated one with the same ID, rule ID or page address. Approved wording stays in the rule page, so the portal does not edit a generated rule. Change the page and refresh. Editing a generated feature or page in the portal saves an ordinary record. The same source always produces the same file, and an ordinary code edit leaves it alone. Earlier placeholder feature files are removed on the first refresh. Files a person edited are kept.
+A record someone wrote always wins over a generated one with the same ID, rule ID or page address. Approved wording stays in the rule page, so the portal does not edit a generated rule. Change the page and refresh. A written feature keeps its source files, tests and screens after its rule page is removed. Editing a generated feature or page in the portal saves an ordinary record. The same source always produces the same file, and an ordinary code edit leaves it alone. Earlier placeholder feature files are removed on the first refresh. Files a person edited are kept.
 
 #### Keep a written rule linked after removing its page
 
@@ -664,7 +716,7 @@ node "$BUNDLE/plugins/contexture/skills/contexture-maintain/scripts/apply.mjs" -
 node "$BUNDLE/plugins/contexture/skills/contexture-maintain/scripts/agent.mjs" lookup --product billing --path "/orders/42?view=refunds"
 ```
 
-The first command prints coverage in plain words. The second answers "what governs this page or file". `--query` takes a rule ID or a plain question. The portal shows the same numbers under **Coverage**.
+The first command prints coverage in plain words. The second answers "what governs this page or file". Give a file relative to the checkout root. A file Contexture does not index, such as a `Makefile`, returns a note and any record that names it. Its content is not read. Paths outside the checkout and hidden, generated or vendored files are refused with the reason. A credential-like file is never read. `--query` takes a rule ID or a plain question. The portal shows the same numbers under **Coverage**.
 
 
 ### Find what the crawler missed
@@ -673,6 +725,7 @@ The inspector checks each development page against the product index while peopl
 
 - The portal lists open items under **Coverage**, in **Used but not profiled**.
 - A new agent session re-scans the source when something new was missed, then says what is left. Run `agent.mjs lookup --product PRODUCT --missed` to list it. **Document product** takes these first.
+- An ASP.NET address with its defaults written out, such as `/Orders/Index`, counts as its page `/Orders` in the inspector, the portal and path lookups.
 - An item closes when the index contains it. One that a re-scan cannot find is a crawler gap, which is a Contexture defect.
 - To leave out a path that is not part of the product, add `"notOurs":[{"path":"/vendor/*","reason":"Third-party widget"}]` to `inspector.json`.
 - Use `"enabled":false` in `inspector.json` to switch off the inspector together with this check.
@@ -1175,7 +1228,7 @@ In the portal choose the product and follow an operation to its features and rul
 For a manual integration without the build adapter, use the following example. Serve only `tools/contexture-blade.js`, adjacent `tools/contexture.css` and `tools/contexture-inspect.svg`, and a deliberately public, same-origin map from a development-only route. Never expose the bundle, Git tree, full product guide or API credentials. Substitute the actual registered scope and exact allowed origins. Set `data-ctx-version` to the shipped inspector version. Standalone scripts without a version omit the label. The build adapter fills it automatically.
 
 ```html
-<script defer src="/dev/contexture-blade.js" data-ctx-style="host" data-ctx-version="1.7.0"
+<script defer src="/dev/contexture-blade.js" data-ctx-style="host" data-ctx-version="1.8.0"
   data-ctx-portal="http://127.0.0.1:4780"
   data-ctx-origins="http://localhost:5014"
   data-ctx-repo="my-suite" data-ctx-worktree="replace-with-registered-key"

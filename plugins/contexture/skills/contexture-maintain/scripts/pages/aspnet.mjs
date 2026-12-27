@@ -188,7 +188,7 @@ export function aspnet(ctx){
     const handlers=[...new Set([action.part.path,...action.calls.map(c=>c.owner.path)])];
     // The helpers that render the chosen view are part of the action.
     const helpers=found.filter(c=>c.path===template&&c.method!==action.method).map(c=>({method:c.method,part:c.owner}));
-    for(const path of route.paths)pages.push({route:path,template,action,ctl,handlers,helpers});
+    for(const path of route.paths)pages.push({route:path,aliases:route.aliases||[],template,action,ctl,handlers,helpers});
   }
   for(const name of components.keys())for(const p of ctx.aspnet.component(name))if(/\.cshtml$/i.test(p))rendered.set(p,'get');
   // Query names each page reads.
@@ -230,7 +230,7 @@ export function aspnet(ctx){
     const reach=[...pieces];
     for(const piece of pieces)for(const m of piece.method.body.matchAll(/(?<![\w.])(\w+)\s*\(/g))
       for(const part of p.ctl.family)for(const method of part.methods)if(method.name===m[1]&&!method.public&&!reach.some(r=>r.method===method))reach.push({method,part});
-    return {route:p.route,template:p.template,handlers:p.handlers,query:p.query,loaders:fragments,
+    return {route:p.route,aliases:p.aliases,template:p.template,handlers:p.handlers,query:p.query,loaders:fragments,
       own,controller:{name:p.ctl.name,area:p.ctl.area},
       title:razorTitle(ctx.text(p.template))||nameTitle(p.action.name,p.ctl.name),
       handler:merge(pieces.map(span)),calls:callsOf(p.ctl,pieces.map(x=>x.method.body)),
@@ -378,12 +378,27 @@ function viewCalls(method,owner){
   }
   return out;
 }
-// One hop into private helpers of the same controller that render the view.
-function helperCalls(method,family){
+// One hop into the same controller: private helpers that render the view, and another
+// action whose result this one returns, such as Overdue() => ControlCenter(overdueOnly: true).
+const givesResult=/\b(?:I?ActionResult|ViewResult|PartialViewResult)\b/;
+// An action with a view or another kind of result of its own is not a second name for that page.
+const otherResult=/\breturn\s+(?:await\s+)?(?:this\.)?(?:File|PhysicalFile|Json|Content|Ok|StatusCode)\s*\(/;
+function helperCalls(method,family,actions=true){
   const out=[];
+  if(actions){
+    out.push(...helperCalls(method,family,false));
+    if(out.length||viewCalls(method).length||otherResult.test(method.body))return out;
+  }
   for(const m of method.body.matchAll(/(?<![\w.])(\w+)\s*\(/g)){
     if(m[1]==='View'||m[1]==='PartialView')continue;
-    for(const p of family)for(const h of p.methods)if(h.name===m[1]&&!h.public&&h!==method&&!out.some(c=>c.method===h))out.push(...viewCalls(h,p));
+    const before=method.body.slice(Math.max(0,m.index-60),m.index);
+    if(/\bnew\s+$/.test(before)||actions&&!/(?:\breturn|=>|^)\s*(?:await\s+)?$/.test(before))continue;
+    for(const p of family)for(const h of p.methods){
+      if(h.name!==m[1]||h===method||out.some(c=>c.method===h))continue;
+      if(!h.public){if(!actions)out.push(...viewCalls(h,p))}
+      // The other action can use a helper of its own.
+      else if(actions&&h.name!==method.name&&givesResult.test(h.returns))out.push(...viewCalls(h,p),...helperCalls(h,family,false));
+    }
   }
   return out;
 }
@@ -440,7 +455,7 @@ function routeOf(ctl,action,routes,say){
     const segs=segments(r.pattern),params=new Map(segs.filter(s=>s.param).map(s=>[s.param.toLowerCase(),s]));
     const fits=key=>params.has(key)?(key!=='area'||values.area):lower(r.defaults[key])===lower(values[key]);
     if(!['area','controller','action'].every(fits))continue;
-    return {paths:[render(segs,values,takes,r.defaults)]};
+    return {paths:[render(segs,values,takes,r.defaults)],aliases:spelled(segs,values,takes,r.defaults)};
   }
   return {error:'no route reaches this action'};
 }
@@ -462,6 +477,21 @@ function render(segs,values,takes=()=>false,defaults={},action=false){
   }
   for(let i=0;i<out.length-1;i++)if(out[i].optional)out[i].text=out[i].text.replace(/\?$/,'');
   return '/'+out.map(s=>s.text).join('/');
+}
+// The same page with its defaults written out. "/Orders" also answers at "/Orders/Index",
+// which is what a link or a typed address often says.
+function spelled(segs,values,takes,defaults){
+  const full=segs.map(s=>s.param&&['area','controller','action'].includes(s.param.toLowerCase())?{...s,dflt:undefined}:s);
+  const named=Object.fromEntries(Object.entries(defaults).filter(([k])=>!['area','controller','action'].includes(k)));
+  const short=render(segs,values,takes,defaults),out=[];
+  // Drop one written-out default at a time, from the end.
+  for(let last=segs.length;last>0;last--){
+    const s=segs[last-1];
+    if(!s.param||!['controller','action'].includes(s.param.toLowerCase()))continue;
+    const path=render(full.slice(0,last),values,takes,named);
+    if(path!==short&&!out.includes(path)&&path.length>short.length)out.push(path);
+  }
+  return out;
 }
 function loaderFor(ctx,page,loaders){
   const text=strip(ctx.text(page.template)),out=[];

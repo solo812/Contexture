@@ -1,6 +1,20 @@
 # Changelog
 
-## 1.7 (unreleased)
+## 1.8 (unreleased)
+
+- Every agent session starts with the guide records that no longer match the code, until they are dealt with.
+- An agent can no longer finish or commit while its own changes leave guide records out of date. It corrects each record or runs `agent.mjs resolve` with a reason that is saved in the record. Older problems and other people's changes are listed without holding it. See [how to settle records](contexture-developer-guide.md#settle-the-records-a-change-leaves-behind).
+- Records marked as checked without new wording or a reason are reported, and so are quotes that are no longer in the code. `evidence.mjs --confirm` now needs `--reason`.
+- Git worktrees follow the opt-in of their main checkout. Session start says so when the checks are off.
+- Drift reports show the reviewed commit, later commits and changed lines for each stale record. Running `drift.mjs` directly now prints the report instead of nothing.
+- Save a full handoff in a to-do with several lines, a next action and verification steps.
+- Look up a file that Contexture does not index, such as a Makefile, and see the records that name it.
+- Recognize NUnit constraints, FluentAssertions, raw strings and expression-bodied C# tests.
+- Treat ASP.NET addresses with written-out defaults as the same page. Find pages behind delegated actions and more named controls.
+- Keep files, tests and screens with a written feature after its rule page is removed. A refresh no longer creates an empty twin feature.
+- Prompts that only steer an agent no longer add unrelated records.
+
+## 1.7
 
 - Check Codex hook trust, registration and workspace access independently during installation and inspection. Recover verified legacy registrations and missing generated references when safe.
 - Add optional illustrated HTML details to a feature or business rule from Overview. Paste images directly into the editor.

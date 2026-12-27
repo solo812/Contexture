@@ -1,6 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {execFileSync} from 'node:child_process';
+import {execFileSync,spawnSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {existsSync,mkdirSync,mkdtempSync,readFileSync,realpathSync,renameSync,rmSync,utimesSync,writeFileSync} from 'node:fs';
 import {dirname,join,resolve} from 'node:path';
@@ -48,7 +48,10 @@ function fixture(t){
 
 test('agent opt-in is local and binds task-specific context to both clients, including compaction',t=>{
   const {agent,event,root,env,write,manifest}=fixture(t);
-  assert.equal(event('SessionStart'),null);
+  // Say that the checks are off. Never switch them on or keep files for it.
+  assert.match(event('SessionStart').systemMessage,/checks are off in this checkout/);
+  assert.equal(event('UserPromptSubmit'),null);
+  assert.equal(event('Stop'),null);
   assert.equal(existsSync(join(root,'.contexture-runtime')),false);
   agent('enable');
   env.PLUGIN_ROOT='';
@@ -163,9 +166,9 @@ test('Stop can reconcile a changed guide record from the checkout without MCP',t
     assert.doesNotMatch(JSON.stringify(entry),/office\/docs|Changed\(\)/);
   }
   assert.equal(lookup('--query','answer').results[0].guidePath,undefined);
-  const followup=event('Stop',{stop_hook_active:true}).systemMessage;
-  assert.match(followup,/operation:answer/);
-  assert.doesNotMatch(followup,/lookup --product|impact --turn/);
+  const followup=event('Stop',{stop_hook_active:true});
+  assert.equal(followup.decision,'block');
+  assert.match(followup.reason,/operation:answer/);
   assert.deepEqual(read(guidePath),record);
 });
 
@@ -224,6 +227,26 @@ test('a deferral without source edits creates one scoped to-do, preserves owner 
   assert.deepEqual(read(result.guidePath),todo);
 });
 
+test('a to-do can carry a handoff over several lines',t=>{
+  const {agent,read}=fixture(t);
+  agent('enable');
+  const save=(...more)=>agent('todo','--product','shop','--feature','feature:checkout','--title','Check the development site',
+    '--summary','Problem:\r\nan old picture fails.','--next-action','1. Refresh the data.\n2. Ask first.',...more);
+  const result=save('--verification','Open the page.\nThe picture loads.');
+  const todo=read(result.guidePath);
+  assert.equal(todo.summary,'Problem:\nan old picture fails.');
+  assert.equal(todo.fields['Next action'],'1. Refresh the data.\n2. Ask first.');
+  assert.equal(todo.fields.Verification,'Open the page.\nThe picture loads.');
+  // A list can start the text.
+  const list=agent('todo','--product','shop','--feature','feature:checkout','--title','List first','--summary','- One\n- Two','--next-action','- Refresh','--verification','-1 is refused');
+  assert.deepEqual([read(list.guidePath).summary,read(list.guidePath).fields['Next action'],read(list.guidePath).fields.Verification],['- One\n- Two','- Refresh','-1 is refused']);
+  // Leaving a field out keeps what is saved. A different text is not dropped silently.
+  assert.equal(save().created,false);
+  assert.throws(()=>save('--verification','Something else'),/edited to-do/);
+  assert.throws(()=>save('--verification','a\u0007b'),/--verification/);
+  assert.throws(()=>save('--verification','x'.repeat(4001)),/4000/);
+});
+
 test('saving a deferred item refuses unknown, private, unrelated or unsafe targets',t=>{
   const {agent,write}=fixture(t);
   agent('enable');
@@ -267,8 +290,9 @@ test('batch impact isolates net changes, even when one record has older stale ev
   assert.match(stop.reason,/Pay\.cs/);
   assert.doesNotMatch(stop.reason,/Old\.cs|for each affected record/);
   // Fix only this turn's evidence. Older stale inputs must not demand follow-up.
-  record.evidence[0].sha256=createHash('sha256').update('Next();').digest('hex');
-  write(path,record);
+  agent('resolve','--product','shop','--id',record.id,'--path',source,'--reason','The renamed call has the same result.');
+  assert.equal(read(path).evidence[0].sha256,createHash('sha256').update('Next();').digest('hex'));
+  assert.equal(read(path).evidence[1].sha256,'old');
   assert(!impact().results.some(r=>r.id===record.id));
   assert.doesNotMatch(event('Stop',{stop_hook_active:true}).systemMessage,/operation:payment/);
   assert.throws(()=>impact());
@@ -311,8 +335,9 @@ test('shared changes, additions and removals stay discoverable beyond the size o
   assert.equal(all.filter(r=>r.change==='removed'&&r.path===path&&r.id?.startsWith('job:')).length,14);
   assert(all.some(r=>r.change==='added'&&r.path==='app/Features/New/Run.cs'&&r.product==='shop'));
   assert.equal(all.length,15);
-  assert(event('Stop',{stop_hook_active:true}).systemMessage);
-  assert.equal(event('Stop'),null);
+  // Ask three times without progress. Then let the turn end and say what is open.
+  for(let i=0;i<2;i++)assert.equal(event('Stop',{stop_hook_active:true}).decision,'block');
+  assert.match(event('Stop',{stop_hook_active:true}).systemMessage,/14 guide record\(s\).*They stay open/);
 });
 
 test('an added feature without evidence gets a single assessment and a revert restores the index',t=>{
@@ -463,6 +488,9 @@ test('manual edits with restored times, touch, replacement, deletion and revert 
 test('full scans bypass cached digests and refresh cannot clear stale evidence',t=>{
   const {root,source,write,read}=fixture(t);
   const cache='.git/contexture-file-hashes-v1.json';
+  const git=(...args)=>execFileSync('git',['-C',root,'-c','core.hooksPath=/dev/null','-c','user.name=Fixture','-c','user.email=test@example.invalid',
+    '-c','commit.gpgsign=false',...args],{encoding:'utf8'});
+  git('add','-A');git('commit','-qm','first');
   const id='operation:pay';
   write('contexture/products/shop/operations/pay.json',{id,kind:'operation',key:'pay',links:[],fields:{},
     evidence:[{path:source,sha256:createHash('sha256').update(readFileSync(join(root,source))).digest('hex')}]});
@@ -476,13 +504,111 @@ test('full scans bypass cached digests and refresh cannot clear stale evidence',
   write(cache,data);
   const full=driftReport(root,2,'--full');
   assert.equal(full.stats.reused,0);
-  assert.deepEqual(full.products[0].staleEvidence,[{id,path:source}]);
+  const [stale]=full.products[0].staleEvidence;
+  const head=git('log','-1','--format=%H %cI').trim().split(' ');
+  // The digest identifies the reviewed commit. The edit since then is not committed.
+  assert.deepEqual(stale,{id,path:source,reason:'changed',reviewed:{commit:head[0],date:head[1]},changedBy:[],uncommitted:true,lines:stale.lines});
+  assert(stale.lines.added>=1&&stale.lines.removed>=1);
   write(cache,'malformed');
   assert.equal(driftReport(root,2).stats.hashed,4);
   apply({root,product:'shop',workingTree:true});
   const after=driftReport(root,2,'--product','shop');
   assert.deepEqual(after.products[0].changes,[]);
-  assert.deepEqual(after.products[0].staleEvidence,[{id,path:source}]);
+  assert.deepEqual(after.products[0].staleEvidence,[stale]);
+  git('commit','-qam','private subject');
+  const committed=driftReport(root,2,'--product','shop').products[0].staleEvidence[0];
+  assert.deepEqual(committed.changedBy.map(c=>c.commit),[git('rev-parse','HEAD').trim()]);
+  assert.equal(committed.reviewed.commit,head[0]);
+  assert.equal(committed.uncommitted,undefined);
+  assert.doesNotMatch(JSON.stringify(committed),/private subject|Updated/);
+  // Bytes that were never committed have no baseline. Say so instead of guessing.
+  write('contexture/products/shop/operations/pay.json',{id,kind:'operation',key:'pay',links:[],fields:{},evidence:[{path:source,sha256:'0'.repeat(64)}]});
+  const unknown=driftReport(root,2,'--product','shop').products[0].staleEvidence[0];
+  assert.deepEqual([unknown.reviewed,unknown.changedBy,unknown.lines],[null,[],undefined]);
+});
+
+test('a stale record is traced through CRLF checkouts and merged side branches',t=>{
+  const {root,write}=fixture(t);
+  const git=(...args)=>execFileSync('git',['-C',root,'-c','core.hooksPath=/dev/null','-c','user.name=Fixture','-c','user.email=test@example.invalid',
+    '-c','commit.gpgsign=false',...args],{encoding:'utf8',stdio:'pipe'}).trim();
+  const file='app/Crlf.cs',disk=()=>readFileSync(join(root,file));
+  write('.gitattributes','*.cs text eol=crlf');
+  write(file,'one();\r\ntwo();\r\n');
+  git('add','-A');git('commit','-qm','first');
+  const reviewed=git('rev-parse','HEAD'),main=git('branch','--show-current');
+  write('contexture/products/shop/operations/crlf.json',{id:'operation:crlf',kind:'operation',key:'crlf',links:[],fields:{},
+    evidence:[{path:file,sha256:createHash('sha256').update(disk()).digest('hex')}]});
+  git('checkout','-qb','side');
+  write(file,'one();\r\ntwo(2);\r\n');
+  git('commit','-qam','side');
+  const side=git('rev-parse','HEAD');
+  git('checkout','-q',main);
+  write('app/Other.cs','other();\r\n');
+  git('add','-A');git('commit','-qm','other');
+  git('merge','-q','--no-ff','-m','merge','side');
+  assert.equal(git('status','--short','--',file),'');
+  const stale=driftReport(root,2,'--product','shop').products[0].staleEvidence.find(e=>e.id==='operation:crlf');
+  assert.equal(stale.reviewed.commit,reviewed);
+  assert(stale.changedBy.some(c=>c.commit===side));
+  assert.equal(stale.uncommitted,undefined);
+});
+
+test('drift.mjs run by itself gives the handbook report and its exit code',t=>{
+  const {root,source,write}=fixture(t);
+  const script=resolve('plugins/contexture/skills/contexture-maintain/scripts/drift.mjs');
+  const direct=(...args)=>spawnSync(process.execPath,[script,'--root',root,...args],{encoding:'utf8'});
+  const clean=direct();
+  assert.equal(clean.status,0,clean.stderr);
+  assert.equal(JSON.parse(clean.stdout).blocked,false);
+  write(source,'Updated();');
+  const changed=direct('--product','shop');
+  assert.equal(changed.status,2);
+  assert.deepEqual(JSON.parse(changed.stdout).products[0].changes.map(c=>c.path),[source]);
+  assert.equal(direct('--product','unknown').status,1);
+});
+
+test('a path lookup explains files Contexture does not read and still lists records that name them',t=>{
+  const {root,agent,write}=fixture(t);
+  agent('enable');
+  write('app/Makefile','deploy:\n\techo private');
+  write('app/.env','TOKEN=private');
+  write('contexture/products/shop/operations/deploy.json',{id:'operation:deploy',kind:'operation',key:'deploy',title:'Deploy the shop',links:[],fields:{},
+    evidence:[{path:'app/Makefile',sha256:'0'.repeat(64)}]});
+  const look=path=>agent('lookup','--product','shop','--path',path);
+  const result=look('app/Makefile');
+  assert.match(result.note,/does not index this kind of file/);
+  assert.deepEqual(result.records.map(r=>r.id),['operation:deploy']);
+  write('contexture/products/shop/operations/ship.json',{id:'operation:ship',kind:'operation',key:'ship',title:'Ship the shop',links:[],fields:{'Implemented in':'app/Makefile'}});
+  assert.deepEqual(look('app/Makefile').records.map(r=>r.id).sort(),['operation:deploy','operation:ship']);
+  assert.throws(()=>look('app/Makefile/x'),/No regular file/);
+  assert.doesNotMatch(JSON.stringify(result),/private/);
+  assert.throws(()=>look('app/.env'),/credential-like/);
+  assert.throws(()=>look('../outside'),/relative to the checkout root/);
+  assert.throws(()=>look('app/Missing'),/No regular file/);
+});
+
+test('steering an agent adds no records, a question about the product still does, once per shared record',t=>{
+  const {agent,event,write}=fixture(t);
+  agent('enable');
+  for(const [key,title] of [['one','Commit the order once it looks right'],['two','a list that hangs is fixed after a push'],['three','OK does it and tests pass']])
+    write('contexture/products/shop/tests/'+key+'.json',{id:'test:'+key,key,kind:'test',title,summary:title,links:[],fields:{}});
+  const ask=prompt=>{const text=event('UserPromptSubmit',{prompt}).hookSpecificOutput.additionalContext;event('Stop');return text};
+  for(const prompt of ['hang tight','ok do it','yes','commit this please','looks good, push it','did it pass?','can you fix that?','run the tests again'])
+    assert.match(ask(prompt),/No matching evidence supplied/,prompt);
+  for(const product of ['shop','desk'])write('contexture/products/'+product+'/business-rules/refunds.json',{id:'business-rule:refunds',key:'refunds',kind:'business-rule',
+    title:'Refund window',summary:'Refund an order within thirty days.',links:[],fields:{'Canonical text':'Refund an order within thirty days.'}});
+  // A steering word still counts when it names a feature. Coding chatter does not.
+  for(const [key,title] of [['purchases','Purchases'],['messages','Messages'],['product-reviews','Product reviews'],['reports','Reports'],['sessions','Sessions'],['branches','Branches']])
+    write('contexture/products/shop/features/'+key+'.json',{id:'feature:'+key,key,kind:'feature',title,summary:title+' in the shop.',links:[],fields:{}});
+  for(const [prompt,id] of [['How do purchases work?','purchases'],['release the purchases','purchases'],['How do messages work?','messages'],['how do reviews work','product-reviews'],
+    ['how long do sessions last','sessions'],['add a filter to reports','reports']])assert.match(ask(prompt),new RegExp('"id":"feature:'+id+'"'),prompt);
+  for(const prompt of ['review this please','merge both branches here','report back','commit this message'])assert.match(ask(prompt),/No matching evidence supplied/,prompt);
+  // Two products can each have a feature with the same name. Both are sent.
+  for(const product of ['shop','desk'])write('contexture/products/'+product+'/features/orders.json',{id:'feature:orders',key:'orders',kind:'feature',title:'Orders',
+    summary:'Not documented yet.',links:[],fields:{'Implemented in':product+'/Orders.cs'}});
+  assert.equal(ask('how do orders work').match(/"id":"feature:orders"/g)?.length,2);
+  const found=ask('fix the refund window');
+  assert.equal(found.match(/"id":"business-rule:refunds"/g)?.length,1,found);
 });
 
 test('Stop reads the bytes independently of the cache and preserves prior manual drift',t=>{

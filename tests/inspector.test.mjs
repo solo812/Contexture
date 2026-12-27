@@ -1001,6 +1001,9 @@ test('the usage index is short, keyed like the published pages and limited to 10
   const {digest,...rest}=usage;
   assert.equal(digest,createHash('sha256').update(JSON.stringify(rest)).digest('hex').slice(0,16));
   assert.deepEqual(usageIndex(surface,{routes,screens,published}),{...usageIndex(surface,{routes,screens,published})},'repeatable');
+  // Another spelling of a page has the same links and the same missing marks.
+  const spelled=usageIndex(surface,{routes:{...routes,'/:tenant/orders/index':[]},screens,published,added:new Map([['/:tenant/orders/index','/:tenant/orders/:id?']])});
+  assert.deepEqual([spelled.links['/:tenant/orders/index'],spelled.thin['/:tenant/orders/index']],[usage.links['/:tenant/orders/:id?'],usage.thin['/:tenant/orders/:id?']]);
   // A very large product gives up the links, never the build.
   assert.equal(usageIndex(surface,{routes,screens,published,limit:200}).links,null);
   for(const bad of [{path:'/x'},{path:'x',reason:'r'},{path:'/x?q=1',reason:'r'},{path:'/x',reason:' '},{path:'/x',reason:'r',extra:1},'/x'])
@@ -1031,6 +1034,30 @@ test('a host build publishes usage only for a product whose reference has a surf
   assert.equal(coverage.usageBytes,Buffer.byteLength(JSON.stringify(usage)));
   writeFileSync(file,JSON.stringify({...config,notOurs:[{path:'/vendor/*'}]}));
   assert.throws(build,/exactly a path and a reason/);
+});
+
+test('a page answers with its default action written out and never becomes ambiguous',t=>{
+  const fixture=host(t);
+  const {hosting,install,run,root}=fixture;
+  hosting('--confirm','offline','enable');
+  const {directory,version}=install();
+  const reference=records(fixture);
+  const build=()=>run(join(directory,'build.mjs'),'--development');
+  const routes=()=>JSON.parse(readFileSync(join(directory,'dev',version,'contexture-map.json'),'utf8')).routes;
+  build();
+  const before=routes(),[page]=Object.keys(before).filter(route=>!route.includes('?')||/\/:\w+\?$/.test(route));
+  assert(page,JSON.stringify(Object.keys(before)));
+  const other=Object.keys(before).find(route=>route!==page)||page;
+  reference.surface={actions:[],controls:[],scripts:[],outputs:[],pages:{},
+    aliases:{'/spelled/out':page,[other]:page,'/nowhere':'/not-a-page','bad address':page}};
+  writeFileSync(join(root,'contexture/products/sample/reference.json'),JSON.stringify(reference));
+  build();
+  const after=routes();
+  assert.deepEqual(after['/spelled/out'],before[page]);
+  // A page keeps its own records even if another page claims the address. An unknown target adds nothing.
+  assert.deepEqual(after[other],before[other]);
+  assert.equal(after['/nowhere'],undefined);
+  assert.deepEqual(Object.keys(after).filter(route=>!(route in before)&&!route.startsWith('/spelled/out')),[]);
 });
 
 test('inspector shows its release and docks on either edge until pulled back out',

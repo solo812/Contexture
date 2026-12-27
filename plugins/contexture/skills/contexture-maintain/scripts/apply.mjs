@@ -119,9 +119,16 @@ export function entry(kind,key,title,summary,links=[],fields={}){
 // read provider configuration or copy raw instructions into a dispatch prompt.
 const instruction=/^(?:AGENTS\.md|CLAUDE\.md|GEMINI\.md|README(?:\.md)?|CONTRIBUTING\.md|\.cursorrules|\.github\/(?:copilot-instructions\.md|instructions\/.+\.instructions\.md)|\.(?:agents|claude)\/skills\/[^/]+\/SKILL\.md|\.cursor\/rules\/[^/]+\.mdc)$/i;
 export const providerFile=path=>instruction.test(path)||/^docs\/[^/]+\.(md|html?|adoc|rst)$/i.test(path);
+// Why a path is not read: '' for an eligible source, 'path' for one that is not
+// inside the checkout, 'excluded' for hidden, vendored, generated or credential-like
+// files, and 'type' for an ordinary file of a kind the inventory leaves out.
+export function ineligible(path){
+  if(typeof path!=='string'||!path.split('/').every(s=>s&&s!=='.'&&s!=='..'))return 'path';
+  if(providerFile(path)&&!/(secret|credential|keyvault|\/\.)/i.test(path))return '';
+  return skip.test(path)?'excluded':extensions.test(path)?'':'type';
+}
 export function diskBytes(root,path){
-  requireThat(typeof path==='string'&&path.split('/').every(s=>s&&s!=='.'&&s!=='..')&&
-    (providerFile(path)&&!/(secret|credential|keyvault|\/\.)/i.test(path)||!skip.test(path)&&extensions.test(path)),'Unsafe source path');
+  requireThat(!ineligible(path),'Unsafe source path');
   const absolute=join(root,path);
   const stat=lstatSync(absolute,{throwIfNoEntry:false});
   if(!stat?.isFile()||stat.size>512*1024||realpathSync(absolute)!==absolute)return;
@@ -361,7 +368,7 @@ function refresh({root,repo,product,include=[],staged=false,workingTree=false,in
   requireThat(!old?.roots[product]||isDeepStrictEqual(old.roots[product],roots),'Review changed source roots in the manifest first');
   const {layers,scan,providers}=snapshot(root,{revision,roots,staged,workingTree});
   const fingerprint=sha(JSON.stringify(layers));
-  const manifest=structuredClone(old||{format:'contexture/1',schemaVersion:'1.7',repo,products:[],roots:{}});
+  const manifest=structuredClone(old||{format:'contexture/1',schemaVersion:'1.8',repo,products:[],roots:{}});
   if(!manifest.products.includes(product))manifest.products.push(product);
   manifest.roots[product]=roots;
   const dir=join(data,'products',product);

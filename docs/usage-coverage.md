@@ -22,6 +22,10 @@ Use never creates documentation by itself. It only proves what is there or asks 
 | Forms, buttons, dialogs and tabs with a stable name | The controls in that page's templates | The page has no such control |
 | Scripts from the application | The page's known scripts | The script is not linked to the page |
 
+An ASP.NET page also answers with its defaults written out, such as `/Orders/Index` for `/Orders`. The index keeps these spellings in `surface.aliases`, so they count as the same page. An address with a page of its own keeps that page.
+
+A control is matched by the names found in the source, including names passed to a component model and names with a variable part. A name that exists only in data, such as a field of a form that a customer designs, cannot be found in the source. It stays listed until the owner adds it to `notOurs` with a reason.
+
 A known page also carries four marks: feature, rules, description and evidence that is still current. A page with a missing mark is **thin**, not missed. Its visits are counted, so the most used thin pages are profiled first.
 
 ## Speed

@@ -316,7 +316,7 @@ test('Oceanside Realty buyer, stakeholder, coding agent and synthetic reviewer c
     const plan=script('evidence',...args);
     assert(plan.claims.some(item=>item.id===id));
     assert(plan.claims.some(item=>item.id==='operation:tour'));
-    const reviewed=script('evidence',...args,'--confirm',plan.fingerprint);
+    const reviewed=script('evidence',...args,'--confirm',plan.fingerprint,'--reason','Every listed claim matches the approved change.');
     assert.deepEqual(reviewed.verified,plan.claims.map(c=>c.id));
     assert.equal(readRule().summary,wording);
     assert.deepEqual(readRule().history[0],latest);

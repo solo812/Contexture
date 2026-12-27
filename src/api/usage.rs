@@ -346,14 +346,28 @@ impl<'a> Pages<'a> {
     }
 }
 
+/// The page behind another spelling of its address: `/orders/index?view=late` is `/orders?view=late`.
+fn canonical(page: &str, pages: &Pages, surface: &Value) -> String {
+    if pages.screens(page).next().is_some() {
+        return page.to_owned();
+    }
+    let tab = page.match_indices('?').map(|(i, _)| i)
+        .find(|i| page[i + 1..].starts_with(|c: char| c.is_ascii_alphabetic() || c == '_'));
+    let (path, tab) = page.split_at(tab.unwrap_or(page.len()));
+    surface["aliases"].as_object().into_iter().flatten().find(|(alias, _)| route_fits(alias, path))
+        .and_then(|(_, route)| route.as_str()).map_or_else(|| page.to_owned(), |route| format!("{route}{tab}"))
+}
+
 /// Whether the current guide already accounts for an item.
 fn known(item: &Value, pages: &Pages, surface: &Value) -> bool {
-    let page = item["page"].as_str().unwrap_or_default();
+    let page = &canonical(item["page"].as_str().unwrap_or_default(), pages, surface);
     let shape = item["shape"].as_str().unwrap_or_default();
     let action = |route: &Value| route.as_str().is_some_and(|r| route_fits(r, shape));
+    // A page also answers with its defaults written out: /orders/index for /orders.
+    let spelled = || surface["aliases"].as_object().into_iter().flatten().any(|(alias, _)| route_fits(alias, shape));
     match item["kind"].as_str().unwrap_or_default() {
-        "page" => pages.screens(shape).next().is_some(),
-        "action" => surface["actions"].as_array().into_iter().flatten().any(|a| action(&a["route"])),
+        "page" => pages.screens(shape).next().is_some() || spelled(),
+        "action" => surface["actions"].as_array().into_iter().flatten().any(|a| action(&a["route"])) || spelled(),
         "link" => surface["pages"].as_object().into_iter().flatten()
             .any(|(route, links)| (route == "*" || route_fits(route, page))
                 && links["actions"].as_array().into_iter().flatten().any(action)),

@@ -99,7 +99,7 @@
     },
     {
       "path": "docs/file-fingerprints.html",
-      "digest": "9699cab19cd72540b1fecaee06f9d99d20a2a61336eb01078da689f6080528ab",
+      "digest": "9bfd3a4693f30dbee4270630a03c30ae8d431d302ad4133a54708a171fce5665",
       "hints": []
     },
     {
@@ -109,7 +109,7 @@
     },
     {
       "path": "docs/merge-review.html",
-      "digest": "0d368c065286138ddf3f858bbde00d8c6d8f0f9a0abb0620ae9f130f904d882e",
+      "digest": "6534600f3e2717be0a72dfa14064d8466ed7dfcf72beb3a340d911a5f90ba4fb",
       "hints": []
     },
     {
@@ -144,7 +144,7 @@
     },
     {
       "path": "docs/usage-coverage.md",
-      "digest": "b3ef9072b6c83fdb8bcb8d8aa17dd90839e7bcfcb2084e1cd760f6ab96a739e4",
+      "digest": "5e64deb48ebd39165d2df01aa52647cf7fd7346a62063fd57763851b1abb5daf",
       "hints": []
     },
     {
@@ -199,7 +199,7 @@
         "src/studio/evidence.rs",
         "src/studio/guide.rs"
       ],
-      "fingerprint": "0d1acaed2cc834a9539a39fad59ba6c02dfd1619dcb077a9bd93e30a44fde30d",
+      "fingerprint": "d6a21967c2570a7a7233ecb9b7454dba6d187a4b670b93359296cd17b23cd948",
       "state": "review",
       "history": []
     },
@@ -256,6 +256,7 @@
         "plugins/contexture/skills/contexture-maintain/scripts/apply.mjs",
         "plugins/contexture/skills/contexture-maintain/scripts/audit.mjs",
         "plugins/contexture/skills/contexture-maintain/scripts/brief.mjs",
+        "plugins/contexture/skills/contexture-maintain/scripts/commands.mjs",
         "plugins/contexture/skills/contexture-maintain/scripts/deployment.mjs",
         "plugins/contexture/skills/contexture-maintain/scripts/directory.mjs",
         "plugins/contexture/skills/contexture-maintain/scripts/drift.mjs",
@@ -274,10 +275,9 @@
         "plugins/contexture/skills/contexture-maintain/scripts/pages/text.mjs",
         "plugins/contexture/skills/contexture-maintain/scripts/pages/web.mjs",
         "plugins/contexture/skills/contexture-maintain/scripts/preflight.mjs",
-        "plugins/contexture/skills/contexture-maintain/scripts/product-audit.mjs",
-        "plugins/contexture/skills/contexture-maintain/scripts/protection.mjs"
+        "plugins/contexture/skills/contexture-maintain/scripts/product-audit.mjs"
       ],
-      "fingerprint": "d1745a5ca7c03e3b59606e2980d6f98ccbea1accd6c6f349248f2132715a8e46",
+      "fingerprint": "84c565601758543fad852529de9ba2c3ec9b39ca1afa493314658f5199d66d4c",
       "state": "review",
       "history": []
     },
@@ -286,14 +286,16 @@
       "layer": "frontend",
       "feature": "scripts",
       "paths": [
+        "plugins/contexture/skills/contexture-maintain/scripts/protection.mjs",
         "plugins/contexture/skills/contexture-maintain/scripts/reference.mjs",
         "plugins/contexture/skills/contexture-maintain/scripts/signatures.mjs",
         "plugins/contexture/skills/contexture-maintain/scripts/test-explanations.mjs",
         "plugins/contexture/skills/contexture-maintain/scripts/todo.mjs",
         "plugins/contexture/skills/contexture-maintain/scripts/trace.mjs",
+        "plugins/contexture/skills/contexture-maintain/scripts/upkeep.mjs",
         "plugins/contexture/skills/contexture-maintain/scripts/usage.mjs"
       ],
-      "fingerprint": "e01585f3a143234122bc96d66103c6531d81d6624a9ce1b412d7d71389221d57",
+      "fingerprint": "a7b88850e863ad843d5d0895be83510caf35aae4127c395f85eea348b6680277",
       "state": "review",
       "history": []
     },
@@ -455,7 +457,7 @@
         "tests/json-workspace.test.mjs",
         "tests/legacy-cli.test.mjs"
       ],
-      "fingerprint": "bfeb81551c76fdd14f99d6d47d19c7fe46201f46da1416cff25a433ef3724dfb",
+      "fingerprint": "811e765e0d7402d8bee3a68a406a066773733a650cd437edafd56fbf8debc6e5",
       "state": "review",
       "history": []
     },
@@ -489,7 +491,7 @@
         "tests/search_smoke.mjs",
         "tests/signatures.test.mjs"
       ],
-      "fingerprint": "e1705f82b11da5fd3d4c1de15801f859f4028f20c2d8c8b803d5d289d47668a3",
+      "fingerprint": "cf2194b92e26aad624e810a856c70675992a2dde3ee194bab5e12d24a5ab64d9",
       "state": "review",
       "history": []
     },
@@ -503,13 +505,14 @@
         "tests/tasks.test.mjs",
         "tests/test-explanations.test.mjs",
         "tests/trace.test.mjs",
+        "tests/upkeep.test.mjs",
         "tests/usage-loop.test.mjs",
         "tests/usage-page.test.mjs",
         "tests/usage.test.mjs",
         "tests/version.test.mjs",
         "tests/workbook_release_test.py"
       ],
-      "fingerprint": "4bba93283b8766f35a646a9f89ed47a007c77e3f97b06546f6e86b4e42556184",
+      "fingerprint": "0a41672097ebe1bcd514f9511f603e06b791dac1a3ca30df89e7e579ce24c048",
       "state": "review",
       "history": []
     },
@@ -718,7 +721,7 @@
       "paths": [
         "docs/file-fingerprints.html"
       ],
-      "fingerprint": "48ac2a1f32a0f18aff7c4f2b8d54004625408384e10315d66a10646bb4f7eb1a",
+      "fingerprint": "a2a5d0a0aeee49fcc74bb406dff1a464eb9b4bc916f412a66b428f2aac2e7116",
       "state": "review",
       "history": []
     },
@@ -740,7 +743,7 @@
       "paths": [
         "docs/merge-review.html"
       ],
-      "fingerprint": "2eb0db51642ce15efa5ad60e725ff405b7ec0be7366f0835a79ed3363ea8fe18",
+      "fingerprint": "c0fa35bb0cb90ad3bf0dc051496c60820ec916c8fa9427f433a91f1ad886f527",
       "state": "review",
       "history": []
     },
@@ -817,7 +820,7 @@
       "paths": [
         "docs/usage-coverage.md"
       ],
-      "fingerprint": "8f839f01635dcf2681205269168cb318895c76f48a77f275add77ee969fa269a",
+      "fingerprint": "e9c8bb9974da9a921e339802c0f4b758f604baf50a1073cfd11cd9daecb0cf35",
       "state": "review",
       "history": []
     },

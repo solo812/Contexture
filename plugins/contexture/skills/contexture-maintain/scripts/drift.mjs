@@ -1,12 +1,15 @@
 // A disposable per-worktree cache for working-copy discovery only. Never
 // consult it for approvals, evidence confirmation, apply or staged checks.
 import {execFileSync} from 'node:child_process';
-import {lstatSync,readFileSync,realpathSync,renameSync,rmSync,writeFileSync} from 'node:fs';
+import {existsSync,lstatSync,readFileSync,realpathSync,renameSync,rmSync,writeFileSync} from 'node:fs';
 import {randomUUID} from 'node:crypto';
 import {join} from 'node:path';
+import {parseArgs} from 'node:util';
+import {pathToFileURL} from 'node:url';
 import {digestOf,diskBytes,sha} from './apply.mjs';
 import {directory,fileChanges,guideRecords,localJson,mappedPaths} from './directory.mjs';
 import {readReference} from './reference.mjs';
+import {honest} from './signatures.mjs';
 
 const layers=['frontend','backend','tests','documentation'];
 const folder=product=>'contexture/products/'+product+'/';
@@ -67,6 +70,65 @@ export function workingState(root,manifest,products,{full=process.env.CONTEXTURE
   return {snapshots,stats};
 }
 
+// Say what a stale claim was checked against and what changed since. The stored
+// digest identifies the reviewed bytes, so the commit that held them is a fact
+// and not a guess. Read history only. Commit subjects are left out as untrusted text.
+const HISTORY=200;
+export function evidenceHistory(root){
+  const git=(...args)=>execFileSync('git',['--literal-pathspecs','-C',root,...args],
+    {stdio:'pipe',maxBuffer:32*1024*1024,env:{...process.env,...honest}});
+  const paths=new Map(),found=new Map();
+  // Git can check a file out with CRLF line ends, so its bytes on disk differ from the stored ones.
+  const forms=bytes=>[sha(bytes),...(bytes.includes(10)&&!bytes.includes('\r\n')&&!bytes.includes(0)?[sha(Buffer.from(bytes.toString('latin1').replaceAll('\n','\r\n'),'latin1'))]:[])];
+  // Read several versions in one process. A version without the file has no forms.
+  function versions(commits,path){
+    const out=[];
+    const data=execFileSync('git',['--literal-pathspecs','-C',root,'cat-file','--batch'],{stdio:'pipe',maxBuffer:256*1024*1024,
+      env:{...process.env,...honest},input:commits.map(c=>c+':'+path+'\n').join('')});
+    for(let at=0;out.length<commits.length&&at<data.length;){
+      const end=data.indexOf(10,at),size=/^[0-9a-f]+ blob (\d+)$/.exec(data.toString('utf8',at,end))?.[1];
+      at=end+1;
+      if(size===undefined){out.push([]);continue}
+      out.push(forms(data.subarray(at,at+Number(size))));
+      at+=Number(size)+1;
+    }
+    return out;
+  }
+  const list=(path,...range)=>git('log','-'+HISTORY,'--no-show-signature','--full-history','--format=%H %cI',...range,'--',path)
+    .toString().split('\n').filter(Boolean).map(row=>{const [commit,date]=row.split(' ');return {commit,date}});
+  function log(path){
+    if(!paths.has(path)){
+      let rows=[],edited=true;
+      try{rows=list(path,'HEAD')}catch{} // No commit yet.
+      if(rows.length)try{git('diff','--quiet','--no-ext-diff','--no-textconv','HEAD','--',path);edited=false}catch{}
+      paths.set(path,{rows,edited});
+    }
+    return paths.get(path);
+  }
+  return (path,reviewed,current)=>{
+    const key=JSON.stringify([path,reviewed,current??null]);
+    if(found.has(key))return found.get(key);
+    const {rows,edited}=log(path);
+    let at=-1;
+    for(let i=0;at<0&&i<rows.length;i+=20){
+      const some=rows.slice(i,i+20);
+      if(!some[0].shas)try{versions(some.map(r=>r.commit),path).forEach((shas,n)=>{some[n].shas=shas})}catch{}
+      const n=some.findIndex(row=>row.shas?.includes(reviewed));
+      if(n>=0)at=i+n;
+    }
+    const pick=({commit,date})=>({commit,date});
+    const result={reason:current?'changed':'missing',reviewed:at<0?null:pick(rows[at]),changedBy:[]};
+    if(at>=0)result.changedBy=list(path,rows[at].commit+'..HEAD');
+    if(edited)result.uncommitted=true;
+    if(at>=0&&current)try{
+      const [added,removed]=git('diff','--no-ext-diff','--no-textconv','--numstat',rows[at].commit,'--',path).toString().split('\t').map(Number);
+      if(Number.isInteger(added)&&Number.isInteger(removed))result.lines={added,removed};
+    }catch{}
+    found.set(key,result);
+    return result;
+  };
+}
+
 // Compare a manual save with the last generated inventory, even if it
 // predates the current coding turn. An index refresh cannot certify evidence.
 export function drift(root,{product,full}={}){
@@ -78,6 +140,7 @@ export function drift(root,{product,full}={}){
         manifest.roots?.[p]?.length&&manifest.roots[p].every(r=>r==='.'||/^[\w-]+(?:\/[\w-]+)*$/.test(r))))
     throw Error('Select an applied checkout and registered product with valid source roots.');
   const {snapshots,stats}=workingState(root,manifest,products,{full});
+  const explain=evidenceHistory(root);
   const reports=products.map(product=>{
     const current=snapshots[product];
     const saved=Object.fromEntries(layers.map(layer=>[layer,localJson(root,folder(product)+layer+'.json')]));
@@ -95,7 +158,8 @@ export function drift(root,{product,full}={}){
       if(edits.size)match(record);
       for(const {path,sha256} of record.evidence??[]){
         if(!current.inputs[path]||current.inputs[path]!==sha256)
-          staleEvidence.push(current.inputs[path]||inputs[path]?{id:record.id,path}:{id:record.id,unavailable:true});
+          staleEvidence.push(current.inputs[path]||inputs[path]?
+            {id:record.id,path,...explain(path,sha256,current.inputs[path])}:{id:record.id,unavailable:true});
       }
     }
     if(edits.size){
@@ -109,4 +173,17 @@ export function drift(root,{product,full}={}){
     return {product,files:Object.keys(current.inputs).length,changes,staleEvidence,stalePages};
   });
   return {stats,products:reports,blocked:reports.some(r=>r.changes.length||r.staleEvidence.length||r.stalePages.length)};
+}
+
+// The same report as handbook.mjs drift. A silent exit 0 here would read as a pass.
+if(process.argv[1]&&existsSync(process.argv[1])&&import.meta.url===pathToFileURL(realpathSync(process.argv[1])).href){
+  try{
+    const {values}=parseArgs({options:{root:{type:'string',default:'.'},product:{type:'string'},full:{type:'boolean'}}});
+    const result=drift(values.root,values);
+    console.log(JSON.stringify(result,null,2));
+    if(result.blocked)process.exitCode=2;
+  }catch(error){
+    console.error(error.code||error.stderr?'Cannot read the selected checkout.':error.message);
+    process.exitCode=1;
+  }
 }

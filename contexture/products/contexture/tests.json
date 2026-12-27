@@ -21,7 +21,7 @@
   },
   {
     "path": "tests/consumer-journey.test.mjs",
-    "digest": "e014a32d26649680a3150f3ff8a2c5de365e13a30ef2e6df21248a4417980413"
+    "digest": "7f7ba4553af8f690fb11c2d217c02b13c21c6a80a713336f7b69ff827dd1400d"
   },
   {
     "path": "tests/context_site_test.py",

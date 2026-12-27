@@ -1,7 +1,7 @@
 [
   {
     "path": "tests/agent-hooks.test.mjs",
-    "digest": "3c53836ba4282e9750ae80a003ae407bed5347fa3534190d885bb1af763ea265"
+    "digest": "813b5e64200c01861607a33d5e1e3f61fe5c83fc50a368e749d486ad9b37203d"
   },
   {
     "path": "tests/await-npm.test.mjs",
@@ -210,6 +210,10 @@
   {
     "path": "tests/trace.test.mjs",
     "digest": "1ac784c5c7ed0803fba4ca75cc1504424b45149e937b708e2d27c5d8b6b70ef0"
+  },
+  {
+    "path": "tests/upkeep.test.mjs",
+    "digest": "b66852f0b39c21841d81949c8fe0f012c4fc354534b53132927be68fba947849"
   },
   {
     "path": "tests/usage-loop.test.mjs",

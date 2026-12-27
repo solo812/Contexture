@@ -48,7 +48,10 @@ function fixture(t){
 
 test('agent opt-in is local and binds task-specific context to both clients, including compaction',t=>{
   const {agent,event,root,env,write,manifest}=fixture(t);
-  assert.equal(event('SessionStart'),null);
+  // Say that the checks are off. Never switch them on or keep files for it.
+  assert.match(event('SessionStart').systemMessage,/checks are off in this checkout/);
+  assert.equal(event('UserPromptSubmit'),null);
+  assert.equal(event('Stop'),null);
   assert.equal(existsSync(join(root,'.contexture-runtime')),false);
   agent('enable');
   env.PLUGIN_ROOT='';
@@ -163,9 +166,9 @@ test('Stop can reconcile a changed guide record from the checkout without MCP',t
     assert.doesNotMatch(JSON.stringify(entry),/office\/docs|Changed\(\)/);
   }
   assert.equal(lookup('--query','answer').results[0].guidePath,undefined);
-  const followup=event('Stop',{stop_hook_active:true}).systemMessage;
-  assert.match(followup,/operation:answer/);
-  assert.doesNotMatch(followup,/lookup --product|impact --turn/);
+  const followup=event('Stop',{stop_hook_active:true});
+  assert.equal(followup.decision,'block');
+  assert.match(followup.reason,/operation:answer/);
   assert.deepEqual(read(guidePath),record);
 });
 
@@ -287,8 +290,9 @@ test('batch impact isolates net changes, even when one record has older stale ev
   assert.match(stop.reason,/Pay\.cs/);
   assert.doesNotMatch(stop.reason,/Old\.cs|for each affected record/);
   // Fix only this turn's evidence. Older stale inputs must not demand follow-up.
-  record.evidence[0].sha256=createHash('sha256').update('Next();').digest('hex');
-  write(path,record);
+  agent('resolve','--product','shop','--id',record.id,'--path',source,'--reason','The renamed call has the same result.');
+  assert.equal(read(path).evidence[0].sha256,createHash('sha256').update('Next();').digest('hex'));
+  assert.equal(read(path).evidence[1].sha256,'old');
   assert(!impact().results.some(r=>r.id===record.id));
   assert.doesNotMatch(event('Stop',{stop_hook_active:true}).systemMessage,/operation:payment/);
   assert.throws(()=>impact());
@@ -331,8 +335,9 @@ test('shared changes, additions and removals stay discoverable beyond the size o
   assert.equal(all.filter(r=>r.change==='removed'&&r.path===path&&r.id?.startsWith('job:')).length,14);
   assert(all.some(r=>r.change==='added'&&r.path==='app/Features/New/Run.cs'&&r.product==='shop'));
   assert.equal(all.length,15);
-  assert(event('Stop',{stop_hook_active:true}).systemMessage);
-  assert.equal(event('Stop'),null);
+  // Ask three times without progress. Then let the turn end and say what is open.
+  for(let i=0;i<2;i++)assert.equal(event('Stop',{stop_hook_active:true}).decision,'block');
+  assert.match(event('Stop',{stop_hook_active:true}).systemMessage,/14 guide record\(s\).*They stay open/);
 });
 
 test('an added feature without evidence gets a single assessment and a revert restores the index',t=>{

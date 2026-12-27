@@ -15,7 +15,12 @@ export function localJson(root,path){
 
 export const guideKinds=['feature','operation','screen','business-rule','architecture-rule','agent-rule','job','document','test','decision','todo','term'];
 
-export function* guideRecords(root,product){
+// One damaged file must not hide the rest. Callers that pass a list get the paths
+// that could not be read. Others still stop at the first one.
+const rows=value=>value===undefined||Array.isArray(value)&&value.every(row=>row&&typeof row==='object');
+export const usable=record=>!!record&&typeof record==='object'&&!Array.isArray(record)&&typeof record.id==='string'&&!!record.id&&rows(record.evidence)&&rows(record.history)&&
+  (record.fields===undefined||!!record.fields&&typeof record.fields==='object');
+export function* guideRecords(root,product,unread){
   for(const kind of guideKinds){
     const dir='contexture/products/'+product+'/'+kind+'s';
     const folder=join(root,dir);
@@ -23,7 +28,15 @@ export function* guideRecords(root,product){
     if(realpathSync(folder)!==folder)throw Error('Unexpected collection link');
     for(const file of readdirSync(folder).filter(f=>f.endsWith('.json'))){
       const guidePath=dir+'/'+file;
-      const record=localJson(root,guidePath);
+      let record;
+      try{
+        record=localJson(root,guidePath);
+        if(unread&&!usable(record))throw Error('Unexpected record');
+      }catch(error){
+        if(!unread)throw error;
+        unread.push(guidePath);
+        continue;
+      }
       if(!record.managed)yield {guidePath,record};
     }
   }

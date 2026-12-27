@@ -1,15 +1,17 @@
 // Preview affected claims first. A confirmation only binds unchanged evidence
-// pointers to reviewed bytes. It cannot edit a claim, path, quote or rule.
+// pointers to reviewed bytes and records why. It cannot edit a claim, path, quote or rule.
 import {execFileSync} from 'node:child_process';
 import {realpathSync} from 'node:fs';
-import {join} from 'node:path';
+import {join,relative,sep} from 'node:path';
 import {parseArgs} from 'node:util';
 import {pathToFileURL} from 'node:url';
 import {authoredRecords} from './reference.mjs';
 import {digestOf,diskBytes,read,save,sha,withLock} from './apply.mjs';
 import {guard} from './protection.mjs';
+import {checkReason,noted,ownerHeld} from './upkeep.mjs';
 
-export function reviewEvidence(root,{product,path,confirm}){
+export function reviewEvidence(root,{product,path,confirm,reason}){
+  if(confirm)reason=checkReason(reason);
   root=realpathSync(root);
   return withLock(root,()=>{
     const manifest=read(join(root,'contexture/manifest.json'));
@@ -34,15 +36,17 @@ export function reviewEvidence(root,{product,path,confirm}){
     if(fingerprint!==confirm)throw Error('The file or guide changed. Review the updated claims.');
     if(guard(root,[path]).length)throw Error('A protected change still needs human review.');
     if(sha(diskBytes(root,path))!==after)throw Error('File changed during review.');
+    // An owner's rule keeps its version and history. Only the hash follows the code.
+    const held=ownerHeld(root,matches.map(({file,record:r})=>({product,id:r.id,guidePath:relative(root,file).split(sep).join('/')})));
     for(const {file,record:r} of matches){
       const evidence=r.evidence.map(e=>e.path===path?{...e,sha256:after}:e);
-      save(file,{...r,evidence},r);
+      save(file,held.has(relative(root,file).split(sep).join('/'))?{...r,evidence}:noted({...r,evidence},reason,{[path]:after}),r);
     }
     return {product,path,verified:claims.map(c=>c.id),fingerprint};
   },'evidence');
 }
 
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
-  const {values}=parseArgs({options:{root:{type:'string',default:'.'},product:{type:'string'},path:{type:'string'},confirm:{type:'string'}}});
+  const {values}=parseArgs({options:{root:{type:'string',default:'.'},product:{type:'string'},path:{type:'string'},confirm:{type:'string'},reason:{type:'string'}}});
   console.log(JSON.stringify(reviewEvidence(values.root,values),null,2));
 }

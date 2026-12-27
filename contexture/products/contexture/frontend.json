@@ -29,7 +29,7 @@
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/agent.mjs",
-    "digest": "4bdbe25e454242eb85aa0fa7022f644bef1dc1587ce3994edc62817e0c4c99a8"
+    "digest": "8769af0c6b42a808f292a57cd8e1a7e8491e0c9629786f5ebb763d6ac8c66b35"
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/apply.mjs",
@@ -44,12 +44,16 @@
     "digest": "3d5d8528b267459bbd867430fa35fcf7741226a1ee649221abcd9fd37b58dcdf"
   },
   {
+    "path": "plugins/contexture/skills/contexture-maintain/scripts/commands.mjs",
+    "digest": "ede919e6656851e3d43305a3c4fd53d665ced4e098f8b5404acc1822741eda04"
+  },
+  {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/deployment.mjs",
     "digest": "717ab69249256ef9be83edb8401892ae9d77b0d84c4c84d4e0a027eb0428c1fa"
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/directory.mjs",
-    "digest": "ec50ddc6036e0c2d86de4feb5bb75cbaf7c55aaf73b523ea66c7a6059682d834"
+    "digest": "5fe6cd249269bbe45263e546ac2b58eca8b099736f660b629b99226853963dce"
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/drift.mjs",
@@ -57,7 +61,7 @@
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/evidence.mjs",
-    "digest": "7f95d8952a8926ae0623bfd2ca942f7c9a1e6ce21abdd1557675ee54c141420c"
+    "digest": "3f32542bac8425bc480fcccef248f65a19d7d85433d9df142104885d06262bf9"
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/handbook.mjs",
@@ -142,6 +146,10 @@
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/trace.mjs",
     "digest": "08318b897e238de441bb19e31f5abc07d2452113a3b705ecf3e16798c6230c0f"
+  },
+  {
+    "path": "plugins/contexture/skills/contexture-maintain/scripts/upkeep.mjs",
+    "digest": "bc95c73db2d800d600fd66ab08277c2471de312a670fc44aaa7785dab79c5b79"
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/usage.mjs",

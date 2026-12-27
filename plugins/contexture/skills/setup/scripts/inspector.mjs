@@ -7,12 +7,12 @@ import {directory,read,inspectProduct} from '../../contexture-maintain/scripts/a
 import {setupStatus,placement} from './hosting.mjs';
 import blade from '../inspector/contexture-blade.js';
 import {analyze,prepare} from './analyze.mjs';
-import {assets,upgrade} from './upgrade.mjs';
+import {assets,upgrade,pluginVersion} from './upgrade.mjs';
 import {embed} from './embed.mjs';
 import {development,release} from './verify.mjs';
 
 const here=dirname(fileURLToPath(import.meta.url));
-const version=read(join(here,'../../../.codex-plugin/plugin.json')).version.split('-')[0];
+const version=pluginVersion();
 async function run(){
   const {values:{product,origin,portal,accept,into,check,page,release:output},positionals:[action,...extra]}=parseArgs({allowPositionals:true,
     options:{product:{type:'string'},origin:{type:'string',multiple:true},portal:{type:'string'},accept:{type:'string',multiple:true},
@@ -43,7 +43,7 @@ async function run(){
     return connect({into,accept:accept||[],dry:check});
   }
   if(action==='upgrade'){
-    const result=upgrade(join(data,'inspector',product),product,{accept:accept||[]});
+    const result=upgrade(join(data,'inspector',product),product,{accept:accept||[],rebuild:true});
     const {connected,notConnected,perPage,shipsToProduction,steps}=connect({dry:true});
     return {...result,embedding:{connected,notConnected,perPage,shipsToProduction,steps}};
   }

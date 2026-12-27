@@ -9,7 +9,7 @@ import {basename,dirname,join,resolve} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {setTimeout as wait} from 'node:timers/promises';
 import {doctorReport} from '../plugins/contexture/skills/contexture-maintain/scripts/health.mjs';
-import {missingReleases,upgrade} from '../plugins/contexture/skills/setup/scripts/upgrade.mjs';
+import {missingReleases,upgrade,syncInspectors} from '../plugins/contexture/skills/setup/scripts/upgrade.mjs';
 
 const app=realpathSync(fileURLToPath(new URL('../',import.meta.url)));
 const guide='contexture-developer-guide.md';
@@ -66,7 +66,7 @@ export function pluginInfo(source,manual){
     codex.interface?.defaultPrompt?.[0]==='$contexture:document-product','Missing setup or default documentation action');
   for(const required of [
     logo,'hooks/gemini.json',
-    ...['agent','brief','health','apply','organization','legacy','reference','directory','drift','handbook','merge','preflight','protection','audit','deployment','signatures','evidence','test-explanations','todo','usage'].map(s=>'skills/contexture-maintain/scripts/'+s+'.mjs'),
+    ...['agent','brief','health','apply','release','organization','legacy','reference','directory','drift','handbook','merge','preflight','protection','audit','deployment','signatures','evidence','test-explanations','todo','usage'].map(s=>'skills/contexture-maintain/scripts/'+s+'.mjs'),
     ...['analysis/package.json','analysis/package-lock.json','scripts/inspector.mjs','scripts/upgrade.mjs','scripts/embed.mjs','scripts/verify.mjs','inspector/ContextureEmbedding.cs','inspector/releases.json','scripts/analyze.mjs','scripts/workflows.mjs','inspection.md',
       'inspector/contexture.css','inspector/contexture-blade.js','inspector/contexture-inspect.svg','inspector/build.mjs'].map(p=>'skills/setup/'+p),
     'skills/setup/scripts/hosting.mjs','skills/setup/agents/openai.yaml','skills/document-product/scripts/document-product.mjs','skills/document-product/scripts/regenerate.mjs','skills/document-product/agents/openai.yaml',
@@ -349,7 +349,7 @@ export function refreshInspector({host,manifest},product,dry,accept=[]){
   requireThat(lstatSync(path,{throwIfNoEntry:false})?.isFile()&&realpathSync(path)===path,'Expected regular inspector files');
   const config=json(path);
   requireThat(config.repo===manifest.repo&&config.product===product&&config.enabled===true,'Choose an enabled host inspector');
-  return upgrade(dir,product,{accept,dry});
+  return upgrade(dir,product,{accept,dry,rebuild:true});
 }
 
 export async function rebuild(args){
@@ -383,6 +383,9 @@ export async function rebuild(args){
   syncGuidePages();
   const info=pluginInfo(join(app,'plugins/contexture'),text(manual));
   verifyMarketplaces(app);
+  const release=json(join(app,'manifest.json')).version;
+  requireThat(info.version.split('-')[0]===release+'.0',
+    'Plugin and manifest disagree. Run node distribution/version.mjs --write.');
   console.log('Contexture '+info.version+' → '+host+' ('+manifest.products.join(', ')+')');
   if(args.includes('--inspector-only')){
     requireThat(args.every(a=>['--inspector-only','--dry-run'].includes(a)),'Use --inspector-only on its own or with --dry-run.');
@@ -394,12 +397,16 @@ export async function rebuild(args){
     if(!dry)installFile(manual,target);
     return;
   }
+  const inspectors=preview=>syncInspectors(join(host,'contexture'),manifest,{dry:preview});
+  if(!args.includes('--check-compose')){
+    for(const item of inspectors(true))console.log('Inspector '+item.product+' '+item.from+' → '+item.to+(item.src?' · '+item.src:''));
+  }
   const home=join(homedir(),'.config/contexture');
   const key=createHash('sha256').update(host).digest('hex').slice(0,24);
   const clientRoot=join(home,'marketplaces',key),market=join(clientRoot,'marketplace');
   if(pluginOnly){
     console.log(bothPlugins?'Install and verify the Codex and Claude plugins and CLI. Leave services unchanged.':
-      'Install only the user '+(claudeOnly?'Claude':'Codex')+' plugin and CLI. Host files and services stay unchanged.');
+      'Install only the user '+(claudeOnly?'Claude':'Codex')+' plugin and CLI. Running services stay unchanged.');
     if(dry)return;
     const codex=claudeOnly?null:client('codex',process.env.CONTEXTURE_CODEX_BIN,appleCodex);
     const claude=bothPlugins||claudeOnly?client('claude',process.env.CONTEXTURE_CLAUDE_BIN,'/opt/homebrew/bin/claude'):null;
@@ -411,6 +418,7 @@ export async function rebuild(args){
       swap(plugins,market)(true);
       installPlugins(host,market,info.version,{codex,claude});
       installFile(join(app,'target/release/contexture'),join(home,'bin/contexture'));
+      inspectors(false);
     }finally{rmSync(plugins,{recursive:true,force:true})}
     return;
   }
@@ -425,8 +433,7 @@ export async function rebuild(args){
     if(!dry)execFileSync(process.execPath,['tools/run.mjs','--docker','--validate'],{cwd:app,env:{...process.env,CONTEXTURE_HOST_ROOT:host},stdio:'inherit'});
     return;
   }
-  const image=text(join(app,'docker/compose.yaml')).match(/^ +image: +([\w./:-]+)$/m)?.[1];
-  requireThat(image,'Missing Compose image tag');
+  const image='contexture-local:'+release;
   console.log('Build Rust CLI + '+(native?'native portal':'Docker '+image+' → docker/contexture.tar'));
   console.log('Install '+id+(args.includes('--codex-only')?' for Codex with ':' for Claude and Codex with ')+info.skills.join(', ')+', hooks, MCP and '+guide);
   if(dry)return;
@@ -475,6 +482,7 @@ export async function rebuild(args){
     mkdirSync(ports,{mode:0o700,recursive:true});
     const portFile=join(ports,key);
     writeFileSync(portFile,String(plan.port)+'\n',{mode:0o600});
+    inspectors(false);
     installFile(manual,target);
     success=true;
     console.log('Guide synchronized. Start fresh agent sessions to load this build.');

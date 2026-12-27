@@ -95,3 +95,47 @@ test('unknown formats, missing inventory and edited inspector assets stop before
   assert.equal(existsSync(join(root,'backup-3')),false);
   assert.deepEqual(read(join(data,'manifest.json')),manifest);
 });
+
+test('a minor upgrade refreshes all enabled widgets and live builds, then reverses without touching maps',t=>{
+  const {run,data,manifest,scope}=fixture(t);
+  const target=read('manifest.json').version,release=target+'.0';
+  const from=read('migrations/registry.json').at(-1).from;
+  const dir=p=>join(data,'inspector',p);
+  const config=p=>join(dir(p),'inspector.json');
+  const script=(p,v)=>join(dir(p),'dev',v,'contexture-blade.js');
+  const version=p=>read(join(dir(p),'package.json')).version;
+  save(join(data,'manifest.json'),{...manifest,schemaVersion:from});
+  for(const product of manifest.products){
+    save(join(scope(product),'schema.json'),{version:from});
+    save(config(product),{...read(config(product)),portal:'http://localhost:4780',
+      origins:['http://localhost:5001'],routes:{'/home':[{kind:'feature',id:'feature:example'}]}});
+    writeFileSync(script(product,'0.14.2'),'previous build');
+  }
+  const maps=manifest.products.map(p=>readFileSync(config(p),'utf8'));
+  const css=join(dir('command'),'contexture.css');
+  writeFileSync(css,'host edit');
+  assert.throws(()=>run({target}),/was edited/);
+  assert.equal(version('service'),'0.14.2');
+  copyFileSync('plugins/contexture/skills/setup/inspector/contexture.css',css);
+  const preview=run({target,plan:true});
+  assert.deepEqual(preview.inspectors.map(x=>x.product),manifest.products);
+  assert.equal(version('service'),'0.14.2');
+  run({target});
+  for(const product of manifest.products){
+    assert.equal(version(product),release);
+    const body=readFileSync(script(product,release),'utf8');
+    assert.ok(body.includes('"ctxVersion":"'+release+'"'));
+    assert.ok(body.includes('/__contexture/'+release+'/contexture-map.json'));
+    assert.ok(!existsSync(script(product,'0.14.2')));
+    for(const file of ['contexture.css','contexture-inspect.svg','contexture-map.json'])
+      assert.ok(existsSync(join(dir(product),'dev',release,file)));
+  }
+  assert.deepEqual(manifest.products.map(p=>readFileSync(config(p),'utf8')),maps);
+  assert.deepEqual(run({target,plan:true}).inspectors,[]);
+  run({target:from});
+  for(const product of manifest.products){
+    assert.equal(version(product),'0.14.2');
+    assert.equal(readFileSync(script(product,'0.14.2'),'utf8'),'previous build');
+    assert.ok(!existsSync(script(product,release)));
+  }
+});

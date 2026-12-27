@@ -2,7 +2,7 @@
 
 The [Release and Pages workflow](../.github/workflows/release.yml) runs once per push to `main`. Both `verify` and `rust` must pass before deployment. Pages receives the tested site. Software and mixed pushes also start the native image builds and package release. Documentation-only pushes and manual runs on `main` publish just the site. The software [manifest](../manifest.json) owns its major.minor version.
 
-Run `contexture --version` to check the CLI release. Both the native binary and the npm CLI print `contexture 1.4` for release `1.4`. The Git tag, container images and guide use `1.4`. Package metadata includes a zero patch, so npm lists the same release as `1.4.0`.
+Run `contexture --version` to check the CLI release. Both CLIs print the major.minor pair from the software manifest. The Git tag, container images, documentation and guide use the same pair. Package metadata and the inspector append a zero patch. The release checks verify these generated versions before publication.
 
 ## Protect main
 

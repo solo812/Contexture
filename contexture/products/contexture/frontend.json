@@ -33,7 +33,7 @@
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/apply.mjs",
-    "digest": "678b3da7e1ce2ed3b1265093b8332fac4acc7d2a2ed1d70ef2b36215d9cd759d"
+    "digest": "e2560f89f62c57e8f088f5939a84e4a23360ff9f3ea227cbaff9c61565ffa82f"
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/audit.mjs",
@@ -132,6 +132,10 @@
     "digest": "a67ea375a17f9a613a0d422b8230cb00ed3c8030c56a51ace953f84cce78ebd2"
   },
   {
+    "path": "plugins/contexture/skills/contexture-maintain/scripts/release.mjs",
+    "digest": "f222ebd33deedf31758d07d65264ac8184ee4b62d22e147eec294cf7e08a10b5"
+  },
+  {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/signatures.mjs",
     "digest": "77253496b07cb833004b8273546a65edcfc67eba2cab859f26fafcf81360b8a4"
   },
@@ -177,11 +181,11 @@
   },
   {
     "path": "tools/rebuild.mjs",
-    "digest": "cd984aae981deb841af05e532a9cd4767d54005f5f8c1bc614d5e7b401e38d0f"
+    "digest": "09e4fa6ccbe5b55344e1f87cafa7092b4be51c90cc59376d3e777bce4645a774"
   },
   {
     "path": "tools/run.mjs",
-    "digest": "1e7a8d0a05f312a6f50d96ba44899250a36b677bb752ad4d5bb719ba95f9b30d"
+    "digest": "c9f17657301fbe37cc7ca2ddbafa9d88e1a4314c7e6328d9445409c89858ac17"
   },
   {
     "path": "tools/self.mjs",
@@ -189,7 +193,7 @@
   },
   {
     "path": "tools/watch-codex.mjs",
-    "digest": "7e0c5c6892f2d0ab8c732875f295f3254f8d5b745ac2a31c11d09603cd6e966b"
+    "digest": "7a04a72613b00fdf67bf8a2332b4509fa266fb93f9a2297161d4c75b884ddb09"
   },
   {
     "path": "web/src/api.ts",

@@ -7,6 +7,7 @@ import {join} from 'node:path';
 import {parseArgs,isDeepStrictEqual} from 'node:util';
 import {pathToFileURL} from 'node:url';
 import * as reference from './reference.mjs';
+import {pluginVersion} from './release.mjs';
 import {organize} from './organization.mjs';
 import {digest,honest,pathsOf} from './signatures.mjs';
 
@@ -368,7 +369,7 @@ function refresh({root,repo,product,include=[],staged=false,workingTree=false,in
   requireThat(!old?.roots[product]||isDeepStrictEqual(old.roots[product],roots),'Review changed source roots in the manifest first');
   const {layers,scan,providers}=snapshot(root,{revision,roots,staged,workingTree});
   const fingerprint=sha(JSON.stringify(layers));
-  const manifest=structuredClone(old||{format:'contexture/1',schemaVersion:'1.8',repo,products:[],roots:{}});
+  const manifest=structuredClone(old||{format:'contexture/1',schemaVersion:pluginVersion().split('.').slice(0,2).join('.'),repo,products:[],roots:{}});
   if(!manifest.products.includes(product))manifest.products.push(product);
   manifest.roots[product]=roots;
   const dir=join(data,'products',product);

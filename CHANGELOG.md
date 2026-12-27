@@ -1,6 +1,11 @@
 # Changelog
 
-## 1.8 (unreleased)
+## 1.9 (unreleased)
+
+- Upgrading Contexture refreshes enabled inspectors across the checkout and rebuilds existing development assets. An edited integration stops the upgrade for review. The inspector keeps each product’s settings and route map.
+- New guides use the packaged release derived from the software manifest. The widget label and script URL use that same release with a zero patch. Local Docker builds use the manifest release as their image tag.
+
+## 1.8
 
 - Every agent session starts with the guide records that no longer match the code, until they are dealt with.
 - An agent can no longer finish or commit while its own changes leave guide records out of date. It corrects each record or runs `agent.mjs resolve` with a reason that is saved in the record. Older problems and other people's changes are listed without holding it. See [how to settle records](contexture-developer-guide.md#settle-the-records-a-change-leaves-behind).

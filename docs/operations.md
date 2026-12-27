@@ -53,7 +53,7 @@ Stop the old service and pause writers. After reviewing the plan, run the migrat
 node "$bundle/distribution/manage.mjs" migrate "${bundle##*/}"
 ```
 
-Restart the host development build to regenerate inspector assets. Check both product links and the inspector before resuming edits. The shared release pin and handbook schema can now be reviewed together in Git.
+Reload development pages after the inspector update. Check both product links and the inspector before resuming edits. The shared release pin and handbook schema can now be reviewed together in Git.
 
 ## Back up and recover
 
@@ -71,6 +71,8 @@ npx @solo812/contexture restore 1797383681602
 ```
 
 ## Upgrade or downgrade
+
+The migration preview lists enabled inspectors due for an update under `inspectors`. The release updates all eligible packages and existing static development builds automatically. It preserves `inspector.json` and stops for review if a copied file has local edits. Review the differences before accepting any replacement. Reload each development page and compare the version under **Hover** with the script URL. Restart servers that keep the old adapter in memory.
 
 Pause handbook writers first. Replace `x.x` with a published release tag. For npm installations, choose **one** command.
 

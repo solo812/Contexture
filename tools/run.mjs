@@ -2,7 +2,7 @@
 import {placement,verifyProject} from './hosting.mjs';
 import {spawn,execFileSync} from 'node:child_process';
 import {createHash} from 'node:crypto';
-import {existsSync,lstatSync,mkdirSync,realpathSync} from 'node:fs';
+import {existsSync,lstatSync,mkdirSync,readFileSync,realpathSync} from 'node:fs';
 import {join,resolve} from 'node:path';
 import {fileURLToPath} from 'node:url';
 
@@ -24,6 +24,11 @@ const env={...process.env,CONTEXTURE_DATA_DIR:data,CONTEXTURE_STATE_DIR:state,
   CONTEXTURE_WORKTREE:'local-'+createHash('sha256').update(root).digest('hex').slice(0,24)};
 env.CONTEXTURE_PORT=String(port);
 if(docker){
+  // A packaged runtime must start the very image saved by its rebuild.
+  const receipt=join(app,'receipt.json');
+  env.CONTEXTURE_LOCAL_IMAGE=existsSync(receipt)?JSON.parse(readFileSync(receipt)).image:
+    'contexture-local:'+JSON.parse(readFileSync(join(app,'manifest.json'))).version;
+  if(!env.CONTEXTURE_LOCAL_IMAGE)throw Error('This bundle has no Docker image.');
   env.CONTEXTURE_UID=String(process.getuid());
   env.CONTEXTURE_GID=String(process.getgid());
 }

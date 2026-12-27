@@ -87,8 +87,20 @@ test('reject conflicts in any registry including paginated tags and fail closed 
   await assert.rejects(check('failure'),/503/);
 });
 
-test('a guide created by the plugin opens in the service of the same release',()=>{
-  const creator='plugins/contexture/skills/contexture-maintain/scripts/apply.mjs';
-  const {schemaVersion}=JSON.parse(readFileSync('contexture/manifest.json'));
-  assert(readFileSync(creator,'utf8').includes("format:'contexture/1',schemaVersion:'"+schemaVersion+"'"),'Set the new guide version in '+creator+' to '+schemaVersion);
+test('a new guide takes the packaged release even with a local build suffix',async t=>{
+  const {execFileSync}=await import('node:child_process');
+  const {pathToFileURL}=await import('node:url');
+  const root=mkdtempSync(join(tmpdir(),'ctx-new-guide-'));
+  t.after(()=>rmSync(root,{recursive:true,force:true}));
+  const plugin=join(root,'plugin'),host=join(root,'host');
+  cpSync('plugins/contexture',plugin,{recursive:true});
+  const metadata=join(plugin,'.codex-plugin/plugin.json');
+  const [major,minor]=read('manifest.json').version.split('.');
+  const next=major+'.'+(Number(minor)+1);
+  writeFileSync(metadata,JSON.stringify({...read(metadata),version:next+'.0-local.abcdef'}));
+  execFileSync('git',['init','-q',host]);
+  writeFileSync(join(host,'app.js'),'export const app=true;');
+  const {apply}=await import(pathToFileURL(join(plugin,'skills/contexture-maintain/scripts/apply.mjs')));
+  apply({root:host,repo:'demo',product:'app',workingTree:true});
+  assert.equal(read(join(host,'contexture/manifest.json')).schemaVersion,next);
 });

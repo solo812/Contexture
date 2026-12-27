@@ -25,7 +25,9 @@ test('preview writes nothing and repeated guide delivery preserves host records'
   const run=(...args)=>execFileSync(process.execPath,['tools/rebuild.mjs',...args],
     {env:{...process.env,CONTEXTURE_HOST_ROOT:root},encoding:'utf8'});
   const before=git('status','--short');
-  assert.match(run('--dry-run'),/docker\/contexture.tar/);
+  const preview=run('--dry-run');
+  assert.match(preview,/docker\/contexture.tar/);
+  assert.ok(preview.includes('contexture-local:'+JSON.parse(read('manifest.json')).version));
   assert.deepEqual(git('status','--short'),before);
   assert.equal(existsSync(join(root,'.contexture-runtime')),false);
   const manifest=read(join(root,'contexture/manifest.json'));
@@ -286,11 +288,13 @@ test('session hook is opt-in and resolves both clients without changing the host
 
 test('Compose starts the packaged app without building or pulling another image',t=>{
   const {root}=fixture(t);
-  writeFileSync(join(root,'docker'),'#!/bin/sh\ncase "$1" in context) echo unix:///test.sock;; ps) exit 0;; *) echo "$@";; esac\n',{mode:0o755});
+  writeFileSync(join(root,'docker'),'#!/bin/sh\ncase "$1" in context) echo unix:///test.sock;; ps) exit 0;; *) echo "$CONTEXTURE_LOCAL_IMAGE"; echo "$@";; esac\n',{mode:0o755});
   t.after(()=>rmSync(root+'-private',{force:true,recursive:true}));
   const result=execFileSync(process.execPath,['tools/run.mjs','--docker','--built'],{
     env:{HOME:root,PATH:root,CONTEXTURE_HOST_ROOT:root,CONTEXTURE_STATE_DIR:root+'-private',CONTEXTURE_COMPOSE_PROJECT:'example-local'},encoding:'utf8'
   });
+  assert.equal(result.split('\n')[0],'contexture-local:'+JSON.parse(read('manifest.json')).version);
+  assert.match(read('docker/compose.yaml'),/image: \$\{CONTEXTURE_LOCAL_IMAGE:/);
   assert.match(result,/compose .*--project-name example-local .*up --no-build --pull never --detach contexture\s*$/);
   assert.doesNotMatch(result,/remove-orphans|--volumes/);
 });
@@ -412,4 +416,39 @@ test('Docker takes over the port of the native service it replaces',async t=>{
 
 test('Docker brings the portal back after a crash or restart',()=>{
   assert.match(read('docker/compose.yaml'),/^    restart: unless-stopped$/m);
+});
+
+test('local reloads preview active inspectors, skip opt-outs and repair a pulled package with a stale build',async t=>{
+  const {syncInspectors,pluginVersion}=await import('../plugins/contexture/skills/setup/scripts/upgrade.mjs');
+  const {root}=fixture(t),data=join(root,'contexture'),release=pluginVersion();
+  const manifest={...validateHost(root).manifest,products:['portal','other','disabled','missing']};
+  writeFileSync(join(data,'manifest.json'),JSON.stringify(manifest));
+  const dir=p=>join(data,'inspector',p);
+  for(const product of manifest.products.slice(0,3)){
+    mkdirSync(dir(product),{recursive:true});
+    writeFileSync(join(dir(product),'inspector.json'),JSON.stringify({repo:'demo',product,enabled:product!=='disabled',
+      origins:['http://localhost:5014'],portal:'http://localhost:4780',routes:{'/':[{id:'feature:example',kind:'feature'}]}}));
+    writeFileSync(join(dir(product),'package.json'),JSON.stringify({version:'0.14.1'}));
+  }
+  const preview=(...args)=>execFileSync(process.execPath,['tools/rebuild.mjs','--dry-run',...args],
+    {env:{...process.env,CONTEXTURE_HOST_ROOT:root},encoding:'utf8'});
+  for(const args of [['--codex-only'],['--plugins-only'],['--native'],['--docker']]){
+    const output=preview(...args);
+    for(const product of ['portal','other'])assert.ok(output.includes('Inspector '+product+' 0.14.1 → '+release));
+    assert.doesNotMatch(output,/Inspector disabled/);
+  }
+  assert.ok(!existsSync(join(dir('portal'),'build.mjs')));
+  syncInspectors(data,manifest);
+  assert.ok(!existsSync(join(dir('other'),'dev')));
+  assert.equal(JSON.parse(read(join(dir('disabled'),'package.json'))).version,'0.14.1');
+  assert.ok(!existsSync(dir('missing')));
+  const dev=join(dir('portal'),'dev'),old=join(dev,'0.14.1');
+  mkdirSync(old,{recursive:true});
+  writeFileSync(join(old,'contexture-blade.js'),'old');
+  writeFileSync(join(old,'keep.txt'),'host notes');
+  assert.deepEqual(syncInspectors(data,manifest).map(x=>x.product),['portal']);
+  assert.equal(read(join(old,'keep.txt')),'host notes');
+  assert.ok(!existsSync(join(old,'contexture-blade.js')));
+  assert.ok(read(join(dev,release,'contexture-blade.js')).includes('"ctxVersion":"'+release+'"'));
+  assert.deepEqual(syncInspectors(data,manifest),[]);
 });

@@ -279,7 +279,7 @@
         "plugins/contexture/skills/contexture-maintain/scripts/pages/aspnet.mjs",
         "plugins/contexture/skills/contexture-maintain/scripts/pages/csharp.mjs"
       ],
-      "fingerprint": "89f1da0c523397a9b7227447ba68a9adc2dfa86d73fb443144cc96a2e7236530",
+      "fingerprint": "6cbc97fed43f7af22cb9e647a9cd305b1a7c333a8312e2da8522dce77d9eaffb",
       "state": "review",
       "history": []
     },
@@ -308,7 +308,7 @@
         "plugins/contexture/skills/contexture-maintain/scripts/upkeep.mjs",
         "plugins/contexture/skills/contexture-maintain/scripts/usage.mjs"
       ],
-      "fingerprint": "e9fc301bf78703600e9cbd893fdca3d16c741fde2067ba4e7634d978a0e13018",
+      "fingerprint": "1e836e77fcff3e8a499646aed10e600a9ffda50971f08e7f38160bfdd4b9da9a",
       "state": "review",
       "history": []
     },

@@ -53,7 +53,7 @@
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/change.mjs",
-    "digest": "274962a18abb4b331919a8dfd0fb3717e278f72719b0c855310ce3b267efb5c9"
+    "digest": "c39a6d0acbf8ecdf0f0362ce448e34aa4b26d09dae2cb1434ef53e0d2fb46a25"
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/codemap.mjs",
@@ -197,7 +197,7 @@
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/upkeep.mjs",
-    "digest": "ce662553e9025c8367cd72f6beeed5bf6f176ff089991c9c5dd0d3b9ba0994ab"
+    "digest": "25755a677247caa439b200d2e13cf994747ee80f9ef09177c4bdba0d7765996c"
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/usage.mjs",

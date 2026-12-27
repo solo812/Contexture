@@ -544,16 +544,16 @@ export function checkReason(reason){
   if(text.length<12||text.length>600||/[\x00-\x1f\x7f]/.test(text))throw Error('Give --reason as one line of 12 to 600 characters that says why the text is still right.');
   return text;
 }
-export function resolveRecord(root,{product,id,path,reason}){
+export function resolveRecord(root,{product,id,path,reason},known){
   const text=checkReason(reason);
   return withLock(root,()=>{
     // One ID can be in two files. Take the one that still needs it.
-    const all=[...guideRecords(root,product,[])].filter(({record})=>record.id===id),now=reader(root,{});
+    const all=known?[known.found]:[...guideRecords(root,product,[])].filter(({record})=>record.id===id),now=reader(root,{});
     const found=all.find(({record})=>record.evidence?.some(e=>(!path||e.path===path)&&![undefined,e.sha256].includes(now(e.path))))??all[0];
     if(!found)throw Error('Choose an authored record with --id.');
     const {guidePath,record}=found,targets=(record.evidence??[]).filter(e=>!path||e.path===path);
     if(path&&!targets.length)throw Error('This record does not cite that file.');
-    if(ownerHeld(root,[{product,id,guidePath}]).size)throw Error('A protected or locked rule needs its owner. Propose the change and wait for the decision.');
+    if(known?known.held:ownerHeld(root,[{product,id,guidePath}]).size)throw Error('A protected or locked rule needs its owner. Propose the change and wait for the decision.');
     const checked={},skipped=[];
     for(const e of targets){
       if(ineligible(e.path)!=='path'&&!lstatSync(join(root,e.path),{throwIfNoEntry:false}))throw Error(e.path+' no longer exists. Update the record to cite the current source.');

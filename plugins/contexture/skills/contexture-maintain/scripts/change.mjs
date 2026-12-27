@@ -132,16 +132,16 @@ export function leftovers(root,record,text=words(record)){
 const accounted=(record,word,why)=>plain(String(why??'')).includes(word)&&(!isRule(record)||/\buser confirmed\b/i.test(why));
 const same=reason=>String(reason??'').toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
 // One sentence cannot explain two records. Look at what was settled lately.
-function copied(root,product,id,reason){
+function copied(root,product,id,reason,guide){
   const said=same(reason),since=Date.now()-86400000;
-  for(const {record} of guideRecords(root,product,[]))if(record.id!==id){
+  for(const {record} of guide??guideRecords(root,product,[]))if(record.id!==id){
     const last=record.history?.[0];
     if(last?.actor==='Agent'&&Date.parse(last.at)>since&&same(last.reason)===said)return record.id;
   }
 }
-function check(root,product,record,{reason,text}){
+function check(root,product,record,{reason,text},guide){
   checkReason(reason);
-  const twin=copied(root,product,record.id,reason);
+  const twin=copied(root,product,record.id,reason,guide);
   if(twin)throw Error('This reason was already given for '+twin+'. Compare this record itself and say what you found in its own code.');
   const stale=leftovers(root,record,text??words(record)).filter(word=>!accounted(record,word,reason));
   if(!stale.length)return;
@@ -163,19 +163,21 @@ function carryApproval(root,dir,{product,guidePath,record}){
 }
 
 // Settle one record. With text, replace its wording. Without, confirm it.
-export function settleOne(root,manifest,dir,{product,id,path,reason,text},covered){
-  const found=find(root,product,id);
+// Many records in one step share one reading of the guide.
+export function settleOne(root,manifest,dir,{product,id,path,reason,text},covered,once){
+  const found=once?once.guide(product).find(({record})=>record.id===id):find(root,product,id);
   if(!found)throw Error('Choose an authored record with --id.');
-  const {guidePath,record}=found,merged=unwritten(root,manifest,dir).some(r=>r.product===product&&r.id===id);
-  if(ownerHeld(root,[{product,id,guidePath}]).size&&text===undefined&&!merged){
+  const {guidePath,record}=found,merged=(once?.merges??unwritten(root,manifest,dir)).some(r=>r.product===product&&r.id===id);
+  const held=once?once.held(product).has(guidePath):ownerHeld(root,[{product,id,guidePath}]).size>0;
+  if(held&&text===undefined&&!merged){
     if(checkReason(reason)&&withLock(root,()=>carryApproval(root,dir,found),'settle'))return {product,id,guidePath,approved:true};
   }
-  if(ownerHeld(root,[{product,id,guidePath}]).size)throw Error('A protected or locked rule needs its owner. Propose the change and wait for the decision.');
+  if(held)throw Error('A protected or locked rule needs its owner. Propose the change and wait for the decision.');
   if(text!==undefined){
     if(typeof text!=='string'||!text.trim()||text.length>20000)throw Error('Give the new text as words.');
     if(isRule(record))throw Error('An agent does not reword a rule. Tell the user what the rule says and what the code does now, and ask which is right.');
   }
-  if(!merged||text!==undefined)check(root,product,record,{reason,text});
+  if(!merged||text!==undefined)check(root,product,record,{reason,text},once?.guide(product));
   if(text!==undefined)withLock(root,()=>{
     const now=read(join(root,guidePath)),field=now.summary_field,version=(Number.isInteger(now.version)?now.version:0)+1;
     const evidence=now.evidence?.map(e=>{const bytes=attempt(()=>diskBytes(root,e.path),undefined);return bytes?{...e,sha256:sha(bytes)}:e});
@@ -187,7 +189,7 @@ export function settleOne(root,manifest,dir,{product,id,path,reason,text},covere
       actor:'Agent',action:'edit',reason:checkReason(reason)},...(now.history??[])]})},now);
   },'settle');
   if(merged)return rewritten(root,manifest,dir,{product,id,reason},covered);
-  return text===undefined?resolveRecord(root,{product,id,path,reason}):{product,id,guidePath,version:read(join(root,guidePath)).version};
+  return text===undefined?resolveRecord(root,{product,id,path,reason},once&&{found,held}):{product,id,guidePath,version:read(join(root,guidePath)).version};
 }
 
 // Records out of date because of code that is not committed yet, whoever wrote it.
@@ -232,13 +234,16 @@ export function owedList(root,manifest,dir,rows,{offset=0,all=false}={}){
 }
 export function settleAll(root,manifest,dir,entries,covered){
   if(!Array.isArray(entries)||!entries.length||entries.length>1000)throw Error('Give a list of 1 to 1000 records.');
-  const settled=[],failed=[],reasons=new Map();
+  const settled=[],failed=[],reasons=new Map(),guides=new Map(),holds=new Map();
+  const guide=product=>guides.get(product)??guides.set(product,[...guideRecords(root,product,[])]).get(product);
+  const held=product=>holds.get(product)??holds.set(product,ownerHeld(root,guide(product).filter(r=>isRule(r.record)).map(({record,guidePath})=>({product,id:record.id,guidePath})))).get(product);
+  const once={guide,held,merges:unwritten(root,manifest,dir)};
   for(const entry of entries){
     const product=entry?.product??(manifest.products.length===1?manifest.products[0]:undefined),id=entry?.id,key=same(entry?.reason);
     try{
       if(!manifest.products.includes(product)||typeof id!=='string')throw Error('Name a registered product and a record ID.');
       if(reasons.has(key))throw Error('This reason was already given for '+reasons.get(key)+'. Compare this record itself and say what you found in its own code.');
-      settleOne(root,manifest,dir,{product,id,reason:entry.reason,text:entry.text},covered);
+      settleOne(root,manifest,dir,{product,id,reason:entry.reason,text:entry.text},covered,once);
       reasons.set(key,id);settled.push(id);
     }catch(error){failed.push({id,problem:error.message})}
   }

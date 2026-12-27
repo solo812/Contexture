@@ -9,8 +9,7 @@ import blade from './contexture-blade.js';
 const here=dirname(fileURLToPath(import.meta.url));
 const read=file=>readFileSync(join(here,file),'utf8');
 const sha=value=>createHash('sha256').update(value).digest('hex');
-function release(base){
-  const {version}=JSON.parse(readFileSync(join(base,'package.json')));
+function release(base,version=JSON.parse(readFileSync(join(base,'package.json'))).version){
   if(!/^\d+\.\d+\.\d+$/.test(version))throw Error('Invalid Contexture release');
   return {version,prefix:'/__contexture/'+version+'/'};
 }
@@ -436,12 +435,12 @@ function projectTodos(base,scope,routes,lookup,warnings){
   }
 }
 
-export function development(input=here){
+export function development(input=here,target){
   // Resolve links first, so a checkout reached through a symbolic link keeps its to-dos.
   const base=realpathSync(input);
   const settings=JSON.parse(readFileSync(join(base,'inspector.json')));
   if(settings.enabled!==true||process.env.CONTEXTURE_INSPECTOR==='0'||process.env.NODE_ENV==='production')return null;
-  const {version,prefix}=release(base);
+  const {version,prefix}=release(base,target);
   const warnings=[];
   const checkout=realpathSync(join(base,'../../..'));
   const place=workspace(checkout,warnings);
@@ -491,7 +490,7 @@ export function development(input=here){
 // setting applies at once.
 let latest;
 function current(){
-  const key=[lstatSync(join(here,'inspector.json')).mtimeMs,process.env.NODE_ENV,process.env.CONTEXTURE_INSPECTOR].join();
+  const key=[release(here).version,lstatSync(join(here,'inspector.json')).mtimeMs,process.env.NODE_ENV,process.env.CONTEXTURE_INSPECTOR].join();
   if(latest?.key!==key||Date.now()-latest.at>2000)latest={key,at:Date.now(),dev:development()};
   return latest.dev;
 }
@@ -574,7 +573,7 @@ export default function contexture(){
 }
 
 // Other frameworks mount only dev/ at /__contexture in development.
-export function emit(base=here,dev=development(base)){
+export function emit(base=here,dev=development(base),{full=base===here}={}){
   const {version}=release(base);
   const out=join(base,'dev',version);
   for(const dir of [dirname(out),out]){
@@ -582,7 +581,7 @@ export function emit(base=here,dev=development(base)){
     const stat=lstatSync(dir,{throwIfNoEntry:false});
     if(stat&&!stat.isDirectory())throw Error('Invalid inspector output directory');
   }
-  const refresh=base!==here;
+  const refresh=!full;
   for(const name of refresh?['contexture-map.json','contexture-blade.js']:Object.keys(types)){
     const path=join(out,name);
     if(lstatSync(path,{throwIfNoEntry:false}))unlinkSync(path);

@@ -4,7 +4,7 @@ import {existsSync,readFileSync,readdirSync,cpSync,rmSync,lstatSync} from 'node:
 import {join,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {needsBusinessTitle} from '../plugins/contexture/skills/contexture-maintain/scripts/organization.mjs';
-import {upgrade,assets} from '../plugins/contexture/skills/setup/scripts/upgrade.mjs';
+import {upgrade,assets,pluginVersion,syncInspectors} from '../plugins/contexture/skills/setup/scripts/upgrade.mjs';
 
 const here=dirname(fileURLToPath(import.meta.url));
 export const registry=read(join(here,'registry.json'));
@@ -99,11 +99,21 @@ function transform(file,profile,archive){
   if(changed)save(file,record);
   return record;
 }
+const files=[...assets,'package.json'];
+const generated=['contexture-blade.js','contexture-map.json','contexture.css','contexture-inspect.svg'];
+function archiveInspector(folder,history){
+  rmSync(join(history,'before'),{recursive:true,force:true});
+  for(const f of files)if(existsSync(join(folder,f)))cpSync(join(folder,f),join(history,'before',f));
+}
 function inspector(folder,product,step,history){
-  if(!existsSync(folder)||step.inspector==='preserve')return;
-  const files=[...assets,'package.json'];
+  if(!existsSync(folder))return;
+  const automatic=join(history,'automatic');
+  if(step.inspector==='preserve'){
+    if(compare(step.from,step.to)<0||!existsSync(join(automatic,'digests.json')))return;
+    history=automatic;
+  }
   if(step.inspector==='refresh'){
-    for(const f of files)if(existsSync(join(folder,f)))cpSync(join(folder,f),join(history,'before',f));
+    archiveInspector(folder,history);
     upgrade(folder,product);
     save(join(history,'digests.json'),files.map(f=>hash(readFileSync(join(folder,f)))));
   }else{
@@ -114,6 +124,16 @@ function inspector(folder,product,step,history){
       if(existsSync(prior))cpSync(prior,join(folder,f));
       else rmSync(join(folder,f));
     });
+    if(history===automatic){
+      const previous=read(join(folder,'package.json')).version;
+      if(!/^\d+\.\d+\.\d+$/.test(previous))throw Error('Invalid archived inspector version');
+      for(const file of generated){
+        rmSync(join(folder,'dev',step.from+'.0',file),{force:true});
+        const prior=join(history,'before','dev',file);
+        if(existsSync(prior))cpSync(prior,join(folder,'dev',previous,file));
+      }
+      rmSync(history,{recursive:true});
+    }
   }
 }
 
@@ -228,7 +248,11 @@ export function migrate({data,state,worktree,repo,target,backup,entries=registry
     id:hash(JSON.stringify([product,'organize-feature-folders',step.to])),entity:'product:'+product,
     action:'organize-feature-folders',field:'Feature folders',version:step.to,status:'pending'
   })));
-  if(plan)return {fresh,legacy,products:m.products,legacyPrivateProducts,from,target,steps,privateSteps,regenerate,organize,
+  // A schema-neutral release can still change the widget. Only the target
+  // bundle can supply it, including when Git already advanced the team guide.
+  const sync=target+'.0'===pluginVersion()&&compare(from,target)<=0;
+  const inspectors=sync?syncInspectors(data,m,{dry:true}):[];
+  if(plan)return {fresh,legacy,products:m.products,inspectors,legacyPrivateProducts,from,target,steps,privateSteps,regenerate,organize,
     preservedOnDowngrade:steps.flatMap(s=>[...(s.products.archive||[]),...(s.private.archive||[])])};
   const restore=snapshot({data,state,worktree,backup},m);
   try{
@@ -278,7 +302,24 @@ export function migrate({data,state,worktree,repo,target,backup,entries=registry
       ?onRegenerate?.(regenerate):undefined;
     if(onOrganize&&profiles.some(step=>step.products.featureFolders))
       for(const product of m.products)onOrganize(join(data,'products',product),product);
+    if(inspectors.length){
+      const history=product=>join(scopes[m.products.indexOf(product)],'inspector-history',target,'automatic');
+      syncInspectors(data,m,{
+        before({product,directory,from:prior,to}){
+          if(prior===to)return;
+          const dir=history(product);
+          archiveInspector(directory,dir);
+          for(const file of generated){
+            const source=join(directory,'dev',prior,file);
+            if(existsSync(source))cpSync(source,join(dir,'before','dev',file));
+          }
+        },
+        after({product,directory,from:prior,to}){
+          if(prior!==to)save(join(history(product),'digests.json'),files.map(f=>hash(readFileSync(join(directory,f)))));
+        }
+      });
+    }
     save(join(backup,'migration.json'),{from,target,steps,privateSteps,regenerationReport,completed:new Date().toISOString()});
-    return {fresh,from,target,steps,restore,repo:m.repo,regenerationReport};
+    return {fresh,from,target,steps,restore,repo:m.repo,regenerationReport,inspectors};
   }catch(error){restore();throw error}
 }

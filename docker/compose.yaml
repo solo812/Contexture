@@ -3,7 +3,7 @@ services:
     build:
       context: ..
       dockerfile: docker/Dockerfile
-    image: contexture-local:1.0
+    image: ${CONTEXTURE_LOCAL_IMAGE:?run tools/run.mjs --docker}
     restart: unless-stopped
     labels:
       com.contexture.worktree: ${CONTEXTURE_WORKTREE:?choose a host checkout}

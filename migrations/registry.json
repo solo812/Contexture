@@ -227,5 +227,29 @@
       },
       "inspector": "preserve"
     }
+  },
+  {
+    "from": "1.8",
+    "to": "1.9",
+    "up": {
+      "products": {
+        "rename": {},
+        "analyze": []
+      },
+      "private": {
+        "rename": {}
+      },
+      "inspector": "preserve"
+    },
+    "down": {
+      "products": {
+        "rename": {},
+        "analyze": []
+      },
+      "private": {
+        "rename": {}
+      },
+      "inspector": "preserve"
+    }
   }
 ]

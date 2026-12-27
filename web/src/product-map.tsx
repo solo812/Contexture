@@ -7,6 +7,7 @@ import { kindName, recordKind, sectionOfKind, type ContextIndex, type ContextRec
 import { ownerText } from './guide-model';
 import { clearedSelection, type Navigate, type Route } from './routes';
 import { isProtected } from './protection';
+import { SolutionMap } from './solution-map';
 import './product-map.css';
 
 const palette = ['var(--primary)', 'var(--violet)', '#cb6936', '#9760be', '#1775a4', '#9c7924', '#ce5576', '#588a43', '#526483', '#75717d'];
@@ -234,10 +235,12 @@ function Directory({ groups, focus, select, group, selectGroup, total, index }: 
   </>;
 }
 
-export function ProductMap({ index, route, product, navigate, reload, open, loading, error }: {
-  index: ContextIndex; route: Route; product: string; navigate: Navigate; reload: () => void;
+export function ProductMap({ diagramPath, index, route, product, navigate, reload, open, loading, error }: {
+  diagramPath?: string; index: ContextIndex; route: Route; product: string; navigate: Navigate; reload: () => void;
   open: (record: ContextRecord) => void; loading: boolean; error: string;
 }) {
+  const [revision,refreshDiagrams] = useState(0);
+  const diagrams = diagramPath && route.presentation === 'diagrams';
   const guarded = route.only === 'protected';
   const areas = useMemo(() => areasFor(index), [index]);
   const focus = index.byId.get(route.id || '');
@@ -261,13 +264,15 @@ export function ProductMap({ index, route, product, navigate, reload, open, load
       <div><p className="catalog-crumb">{product}</p><h1>Product map</h1></div>
       <div className="page-actions">
         <div className="map-switch" role="group" aria-label="Group records by">
-          {areas.size > 0 && <button aria-pressed={!byType} onClick={() => navigate({presentation:undefined, domain:undefined})}><Layers3 size={14}/>Business area</button>}
-          <button aria-pressed={byType} onClick={() => navigate({presentation:'type', domain:undefined})}><Network size={14}/>Record type</button>
+          {diagramPath && <button aria-pressed={!!diagrams} onClick={()=>navigate({presentation:diagrams?undefined:'diagrams'})}>Solution diagrams</button>}
+          {areas.size > 0 && <button aria-pressed={!diagrams && !byType} onClick={() => navigate({presentation:undefined, domain:undefined})}><Layers3 size={14}/>Business area</button>}
+          <button aria-pressed={!diagrams && byType} onClick={() => navigate({presentation:'type', domain:undefined})}><Network size={14}/>Record type</button>
         </div>
-        <button className="icon-button" aria-label="Reload map" title="Reload map" disabled={loading} onClick={reload}><RefreshCw size={16}/></button>
+        <button className="icon-button" aria-label={diagrams?'Reload diagrams':'Reload map'} title={diagrams?'Reload diagrams':'Reload map'} disabled={loading} onClick={diagrams?()=>refreshDiagrams(v=>v+1):reload}><RefreshCw size={16}/></button>
       </div>
     </header>
     {error && <Failure message={error}/>}
+    {diagrams ? <SolutionMap key={revision} path={diagramPath} openRecord={id=>{const record=index.byId.get(id);if(record)open(record)}}/> : <>
     {route.capture && <p className="feedback">Historical snapshot · {index.revision}</p>}
     {route.id && !focus && <p role="status" className="feedback warning">That record is unavailable in this workspace.</p>}
     {!focus && !!index.records.length && <EntryPoints index={index} navigate={navigate}/>}
@@ -295,5 +300,6 @@ export function ProductMap({ index, route, product, navigate, reload, open, load
       </section>}
     {!!index.records.length && <p className="map-note">{!byType && 'Groups use the recorded area or the area of directly linked records. '}
       Each line joins two linked records. A double ring marks a protected rule. {(total > limit || visible.length > 40) && 'Large groups show a sample of dots. Search includes every record in view.'}</p>}
+    </>}
   </div>;
 }

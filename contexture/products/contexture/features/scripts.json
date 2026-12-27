@@ -14,7 +14,10 @@
     "Title": "Plugin lifecycle",
     "Description": "Client hooks locate the checkout, load guidance, check protected edits and flag stale records at the end of a turn.",
     "Related records": "feature:integration\nfeature:protection",
-    "Business area": "Source organization"
+    "Business area": "Source organization",
+    "Solution diagrams": "Enabled session hooks create and repair source diagrams across registered roots. Shared and deleted files affect every consumer. The scanner keeps its working cache separate from the generated guide and leaves reviewed records alone.",
+    "Implemented in": "plugins/contexture/skills/contexture-maintain/scripts/agent.mjs\nplugins/contexture/skills/contexture-maintain/scripts/diagrams.mjs\nplugins/contexture/skills/contexture-maintain/scripts/solution-graph.mjs\nplugins/contexture/skills/document-product/scripts/document-product.mjs",
+    "Tests": "tests/agent-hooks.test.mjs\ntests/solution-diagrams.test.mjs"
   },
   "editable": [
     "Title",

@@ -831,3 +831,33 @@ test('the workspace check retries transient failures and reports incompatible or
   assert.match(await check(async()=>new Response('',{status:409})),/HTTP 409.*local guide/);
   assert.match(await check(async()=>directory('different')),/port and worktree/);
 });
+
+test('solution diagrams bootstrap every product, repair missing outputs, and follow shared edits and deletions',t=>{
+  const {agent,event,root,read,write,source}=fixture(t);
+  const dir='contexture/diagrams/',html=join(root,dir+'solution.html');
+  const graph=key=>read(dir+'product-'+key+'.json');
+  write(source,'class Pay { void Run() { SharedCost(); } }');
+  write('shared/Features/Cost/Cost.cs','class Cost { void SharedCost() {} }');
+  write('office/Desk.cs','class Desk { void DeskOnly(){ SharedCost(); } }');
+  event('SessionStart');
+  assert(!existsSync(html));
+  agent('enable');event('SessionStart');
+  const initial=readFileSync(html,'utf8');
+  assert.match(initial,/DeskOnly/);
+  assert.match(initial,/SharedCost/);
+  assert.doesNotMatch(JSON.stringify(graph('shop')),/DeskOnly|PRIVATE/);
+  assert(!agent('diagrams').changed);
+  rmSync(html);rmSync(join(root,dir+'product-desk.json'));
+  event('UserPromptSubmit');
+  assert.equal(readFileSync(html,'utf8'),initial);
+  assert(graph('desk').nodes.some(n=>n.name==='DeskOnly'));
+  write('shared/Features/Cost/Cost.cs','class Cost { void SharedCost() { db.SaveChanges(); } }');
+  event('Stop');
+  for(const p of ['desk','shop'])assert(graph(p).nodes.some(n=>n.kind==='Data store'));
+  rmSync(join(root,'shared/Features/Cost/Cost.cs'));
+  event('SessionStart');
+  for(const p of ['desk','shop'])assert(!graph(p).nodes.some(n=>n.name==='SharedCost'));
+  write(dir+'solution.html','A hand-written page');
+  assert.match(event('SessionStart').systemMessage,/diagrams may be stale/);
+  assert.equal(readFileSync(html,'utf8'),'A hand-written page');
+});

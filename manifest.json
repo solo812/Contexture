@@ -1,5 +1,5 @@
 {
-  "version": "1.8",
+  "version": "1.9",
   "minimumSupportedVersion": "0.14",
   "images": {
     "atlas": "ghcr.io/solo812/contexture-atlas",

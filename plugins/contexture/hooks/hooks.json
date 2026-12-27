@@ -18,7 +18,7 @@
         "hooks": [
           {
             "type": "command",
-            "statusMessage": "Loading project scope and links to team rules",
+            "statusMessage": "Loading team rules and checking solution diagrams",
             "command": "root=\"${CLAUDE_PLUGIN_ROOT:-${CODEX_PLUGIN_ROOT:-${PLUGIN_ROOT:-}}}\"; if [ -n \"$root\" ]; then exec \"${CONTEXTURE_NODE:-node}\" \"$root/skills/contexture-maintain/scripts/agent.mjs\" hook; fi",
             "timeout": 30
           }
@@ -42,7 +42,7 @@
         "hooks": [
           {
             "type": "command",
-            "statusMessage": "Checking which guide entries your edits affect",
+            "statusMessage": "Updating solution diagrams and checking affected guide entries",
             "command": "root=\"${CLAUDE_PLUGIN_ROOT:-${CODEX_PLUGIN_ROOT:-${PLUGIN_ROOT:-}}}\"; if [ -n \"$root\" ]; then exec \"${CONTEXTURE_NODE:-node}\" \"$root/skills/contexture-maintain/scripts/agent.mjs\" hook; fi",
             "timeout": 30
           }

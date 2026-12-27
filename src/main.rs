@@ -280,11 +280,12 @@ async fn read(root: &std::path::Path, suffix: &str) -> Result<()> {
 }
 
 macro_rules! refresh_scripts{($($name:literal),*)=>{&[$(($name,include_str!(concat!("../plugins/contexture/skills/contexture-maintain/scripts/",$name)))),*]}}
-const REFRESH_SCRIPTS:&[(&str,&str)]=refresh_scripts!("apply.mjs","organization.mjs","signatures.mjs","test-explanations.mjs","reference.mjs","pages.mjs","pages/csharp.mjs","pages/aspnet.mjs","pages/web.mjs","pages/handlers.mjs","pages/text.mjs","pages/surface.mjs");
+const REFRESH_SCRIPTS:&[(&str,&str)]=refresh_scripts!("apply.mjs","release.mjs","organization.mjs","signatures.mjs","test-explanations.mjs","reference.mjs","pages.mjs","pages/csharp.mjs","pages/aspnet.mjs","pages/web.mjs","pages/handlers.mjs","pages/text.mjs","pages/surface.mjs");
 fn assess(root:&std::path::Path,repo:Option<String>,product:Option<String>,roots:Vec<String>,staged:bool,working_tree:bool,quiet:bool)->Result<()>{
     // The CLI carries the plugin's refresh scripts, so it works without an installed plugin.
     let scripts=tempfile::tempdir()?;
     std::fs::create_dir(scripts.path().join("pages"))?;
+    std::fs::write(scripts.path().join("manifest.json"),json!({"version":store::RELEASE}).to_string())?;
     for (name,text) in REFRESH_SCRIPTS{std::fs::write(scripts.path().join(name),text)?;}
     let mut cmd=std::process::Command::new("node");
     cmd.arg(scripts.path().join("apply.mjs")).arg("--root").arg(root);

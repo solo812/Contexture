@@ -40,7 +40,9 @@ if(action==='lookup'||action==='record'){
 }else if(action==='refresh'){
   archiveOnBump(root);
   syncGuidePages({write:true});
-  console.log(JSON.stringify(apply(options),null,2));
+  const result=apply(options);
+  result.diagrams=JSON.parse(execFileSync(process.execPath,[cli,'diagrams'],{cwd:root,encoding:'utf8'}));
+  console.log(JSON.stringify(result,null,2));
 }else if(action==='check'){
   syncGuidePages();
   const {v:model}=synchronize(root);

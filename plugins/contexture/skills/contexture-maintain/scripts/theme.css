@@ -1,0 +1,22 @@
+/* Shared by the portal, public documentation, offline guides and design library. */
+:root {
+  color-scheme: light;
+  --canvas: #f6f8fd;
+  --surface: #fff;
+  --surface-sunken: #eef2fa;
+  --border: #dbe3f0;
+  --ink: #172441;
+  --ink-2: #50617d;
+  /* Facet. Keep bright stops on artwork and use the deeper blue for text. */
+  --sky: #3FA9F5;
+  --cyan: #56E1E8;
+  --violet: #5C58ED;
+  --navy: #122D70;
+  --primary: #285DCD;
+  --primary-tint: #e8efff;
+  --primary-border: #adc4fa;
+  --primary-hover: var(--navy);
+  --on-dark: var(--cyan);
+  --brand-line: linear-gradient(100deg, var(--cyan), var(--sky) 30%, var(--primary) 70%, var(--violet));
+  --mono: ui-monospace, SFMono-Regular, Consolas, monospace;
+}

@@ -6,6 +6,7 @@ RUN npm ci
 COPY web/ ./
 # The portal reads the shared relationship vocabulary.
 COPY plugins/contexture/skills/contexture-maintain/ontology.json ../plugins/contexture/skills/contexture-maintain/ontology.json
+COPY plugins/contexture/skills/contexture-maintain/scripts/solution* ../plugins/contexture/skills/contexture-maintain/scripts/
 RUN npm run build
 
 FROM rust:1.92.0-bookworm AS builder

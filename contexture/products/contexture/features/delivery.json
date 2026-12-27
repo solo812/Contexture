@@ -3,7 +3,7 @@
   "kind": "feature",
   "key": "delivery",
   "title": "Distribution and upgrade",
-  "summary": "Keep software, inspector, project guides and migration profiles compatible across upgrades. Bundle the scripts needed to create and refresh a workspace with the native CLI. On upgrade, queue business titles for code-like names. Organize feature folders with links to each rule and optional detail document. Keep shared rules authoritative in one place.",
+  "summary": "Keep software, inspector, project guides and migration profiles compatible across upgrades. Bundle the scripts needed to create and refresh a workspace with the native CLI. On upgrade, queue business titles for code-like names. Organize feature folders with links to each rule and optional detail document. Keep shared rules authoritative in one place. Refresh enabled inspectors and their static development builds from the packaged release while preserving each product’s map and local edits.",
   "source": "Repository",
   "row": 0,
   "links": [
@@ -12,12 +12,12 @@
   ],
   "fields": {
     "Title": "Distribution and upgrade",
-    "Description": "Keep software, inspector, project guides and migration profiles compatible across upgrades. Bundle the scripts needed to create and refresh a workspace with the native CLI. On upgrade, queue business titles for code-like names. Organize feature folders with links to each rule and optional detail document. Keep shared rules authoritative in one place.",
+    "Description": "Keep software, inspector, project guides and migration profiles compatible across upgrades. Bundle the scripts needed to create and refresh a workspace with the native CLI. On upgrade, queue business titles for code-like names. Organize feature folders with links to each rule and optional detail document. Keep shared rules authoritative in one place. Refresh enabled inspectors and their static development builds from the packaged release while preserving each product’s map and local edits.",
     "Related records": "business-rule:model-version\ntest:verify-delivery",
     "Business area": "Distribution and upgrade",
     "Publication": "One main workflow runs the shared checks before deploying Pages. Only pushes containing software changes start the package and image release.",
-    "Implemented in": "distribution/version.mjs\ndistribution/cli/cli.mjs\nsrc/main.rs\nsrc/json/store.rs\n.github/workflows/release.yml\n.github/workflows/docs.yml\nweb/docs/releases.mjs\ndistribution/manage.mjs\nmigrations/engine.mjs\nmigrations/registry.json\nplugins/contexture/skills/contexture-maintain/scripts/organization.mjs\nplugins/contexture/skills/document-product/scripts/regenerate.mjs",
-    "Tests": "tests/version.test.mjs\ntests/json-workspace.test.mjs\ntests/onboarding.test.mjs\ntests/docs-versions.test.mjs\ntests/legacy-cli.test.mjs"
+    "Implemented in": "distribution/version.mjs\ndistribution/cli/cli.mjs\nsrc/main.rs\nsrc/json/store.rs\n.github/workflows/release.yml\n.github/workflows/docs.yml\nweb/docs/releases.mjs\ndistribution/manage.mjs\nmigrations/engine.mjs\nmigrations/registry.json\nplugins/contexture/skills/contexture-maintain/scripts/organization.mjs\nplugins/contexture/skills/document-product/scripts/regenerate.mjs\ntools/rebuild.mjs\nplugins/contexture/skills/setup/scripts/upgrade.mjs\nplugins/contexture/skills/setup/inspector/build.mjs\nplugins/contexture/skills/contexture-maintain/scripts/release.mjs\nplugins/contexture/skills/contexture-maintain/scripts/apply.mjs",
+    "Tests": "tests/version.test.mjs\ntests/json-workspace.test.mjs\ntests/onboarding.test.mjs\ntests/docs-versions.test.mjs\ntests/legacy-cli.test.mjs\ntests/rebuild.test.mjs\ntests/legacy-migration.test.mjs"
   },
   "editable": [
     "Title",

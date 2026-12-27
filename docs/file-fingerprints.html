@@ -1,5 +1,5 @@
 <!doctype html>
-<!-- Generated from contexture-developer-guide.md by tools/guide-pages.mjs. Implementation SHA-256 69a3d918b4cc438656974c29dd1edd92d4bf155d380728fd580b2d2190593a97 -->
+<!-- Generated from contexture-developer-guide.md by tools/guide-pages.mjs. Implementation SHA-256 3c9dbe08fe3aaefb9444c1aced1c7dbdbec6f7377e947307231be4caa3a6b20f -->
 <html lang="en">
 <head>
 <meta charset="utf-8">
@@ -190,7 +190,8 @@ const fee = 1;
 <p>The four layer files under <code>contexture/products/PRODUCT/</code> pair paths with their SHA-256 digests. They are <code>frontend.json</code>, <code>backend.json</code>, <code>tests.json</code> and <code>documentation.json</code>. The fingerprint in <code>index.json</code> covers the serialized layers. Source files stay untouched. An authored evidence hash describes the version someone reviewed. Updating the inventory leaves that claim open if the evidence no longer matches.</p></section>
 <section><h2 id="when-files-are-read">When files are read</h2>
 <p>The prompt hook, <code>impact</code> and ordinary <code>drift</code> enumerate Git paths and check device, inode, size, modification time and change time. A cache hit reuses a digest. A miss reads the contents. A shared path is hashed once per scan. Touching a file can cause a read without changing the result.</p>
-<p>The private cache at <code>$(git rev-parse --absolute-git-dir)/contexture-file-hashes-v1.json</code> stores paths, metadata and hashes. It can be deleted between runs. A missing or corrupt cache costs a fresh read. The enabled prompt hook flags earlier differences separately. Stop reads the bytes again and pauses automatic refresh when it would absorb pre-existing changes in that product. Staged validation reads the Git index independently.</p></section>
+<p>The private cache at <code>$(git rev-parse --absolute-git-dir)/contexture-file-hashes-v1.json</code> stores paths, metadata and hashes. It can be deleted between runs. A missing or corrupt cache costs a fresh read. The enabled prompt hook flags earlier differences separately. Stop reads the bytes again and pauses automatic refresh when it would absorb pre-existing changes in that product. Staged validation reads the Git index independently.</p>
+<p>The session hooks also check the generated solution diagrams across all registered products. A missing diagram is rebuilt even when no file fingerprint changed. Use <code>node "$AGENT" diagrams</code> in the applied checkout for a full read and the output location.</p></section>
 <section><h2 id="check-a-manual-save">Check a manual save</h2>
 <p>Use Node 20 or newer at the root of an applied checkout. Set <code>AGENT</code> to the absolute installed path of <code>skills/contexture-maintain/scripts/agent.mjs</code>. The first command checks all products. The second reads every eligible file in the example product. Neither requires a running service or edits source or guide files.</p>
 <pre tabindex="0"><code>SCRIPTS="$(dirname "$AGENT")"

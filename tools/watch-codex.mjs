@@ -1,5 +1,5 @@
-// Opt-in local development watcher. A plugin save only updates the installed
-// Codex package and CLI. Host source, handbooks and other services stay untouched.
+// Opt-in local development watcher. A new release also updates enabled
+// inspector packages and their existing development builds in the selected host.
 import {execFileSync,spawn} from 'node:child_process';
 import {createHash} from 'node:crypto';
 import {closeSync,existsSync,openSync,readFileSync,realpathSync,rmSync,watch,writeFileSync} from 'node:fs';

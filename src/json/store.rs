@@ -606,6 +606,36 @@ impl Store {
         Ok(result)
     }
 
+    /// Only a product projection may leave the checkout. Never serve the
+    /// combined HTML, the analysis cache or a path supplied by a client.
+    pub fn diagrams(&self, scope: &Scope) -> Result<Value> {
+        if !self.scopes()?.contains(scope) {
+            return Err(Missing("workspace is not attached"));
+        }
+        let dir = self.data.join("diagrams");
+        if !dir.try_exists()? {
+            return Err(Missing("run the diagram hook in the checkout"));
+        }
+        directory(&dir)?;
+        let path = dir.join(format!("product-{}.json", scope.product));
+        if !path.try_exists()? {
+            return Err(Missing("diagrams have not been generated"));
+        }
+        let graph = read(&path)?;
+        let manifest = read(&self.data.join("manifest.json"))?;
+        let roots = &manifest["roots"][&scope.product];
+        if graph["format"] != "contexture-diagrams/1"
+            || graph["repo"] != scope.repo.as_str()
+            || graph["product"] != scope.product.as_str()
+            || graph["products"] != json!([scope.product])
+            || !roots.is_array()
+            || &graph["roots"] != roots
+        {
+            return Err(Conflict("diagram scope changed, run the hook again"));
+        }
+        Ok(graph)
+    }
+
     pub fn trace_index(&self, scope: &Scope, owner: bool) -> Result<Value> {
         self.with(scope, |d| {
             let dir = self.data.join("products").join(&scope.product);

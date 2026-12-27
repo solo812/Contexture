@@ -15,6 +15,7 @@ pub(super) fn routes(app: &App, base: &str) -> Router<App> {
         )
         .route_layer(middleware::from_fn_with_state(app.clone(), require_reader));
     let owners = Router::new()
+        .route(&format!("{base}/context/diagrams"), get(diagrams))
         .route(&format!("{base}/context/studio"), post(write_studio))
         .route(
             &format!("{base}/context/tasks"),
@@ -29,6 +30,17 @@ pub(super) fn routes(app: &App, base: &str) -> Router<App> {
             &format!("{base}/context/indexing/observations"),
             post(observe),
         )
+}
+
+async fn diagrams(
+    State(app): State<App>,
+    Path(scope): Path<Scope>,
+) -> ApiResult<Value> {
+    let scope = validated(scope)?;
+    let graph = tokio::task::spawn_blocking(move || app.pool.diagrams(&scope))
+        .await
+        .map_err(|_| StoreError::Conflict("diagram reader unavailable"))??;
+    Ok(Json(graph))
 }
 
 async fn explore(

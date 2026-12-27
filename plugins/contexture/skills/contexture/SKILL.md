@@ -5,6 +5,8 @@ description: Trace a product rule to its code and tests.
 
 # Contexture
 
+For system, workflow, sequence and call tree questions, inspect the generated `contexture/diagrams/solution.html` or the selected owner portal’s **Product map → Solution diagrams**. The enabled session hooks rebuild missing or outdated views for all registered products. With write authority, run `node "$AGENT" diagrams` from the host root to regenerate, using the installed `skills/contexture-maintain/scripts/agent.mjs` for `AGENT`. Keep inspection read-only. Verify inferred links against source and distinguish an async handoff from observed execution. Preserve reviewed diagrams and report unresolved calls.
+
 For a whole-guide freshness or completeness audit, use [Audit product](../audit-product/SKILL.md). It checks all registered products, reports what remains unverified and repairs supported gaps when requested.
 
 For a request to implement a phase of Contexture’s own redesign, use [Deliver a redesign phase](../deliver-redesign/SKILL.md) from the software repository. Treat prototype records and screenshots as design examples only.

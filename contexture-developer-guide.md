@@ -483,7 +483,7 @@ From the host run `node "$BUNDLE/plugins/contexture/skills/document-product/scri
 
 ### Coding session hooks and scoped discovery
 
-Claude Desktop lists these actions as **Command hook**. The short [status messages](https://code.claude.com/docs/en/hooks#common-fields) in `plugins/contexture/hooks/hooks.json` describe each action while it runs. The two session start entries check guide availability and supply project scope and links to team rules. The pre-tool hook checks protected files before editing. The prompt hook records file hashes before edits. The stop hook checks which guide entries the edits affect. Guide and editing hooks require their corresponding opt-ins.
+Claude Desktop lists these actions as **Command hook**. The short [status messages](https://code.claude.com/docs/en/hooks#common-fields) in `plugins/contexture/hooks/hooks.json` describe each action while it runs. The two session start entries check guide availability and supply project scope and links to team rules. The pre-tool hook checks protected files before editing. The prompt hook records file hashes before edits. The stop hook checks which guide entries the edits affect and refreshes [solution diagrams](#solution-diagrams). Guide and editing hooks require their corresponding opt-ins.
 
 The plugin can route a coding session to its source of truth and refresh generated guide indexes when the agent finishes. The host owns its scope and task triggers. A local opt-in binds those settings to the real Git root. No Git hook or background service is required. The legacy pointer above remains independent.
 
@@ -562,6 +562,27 @@ Open `guidePath` relative to the Git root only for a relevant claim. An exact lo
 
 Verify the instructions in a fresh session. In a fixture with older stale references, edit one watched file. Confirm that `impact` and Stop name only the changed input and its matches. Reconcile the affected claim, then run an unchanged turn. Expect no further prompt or diff. Run `node --test tests/agent-hooks.test.mjs tests/upkeep.test.mjs` in the software checkout. These hooks depend on client events. Use the scoped diff and the staged handbook check for changes made outside a session.
 
+### Solution diagrams
+
+Open `contexture/diagrams/solution.html` from the host checkout for a searchable, offline view of all registered products. In the live portal, owners can open **Product map → Solution diagrams** for the selected product. Use **Reload diagrams** after a hook runs. A matching service and web build are required. The owner endpoint is `GET /api/v1/workspaces/REPO/WORKTREE/PRODUCT/context/diagrams`. It reads only `contexture/diagrams/product-PRODUCT.json`, checks the product and registered roots, and rejects a mismatched scope. The same guide mount works in Docker. Private credentials, customer previews and historical captures do not provide access to the live diagrams through public pages.
+
+In an applied host, enable and trust the coding-session hooks as described above. Codex and Claude Code check for missing or outdated output at session start, on prompts and after the turn. Gemini checks at session start and after the agent finishes. The full document-product write also generates the diagrams. Inspection with `--inspect` leaves them alone. To force a fresh inventory or recover a missing view, run this in the host root with the installed agent path.
+
+```sh
+node "$AGENT" diagrams
+```
+
+The result lists every registered product, the file, node, interface and discovery gap counts, the HTML path and whether the generator ran. The hook uses eligible working-tree files in every registered root, including shared code and new non-ignored files. No product selector is needed. The plugin reads source as text and reuses unchanged analysis. It resolves links again after additions, edits and deletions. The disposable scan cache lives under `$(git rev-parse --absolute-git-dir)/contexture-diagrams`. A linked worktree borrowing registration keeps its hook output there too, preserving the existing clean-worktree policy. The session message gives its exact location.
+
+1. **System overview** groups code by product, top-level folder and role. Select a component to see its entry points and outgoing connections. Arrows connect related cards. On dense maps select a card to reveal longer links. Developer notes include connections outside the current grid. Dashed arrows mark conditional or deferred work.
+2. **Workflow** follows a selected route, event or function. A business workflow selected by its guide record starts at a candidate symbol in a cited file. Check that boundary against the operation. Select a participant to follow its sequence. **Interfaces** lists detected route and event bindings with their source locations.
+3. **Sequence** shows inferred calls, returns, parallel groups, recognized retry callbacks and one-way handoffs in source order. Shared callees expand once. Page through long paths. A published message with no matching subscription remains unresolved.
+4. **Execution** expands individual call branches, marks cycles and lets you reveal unresolved calls. Inspect file and line references, test references and rule mentions separately. For observed timing, open an OpenTelemetry JSON export containing `resourceSpans` in **Local OTLP trace**. Choose one trace to compare span durations and overlap. The browser reads up to 16 MiB locally. It stores no span data in the guide and makes no automatic association with a source revision.
+
+These diagrams are internal engineering material. Anyone with access to the generated files can read symbol names, route and event identifiers, paths and linked guide titles. Review the files before sharing. Generation never stages files, changes owner wording or records approval. The scanner recognizes common declarations and literal handoffs in C#, JavaScript, TypeScript, Python and other supported code. Dynamic routes, dependency injection, overloads, reflection, unrecognized syntax and external infrastructure can leave gaps or false matches. Verify candidate links against the cited sources. A file reference does not establish rule applicability, test success or actual execution.
+
+**Verification.** In a disposable enabled checkout, remove a generated view and start a session. Confirm it returns. Edit a shared caller, finish the turn and inspect both consuming products. Remove a handler and verify the obsolete link disappears. Repeat without changes and expect unchanged output. A merge conflict, busy writer, unreadable input or unexpected file at an output path can leave the previous diagrams stale. Resolve the conflict, preserve any hand-written material, then repeat the command. In the software checkout build the debug service and run `node --test tests/solution-diagrams.test.mjs tests/agent-hooks.test.mjs`.
+
 ### Settle the records a change leaves behind
 
 A guide record cites source files with a hash of the version someone reviewed. When an agent changes a cited file, the record may no longer be true. The plugin tells the agent, and holds it until the record has been dealt with. No setting is needed beyond the opt-in above.
@@ -620,6 +641,8 @@ The four layer files under `contexture/products/PRODUCT/` pair paths with their 
 The prompt hook, `impact` and ordinary `drift` enumerate Git paths and check device, inode, size, modification time and change time. A cache hit reuses a digest. A miss reads the contents. A shared path is hashed once per scan. Touching a file can cause a read without changing the result.
 
 The private cache at `$(git rev-parse --absolute-git-dir)/contexture-file-hashes-v1.json` stores paths, metadata and hashes. It can be deleted between runs. A missing or corrupt cache costs a fresh read. The enabled prompt hook flags earlier differences separately. Stop reads the bytes again and pauses automatic refresh when it would absorb pre-existing changes in that product. Staged validation reads the Git index independently.
+
+The session hooks also check the generated solution diagrams across all registered products. A missing diagram is rebuilt even when no file fingerprint changed. Use `node "$AGENT" diagrams` in the applied checkout for a full read and the output location.
 
 #### Check a manual save
 

@@ -1127,7 +1127,7 @@ export function Handbook({ data, route, navigate, scope, path, owner, scoped, ag
   );
 
   const product = productName(scope.product);
-  if (where.section==='map') return <ProductMap index={index} product={product} route={route}
+  if (where.section==='map') return <ProductMap diagramPath={owner && !scoped && !route.capture && !path.includes('/preview/') ? path : undefined} index={index} product={product} route={route}
     navigate={navigate} loading={loading} error={error} reload={reload} open={record => navigate(openTarget(record))}/>;
   if (['reviews','feedback'].includes(where.section) || route.review || route.ruleHistory) {
     if (scoped || route.capture || !route.scope) return <div className="content"><Empty title="This view needs a current workspace">

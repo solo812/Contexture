@@ -1,3 +1,5 @@
+import {diagrams} from '../../contexture-maintain/scripts/diagrams.mjs';
+import {workingState} from '../../contexture-maintain/scripts/drift.mjs';
 // Resolve only the current Git checkout. Product boundaries come from its manifest.
 import {execFileSync} from 'node:child_process';
 import {lstatSync,realpathSync} from 'node:fs';
@@ -113,7 +115,8 @@ function documentProduct(inspect,verification){
     return {...report,product,...(migrationTasks.length?{migrationTasks}:{}),roots:manifest.roots[product],coverage:describeCoverage(reference,product),work:summary(queue.items),
       providers:queue.providers.length,leads:leads.map(({path,hints})=>({path,hints})),next:next(reference,queue.items,missed(root,manifest.repo,product))};
   });
-  return {root,...health,repo:manifest.repo,setupRequired,inspector,mode:inspect?'inspect':'working-tree',legacy,products};
+  const solution=inspect?undefined:diagrams(root,manifest,workingState(root,manifest,keys,{full:true}).snapshots);
+  return {root,...health,repo:manifest.repo,setupRequired,inspector,solution,mode:inspect?'inspect':'working-tree',legacy,products};
 }
 try{
   const {values}=parseArgs({options:{inspect:{type:'boolean',default:false},'verify-regeneration':{type:'string'}}});

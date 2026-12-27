@@ -45,7 +45,7 @@
         "Title": "Plugin lifecycle",
         "Description": "Not documented yet.",
         "Documentation status": "Undocumented",
-        "frontend": "plugins/contexture/skills/contexture-maintain/scripts/agent.mjs\nplugins/contexture/skills/contexture-maintain/scripts/apply.mjs\nplugins/contexture/skills/contexture-maintain/scripts/audit.mjs\nplugins/contexture/skills/contexture-maintain/scripts/brief.mjs\nplugins/contexture/skills/contexture-maintain/scripts/commands.mjs\nplugins/contexture/skills/contexture-maintain/scripts/deployment.mjs\nplugins/contexture/skills/contexture-maintain/scripts/directory.mjs\nplugins/contexture/skills/contexture-maintain/scripts/drift.mjs\nplugins/contexture/skills/contexture-maintain/scripts/evidence.mjs\nplugins/contexture/skills/contexture-maintain/scripts/handbook.mjs\nplugins/contexture/skills/contexture-maintain/scripts/health.mjs\nplugins/contexture/skills/contexture-maintain/scripts/legacy.mjs\nplugins/contexture/skills/contexture-maintain/scripts/merge.mjs\nplugins/contexture/skills/contexture-maintain/scripts/ontology.mjs\nplugins/contexture/skills/contexture-maintain/scripts/organization.mjs\nplugins/contexture/skills/contexture-maintain/scripts/pages.mjs\nplugins/contexture/skills/contexture-maintain/scripts/pages/aspnet.mjs\nplugins/contexture/skills/contexture-maintain/scripts/pages/csharp.mjs\nplugins/contexture/skills/contexture-maintain/scripts/pages/handlers.mjs\nplugins/contexture/skills/contexture-maintain/scripts/pages/surface.mjs\nplugins/contexture/skills/contexture-maintain/scripts/pages/text.mjs\nplugins/contexture/skills/contexture-maintain/scripts/pages/web.mjs\nplugins/contexture/skills/contexture-maintain/scripts/preflight.mjs\nplugins/contexture/skills/contexture-maintain/scripts/product-audit.mjs\nplugins/contexture/skills/contexture-maintain/scripts/protection.mjs\nplugins/contexture/skills/contexture-maintain/scripts/reference.mjs\nplugins/contexture/skills/contexture-maintain/scripts/release.mjs\nplugins/contexture/skills/contexture-maintain/scripts/signatures.mjs\nplugins/contexture/skills/contexture-maintain/scripts/test-explanations.mjs\nplugins/contexture/skills/contexture-maintain/scripts/todo.mjs\nplugins/contexture/skills/contexture-maintain/scripts/trace.mjs\nplugins/contexture/skills/contexture-maintain/scripts/upkeep.mjs\nplugins/contexture/skills/contexture-maintain/scripts/usage.mjs",
+        "frontend": "plugins/contexture/skills/contexture-maintain/scripts/agent.mjs\nplugins/contexture/skills/contexture-maintain/scripts/apply.mjs\nplugins/contexture/skills/contexture-maintain/scripts/audit.mjs\nplugins/contexture/skills/contexture-maintain/scripts/brief.mjs\nplugins/contexture/skills/contexture-maintain/scripts/commands.mjs\nplugins/contexture/skills/contexture-maintain/scripts/deployment.mjs\nplugins/contexture/skills/contexture-maintain/scripts/diagrams.mjs\nplugins/contexture/skills/contexture-maintain/scripts/directory.mjs\nplugins/contexture/skills/contexture-maintain/scripts/drift.mjs\nplugins/contexture/skills/contexture-maintain/scripts/evidence.mjs\nplugins/contexture/skills/contexture-maintain/scripts/handbook.mjs\nplugins/contexture/skills/contexture-maintain/scripts/health.mjs\nplugins/contexture/skills/contexture-maintain/scripts/legacy.mjs\nplugins/contexture/skills/contexture-maintain/scripts/merge.mjs\nplugins/contexture/skills/contexture-maintain/scripts/ontology.mjs\nplugins/contexture/skills/contexture-maintain/scripts/organization.mjs\nplugins/contexture/skills/contexture-maintain/scripts/pages.mjs\nplugins/contexture/skills/contexture-maintain/scripts/pages/aspnet.mjs\nplugins/contexture/skills/contexture-maintain/scripts/pages/csharp.mjs\nplugins/contexture/skills/contexture-maintain/scripts/pages/handlers.mjs\nplugins/contexture/skills/contexture-maintain/scripts/pages/surface.mjs\nplugins/contexture/skills/contexture-maintain/scripts/pages/text.mjs\nplugins/contexture/skills/contexture-maintain/scripts/pages/web.mjs\nplugins/contexture/skills/contexture-maintain/scripts/preflight.mjs\nplugins/contexture/skills/contexture-maintain/scripts/product-audit.mjs\nplugins/contexture/skills/contexture-maintain/scripts/protection.mjs\nplugins/contexture/skills/contexture-maintain/scripts/reference.mjs\nplugins/contexture/skills/contexture-maintain/scripts/release.mjs\nplugins/contexture/skills/contexture-maintain/scripts/signatures.mjs\nplugins/contexture/skills/contexture-maintain/scripts/solution-graph.mjs\nplugins/contexture/skills/contexture-maintain/scripts/solution-view.mjs\nplugins/contexture/skills/contexture-maintain/scripts/solution.css\nplugins/contexture/skills/contexture-maintain/scripts/test-explanations.mjs\nplugins/contexture/skills/contexture-maintain/scripts/theme.css\nplugins/contexture/skills/contexture-maintain/scripts/todo.mjs\nplugins/contexture/skills/contexture-maintain/scripts/trace.mjs\nplugins/contexture/skills/contexture-maintain/scripts/upkeep.mjs\nplugins/contexture/skills/contexture-maintain/scripts/usage.mjs",
         "backend": "",
         "tests": "",
         "documentation": ""
@@ -73,7 +73,7 @@
         "Title": "Workspace service and portal",
         "Description": "Not documented yet.",
         "Documentation status": "Undocumented",
-        "frontend": "src/tasks/provider.mjs\nsrc/views/ontology.html\nweb/src/api.ts\nweb/src/assets.d.ts\nweb/src/atlas-art.tsx\nweb/src/atlas-detail.tsx\nweb/src/atlas.css\nweb/src/atlas.tsx\nweb/src/audit-override.tsx\nweb/src/behavior-inspector.tsx\nweb/src/capture-coverage.tsx\nweb/src/cases.css\nweb/src/cases.tsx\nweb/src/catalog-graph.tsx\nweb/src/catalog-model.ts\nweb/src/catalog.css\nweb/src/catalog.tsx\nweb/src/components.tsx\nweb/src/context-actions.tsx\nweb/src/context-model.ts\nweb/src/context-neighborhood.tsx\nweb/src/coverage-findings.tsx\nweb/src/detail-editor.css\nweb/src/detail-editor.tsx\nweb/src/diagram-reader.tsx\nweb/src/document-reader.tsx\nweb/src/feedback.css\nweb/src/feedback.tsx\nweb/src/forms.tsx\nweb/src/guide-model.ts\nweb/src/guide-views.tsx\nweb/src/handbook-export.tsx\nweb/src/handbook-paths.tsx\nweb/src/handbook-search.ts\nweb/src/handbook.css\nweb/src/handbook.tsx\nweb/src/knowledge.tsx\nweb/src/main.tsx\nweb/src/mapping-review.tsx\nweb/src/navigation.ts\nweb/src/ontology-data.ts\nweb/src/ontology.ts\nweb/src/operation-rules.tsx\nweb/src/plan.tsx\nweb/src/preferences.ts\nweb/src/product-map.css\nweb/src/product-map.tsx\nweb/src/protection.css\nweb/src/protection.tsx\nweb/src/publication.tsx\nweb/src/reader-evidence.tsx\nweb/src/readers.css\nweb/src/record-answers.tsx\nweb/src/record-fields.ts\nweb/src/record-investigation.tsx\nweb/src/routes.ts\nweb/src/search-controls.tsx\nweb/src/search-fields.ts\nweb/src/source-reader.tsx\nweb/src/studio-fields.tsx\nweb/src/studio.css\nweb/src/studio.tsx\nweb/src/style.css\nweb/src/telemetry.tsx\nweb/src/theme.css\nweb/src/workspace-shell.tsx\nweb/src/workspace-tools.css\nweb/src/workspace-tools.tsx",
+        "frontend": "src/tasks/provider.mjs\nsrc/views/ontology.html\nweb/src/api.ts\nweb/src/assets.d.ts\nweb/src/atlas-art.tsx\nweb/src/atlas-detail.tsx\nweb/src/atlas.css\nweb/src/atlas.tsx\nweb/src/audit-override.tsx\nweb/src/behavior-inspector.tsx\nweb/src/capture-coverage.tsx\nweb/src/cases.css\nweb/src/cases.tsx\nweb/src/catalog-graph.tsx\nweb/src/catalog-model.ts\nweb/src/catalog.css\nweb/src/catalog.tsx\nweb/src/components.tsx\nweb/src/context-actions.tsx\nweb/src/context-model.ts\nweb/src/context-neighborhood.tsx\nweb/src/coverage-findings.tsx\nweb/src/detail-editor.css\nweb/src/detail-editor.tsx\nweb/src/diagram-reader.tsx\nweb/src/document-reader.tsx\nweb/src/feedback.css\nweb/src/feedback.tsx\nweb/src/forms.tsx\nweb/src/guide-model.ts\nweb/src/guide-views.tsx\nweb/src/handbook-export.tsx\nweb/src/handbook-paths.tsx\nweb/src/handbook-search.ts\nweb/src/handbook.css\nweb/src/handbook.tsx\nweb/src/knowledge.tsx\nweb/src/main.tsx\nweb/src/mapping-review.tsx\nweb/src/navigation.ts\nweb/src/ontology-data.ts\nweb/src/ontology.ts\nweb/src/operation-rules.tsx\nweb/src/plan.tsx\nweb/src/preferences.ts\nweb/src/product-map.css\nweb/src/product-map.tsx\nweb/src/protection.css\nweb/src/protection.tsx\nweb/src/publication.tsx\nweb/src/reader-evidence.tsx\nweb/src/readers.css\nweb/src/record-answers.tsx\nweb/src/record-fields.ts\nweb/src/record-investigation.tsx\nweb/src/routes.ts\nweb/src/search-controls.tsx\nweb/src/search-fields.ts\nweb/src/solution-map.tsx\nweb/src/source-reader.tsx\nweb/src/studio-fields.tsx\nweb/src/studio.css\nweb/src/studio.tsx\nweb/src/style.css\nweb/src/telemetry.tsx\nweb/src/theme.css\nweb/src/workspace-shell.tsx\nweb/src/workspace-tools.css\nweb/src/workspace-tools.tsx",
         "backend": "src/api.rs\nsrc/api/approvers.rs\nsrc/api/atlas.rs\nsrc/api/documentation.rs\nsrc/api/feedback.rs\nsrc/api/protection.rs\nsrc/api/rule_lock.rs\nsrc/api/usage.rs\nsrc/cases.rs\nsrc/catalog.rs\nsrc/client.rs\nsrc/explorer.rs\nsrc/json/details.rs\nsrc/json/library.rs\nsrc/json/publication.rs\nsrc/json/search.rs\nsrc/json/store.rs\nsrc/main.rs\nsrc/mcp.rs\nsrc/model.rs\nsrc/ontology.rs\nsrc/studio.rs\nsrc/studio/evidence.rs\nsrc/studio/guide.rs\nsrc/tasks.rs\nsrc/tasks/observations.rs\nsrc/tasks/provider.rs\nsrc/workspace.rs",
         "tests": "web/src/guide-model.test.mjs\nweb/src/navigation.test.mjs\nweb/src/ontology.test.mjs",
         "documentation": ""
@@ -103,7 +103,7 @@
         "Documentation status": "Undocumented",
         "frontend": "",
         "backend": "",
-        "tests": "tests/agent-hooks.test.mjs\ntests/await-npm.test.mjs\ntests/cases-smoke.mjs\ntests/cases.test.mjs\ntests/command-gate.test.mjs\ntests/consumer-journey.test.mjs\ntests/context_site_test.py\ntests/deployment.test.mjs\ntests/docs-versions.test.mjs\ntests/documentation.test.mjs\ntests/explorer-fixture.mjs\ntests/explorer.test.mjs\ntests/feedback.test.mjs\ntests/fieldwork-models.test.mjs\ntests/fieldwork-workflows.mjs\ntests/fixtures/decision.mjs\ntests/fixtures/inspector-0.14.1/contexture-blade.js\ntests/fixtures/inspector/index.html\ntests/fixtures/owner-model.mjs\ntests/handbook_review_smoke.py\ntests/handbook_review_test.py\ntests/inspector.test.mjs\ntests/json-workspace.test.mjs\ntests/legacy-cli.test.mjs\ntests/legacy-migration.test.mjs\ntests/legacy.test.mjs\ntests/maintenance.test.mjs\ntests/monorepo.test.mjs\ntests/oceanside-real-estate-screens.mjs\ntests/oceanside-realty-stakeholder.mjs\ntests/onboarding.test.mjs\ntests/ontology.test.mjs\ntests/operation_capture_test.py\ntests/pages.test.mjs\ntests/pilot-scale.mjs\ntests/pilot.test.mjs\ntests/placement.test.cjs\ntests/plugin-update.test.mjs\ntests/portal_smoke.mjs\ntests/product-audit.test.mjs\ntests/project.test.mjs\ntests/reader_smoke.mjs\ntests/real-estate.test.mjs\ntests/rebuild.test.mjs\ntests/reference.test.mjs\ntests/release-tag.test.mjs\ntests/search_smoke.mjs\ntests/signatures.test.mjs\ntests/studio.test.mjs\ntests/studio_smoke.mjs\ntests/tasks.test.mjs\ntests/test-explanations.test.mjs\ntests/trace.test.mjs\ntests/upkeep.test.mjs\ntests/usage-loop.test.mjs\ntests/usage-page.test.mjs\ntests/usage.test.mjs\ntests/version.test.mjs\ntests/workbook_release_test.py",
+        "tests": "tests/agent-hooks.test.mjs\ntests/await-npm.test.mjs\ntests/cases-smoke.mjs\ntests/cases.test.mjs\ntests/command-gate.test.mjs\ntests/consumer-journey.test.mjs\ntests/context_site_test.py\ntests/deployment.test.mjs\ntests/docs-versions.test.mjs\ntests/documentation.test.mjs\ntests/explorer-fixture.mjs\ntests/explorer.test.mjs\ntests/feedback.test.mjs\ntests/fieldwork-models.test.mjs\ntests/fieldwork-workflows.mjs\ntests/fixtures/decision.mjs\ntests/fixtures/inspector-0.14.1/contexture-blade.js\ntests/fixtures/inspector/index.html\ntests/fixtures/owner-model.mjs\ntests/handbook_review_smoke.py\ntests/handbook_review_test.py\ntests/inspector.test.mjs\ntests/json-workspace.test.mjs\ntests/legacy-cli.test.mjs\ntests/legacy-migration.test.mjs\ntests/legacy.test.mjs\ntests/maintenance.test.mjs\ntests/monorepo.test.mjs\ntests/oceanside-real-estate-screens.mjs\ntests/oceanside-realty-stakeholder.mjs\ntests/onboarding.test.mjs\ntests/ontology.test.mjs\ntests/operation_capture_test.py\ntests/pages.test.mjs\ntests/pilot-scale.mjs\ntests/pilot.test.mjs\ntests/placement.test.cjs\ntests/plugin-update.test.mjs\ntests/portal_smoke.mjs\ntests/product-audit.test.mjs\ntests/project.test.mjs\ntests/reader_smoke.mjs\ntests/real-estate.test.mjs\ntests/rebuild.test.mjs\ntests/reference.test.mjs\ntests/release-tag.test.mjs\ntests/search_smoke.mjs\ntests/signatures.test.mjs\ntests/solution-diagrams.test.mjs\ntests/studio.test.mjs\ntests/studio_smoke.mjs\ntests/tasks.test.mjs\ntests/test-explanations.test.mjs\ntests/trace.test.mjs\ntests/upkeep.test.mjs\ntests/usage-loop.test.mjs\ntests/usage-page.test.mjs\ntests/usage.test.mjs\ntests/version.test.mjs\ntests/workbook_release_test.py",
         "documentation": ""
       },
       "editable": [
@@ -463,6 +463,36 @@
         "Source location": "tests/upkeep.test.mjs:1000",
         "Test analysis": "Static source review",
         "Expected outcomes": "Line 1007 · held matches /operation:ship/\nLine 1007 · held does not match /operation:pay/",
+        "Failure means": "A failed assertion contradicts the corresponding expectation above for this scenario. A setup error leaves it untested.",
+        "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
+        "Execution": "No run evidence from source analysis."
+      },
+      "editable": [],
+      "title_field": "Title",
+      "summary_field": "Description",
+      "version": 1,
+      "history": [],
+      "generated": true
+    },
+    {
+      "id": "test:case-059c8500082b8d91177f6657",
+      "kind": "test",
+      "key": "case-059c8500082b8d91177f6657",
+      "title": "inline event handlers preserve retry callbacks",
+      "summary": "Checks that listener topic equals the fixture text. 2 more checks follow.",
+      "source": "Test source",
+      "row": 0,
+      "links": [
+        "feature:tests"
+      ],
+      "fields": {
+        "Title": "inline event handlers preserve retry callbacks",
+        "Description": "Checks that listener topic equals the fixture text. 2 more checks follow.",
+        "Scope": "feature:tests",
+        "Scenario": "inline event handlers preserve retry callbacks\ng uses graph({the fixture text:the fixture text\nchannel uses g nodes.find(n=>n kind===the fixture text)\nlistener uses g nodes[channel edges[0].to]",
+        "Source location": "tests/solution-diagrams.test.mjs:90",
+        "Test analysis": "Static source review",
+        "Expected outcomes": "Line 96 · listener topic equals the fixture text\nLine 97 · listener edges[0].mode equals the fixture text\nLine 98 · g nodes[listener edges[0].to].name equals the fixture text",
         "Failure means": "A failed assertion contradicts the corresponding expectation above for this scenario. A setup error leaves it untested.",
         "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
         "Execution": "No run evidence from source analysis."
@@ -1034,6 +1064,36 @@
         "Test analysis": "Static source review",
         "Expected outcomes": "Line 394 · list surface.controls matches [the fixture text,the fixture text]",
         "Failure means": "The observed list surface.controls differs from [the fixture text,the fixture text]. Check the fixture and the implementation before changing the rule.",
+        "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
+        "Execution": "No run evidence from source analysis."
+      },
+      "editable": [],
+      "title_field": "Title",
+      "summary_field": "Description",
+      "version": 1,
+      "history": [],
+      "generated": true
+    },
+    {
+      "id": "test:case-0e83abaa646b3714568d43ed",
+      "kind": "test",
+      "key": "case-0e83abaa646b3714568d43ed",
+      "title": "long stacks and cycles remain finite, OTLP timings stay separate",
+      "summary": "Checks that messages(g nodes,g nodes[0]) length equals 360. 2 more checks follow.",
+      "source": "Test source",
+      "row": 0,
+      "links": [
+        "feature:tests"
+      ],
+      "fields": {
+        "Title": "long stacks and cycles remain finite, OTLP timings stay separate",
+        "Description": "Checks that messages(g nodes,g nodes[0]) length equals 360. 2 more checks follow.",
+        "Scope": "feature:tests",
+        "Scenario": "long stacks and cycles remain finite, OTLP timings stay separate\ng uses graph({the fixture text:Array from(length:180,( ,i)=>the fixture text+i+the fixture text+((i+1)%180)+t…\nrows uses spans({resource spans:[{scope spans:[{spans:[trace id:the fixture text,span id:the fixture text,name:t…",
+        "Source location": "tests/solution-diagrams.test.mjs:63",
+        "Test analysis": "Static source review",
+        "Expected outcomes": "Line 65 · messages(g nodes,g nodes[0]) length equals 360\nLine 67 · rows[0].end-rows[0].start equals 17n\nLine 68 · =>spans(resource spans:[]) throws an error",
+        "Failure means": "A failed assertion contradicts the corresponding expectation above for this scenario. A setup error leaves it untested.",
         "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
         "Execution": "No run evidence from source analysis."
       },
@@ -5695,6 +5755,36 @@
       "generated": true
     },
     {
+      "id": "test:case-5c20c032ae5ee2f03181b964",
+      "kind": "test",
+      "key": "case-5c20c032ae5ee2f03181b964",
+      "title": "C# controller and Python handler preserve await, source line and ambiguous targets",
+      "summary": "Checks that book route equals the fixture text. 5 more checks follow.",
+      "source": "Test source",
+      "row": 0,
+      "links": [
+        "feature:tests"
+      ],
+      "fields": {
+        "Title": "C# controller and Python handler preserve await, source line and ambiguous targets",
+        "Description": "Checks that book route equals the fixture text. 5 more checks follow.",
+        "Scope": "feature:tests",
+        "Scenario": "C# controller and Python handler preserve , source line and ambiguous targets\ng uses graph({\nbook uses g nodes.find(n=>n name===the fixture text)",
+        "Source location": "tests/solution-diagrams.test.mjs:42",
+        "Test analysis": "Static source review",
+        "Expected outcomes": "Line 55 · book route equals the fixture text\nLine 56 · book edges[0].line equals 4\nLine 57 · book edges[0].mode equals the fixture text\nLine 58 · book edges[1].to equals undefined\nLine 59 · book edges[1].unresolved equals the fixture text\nLine 60 · g nodes.find(n=>n route===the fixture text) edges[0].mode equals the fixture text",
+        "Failure means": "A failed assertion contradicts the corresponding expectation above for this scenario. A setup error leaves it untested.",
+        "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
+        "Execution": "No run evidence from source analysis."
+      },
+      "editable": [],
+      "title_field": "Title",
+      "summary_field": "Description",
+      "version": 1,
+      "history": [],
+      "generated": true
+    },
+    {
       "id": "test:case-5c5c0497f71a4f28e81395cc",
       "kind": "test",
       "key": "case-5c5c0497f71a4f28e81395cc",
@@ -7153,6 +7243,36 @@
         "Source location": "tests/trace.test.mjs:322",
         "Test analysis": "Static source review",
         "Expected outcomes": "Line 332 · workbook xlsx equals create hash(the fixture text) update(read file sync(output)) digest(the fixture text)\nLine 333 · Object keys(workbook tabs) length equals 14\nLine 334 · workbook tabs.work rows[3][1] equals 2\nLine 335 · workbook tabs.job rows[1][1] equals false\nLine 336 · workbook tabs[the fixture text].rows[3][5] equals 0\nLine 338 · pilot trace(origin is the fixture text, owner is the fixture text, agent is the fixture text, reader) rejects",
+        "Failure means": "A failed assertion contradicts the corresponding expectation above for this scenario. A setup error leaves it untested.",
+        "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
+        "Execution": "No run evidence from source analysis."
+      },
+      "editable": [],
+      "title_field": "Title",
+      "summary_field": "Description",
+      "version": 1,
+      "history": [],
+      "generated": true
+    },
+    {
+      "id": "test:case-7c6eb72451d161dc2a7b4dac",
+      "kind": "test",
+      "key": "case-7c6eb72451d161dc2a7b4dac",
+      "title": "solution diagrams bootstrap every product, repair missing outputs, and follow shared edits and deletions",
+      "summary": "Checks that !exists sync(html) is truthy. 10 more checks follow.",
+      "source": "Test source",
+      "row": 0,
+      "links": [
+        "feature:tests"
+      ],
+      "fields": {
+        "Title": "solution diagrams bootstrap every product, repair missing outputs, and follow shared edits and deletions",
+        "Description": "Checks that !exists sync(html) is truthy. 10 more checks follow.",
+        "Scope": "feature:tests",
+        "Scenario": "solution diagrams bootstrap every product, repair missing outputs, and follow shared edits and deletions\ndir uses the fixture text,html=join(root,dir+the fixture text)\ngraph uses key=>read(dir+the fixture text+key+the fixture text)\ninitial uses read file sync(html,the fixture text)",
+        "Source location": "tests/agent-hooks.test.mjs:835",
+        "Test analysis": "Static source review",
+        "Expected outcomes": "Line 843 · !exists sync(html) is truthy\nLine 846 · initial matches /Desk only/\nLine 847 · initial matches /Shared cost/\nLine 848 · JSON stringify(graph(the fixture text)) does not match /Desk only|PRIVATE/\nLine 849 · !agent(the fixture text) changed is truthy\nLine 852 · read file sync(html,the fixture text) equals initial\nLine 853 · graph(the fixture text) nodes some(n=>n name===the fixture text) is truthy\nLine 856 · graph(p) nodes some(n=>n kind===the fixture text) is truthy\nLine 859 · !graph(p) nodes some(n=>n name===the fixture text) is truthy\nLine 861 · event(the fixture text) system message matches /diagrams may be stale/\nLine 862 · read file sync(html,the fixture text) equals the fixture text",
         "Failure means": "A failed assertion contradicts the corresponding expectation above for this scenario. A setup error leaves it untested.",
         "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
         "Execution": "No run evidence from source analysis."
@@ -11785,6 +11905,36 @@
       "generated": true
     },
     {
+      "id": "test:case-d340886b7ae02cf453baf0d0",
+      "kind": "test",
+      "key": "case-d340886b7ae02cf453baf0d0",
+      "title": "owner API isolates the selected product and rejects stale scopes",
+      "summary": "Checks that res status equals status. 1 more checks follow.",
+      "source": "Test source",
+      "row": 0,
+      "links": [
+        "feature:tests"
+      ],
+      "fields": {
+        "Title": "owner API isolates the selected product and rejects stale scopes",
+        "Description": "Checks that res status equals status. 1 more checks follow.",
+        "Scope": "feature:tests",
+        "Scenario": "owner API isolates the selected product and rejects stale scopes\nmanifest uses join(root,the fixture text),dir=join(root,the fixture text)\ndata uses JSON parse(read file sync(manifest))\nget uses async(token,status)=>{\nvalue uses format:the fixture text,product:the fixture text,products:[the fixture text],repo:the fixture text,roo…",
+        "Source location": "tests/solution-diagrams.test.mjs:71",
+        "Test analysis": "Static source review",
+        "Expected outcomes": "Line 78 · res status equals status\nLine 85 · (get(owner,200)) json matches value",
+        "Failure means": "A failed assertion contradicts the corresponding expectation above for this scenario. A setup error leaves it untested.",
+        "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
+        "Execution": "No run evidence from source analysis."
+      },
+      "editable": [],
+      "title_field": "Title",
+      "summary_field": "Description",
+      "version": 1,
+      "history": [],
+      "generated": true
+    },
+    {
       "id": "test:case-d4341c10d3c852db5f2dd1d4",
       "kind": "test",
       "key": "case-d4341c10d3c852db5f2dd1d4",
@@ -13825,6 +13975,36 @@
       "generated": true
     },
     {
+      "id": "test:case-f2848b9f8f2f610e0e6d9f04",
+      "kind": "test",
+      "key": "case-f2848b9f8f2f610e0e6d9f04",
+      "title": "trace a literal route, parallel await, event delivery, store and test without copying payloads",
+      "summary": "Checks that entry edges[0].to equals by name(the fixture text) id. 10 more checks follow.",
+      "source": "Test source",
+      "row": 0,
+      "links": [
+        "feature:tests"
+      ],
+      "fields": {
+        "Title": "trace a literal route, parallel await, event delivery, store and test without copying payloads",
+        "Description": "Checks that entry edges[0].to equals by name(the fixture text) id. 10 more checks follow.",
+        "Scope": "feature:tests",
+        "Scenario": "trace a literal route, parallel , event delivery, store and test without copying payloads\ng uses graph({\nby name uses name=>g nodes.find(n=>n name===name)\nentry uses by name(the fixture text),rows=messages(g nodes,entry)",
+        "Source location": "tests/solution-diagrams.test.mjs:13",
+        "Test analysis": "Static source review",
+        "Expected outcomes": "Line 29 · entry edges[0].to equals by name(the fixture text) id\nLine 30 · by name(the fixture text) rules matches [the fixture text]\nLine 31 · by name(the fixture text) edges[0].parallel equals by name(the fixture text) edges[1].parallel\nLine 32 · rows find index(e=>e mode===the fixture text)>rows find index(e=>e name===the fixture text) is truthy\nLine 33 · by name(the fixture text) kind equals the fixture text\nLine 34 · by name(the fixture text) kind equals the fixture text\nLine 35 · by name(the fixture text) tests[0].line equals 1\nLine 36 · rows filter(e=>e mode===the fixture text) length equals 1\nLine 37 · by name(“scheduled”) edges[0].to equals by name(the fixture text) id\nLine 38 · !rows some(e=>e mode===the fixture text&&e from===by name(“scheduled”) id) is truthy\nLine 39 · JSON stringify(g) does not match /private|retain me/",
+        "Failure means": "A failed assertion contradicts the corresponding expectation above for this scenario. A setup error leaves it untested.",
+        "Limits": "Only direct checks are described. Other inputs, helpers and side effects need separate evidence.",
+        "Execution": "No run evidence from source analysis."
+      },
+      "editable": [],
+      "title_field": "Title",
+      "summary_field": "Description",
+      "version": 1,
+      "history": [],
+      "generated": true
+    },
+    {
       "id": "test:case-f2ab647077ce409a4584e9b6",
       "kind": "test",
       "key": "case-f2ab647077ce409a4584e9b6",
@@ -14635,6 +14815,7 @@
       "#filter",
       "#findings",
       "#glossary",
+      "#graph",
       "#graph-focus",
       "#guide",
       "#hb-coverage-findings",
@@ -14647,6 +14828,8 @@
       "#relationship-arrow",
       "#root",
       "#scope",
+      "#sd-tip",
+      "#solution",
       "#tab-",
       "#tab-findings",
       "#tab-glossary",
@@ -14670,6 +14853,7 @@
       "@token"
     ],
     "scripts": [
+      "scripts/solution-view.mjs",
       "src/api.ts",
       "src/catalog-model.ts",
       "src/context-model.ts",

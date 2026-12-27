@@ -5,6 +5,8 @@ description: Start or resume the product guide from code.
 
 # Document product
 
+For system, workflow, sequence and call tree questions, inspect the generated `contexture/diagrams/solution.html` or the selected owner portal’s **Product map → Solution diagrams**. The enabled session hooks rebuild missing or outdated views for all registered products. With write authority, run `node "$AGENT" diagrams` from the host root to regenerate, using the installed `skills/contexture-maintain/scripts/agent.mjs` for `AGENT`. Keep inspection read-only. Verify inferred links against source and distinguish an async handoff from observed execution. Preserve reviewed diagrams and report unresolved calls.
+
 When the user asks for a completeness verdict, use [Audit product](../audit-product/SKILL.md) before any refresh and after the requested updates. A read-only audit requires no setup interview.
 
 An invocation by itself, including `$contexture:document-product`, is the complete request. Start now. Do not ask for a prompt, product name, snapshot, worker count or starting feature. Work from the active host checkout, never the plugin directory. Follow the host instructions, [Contexture laws](../contexture-maintain/SKILL.md) and [tracing procedure](../contexture-maintain/tracing.md).

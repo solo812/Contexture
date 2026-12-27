@@ -13,6 +13,7 @@ import {inspectHooks,workspaceIssue} from './health.mjs';
 import {readReference} from './reference.mjs';
 import {promptEvidence} from './brief.mjs';
 import {inventory} from './legacy.mjs';
+import {diagrams} from './diagrams.mjs';
 import {digest,honest} from './signatures.mjs';
 import {after,before,deny,endTurn,registration,startTurn} from './preflight.mjs';
 import {git,mergeScope,pendingMerge,sourceOverlaps} from './merge.mjs';
@@ -257,12 +258,12 @@ function turnFile(file){
   try{return read(file)}
   catch(error){if(!(error instanceof SyntaxError))throw error;unlinkSync(file);return null}
 }
-function hook(root,manifest,event,covered=false){
+function hook(root,manifest,event,covered=false,capture){
   const name=event.hook_event_name;
   if(name==='SessionStart'){
     const found=notice(root,manifest.repo,manifest.products);
     let old={};
-    try{old=backlog(root,manifest,workingState(root,manifest,manifest.products).snapshots,true)}
+    try{old=backlog(root,manifest,capture(workingState(root,manifest,manifest.products).snapshots),true)}
     catch{old={text:'Contexture could not list records that are out of date. Run node "'+script+'" outdated to see why.'}}
     const result=context(name,instructions(manifest)+documentNotice(root,manifest)+(found?'\n'+found:'')+(old.text?'\n'+old.text:''));
     if(old.count)result.systemMessage='Contexture: '+old.count+'.';
@@ -291,6 +292,7 @@ function hook(root,manifest,event,covered=false){
       if(!error.message.startsWith('File changed during the scan.'))throw error;
       ({snapshots}=workingState(root,manifest,manifest.products,{full:true}));
     }
+    capture(snapshots);
     if(!before){
       forget(dir);
       if(!covered)for(const product of manifest.products)notice+=recoverReference(root,manifest,product);
@@ -335,6 +337,7 @@ function hook(root,manifest,event,covered=false){
   // Re-read the actual bytes at the end of the turn even if every timestamp
   // still matches. Never absorb an earlier manual edit into an automatic refresh.
   const {must,leads,theirs,refresh,snapshots,claimed,unclear}=conflicted?{must:[],leads:[],theirs:[],refresh:[],unclear:[]}:impact(root,manifest,before,undefined,{full:true,key});
+  capture(conflicted||mergeNotice?null:snapshots);
   const refreshed={...before.$refreshed};
   const paused=[];
   // A worktree branch leaves the shared index to the checkout that merges it.
@@ -687,13 +690,29 @@ async function guideHook(action,values,event){
     }
     return {scope:'unchanged',guidance:config.guidance,accepted:accepted||!!values.guidance};
   }
+  if(action==='diagrams')return diagrams(root,manifest,workingState(root,manifest,manifest.products,{full:true}).snapshots);
   if(isHook){
     const {accepted}=checked(config,hookName==='SessionStart');
     if(!accepted){
       delete manifest.agent.when;
       delete manifest.agent.workbooks;
     }
-    const result=hook(root,manifest,event,covered);
+    let snapshot;
+    let result=hook(root,manifest,event,covered,value=>{snapshot=value;return value});
+    if(['SessionStart','UserPromptSubmit','Stop','AfterAgent'].includes(hookName)){
+      try{
+        if(snapshot===undefined&&hookName!=='UserPromptSubmit')
+          snapshot=workingState(root,manifest,manifest.products).snapshots;
+        if(snapshot){
+          const generated=diagrams(root,manifest,snapshot,covered);
+          if(hookName==='SessionStart')result.hookSpecificOutput.additionalContext+='\nSolution diagrams (static candidates): '+generated.html;
+        }
+      }catch{
+        // Diagram failure must never cancel an existing review or edit denial.
+        result??={};
+        result.systemMessage=[result.systemMessage,'Contexture diagrams may be stale. Retry node "'+script+'" diagrams from the checkout root.'].filter(Boolean).join('\n');
+      }
+    }
     if(hookName==='SessionStart'&&!covered){
       const issue=await checkService(root,manifest);
       if(issue){

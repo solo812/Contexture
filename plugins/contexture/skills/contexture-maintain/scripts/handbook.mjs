@@ -75,6 +75,14 @@ export function snapshot(repo,rev) {
     // Inspector assets are not product records. Review the scoped map below
     // using the same staged snapshot as the rest of the product guide.
     if (path===manifest||path===approversPath||path.startsWith('contexture/inspector/')) continue;
+    if(path==='contexture/diagrams/solution.html')continue;
+    const diagram=path.match(/^contexture\/diagrams\/product-([a-z0-9-]+)\.json$/);
+    if(diagram){
+      const graph=read(path);
+      requireValue(products.includes(diagram[1])&&graph.product===diagram[1]&&graph.format==='contexture-diagrams/1'&&
+        graph.repo===read(manifest).repo&&isDeepStrictEqual(graph.roots,roots[diagram[1]]),'Invalid diagram scope '+path);
+      continue;
+    }
     if(path==='contexture/ontology.json'){teamConstraints(read(path));continue}
     if(path==='contexture/config.json'){read(path);continue}
     const index=path.match(/^contexture\/products\/([a-z0-9-]+)\/(frontend|backend|tests|documentation|catalog|trace-work|migration-tasks|index|reference)\.json$/);

@@ -1,7 +1,7 @@
 [
   {
     "path": "tests/agent-hooks.test.mjs",
-    "digest": "813b5e64200c01861607a33d5e1e3f61fe5c83fc50a368e749d486ad9b37203d"
+    "digest": "e1bebbf260620f27941a87f7720f52412b2ed352dba58e687988e699b130d7d2"
   },
   {
     "path": "tests/await-npm.test.mjs",
@@ -190,6 +190,10 @@
   {
     "path": "tests/signatures.test.mjs",
     "digest": "9c4669b822985c6041efe7e416743648735e2d3673697b49a8a0b66e33798087"
+  },
+  {
+    "path": "tests/solution-diagrams.test.mjs",
+    "digest": "3bc67e3562009bb6ce95d7c5a672eb3c3b27ac270c32fe8c7117fc9c4c64f187"
   },
   {
     "path": "tests/studio.test.mjs",

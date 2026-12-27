@@ -51,6 +51,11 @@ export function syncGuidePages({write=false,folder=root,manual=read('contexture-
     if(!write)throw Error('Portal logo is out of sync. Run node tools/self.mjs refresh.');
     writeFileSync(mark,read(logoFile));
   }
+  const theme=join(root,'plugins/contexture/skills/contexture-maintain/scripts/theme.css');
+  if(!existsSync(theme)||readFileSync(theme,'utf8')!==read(themeFile)){
+    if(!write)throw Error('Diagram theme is out of sync. Run node tools/self.mjs refresh.');
+    writeFileSync(theme,read(themeFile));
+  }
   for(const page of pages){
     const path=join(folder,'docs',page.file);
     const expected=render(page,manual);

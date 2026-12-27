@@ -9,7 +9,7 @@
   },
   {
     "path": "src/api/atlas.rs",
-    "digest": "ad378fa2da012ff5cc9ddad1406db2d658a8e667237f221ab85ac8732532d205"
+    "digest": "9bed494a2718a0e9286df6f4daf7a782cb2e8ed5488cf4a931dbb731e6d5ab6d"
   },
   {
     "path": "src/api/documentation.rs",
@@ -65,7 +65,7 @@
   },
   {
     "path": "src/json/store.rs",
-    "digest": "e4cd675b1010049dc54be6fcae050cd4ad621fc04985e7125836dd918653b74d"
+    "digest": "6fcf0f2a1efd379661e5358d2ed0ff9efa425eb82af1e6297649616bbb8d991a"
   },
   {
     "path": "src/main.rs",

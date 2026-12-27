@@ -25,6 +25,30 @@
           }
         ]
       }
+    ],
+    "SessionStart": [
+      {
+        "hooks": [
+          {
+            "name": "contexture-diagrams-sessionstart",
+            "type": "command",
+            "command": "node \"${extensionPath}/skills/contexture-maintain/scripts/agent.mjs\" hook",
+            "timeout": 30000
+          }
+        ]
+      }
+    ],
+    "AfterAgent": [
+      {
+        "hooks": [
+          {
+            "name": "contexture-diagrams-afteragent",
+            "type": "command",
+            "command": "node \"${extensionPath}/skills/contexture-maintain/scripts/agent.mjs\" hook",
+            "timeout": 30000
+          }
+        ]
+      }
     ]
   }
 }

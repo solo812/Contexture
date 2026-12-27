@@ -111,7 +111,7 @@ function read(text,cwd,found,depth){
       if(rest.includes('-'))go(last);
       else go(target(cwd,to===undefined?homedir():to));
     }else if(name==='popd'){if(stack.length)go(stack.pop());
-    }else if(rest.some(w=>/(?:^|[\\/])agent\.mjs$/.test(w??''))&&rest.includes('resolve')){
+    }else if(rest.some(w=>/(?:^|[\\/])agent\.mjs$/.test(w??''))&&(rest.includes('resolve')||rest.includes('merged'))){
       const i=rest.indexOf('--id'),id=i>=0?rest[i+1]:rest.find(w=>w?.startsWith('--id='))?.slice(5);
       if(id)found.resolved.add(id);
     }else if(shells.test(name)&&depth<3){
@@ -126,10 +126,14 @@ function read(text,cwd,found,depth){
       if(at===null)continue;
       if(at!==cwd)found.folders.add(at);
       // Only a record resolved before a commit is settled in it.
-      if(rest[i]==='commit')for(const id of found.resolved)found.settled.add(id);
+      // Continuing a merge commits it.
+      const saves=rest[i]==='commit'||rest[i]==='merge'&&rest.includes('--continue');
+      if(saves)for(const id of found.resolved)found.settled.add(id);
       const cut=rest.indexOf('--',i);
       // 'git checkout -- file' does what 'git restore file' does.
       if(rest[i]==='checkout'&&cut>0&&rest.slice(i+1,cut).every(w=>w?.startsWith('-')))found.git.push({name:'restore',args:rest.slice(cut),cwd:at});
+      if(rest[i]==='merge'&&rest.includes('--squash'))for(const ref of rest.slice(i+1))if(ref&&!ref.startsWith('-'))found.squashed.push({ref,cwd:at});
+      if(saves&&rest[i]==='merge')found.git.push({name:'commit',args:[],cwd:at});
       if(['add','stage','commit','reset','restore'].includes(rest[i]))found.git.push({name:rest[i]==='stage'?'add':rest[i],args:rest.slice(i+1),cwd:at});
     }
   }
@@ -139,7 +143,7 @@ function read(text,cwd,found,depth){
 export function commandOf(event){
   const input=event.tool_input??{},base=resolve(event.cwd||process.cwd());
   const named=[input.dir_path,input.directory,input.workdir,input.cwd].find(p=>typeof p==='string'&&p&&folder(resolve(base,p)));
-  const cwd=folder(named?resolve(base,named):base)||base,found={cwd,folders:new Set([cwd]),paths:new Set(),git:[],resolved:new Set(),settled:new Set()};
+  const cwd=folder(named?resolve(base,named):base)||base,found={cwd,folders:new Set([cwd]),paths:new Set(),git:[],resolved:new Set(),settled:new Set(),squashed:[]};
   const raw=input.command??input.cmd,text=!Array.isArray(raw)?raw:
     gitName.test(raw[0])?raw.map(w=>"'"+String(w).replaceAll("'","'\\''")+"'").join(' '):raw.at(-1);
   // PowerShell keeps a backslash as it is.

@@ -19,7 +19,7 @@ docker info --format '{{.ServerVersion}}'
 Utilisez la version choisie par votre équipe ou, à défaut, la dernière version stable.
 
 ```bash
-npx @solo812/contexture install
+npx @solo812/contexture up
 ```
 
 Pour choisir une version précise, remplacez `x.x` par la version publiée et lancez cette commande à la place.
@@ -28,7 +28,7 @@ Pour choisir une version précise, remplacez `x.x` par la version publiée et la
 npx @solo812/contexture install x.x
 ```
 
-À la demande du nom de l’application, entrez `helloworld` ou le nom du projet. Ouvrez l’adresse locale indiquée sur un poste de confiance réservé à votre usage.
+Avec `install`, à la demande du nom de l’application, entrez `helloworld` ou le nom du projet. Ouvrez l’adresse locale indiquée sur un poste de confiance réservé à votre usage.
 
 ## 3. Vérifier les services
 

@@ -19,7 +19,7 @@ docker info --format '{{.ServerVersion}}'
 Usa la versión del equipo o, si no hay una fijada, la última versión estable.
 
 ```bash
-npx @solo812/contexture install
+npx @solo812/contexture up
 ```
 
 Para elegir otra versión, sustituye `x.x` por la etiqueta publicada y ejecuta este comando en su lugar.
@@ -28,7 +28,7 @@ Para elegir otra versión, sustituye `x.x` por la etiqueta publicada y ejecuta e
 npx @solo812/contexture install x.x
 ```
 
-Cuando se te pida el nombre de la aplicación, escribe `helloworld` o el nombre de tu proyecto. Abre la dirección local que aparece en la terminal. Solo debes usarla en un equipo de confianza con un único usuario.
+Con `install`, cuando se te pida el nombre de la aplicación, escribe `helloworld` o el nombre de tu proyecto. Abre la dirección local que aparece en la terminal. Solo debes usarla en un equipo de confianza con un único usuario.
 
 ## 3. Verifica la instalación
 

@@ -1,6 +1,26 @@
 # Changelog
 
-## 1.9 (unreleased)
+## 1.10 (unreleased)
+
+- Set up any project on any computer with `npx @solo812/contexture up`. It asks nothing, uses the version your team committed and is safe to repeat.
+- Coding agents notice at session start when a project’s Contexture is missing, stopped or on another version than the team’s, and ask once before running that command. Declining is remembered on that computer. For a newer release they show what would change and ask before upgrading.
+- Each checkout gets its own Docker project and a free port automatically. Ports of stopped projects stay reserved.
+- `contexture/config.json` can share a preferred port and an offline choice.
+- One plugin serves every project on a computer. An older project no longer replaces it with an older plugin, and a plugin you already have is not installed twice.
+- The plugin’s live tools work without a native build when it is added directly from the repository. They say what to run when Contexture is stopped.
+- Installing on another computer never regenerates shared guide records.
+- Backups share disk space with the originals where the file system allows it.
+- When two branches or worktrees change the same feature, the agent reads the merged code and writes the guide record again. This covers merges, rebases, squashes and changes to different files. Conflicts in guide files are cleared for it, and nobody has to compare versions. See [merged guides](contexture-developer-guide.md#reconcile-a-guide-changed-on-both-branches).
+- A sensitive change opens a warning in your browser with the rule, the code before and now, and what uses it. It walks you through every affected rule in one sitting. Your answers are saved with your name in the rule’s history. See [sensitive changes](contexture-developer-guide.md#handle-a-sensitive-change).
+- Commits you make yourself are checked too. Setup adds a Git check that waits for your approval when a protected rule is broken by hand. It never replaces another hook, and `agent.mjs commits off` removes it.
+- Agents ask for decisions inside the session with `agent.mjs ask` and continue when you answer. The commit does not ask again unless something changed.
+- A code map follows each change through constants, functions, endpoints and screens, in the front end and the back end, to find every rule and record it affects.
+- Agents plan a change against all its rules before the first edit, update its records in one step and have the whole change reviewed once before the commit. A reason copied from another record is refused. See [how to plan and review a change](contexture-developer-guide.md#plan-and-review-a-change-as-a-whole).
+- Protected rules that were changed outside an agent are reported at the next session with the commit that did it.
+- An agent is reminded once when it stops with unsettled records. The commit is what waits for them.
+- A coding agent that cannot be set up no longer undoes a working installation. Missing or stopped Docker gives a plain instruction.
+
+## 1.9
 
 - Upgrading Contexture refreshes enabled inspectors across the checkout and rebuilds existing development assets. An edited integration stops the upgrade for review. The inspector keeps each product’s settings and route map.
 - New guides use the packaged release derived from the software manifest. The widget label and script URL use that same release with a zero patch. Local Docker builds use the manifest release as their image tag.

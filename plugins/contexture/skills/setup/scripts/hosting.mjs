@@ -1,6 +1,6 @@
 import {execFileSync} from 'node:child_process';
 import {createServer} from 'node:net';
-import {pathToFileURL} from 'node:url';
+import {fileURLToPath,pathToFileURL} from 'node:url';
 // Persist placement only after verifying the service for this checkout.
 import {createHash,randomUUID} from 'node:crypto';
 import {existsSync,lstatSync,mkdirSync,readdirSync,readFileSync,realpathSync,renameSync,writeFileSync} from 'node:fs';
@@ -90,16 +90,20 @@ export async function askPlacement(host){
   }finally{rl.close()}
 }
 
+// Every container in a Compose project must carry this checkout's label.
+export function ownsProject(project,key,run){
+  const rows=run(['ps','-a','--filter','label=com.docker.compose.project='+project,
+    '--format','{{.ID}} {{.Label "com.contexture.worktree"}}']);
+  return !rows||rows.split('\n').every(row=>row.endsWith(' local-'+key));
+}
+
 // Refuse remote daemons and unrelated projects before building or starting.
 export function verifyProject(plan,run){
   const endpoint=process.env.DOCKER_CONTEXT || !process.env.DOCKER_HOST
     ? run(['context','inspect','--format','{{.Endpoints.docker.Host}}']) : process.env.DOCKER_HOST;
   if(!endpoint.startsWith('unix://'))throw Error('Choose a local Docker context with a Unix socket.');
-  const rows=run(['ps','-a','--filter','label=com.docker.compose.project='+plan.project,
-    '--format','{{.ID}} {{.Label "com.contexture.worktree"}}']);
-  if(rows && !rows.split('\n').every(row=>row.endsWith(' local-'+plan.key))){
+  if(!ownsProject(plan.project,plan.key,run))
     throw Error('Choose a dedicated Compose project. This project belongs to another application.');
-  }
 }
 
 function runDocker(args){
@@ -149,6 +153,61 @@ export async function inspectHosting(host,plan=placement(host),run=runDocker,fre
       runtime:join(host,'.contexture-runtime')}};
 }
 
+// Compare the settings the team committed with what this computer runs. Read-only.
+// contexture/config.json travels with Git. Receipts and choices stay private.
+export async function localInstall(host,release,env=process.env){
+  const saved=path=>existsSync(path)?JSON.parse(readFileSync(path,'utf8')):null;
+  const team=saved(join(host,'contexture','config.json'));
+  const pair=/^(0|[1-9]\d*)\.(0|[1-9]\d*)$/;
+  if(!pair.test(team?.version)||team.hosting==='offline')return {};
+  const config=join(env.XDG_CONFIG_HOME||join(homedir(),'.config'),'contexture');
+  const file=createHash('sha256').update(host).digest('hex').slice(0,24)+'.json';
+  const receipt=saved(join(config,'deployments',file)),choice=saved(join(config,'onboarding',file));
+  if(choice?.mode==='offline')return {};
+  const found={required:team.version,installed:receipt?.version,port:receipt?.port};
+  if(!receipt){
+    // Already uninstalled here, a source build, or a temporary worktree.
+    const git=join(host,'.git');
+    const linked=lstatSync(git).isFile()&&readFileSync(git,'utf8').includes('/worktrees/');
+    if(linked||choice||existsSync(join(config,'hosting',file)))return {};
+    return {...found,state:'missing'};
+  }
+  if(receipt.version!==team.version)return {...found,state:'changed'};
+  const ready=await fetch('http://127.0.0.1:'+receipt.port+'/health/ready',
+    {signal:AbortSignal.timeout(1500),redirect:'error'}).then(r=>r.status===204,()=>false);
+  if(!ready)return {...found,state:'stopped'};
+  const next=release.split('.').slice(0,2).join('.');
+  return next.localeCompare(team.version,'en',{numeric:true})>0?{...found,state:'behind',next}:{};
+}
+
+// Mention each release once per checkout. The team decides when to move.
+export function firstOffer(host,release,env=process.env){
+  const file=join(env.XDG_CONFIG_HOME||join(homedir(),'.config'),'contexture','offers',
+    createHash('sha256').update(host).digest('hex').slice(0,24)+'.json');
+  if(existsSync(file)&&JSON.parse(readFileSync(file,'utf8')).release===release)return false;
+  mkdirSync(dirname(file),{recursive:true,mode:0o700});
+  writeFileSync(file,JSON.stringify({release})+'\n',{mode:0o600});
+  return true;
+}
+
+export function installOffer({state,required,installed,next},release){
+  const cli='npx -y @solo812/contexture@'+release+' ',up='run '+cli+'up from the checkout root';
+  const rules=' If host rules restrict Docker, say so in the same question so a yes is an explicit exception. ';
+  const after=' It uses the settings saved in contexture/config.json, so ask nothing else. Then give the user the address and next step it prints. Do not hold up other work for the answer.';
+  if(state==='missing')return {
+    user:'Contexture is part of this project but is not set up on this computer yet.',
+    agent:'Contexture is part of this project but is not set up on this computer. Ask the user once: “Set up Contexture for this project? It runs two Docker containers on this computer, adds the plugin to your coding agents, turns on the project’s guide checks and adds a Git check that opens a protected rule for approval before a commit can change it.”'+
+      rules+'On yes '+up+'.'+after+' On no run node "'+fileURLToPath(import.meta.url)+'" --confirm offline skip, which stops the question on this computer only. If the user wants to decide later, do nothing. The next session asks again.'};
+  if(state==='changed')return {
+    user:'This project uses Contexture '+required+'. This computer still runs '+installed+'.',
+    agent:'The team moved this project to Contexture '+required+' and this computer still runs '+installed+'. Ask the user whether to match it.'+rules+'On yes '+up+'. It takes a backup first and restores it if the change fails.'+after};
+  if(state==='stopped')return {
+    user:'Contexture is set up here but not running.',
+    agent:'Contexture is set up here but not running. Use local lookups meanwhile. Ask the user whether to start it.'+rules+'On yes '+up+'.'+after};
+  if(state==='behind')return {
+    agent:'Contexture '+next+' is available and this project uses '+required+'. Run '+cli+'migrate --dry-run '+next+' from the checkout root, which changes nothing. Then ask the user once: “Upgrade this project from Contexture '+required+' to '+next+'?” Say that it replaces the running containers and edits contexture/ for the whole team, that it adds a Git check on this computer which opens a protected rule for approval before a commit can change it, and how many guide records the preview lists under regenerate, because their AI client rewrites those.'+rules+'On yes run '+cli+'update '+next+'. It backs up first and restores the previous version if the upgrade fails. Then show the changes for review. Do not commit them. On no change nothing. Do not hold up other work for the answer.'};
+}
+
 // Runtime receipts describe a deployment. Only the setup conversation records
 // the user's choice. Keep that choice outside the host and plugin cache.
 function choiceFile(host){
@@ -190,7 +249,13 @@ if(process.argv[1]&&existsSync(process.argv[1])&&pathToFileURL(realpathSync(proc
   const manifest=existsSync(path)?JSON.parse(readFileSync(path,'utf8')):{};
   const args=process.argv.slice(2);
   let result;
-  if(!args.length)result={...setupStatus(root,manifest.repo),...await inspectHosting(root),products:manifest.products||[]};
+  if(!args.length){
+    // The packaged launcher copies this file alone. Only the plugin has a release beside it.
+    const {pluginVersion}=await import('../../contexture-maintain/scripts/release.mjs');
+    const release=pluginVersion(),{state,required,installed}=await localInstall(root,release);
+    result={...setupStatus(root,manifest.repo),command:'npx -y @solo812/contexture@'+release+' up',install:{state,required,installed},
+      ...await inspectHosting(root),products:manifest.products||[]};
+  }
   else if(args.length===1&&args[0]==='--status')result=setupStatus(root,manifest.repo);
   else if(args.length===2&&args[0]==='--inspector')
     result=await recordChoice(root,manifest.repo,setupStatus(root,manifest.repo).mode,args[1],true);

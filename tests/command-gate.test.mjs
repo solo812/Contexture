@@ -47,7 +47,8 @@ function fixture(t){
     catch(error){if(!fails)throw error}
     return hook(fails?'PostToolUseFailure':'PostToolUse',fields);
   }
-  const enable=(cwd=root)=>execFileSync(process.execPath,[script,'enable'],{cwd,env,stdio:'pipe'});
+  // These tests watch for changes that no Git check stopped.
+  const enable=(cwd=root)=>{for(const args of [['enable'],['commits','off']])execFileSync(process.execPath,[script,...args],{cwd,env,stdio:'pipe'})};
   enable();
   return {dir,root,env,write,text,git,hook,denied,shell,enable};
 }

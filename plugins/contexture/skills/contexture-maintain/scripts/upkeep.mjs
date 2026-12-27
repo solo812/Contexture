@@ -14,12 +14,12 @@ import {honest,ruleLocked} from './signatures.mjs';
 
 const env={...Object.fromEntries(Object.entries(process.env).filter(([k])=>!k.startsWith('GIT_'))),...honest};
 const run=(root,args,options)=>execFileSync('git',['--literal-pathspecs','-C',root,...args],{env,stdio:['pipe','pipe','ignore'],maxBuffer:256*1024*1024,...options});
-const git=(root,...args)=>run(root,args,{encoding:'utf8'});
-const names=(root,...args)=>git(root,...args).split('\0').filter(Boolean);
-const attempt=(work,otherwise)=>{try{return work()}catch{return otherwise}};
-const recordFile=new RegExp('^contexture/products/([^/]+)/(?:'+guideKinds.join('|')+')s/[^/]+\\.json$');
+export const git=(root,...args)=>run(root,args,{encoding:'utf8'});
+export const names=(root,...args)=>git(root,...args).split('\0').filter(Boolean);
+export const attempt=(work,otherwise)=>{try{return work()}catch{return otherwise}};
+export const recordFile=new RegExp('^contexture/products/([^/]+)/(?:'+guideKinds.join('|')+')s/[^/]+\\.json$');
 const guideFile=path=>/^contexture\/products\/[^/]+\/[^/]+\/[^/]+\.json$/.test(path);
-const isAncestor=(root,a,b)=>attempt(()=>{git(root,'merge-base','--is-ancestor',a,b);return true},false);
+export const isAncestor=(root,a,b)=>attempt(()=>{git(root,'merge-base','--is-ancestor',a,b);return true},false);
 export const headOf=root=>attempt(()=>git(root,'rev-parse','--verify','--quiet','HEAD').trim(),null);
 
 // A worktree shares its repository's opt-in. Its own scope is still compared by
@@ -45,7 +45,7 @@ export function cacheDir(root,create){
 
 // Records can cite an ordinary file of a kind the index leaves out, such as YAML.
 // Hidden, vendored and credential-like files stay unread.
-function diskBytes(root,path){
+export function diskBytes(root,path){
   const file=join(root,path);
   if(!['','type'].includes(ineligible(path)))throw Error('Contexture does not read '+JSON.stringify(path)+'.');
   const stat=lstatSync(file,{throwIfNoEntry:false});
@@ -85,12 +85,12 @@ export function quoteStates(root,record,only,files=new Map()){
     return {path:q.path,line:q.start??q.line,state,key:quoteKey(q),code};
   });
 }
-const lost=q=>q.state==='text gone'||q.state==='file removed';
+export const lost=q=>q.state==='text gone'||q.state==='file removed';
 
 // What a record said, apart from its proof. Changing only the proof means someone
 // marked it as checked, which needs a reason in the record's history.
-const mark=entry=>digestOf(entry).slice(0,16);
-function seal(record){
+export const mark=entry=>digestOf(entry).slice(0,16);
+export function seal(record){
   const {evidence,history,version,fields,...rest}=record;
   const {'Source excerpts':_,...said}=fields??{};
   return {evidence:Object.fromEntries((evidence??[]).map(e=>[e.path,e.sha256])),
@@ -98,8 +98,9 @@ function seal(record){
     said:digestOf([rest,said]),history:(history??[]).map(mark)};
 }
 // A reason covers the bytes it was written for. A later edit needs its own.
-const explained=(record,then,path,digest)=>(record.history??[]).some(h=>String(h?.reason??'').trim().length>=12&&
+const explaining=(record,then,path,digest)=>(record.history??[]).find(h=>String(h?.reason??'').trim().length>=12&&
   !then.history.includes(mark(h))&&(!h.checked||h.checked[path]===digest));
+const explained=(...args)=>!!explaining(...args);
 
 // Where a turn starts: every record's proof, the quotes already lost, cited files
 // the index leaves out, and records that could not be read.
@@ -122,13 +123,13 @@ export function startingPoint(root,manifest,snapshots,earlier=new Map(),old=new 
   return {$records,$cited,$unread};
 }
 
-const reasons={stale:'cites a changed file',quote:'quotes text that is gone',unreadable:'cannot be read as a record. Repair the file',
+const reasons={copied:'was marked as checked with a reason copied from another record. Give it its own',merged:'was changed on both branches',stale:'cites a changed file',quote:'quotes text that is gone',unreadable:'cannot be read as a record. Repair the file',
   unexplained:'was marked as checked with no text change or reason',unlinked:'lost its source reference without a reason'};
 
 // changed: path to 'modified', 'added' or 'removed'. then(id,guidePath) gives the
 // record's earlier seal. fresh(id,guidePath) is true for a record known to be new.
 function owed(root,product,{changed,then,fresh,inputs}){
-  const rows=[],current=reader(root,inputs),files=new Map(),unread=[];
+  const rows=[],current=reader(root,inputs),files=new Map(),unread=[],given=new Map();
   for(const {guidePath,record} of guideRecords(root,product,unread)){
     const prior=then(record.id,guidePath),created=!prior&&fresh(record.id,guidePath);
     const add=(kind,path,change)=>rows.push({product,id:record.id,guidePath,kind,path,change,source:changed.has(path)&&(kind==='stale'||kind==='quote')});
@@ -144,7 +145,13 @@ function owed(root,product,{changed,then,fresh,inputs}){
       else if(rebound)checked.push(path);
     }
     if(prior&&prior.said===mine.said){
-      if(prior.roles===mine.roles)for(const path of checked)if(!explained(record,prior,path,now.get(path)))add('unexplained',path,'marked as checked');
+      if(prior.roles===mine.roles)for(const path of checked){
+        const why=explaining(record,prior,path,now.get(path));
+        if(!why){add('unexplained',path,'marked as checked');continue}
+        // One sentence cannot say what was compared in two records.
+        const text=why.reason.toLowerCase().replace(/[^a-z0-9]+/g,' ').trim();
+        if((given.get(text)??given.set(text,record.id).get(text))!==record.id)add('copied',path,'marked as checked');
+      }
       if(![...now.keys()].some(path=>!Object.hasOwn(prior.evidence,path)))
         for(const path of Object.keys(prior.evidence))if(!now.has(path)&&current(path)&&!explained(record,prior,path))add('unlinked',path,'evidence removed');
     }
@@ -216,7 +223,7 @@ function edited(dir,key,since){
 }
 // Session files are disposable. Current records carry every open problem.
 export function forget(dir,days=14){
-  if(existsSync(dir))for(const name of readdirSync(dir))if(/^(?:edits-|commit-)?[a-f0-9]{64}\.jsonl?$/.test(name)){
+  if(existsSync(dir))for(const name of readdirSync(dir))if(/^(?:edits-|commit-|said-)?[a-f0-9]{64}\.jsonl?$/.test(name)){
     const file=join(dir,name);
     if(Date.now()-(statSync(file,{throwIfNoEntry:false})?.mtimeMs??0)>days*86400000)rmSync(file,{force:true});
   }
@@ -254,7 +261,7 @@ function solved(root,pick,{from,to}){
   const tree=/^[0-9a-f]{40,64}(?=\s)/.exec(made)?.[0],theirs=new Set(diff(root,pick,to)),merged=tree?new Set(diff(root,tree,to)):theirs;
   return {sure:!!tree,files:diff(root,from,to).filter(path=>theirs.has(path)&&merged.has(path))};
 }
-function moves(root,since){
+export function moves(root,since){
   if(!since)return null;
   const head=headOf(root);
   if(!head||head===since)return head?[]:null;
@@ -263,14 +270,14 @@ function moves(root,since){
   return rows.slice(0,end).map((r,i)=>({...r,from:rows[i+1].to}));
 }
 const plainCommit=/^(?:commit(?: \((?:initial|amend)\))?|revert):/;
-const mergedAction=action=>/^(?:commit \(merge\)|merge |pull)/.test(action)&&!/: Fast-forward$/.test(action);
+export const mergedAction=action=>/^(?:commit \(merge\)|merge |pull)/.test(action)&&!/: Fast-forward$/.test(action);
 // False when the newest commit arrived as it is, for example by a fast-forward pull.
 export function mergedHere(root){
   if(attempt(()=>pendingMerge(repository(root)),[]).length)return true;
   const [last]=journal(root,1);
   return !last||mergedAction(last.action)||plainCommit.test(last.action);
 }
-const diff=(root,...refs)=>names(root,'diff','--name-only','--no-renames','--no-ext-diff','-z',...refs,'--');
+export const diff=(root,...refs)=>names(root,'diff','--name-only','--no-renames','--no-ext-diff','-z',...refs,'--');
 function own(root,{from,to,action}){
   if(plainCommit.test(action))return diff(root,from,to);
   // A merge made here is only answerable for files that match neither side.
@@ -404,7 +411,7 @@ export function outstanding(root,manifest,snapshots){
 }
 
 // Read many committed files with one Git process.
-function blobs(root,commit,paths){
+export function blobs(root,commit,paths){
   const found=new Map(),list=paths.filter(p=>!p.includes('\n'));
   if(!list.length)return found;
   const out=run(root,['cat-file','--batch'],{input:list.map(p=>commit+':'+p).join('\n')+'\n'});
@@ -440,10 +447,13 @@ function older(before,inputs,current){
 }
 
 // Judge the files a commit command would include, before it runs.
-export function beforeCommit(root,manifest,command,snapshots,session){
-  if(busy(root)||!headOf(root))return [];
+export function committing(root,command){
+  // A merge, pick or rebase is judged by its result.
+  if(busy(root)||!headOf(root))return new Set();
   const staged=diff(root,'--cached'),dirty=diff(root),untracked=names(root,'ls-files','--others','--exclude-standard','-z');
-  const files=commitFiles(root,command,{staged,dirty,untracked});
+  return commitFiles(root,command,{staged,dirty,untracked});
+}
+export function beforeCommit(root,manifest,files,snapshots,session){
   if(!files.size)return [];
   const changed=new Map([...files].filter(p=>!guideFile(p)).map(path=>[path,lstatSync(join(root,path),{throwIfNoEntry:false})?'modified':'removed']));
   const guides=[...files].filter(p=>recordFile.test(p));
@@ -462,7 +472,8 @@ export function beforeCommit(root,manifest,command,snapshots,session){
   const rows=manifest.products.flatMap(product=>{
     const found=owed(root,product,{changed,then,inputs:inputs[product],fresh:(_,guidePath)=>files.has(guidePath)&&!old.has(guidePath)});
     const now=new Map(found.rows.length?[...guideRecords(root,product,[])].map(({guidePath,record})=>[guidePath,record]):[]);
-    return [...found.rows.filter(row=>row.kind==='quote'?newlyLost(row,now.get(row.guidePath)):row.kind!=='unexplained'||!undone(root,row,then(row.id,row.guidePath))),...found.unread.filter(p=>files.has(p)).map(p=>broken(product,p))].filter(row=>!isOld(row,now.get(row.guidePath)));
+    return [...found.rows.filter(row=>row.kind==='quote'?newlyLost(row,now.get(row.guidePath)):row.kind!=='unexplained'||!undone(root,row,then(row.id,row.guidePath))),...found.unread.filter(p=>files.has(p)).map(p=>broken(product,p))] // This commit saves the change itself, so it does not matter which session made it.
+      .filter(row=>row.source||!isOld(row,now.get(row.guidePath)));
   });
   return split(root,rows,claims(root,session,false)).own;
 }

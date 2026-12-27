@@ -287,8 +287,8 @@ test('Oceanside Realty buyer, stakeholder, coding agent and synthetic reviewer c
     await page.getByRole('heading',{name:'Choose a product'}).waitFor();
     assert.equal(page.url(),new URL('/',link).href);
     assert.equal(await page.locator('.product-choice').count(),2);
-    assert.equal(hook('codex'),null);
-    assert.equal(hook('claude'),null);
+    assert.equal(hook('codex')?.hookSpecificOutput.permissionDecision,undefined);
+    assert.equal(hook('claude')?.hookSpecificOutput.permissionDecision,undefined);
     assert.match(reviewLink('claude','apps/python/tours.py'),/product=python/);
     assert.equal(reviewLink('codex','contexture/products/node/business-rules/tour-01.json'),link);
 
@@ -296,9 +296,9 @@ test('Oceanside Realty buyer, stakeholder, coding agent and synthetic reviewer c
     const related=join(host,'contexture/products/node/operations/tour.json');
     const prior=readFileSync(related);
     writeFileSync(related,JSON.stringify({...json(related),summary:'Changed booking flow.'}));
-    assert.equal(hook('codex'),null);
+    assert.equal(hook('codex')?.hookSpecificOutput.permissionDecision,undefined);
     writeFileSync(related,prior);
-    assert.equal(hook('codex'),null);
+    assert.equal(hook('codex')?.hookSpecificOutput.permissionDecision,undefined);
     const path=join(host,source);
     const current=readFileSync(path,'utf8');
     const message='Give at least 24 hours of notice. Exactly 24 hours qualifies.';

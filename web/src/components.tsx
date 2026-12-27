@@ -154,8 +154,9 @@ export function QuickSearch({ disabled, suggest, pick, submit,connection,index }
   );
 }
 
-export function Dialog({ title, close, busy, children }: {
+export function Dialog({ title, close, busy, children, className }: {
   title: string;
+  className?: string;
   close: () => void;
   busy: boolean;
   children: ReactNode;
@@ -168,7 +169,7 @@ export function Dialog({ title, close, busy, children }: {
   }, []);
 
   return (
-    <dialog ref={ref} onCancel={(event) => {
+    <dialog ref={ref} className={className} onCancel={(event) => {
       event.preventDefault();
       if (!busy) close();
     }} aria-labelledby="dialog-title">

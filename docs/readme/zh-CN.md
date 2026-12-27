@@ -99,10 +99,10 @@ Contexture 安装在**你的应用的 Git 仓库**中，无需克隆本仓库。
 **1. 安装。** 确保 Docker 正在运行，在应用根目录执行：
 
 ```bash
-npx @solo812/contexture install
+npx @solo812/contexture up
 ```
 
-按回车键，将文件夹名称作为应用名称。看到 **ready at http://127.0.0.1:4780** 后，打开该地址。
+文件夹名称将作为应用名称。看到 **is running at http://127.0.0.1:4780** 后，打开该地址。
 
 **2. 检查。**
 

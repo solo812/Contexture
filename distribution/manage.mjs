@@ -4,8 +4,8 @@ import {createInterface} from 'node:readline/promises';
 import {homedir} from 'node:os';
 import {basename,dirname,join,resolve} from 'node:path';
 import {pathToFileURL,fileURLToPath} from 'node:url';
-import {copyFileSync,cpSync,existsSync,lstatSync,mkdirSync,readFileSync,realpathSync,renameSync,rmSync,writeFileSync} from 'node:fs';
-import {placement,verifyProject,remember} from '../tools/hosting.mjs';
+import {constants,copyFileSync,cpSync,existsSync,lstatSync,mkdirSync,readdirSync,readFileSync,realpathSync,renameSync,rmSync,writeFileSync} from 'node:fs';
+import {ownsProject,placement,verifyProject,remember} from '../tools/hosting.mjs';
 import {appleCodex,installPlugins} from '../tools/rebuild.mjs';
 import {organize} from '../plugins/contexture/skills/contexture-maintain/scripts/organization.mjs';
 import {save as saveLink} from '../plugins/contexture/skills/contexture-maintain/scripts/apply.mjs';
@@ -17,7 +17,9 @@ const docker=args=>execFileSync('docker',args,{encoding:'utf8'}).trim();
 const guide='contexture-developer-guide.md';
 // Run while the service is stopped, inside the migration snapshot and install lock.
 // Never dispatch during a preview, a software build or an integration-only reload.
-function migrateHost(root,options){
+// Matching a version the team already migrated to never rewrites the shared guide.
+function migrateHost(root,options,authored=true){
+  if(!authored)return migrate(options);
   return migrate({...options,onOrganize:(dir,product)=>organize(dir,product,saveLink),onRegenerate:work=>{
     const report=regenerateFields(root,work,appleCodex);
     console.log('Guide regeneration',report);
@@ -30,6 +32,11 @@ async function available(port){
     socket.once('error',e=>e.code==='EADDRINUSE'?ok(false):fail(e));
     socket.listen(port,'127.0.0.1',()=>socket.close(()=>ok(true)));
   });
+}
+// A stopped project still needs its port when it starts again.
+function reservedPorts(config,key){
+  const dir=join(config,'deployments');
+  return new Set((existsSync(dir)?readdirSync(dir):[]).filter(f=>f.endsWith('.json')&&f!==key+'.json').map(f=>read(join(dir,f)).port));
 }
 function replace(source,file){
   mkdirSync(dirname(file),{recursive:true,mode:0o700});
@@ -45,25 +52,55 @@ export function geminiExtension(current,market){
   cpSync(join(current,'skills'),join(dest,'skills'),{recursive:true});
   return dest;
 }
+// Skip a client that cannot take the plugin or already has it from a source build
+// or another marketplace. A second copy would run every hook twice.
+function needsPlugin(client,root){
+  const ask=args=>spawnSync(client,args,{cwd:root,encoding:'utf8',timeout:20000,stdio:['ignore','pipe','ignore']});
+  if(ask(['--version']).status!==0)return false;
+  let rows;
+  try{const list=JSON.parse(ask(['plugin','list','--json']).stdout);rows=Array.isArray(list)?list:list.installed??[]}
+  catch{
+    console.log('Skipped '+client+'. This version cannot list plugins. Update it, then run npx @solo812/contexture install.');
+    return false;
+  }
+  const other=rows.find(p=>{
+    const id=p.id??p.pluginId??'';
+    return id.startsWith('contexture@')&&id!=='contexture@contexture-release'&&p.enabled&&(!p.projectPath||p.projectPath===root);
+  });
+  if(other)console.log('Kept '+(other.id??other.pluginId)+' '+other.version+', already enabled in '+client+'.');
+  return !other;
+}
 function integrations(root,bundle,v){
   const home=join(homedir(),'.config/contexture');
   const detected=name=>spawnSync(name,['--version'],{stdio:'ignore'}).status===0;
-  const codex=detected('codex')?'codex':null,claude=detected('claude')?'claude':null;
+  const plugin=name=>needsPlugin(name,root)?name:null;
+  const codex=plugin('codex'),claude=plugin('claude');
   const gemini=detected('gemini');
   if(!codex&&!claude&&!gemini)return;
   const market=join(home,'release-marketplace');
-  mkdirSync(market,{recursive:true,mode:0o700});
   const current=join(market,'plugins/contexture');
+  // Every project on this computer shares one plugin. An older project gets the
+  // newest one at hand, either from this installer or already installed.
+  const mine=dirname(dirname(fileURLToPath(import.meta.url)));
+  const carried=read(join(mine,'manifest.json')).version;
+  if(compare(carried,v)>0){bundle=mine;v=carried}
+  const shared=join(current,'.codex-plugin/plugin.json');
+  if(existsSync(shared)){
+    const newest=read(shared).version.split('.').slice(0,2).join('.');
+    if(compare(newest,v)>0){bundle=market;v=newest}
+  }
+  mkdirSync(market,{recursive:true,mode:0o700});
   const marker=join(market,'installed.json');
   const clients={version:v,codex,claude,gemini};
   if(existsSync(marker)&&JSON.stringify(read(marker))===JSON.stringify(clients)&&existsSync(current)){
     if(claude)installPlugins(root,market,v+'.0',{claude});
     return;
   }
-  if(existsSync(current))renameSync(current,current+'.old');
+  const upgrade=bundle!==market;
+  if(upgrade&&existsSync(current))renameSync(current,current+'.old');
   try{
-    for(const part of ['plugins','.agents','.claude-plugin'])cpSync(join(bundle,part),join(market,part),{recursive:true});
-    for(const file of ['.agents/plugins/marketplace.json','.claude-plugin/marketplace.json']){
+    if(upgrade)for(const part of ['plugins','.agents','.claude-plugin'])cpSync(join(bundle,part),join(market,part),{recursive:true});
+    if(upgrade)for(const file of ['.agents/plugins/marketplace.json','.claude-plugin/marketplace.json']){
       const path=join(market,file);
       save(path,{...read(path),name:'contexture-release'});
     }
@@ -72,7 +109,7 @@ function integrations(root,bundle,v){
     save(marker,clients);
     rmSync(current+'.old',{recursive:true,force:true});
   }catch(error){
-    rmSync(current,{recursive:true,force:true});
+    if(upgrade)rmSync(current,{recursive:true,force:true});
     if(existsSync(current+'.old'))renameSync(current+'.old',current);
     throw error;
   }
@@ -106,7 +143,7 @@ export async function deployRelease({root,bundle,command,active,receipt,team}){
   }
   const repo=name.toLowerCase().replace(/[^a-z0-9]+/g,'-').replace(/^-|-$/g,'');
   if(!repo||repo.length>51)throw Error('Choose a short application name containing letters or digits');
-  const project=prior.project||process.env.CONTEXTURE_COMPOSE_PROJECT||repo+'-contexture';
+  let project=prior.project||process.env.CONTEXTURE_COMPOSE_PROJECT||repo+'-contexture';
   const plan=placement(root,{...process.env,CONTEXTURE_COMPOSE_PROJECT:project});
   if(active&&prior.worktree!=='local-'+plan.key)throw Error('Wrong checkout for this deployment');
   checkState(plan);
@@ -116,9 +153,17 @@ export async function deployRelease({root,bundle,command,active,receipt,team}){
     return;
   }
   if(!active)await checkStopped(plan);
+  // A second checkout or another app with this name gets a project of its own.
+  if(!active&&!process.env.CONTEXTURE_COMPOSE_PROJECT&&!ownsProject(project,plan.key,docker))
+    plan.project=project=repo.slice(0,44)+'-contexture-'+plan.key.slice(0,6);
   verifyProject(plan,docker);
   if(!active&&!process.env.CONTEXTURE_PORT){
-    while(plan.port<65535&&!await available(plan.port))plan.port++;
+    if(team?.port!==undefined&&!plan.prior.port){
+      if(!Number.isInteger(team.port)||team.port<1024||team.port>65535)throw Error('Use a port between 1024 and 65535 in contexture/config.json');
+      plan.port=team.port;
+    }
+    const reserved=reservedPorts(plan.config,plan.key);
+    while(plan.port<65535&&(reserved.has(plan.port)||!await available(plan.port)))plan.port++;
   }
   const worktree='local-'+plan.key,dir=join(data,target);
   const base=join(plan.config,'recovery',plan.key);
@@ -133,7 +178,7 @@ export async function deployRelease({root,bundle,command,active,receipt,team}){
     if(existsSync(dir)){
       if(!lstatSync(dir).isDirectory()||read(join(dir,'manifest.json')).version!==target)
         throw Error('Unexpected deployment directory');
-    }else cpSync(bundle,dir,{recursive:true});
+    }else cpSync(bundle,dir,{recursive:true,mode:constants.COPYFILE_FICLONE});
     mkdirSync(plan.state,{recursive:true,mode:0o700});
     const env={...process.env,CONTEXTURE_WORKTREE:worktree,CONTEXTURE_PORT:String(plan.port),
       CONTEXTURE_UID:String(process.getuid()),CONTEXTURE_GID:String(process.getgid()),CONTEXTURE_STATE_DIR:plan.state};
@@ -143,7 +188,7 @@ export async function deployRelease({root,bundle,command,active,receipt,team}){
     if(active)compose(old,'stop');
     let result;
     try{
-      result=migrateHost(root,options);
+      result=migrateHost(root,options,command!=='install'||preview.steps.length>0);
       console.log('Recovery snapshot '+backup);
       compose(dir,'up','-d','--wait');
       const url='http://127.0.0.1:'+plan.port;
@@ -151,17 +196,23 @@ export async function deployRelease({root,bundle,command,active,receipt,team}){
         const response=await fetch(url+path,{redirect:'error',signal:AbortSignal.timeout(10000)});
         if(!response.ok)throw Error('Service failed at '+path);
       }
-      integrations(root,bundle,target);
-      save(join(data,'config.json'),{...team,application:name,version:target});
+      // The service works without a client. Report the problem and keep it running.
+      try{integrations(root,bundle,target)}
+      catch(error){console.warn('Coding agent setup needs attention: '+error.message+'\nFix it, then run npx @solo812/contexture install.')}
+      // Leave a teammate's clean checkout clean.
+      const settings=join(data,'config.json');
+      if(team?.version!==target||team.application!==name)
+        save(settings,{hosting:'docker',port:plan.port,...team,application:name,version:target});
       const ignore=join(data,'.gitignore');
-      if(!existsSync(ignore))writeFileSync(ignore,'# Local Contexture releases\n/[0-9]*.[0-9]*/\n',{flag:'wx'});
-      replace(join(bundle,guide),join(root,guide));
+      if(!existsSync(ignore)&&spawnSync('git',['check-ignore','-q','contexture/'+target+'/manifest.json'],{cwd:root}).status!==0)writeFileSync(ignore,'# Local Contexture releases\n/[0-9]*.[0-9]*/\n',{flag:'wx'});
+      if(team?.version!==target||!existsSync(join(root,guide)))replace(join(bundle,guide),join(root,guide));
       remember(plan,'docker');
       const portFile=join(plan.config,'ports',plan.key);
       mkdirSync(dirname(portFile),{recursive:true});
       writeFileSync(portFile,String(plan.port));
       const choice=join(plan.config,'onboarding',plan.key+'.json');
-      if(!existsSync(choice))save(choice,{repo:result.repo,mode:'docker',inspector:existsSync(join(data,'inspector'))?'enable':'skip'});
+      const chosen=existsSync(choice)?read(choice):{inspector:existsSync(join(data,'inspector'))?'enable':'skip'};
+      if(chosen.mode!=='docker')save(choice,{...chosen,repo:result.repo,mode:'docker'});
       save(receipt,{application:name,project,version:target,port:plan.port,previous:active,worktree});
       console.log(project+' ready at '+url);
     }catch(error){

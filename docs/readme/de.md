@@ -99,10 +99,10 @@ Contexture wird in **das Git-Repository deiner Anwendung** installiert. Dieses R
 **1. Installieren.** Im Stammverzeichnis deiner App, bei laufendem Docker:
 
 ```bash
-npx @solo812/contexture install
+npx @solo812/contexture up
 ```
 
-Drücke die Eingabetaste, um den Ordnernamen als App-Namen zu übernehmen. Sobald **ready at http://127.0.0.1:4780** erscheint, öffne diese Adresse.
+Der Ordnername wird als App-Name übernommen. Sobald **is running at http://127.0.0.1:4780** erscheint, öffne diese Adresse.
 
 **2. Prüfen.**
 

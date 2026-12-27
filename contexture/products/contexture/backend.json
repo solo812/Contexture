@@ -1,7 +1,7 @@
 [
   {
     "path": "src/api.rs",
-    "digest": "131a654d1996d607bceb081fb175f6280677032508fc995fd2d9a3122f3f5fba"
+    "digest": "c6e89492b54ee63442172d08126838adb781f0860db32124c160bbeb7a17cc77"
   },
   {
     "path": "src/api/approvers.rs",
@@ -10,6 +10,10 @@
   {
     "path": "src/api/atlas.rs",
     "digest": "9bed494a2718a0e9286df6f4daf7a782cb2e8ed5488cf4a931dbb731e6d5ab6d"
+  },
+  {
+    "path": "src/api/changes.rs",
+    "digest": "d26bb4f3d4cf4f2200d614130e61317ae0b2cc71c25af9da0d568583da1bd7fc"
   },
   {
     "path": "src/api/documentation.rs",

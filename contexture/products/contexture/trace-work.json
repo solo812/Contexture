@@ -22,7 +22,7 @@
     },
     {
       "path": "README.md",
-      "digest": "0a50f154043ac338639382eaecfc231357373d16ddd5b1711f9775cef3f56bf7",
+      "digest": "bf5c6f2d4080bd0fac3ac999162ad18c857318782004e9ceb2a195ccb6ba3e9d",
       "hints": [
         "mcp"
       ]
@@ -99,7 +99,7 @@
     },
     {
       "path": "docs/file-fingerprints.html",
-      "digest": "20dc36095b094f7914c090c1ebfffdf82533225d938ed72df9c6895f02d8ff25",
+      "digest": "f37c5e5284ca26b00c042a153a5b31d82d3bb5ba2e44ed4add2f3b8841f5a64f",
       "hints": []
     },
     {
@@ -109,7 +109,7 @@
     },
     {
       "path": "docs/merge-review.html",
-      "digest": "2f695085342d0d166f5ca877a7d3f81ec11c60b2d63362f2c05cf9535c2216ba",
+      "digest": "a565d20806b9978df5af936cf09bee07d785017548ddb7919456232a2f291535",
       "hints": []
     },
     {
@@ -119,7 +119,7 @@
     },
     {
       "path": "docs/operations.md",
-      "digest": "8b89ef5ad45bad525e5d0dcd66d68e0b5319e4859e4838a8c5bb7c2c99038cd4",
+      "digest": "1daa89043399e68aaf380f3a1dd27ec65a4498dec3e61464484cb0e3aaf72e25",
       "hints": []
     },
     {
@@ -177,6 +177,7 @@
         "src/api.rs",
         "src/api/approvers.rs",
         "src/api/atlas.rs",
+        "src/api/changes.rs",
         "src/api/documentation.rs",
         "src/api/feedback.rs",
         "src/api/protection.rs",
@@ -196,10 +197,9 @@
         "src/model.rs",
         "src/ontology.rs",
         "src/studio.rs",
-        "src/studio/evidence.rs",
-        "src/studio/guide.rs"
+        "src/studio/evidence.rs"
       ],
-      "fingerprint": "174a1f6bb56e773b3e7687cde33a6cbe1aef9f3133c2a84c4ba5c0695356c6d4",
+      "fingerprint": "0e17c369cbf6689e67ae0324933f134b6463429e5417544a72dfa0aee1e2d25a",
       "state": "review",
       "history": []
     },
@@ -208,12 +208,13 @@
       "layer": "backend",
       "feature": "src",
       "paths": [
+        "src/studio/guide.rs",
         "src/tasks.rs",
         "src/tasks/observations.rs",
         "src/tasks/provider.rs",
         "src/workspace.rs"
       ],
-      "fingerprint": "5337d2ca7cef01283dcbe29e91ded8ff6009c6a9f179040ffcf6c72c1672a3ea",
+      "fingerprint": "749398052c5edde5a8ee492c29e107d794a3276e10576458b7c677bd47896cb8",
       "state": "review",
       "history": []
     },
@@ -226,7 +227,7 @@
         "tools/context_site.py",
         "tools/open_contexture.py"
       ],
-      "fingerprint": "83d8cefc521726c7daa0c1a65fd6d8ce272c32ed8269d15d04f3023e3466a728",
+      "fingerprint": "1e35cc780771b006eded3e8a4d49ad04ecd4ddc3f037290c46212a419d5f057d",
       "state": "review",
       "history": []
     },
@@ -236,6 +237,7 @@
       "feature": "distribution",
       "paths": [
         "distribution/await-npm.mjs",
+        "distribution/bridge.mjs",
         "distribution/cli/cli.mjs",
         "distribution/manage.mjs",
         "distribution/mcp.cjs",
@@ -243,7 +245,7 @@
         "distribution/published.mjs",
         "distribution/version.mjs"
       ],
-      "fingerprint": "c88f24d52efda77f886f44040d0f3a52827a6fac74c81bf3090dcc9216d97d02",
+      "fingerprint": "78ae6344c4164a133642de314da07af618cd0d2e47155d2e9e84f11402b2f019",
       "state": "review",
       "history": []
     },
@@ -254,8 +256,11 @@
       "paths": [
         "plugins/contexture/skills/contexture-maintain/scripts/agent.mjs",
         "plugins/contexture/skills/contexture-maintain/scripts/apply.mjs",
+        "plugins/contexture/skills/contexture-maintain/scripts/approve.mjs",
         "plugins/contexture/skills/contexture-maintain/scripts/audit.mjs",
         "plugins/contexture/skills/contexture-maintain/scripts/brief.mjs",
+        "plugins/contexture/skills/contexture-maintain/scripts/change.mjs",
+        "plugins/contexture/skills/contexture-maintain/scripts/codemap.mjs",
         "plugins/contexture/skills/contexture-maintain/scripts/commands.mjs",
         "plugins/contexture/skills/contexture-maintain/scripts/deployment.mjs",
         "plugins/contexture/skills/contexture-maintain/scripts/diagrams.mjs",
@@ -266,18 +271,15 @@
         "plugins/contexture/skills/contexture-maintain/scripts/health.mjs",
         "plugins/contexture/skills/contexture-maintain/scripts/legacy.mjs",
         "plugins/contexture/skills/contexture-maintain/scripts/merge.mjs",
+        "plugins/contexture/skills/contexture-maintain/scripts/merged.mjs",
         "plugins/contexture/skills/contexture-maintain/scripts/ontology.mjs",
         "plugins/contexture/skills/contexture-maintain/scripts/organization.mjs",
+        "plugins/contexture/skills/contexture-maintain/scripts/outside.mjs",
         "plugins/contexture/skills/contexture-maintain/scripts/pages.mjs",
         "plugins/contexture/skills/contexture-maintain/scripts/pages/aspnet.mjs",
-        "plugins/contexture/skills/contexture-maintain/scripts/pages/csharp.mjs",
-        "plugins/contexture/skills/contexture-maintain/scripts/pages/handlers.mjs",
-        "plugins/contexture/skills/contexture-maintain/scripts/pages/surface.mjs",
-        "plugins/contexture/skills/contexture-maintain/scripts/pages/text.mjs",
-        "plugins/contexture/skills/contexture-maintain/scripts/pages/web.mjs",
-        "plugins/contexture/skills/contexture-maintain/scripts/preflight.mjs"
+        "plugins/contexture/skills/contexture-maintain/scripts/pages/csharp.mjs"
       ],
-      "fingerprint": "453e590f20551a20473d357ad3c1385718429763da37a1c4192ea5994e6c3326",
+      "fingerprint": "89f1da0c523397a9b7227447ba68a9adc2dfa86d73fb443144cc96a2e7236530",
       "state": "review",
       "history": []
     },
@@ -286,6 +288,11 @@
       "layer": "frontend",
       "feature": "scripts",
       "paths": [
+        "plugins/contexture/skills/contexture-maintain/scripts/pages/handlers.mjs",
+        "plugins/contexture/skills/contexture-maintain/scripts/pages/surface.mjs",
+        "plugins/contexture/skills/contexture-maintain/scripts/pages/text.mjs",
+        "plugins/contexture/skills/contexture-maintain/scripts/pages/web.mjs",
+        "plugins/contexture/skills/contexture-maintain/scripts/preflight.mjs",
         "plugins/contexture/skills/contexture-maintain/scripts/product-audit.mjs",
         "plugins/contexture/skills/contexture-maintain/scripts/protection.mjs",
         "plugins/contexture/skills/contexture-maintain/scripts/reference.mjs",
@@ -301,7 +308,7 @@
         "plugins/contexture/skills/contexture-maintain/scripts/upkeep.mjs",
         "plugins/contexture/skills/contexture-maintain/scripts/usage.mjs"
       ],
-      "fingerprint": "1197ea1c4bd837eef202dcd27d71db78c75e9ff944110d8d675a534b71ca6f40",
+      "fingerprint": "e9fc301bf78703600e9cbd893fdca3d16c741fde2067ba4e7634d978a0e13018",
       "state": "review",
       "history": []
     },
@@ -327,15 +334,15 @@
         "web/src/catalog-model.ts",
         "web/src/catalog.css",
         "web/src/catalog.tsx",
+        "web/src/change-warning.tsx",
         "web/src/components.tsx",
         "web/src/context-actions.tsx",
         "web/src/context-model.ts",
         "web/src/context-neighborhood.tsx",
         "web/src/coverage-findings.tsx",
-        "web/src/detail-editor.css",
-        "web/src/detail-editor.tsx"
+        "web/src/detail-editor.css"
       ],
-      "fingerprint": "376b0e338d589e8b1fcf8ab73865adf619a9a7d5b554813ef027debb2db38490",
+      "fingerprint": "9f876bffb67f8a2afbb83efdf0ec25e89455d3351377e99959f7d789b73ee9c1",
       "state": "review",
       "history": []
     },
@@ -344,6 +351,7 @@
       "layer": "frontend",
       "feature": "src",
       "paths": [
+        "web/src/detail-editor.tsx",
         "web/src/diagram-reader.tsx",
         "web/src/document-reader.tsx",
         "web/src/feedback.css",
@@ -366,10 +374,9 @@
         "web/src/plan.tsx",
         "web/src/preferences.ts",
         "web/src/product-map.css",
-        "web/src/product-map.tsx",
-        "web/src/protection.css"
+        "web/src/product-map.tsx"
       ],
-      "fingerprint": "96e217d65866d05ced4650b0d8e45c854f1fe526ec1e6aef0b6f2b1e873c52a3",
+      "fingerprint": "3b18fc56261dac18ffa1295467de397284d95464850aa5077ff6e81e04e5dee6",
       "state": "review",
       "history": []
     },
@@ -378,6 +385,7 @@
       "layer": "frontend",
       "feature": "src",
       "paths": [
+        "web/src/protection.css",
         "web/src/protection.tsx",
         "web/src/publication.tsx",
         "web/src/reader-evidence.tsx",
@@ -400,7 +408,7 @@
         "web/src/workspace-tools.css",
         "web/src/workspace-tools.tsx"
       ],
-      "fingerprint": "7270398ccbd8f3bb49e4bcd6d61298e868755776198fafe58ebde1006ed4613e",
+      "fingerprint": "55f84f0747d4c5d942b37efd3f3983c7766a770b926d86a98cd976c7b6f9d41f",
       "state": "review",
       "history": []
     },
@@ -417,7 +425,7 @@
         "tools/self.mjs",
         "tools/watch-codex.mjs"
       ],
-      "fingerprint": "71f81fea6fc64d23eadc8b2c73b84cca8eeb909c5b052f1fd3f2d8a22d289dd4",
+      "fingerprint": "d02ef3e3654ba643f4e894d24fba2a4a821d980e33635da5ab82fff8df771a79",
       "state": "review",
       "history": []
     },
@@ -430,7 +438,7 @@
         "web/src/navigation.test.mjs",
         "web/src/ontology.test.mjs"
       ],
-      "fingerprint": "e99aba00a5527ac75a27efa4158cdd4d46ba9122603e8b5b9b735796bb6b6fba",
+      "fingerprint": "c1e520c506ec8e04fca5c0aefa2bae93d02e792124195d34396d16b5524bcf6e",
       "state": "review",
       "history": []
     },
@@ -443,6 +451,9 @@
         "tests/await-npm.test.mjs",
         "tests/cases-smoke.mjs",
         "tests/cases.test.mjs",
+        "tests/change-review.test.mjs",
+        "tests/change.test.mjs",
+        "tests/codemap.test.mjs",
         "tests/command-gate.test.mjs",
         "tests/consumer-journey.test.mjs",
         "tests/context_site_test.py",
@@ -454,17 +465,14 @@
         "tests/feedback.test.mjs",
         "tests/fieldwork-models.test.mjs",
         "tests/fieldwork-workflows.mjs",
+        "tests/fixtures/change-project.mjs",
         "tests/fixtures/decision.mjs",
         "tests/fixtures/inspector-0.14.1/contexture-blade.js",
         "tests/fixtures/inspector/index.html",
         "tests/fixtures/owner-model.mjs",
-        "tests/handbook_review_smoke.py",
-        "tests/handbook_review_test.py",
-        "tests/inspector.test.mjs",
-        "tests/json-workspace.test.mjs",
-        "tests/legacy-cli.test.mjs"
+        "tests/handbook_review_smoke.py"
       ],
-      "fingerprint": "49f5f59bb87f81c4293d30c879102766870a1ea8db40a700e9d90e968f2686b9",
+      "fingerprint": "45d1cf7dbe4f459a07ea8561fb6701b812aba0f13e6fe488a908ecb9db452f26",
       "state": "review",
       "history": []
     },
@@ -473,9 +481,14 @@
       "layer": "tests",
       "feature": "tests",
       "paths": [
+        "tests/handbook_review_test.py",
+        "tests/inspector.test.mjs",
+        "tests/json-workspace.test.mjs",
+        "tests/legacy-cli.test.mjs",
         "tests/legacy-migration.test.mjs",
         "tests/legacy.test.mjs",
         "tests/maintenance.test.mjs",
+        "tests/merged.test.mjs",
         "tests/monorepo.test.mjs",
         "tests/oceanside-real-estate-screens.mjs",
         "tests/oceanside-realty-stakeholder.mjs",
@@ -491,14 +504,9 @@
         "tests/product-audit.test.mjs",
         "tests/project.test.mjs",
         "tests/reader_smoke.mjs",
-        "tests/real-estate.test.mjs",
-        "tests/rebuild.test.mjs",
-        "tests/reference.test.mjs",
-        "tests/release-tag.test.mjs",
-        "tests/search_smoke.mjs",
-        "tests/signatures.test.mjs"
+        "tests/real-estate.test.mjs"
       ],
-      "fingerprint": "895585620b39aee299b612302382d114d93e25689ffce7abf5e7dc3c9d979e7c",
+      "fingerprint": "4f48b6d5bebd92fb00023dc670e91e48450b17aa6297ff893d7d99a0b0c4b3d5",
       "state": "review",
       "history": []
     },
@@ -507,12 +515,18 @@
       "layer": "tests",
       "feature": "tests",
       "paths": [
+        "tests/rebuild.test.mjs",
+        "tests/reference.test.mjs",
+        "tests/release-tag.test.mjs",
+        "tests/search_smoke.mjs",
+        "tests/signatures.test.mjs",
         "tests/solution-diagrams.test.mjs",
         "tests/studio.test.mjs",
         "tests/studio_smoke.mjs",
         "tests/tasks.test.mjs",
         "tests/test-explanations.test.mjs",
         "tests/trace.test.mjs",
+        "tests/up.test.mjs",
         "tests/upkeep.test.mjs",
         "tests/usage-loop.test.mjs",
         "tests/usage-page.test.mjs",
@@ -520,7 +534,7 @@
         "tests/version.test.mjs",
         "tests/workbook_release_test.py"
       ],
-      "fingerprint": "ae41dc1a10c382b5e1819b383d4ebd4559e35118c1d17e0b0261611ac7dc314a",
+      "fingerprint": "b04c678792728fce0fc3e51416010e2efafe0bf5254e22fb89054c3490a18898",
       "state": "review",
       "history": []
     },
@@ -531,7 +545,7 @@
       "paths": [
         "AGENTS.md"
       ],
-      "fingerprint": "638b2a56980b0238e02a4084056dfdfeccf1fc05ccd0e3e9d409edc65adc109b",
+      "fingerprint": "e2ddb4b1a75d9544ba30b939f57f2fe54c93d7d432b5048ecb62836745b9ae46",
       "state": "review",
       "history": []
     },
@@ -542,7 +556,7 @@
       "paths": [
         "CLAUDE.md"
       ],
-      "fingerprint": "da15c4f3b261f09fffbd5eb2e18d22591dc23c3537673d908c967aeeb5719942",
+      "fingerprint": "1f6bdc070651d963657b0104a74f73d6b090fbdd60aa2bc4a5812c62ec1bf1c9",
       "state": "review",
       "history": []
     },
@@ -553,7 +567,7 @@
       "paths": [
         "CONTRIBUTING.md"
       ],
-      "fingerprint": "adc17f86abc7e3fe99e4de3258727fa51842937b0fff9366ade29d561984a1e5",
+      "fingerprint": "cdde4f9455c88c9f652bcf77066827779fe337a8f30e0811db39d81140441f90",
       "state": "review",
       "history": []
     },
@@ -564,7 +578,7 @@
       "paths": [
         "README.md"
       ],
-      "fingerprint": "2b49c36c6d01979c8d7300d1b90d53c462dae51da804e841d476e2f176dd1be4",
+      "fingerprint": "e260f8a65d4e2374cdb3876883b63bad6e467e418d480b433bdb250e79f99da1",
       "state": "review",
       "history": []
     },
@@ -575,7 +589,7 @@
       "paths": [
         "docs/README.md"
       ],
-      "fingerprint": "362174960e5806a488143af401670628cfc4671931e7ea99e7f0d1b69132bfd2",
+      "fingerprint": "834c6504c7c951706e3636883d3c4a9add1357bba86b9b4af36f296147d5b7e2",
       "state": "review",
       "history": []
     },
@@ -586,7 +600,7 @@
       "paths": [
         "docs/acceptance-catalog.md"
       ],
-      "fingerprint": "15b7738827a2e0952187175450562c3d4096c11b54ac45722d74b54d0504a405",
+      "fingerprint": "161df19b22aa918b177342982ff12a9aaaa6038e1f40b9185df3d90ec764de2a",
       "state": "review",
       "history": []
     },
@@ -597,7 +611,7 @@
       "paths": [
         "docs/cases-delivery.md"
       ],
-      "fingerprint": "a6b7769a915de5b964e6ec4eaf646f184a641d10ebcd25d6b13e808b42c36d13",
+      "fingerprint": "623b7f045cc544da7655794a104d7de83dc5c6b8bbeb4074afbc33ced8ff0da9",
       "state": "review",
       "history": []
     },
@@ -608,7 +622,7 @@
       "paths": [
         "docs/change-approvals.md"
       ],
-      "fingerprint": "ddf77206ce75061555bda7766522435b2d8f85dae88ab481f70460fb792521d3",
+      "fingerprint": "8d57a287ebaac0e315af99f6ae2bdae8a7796c02451e2c4df2b1f5ff775d65b9",
       "state": "review",
       "history": []
     },
@@ -619,7 +633,7 @@
       "paths": [
         "docs/community.md"
       ],
-      "fingerprint": "7831ab187ef03a585a03e106cdf24178c8d88e5521adbd8f82addbb88fd9b73a",
+      "fingerprint": "5c8f1b45478be50a5f2bd3d280cd5dc982157b64bad941b1eb36a0dfcc759bfe",
       "state": "review",
       "history": []
     },
@@ -630,7 +644,7 @@
       "paths": [
         "docs/contoso-catalog.md"
       ],
-      "fingerprint": "602dce14dd0f518c7e8e11ceb3a9766d82c7973c817b6c2ce6d71bcaf85fdf45",
+      "fingerprint": "e7d40f6793c0c6638163da99484cbfa15fe2a880b91877758feddcfd2a36c738",
       "state": "review",
       "history": []
     },
@@ -641,7 +655,7 @@
       "paths": [
         "docs/decisions-1.4.md"
       ],
-      "fingerprint": "0bafd54d5bc96261d0c490c8c5e10b9fa089aa32a09724b9fca9cc523a94f6a9",
+      "fingerprint": "0e434c99579f619c569eae0cfd081d28d933e512f514e0427d469479da6d340b",
       "state": "review",
       "history": []
     },
@@ -652,7 +666,7 @@
       "paths": [
         "docs/deployment.md"
       ],
-      "fingerprint": "38ce142ca1cbc0b8425945d6486b4176eb92880946d03cf4d1ba0a37722d9a1a",
+      "fingerprint": "cc1debdc8da2a01c9e34235d6ef9f7c18ca623b166c2ff13966881874278fa4a",
       "state": "review",
       "history": []
     },
@@ -663,7 +677,7 @@
       "paths": [
         "docs/evaluation.md"
       ],
-      "fingerprint": "50139954a416bdc3bd0728dcb0842357d8f68483b5b605adc5a8f7d1ae8b031e",
+      "fingerprint": "723b2a89a2a2599380ba1ff1f7ef3aa50f1c0fee4c332fc4d5a16d068056126e",
       "state": "review",
       "history": []
     },
@@ -674,7 +688,7 @@
       "paths": [
         "docs/explorer-delivery.md"
       ],
-      "fingerprint": "8423ff8ae8ff23b1d7916fdabe821e850bd19055c4369905379116948d727dfd",
+      "fingerprint": "95b8adf6c3c1228cf2ebd40169bed9ce28e5c54b162d6f4fae2151b97cde2575",
       "state": "review",
       "history": []
     },
@@ -685,7 +699,7 @@
       "paths": [
         "docs/fieldwork-models.md"
       ],
-      "fingerprint": "059a9daf22ae2cc5fb189c196bf8c940ec03be85d6315413eb672be5b60295d8",
+      "fingerprint": "1082ee54ae6394df9bfc3a2d0ab16d6fb2970843b2e04dfc01db5324f221ea43",
       "state": "review",
       "history": []
     },
@@ -696,7 +710,7 @@
       "paths": [
         "docs/fieldwork-pilot.md"
       ],
-      "fingerprint": "978992771be1221566346b3b53873c274aefc239ffff3b7067ac3101a3fe5909",
+      "fingerprint": "23f0a1ac785fa381f8dc63f991f3e6e42aa3f81cf99ac4661acdd1caa7f60eca",
       "state": "review",
       "history": []
     },
@@ -707,7 +721,7 @@
       "paths": [
         "docs/fieldwork-study.md"
       ],
-      "fingerprint": "b1e5d03aa4ebd8dc5e9e256ee410d1f8f693db6056427b71b1bb45e6dd9f1379",
+      "fingerprint": "fbed24687d430ab8331dcc1c4f2ecd6f04a036bbe0fbbb09ac40244ff24771a9",
       "state": "review",
       "history": []
     },
@@ -718,7 +732,7 @@
       "paths": [
         "docs/fieldwork-workflows.md"
       ],
-      "fingerprint": "ebba824ec5a37effcd15c9b3a1b42d0447dbcbaa04023a79f367b109cb3e1206",
+      "fingerprint": "462c8b23df10df687c52df896741198a536b6f76784b988cbf232dd1fb1883be",
       "state": "review",
       "history": []
     },
@@ -729,7 +743,7 @@
       "paths": [
         "docs/file-fingerprints.html"
       ],
-      "fingerprint": "e13700d65131136a0614790e6f1df083c459bcbb4ca8bfbeb5b94b1dad826b32",
+      "fingerprint": "2f61b4a61c57e246abd4fcf28254cf129c7974c1a93563b31ed1df6a3e58ce68",
       "state": "review",
       "history": []
     },
@@ -740,7 +754,7 @@
       "paths": [
         "docs/manual-install.md"
       ],
-      "fingerprint": "e801e3e20ebf249fbdf77d95f76da42a9fcdbd19469ad4c8c15f432c3a9cdc47",
+      "fingerprint": "d96b5d5426c1d4f20a6b27cde0b36107c3d5401d43d35da3ceb1f4c24f739b0a",
       "state": "review",
       "history": []
     },
@@ -751,7 +765,7 @@
       "paths": [
         "docs/merge-review.html"
       ],
-      "fingerprint": "14c4d710bcf4f8e3fa6d38cab845fdbb0a3ea0cce33a8711c193764fa589e993",
+      "fingerprint": "469e688726a1efe57e31bbf5f24ac9525a49f0a154823df66ba12ebe57f72faa",
       "state": "review",
       "history": []
     },
@@ -762,7 +776,7 @@
       "paths": [
         "docs/oceanside-realty-stakeholder-review.md"
       ],
-      "fingerprint": "b08956bbc79099a96124641e480a2ccd17a297c03b6c2a8a0d453b978f445ecd",
+      "fingerprint": "c940bccadda19d554aa8ac6e26c2e8b3cb24b25a634803981a2c3f308e103686",
       "state": "review",
       "history": []
     },
@@ -773,7 +787,7 @@
       "paths": [
         "docs/operations.md"
       ],
-      "fingerprint": "7d86f4ad29b84b8c1e530cd4617d82ea77639a34998508e49b426d1ed064b243",
+      "fingerprint": "61c24682a974e939d542c6e38436ecc146eebd4edb2584e3fe9fe970b5f9b13d",
       "state": "review",
       "history": []
     },
@@ -784,7 +798,7 @@
       "paths": [
         "docs/pilot.md"
       ],
-      "fingerprint": "05b55f44002242ee81984186f8402b47235bf628b88c662f2b232ee5f7c4cb4a",
+      "fingerprint": "11ae7c5c9a0917c5c5e227e9068c4d1580402b0fe06d956727b8e8a67164bf53",
       "state": "review",
       "history": []
     },
@@ -795,7 +809,7 @@
       "paths": [
         "docs/releases.md"
       ],
-      "fingerprint": "01234f5ba9bab30e97206a16f6e6fc3553a9fa68f9f1029ce5b1e5d03b05ff0a",
+      "fingerprint": "8dccf049f7fba4d01e39c631241475b62cbedac3f97cc0f0c4a684cf69c04db1",
       "state": "review",
       "history": []
     },
@@ -806,7 +820,7 @@
       "paths": [
         "docs/showcases.md"
       ],
-      "fingerprint": "c1a700d6213339a9599ad9fd763de678df93612fe96a0c104f4d4f07e026237c",
+      "fingerprint": "4a3ddd70b398315efdd087fabcb06ae7bbe6ffc7d83514217c72a791488b694b",
       "state": "review",
       "history": []
     },
@@ -817,7 +831,7 @@
       "paths": [
         "docs/studio-delivery.md"
       ],
-      "fingerprint": "cd31749265668d184f8bf34a3700c48fd5b34c596b399d3957fe8e48e0757618",
+      "fingerprint": "24a14a7d5abd78beb73a1f992236ef7f579650b5cda0290d6731e8d643fba175",
       "state": "review",
       "history": []
     },
@@ -828,7 +842,7 @@
       "paths": [
         "docs/usage-coverage.md"
       ],
-      "fingerprint": "e9c8bb9974da9a921e339802c0f4b758f604baf50a1073cfd11cd9daecb0cf35",
+      "fingerprint": "7999cc8db2b2710a00eb1a94cee7e98067565fef19ad6906427fb6b5b9b74a97",
       "state": "review",
       "history": []
     },
@@ -839,7 +853,7 @@
       "paths": [
         "docs/verification-1.4.md"
       ],
-      "fingerprint": "6e788fc59484d843e4690229c0019666a2aa4cefc8a9da7545abf1589d5bdb37",
+      "fingerprint": "7334199bd96991fa5251c842f929316d85f04c1217fb96e83065fd614ea450f9",
       "state": "review",
       "history": []
     },
@@ -850,7 +864,7 @@
       "paths": [
         "docs/verification-plan.md"
       ],
-      "fingerprint": "f72927a243eafec8952b018d83b95f4d8a14dd2b86913638f49c5bd901fd7c6e",
+      "fingerprint": "f779879c89c5ee851405c3ce61d17595f9aa3bd031683a110a98dfdda9795c36",
       "state": "review",
       "history": []
     },
@@ -861,7 +875,7 @@
       "paths": [
         "docs/workbook-migration-plan.md"
       ],
-      "fingerprint": "806a0ef2760d72e9da3d34857679de053dba860f9ac180e3229a84609382a780",
+      "fingerprint": "74dabd2a9e3e22d4e091be5b47a6fcebdf2b7d2091922e05d5931d99f9e9c42e",
       "state": "review",
       "history": []
     },
@@ -872,7 +886,7 @@
       "paths": [
         "docs/workbook-parity-matrix.md"
       ],
-      "fingerprint": "22d9522d1b24fee4ac13ebe46c84979b8399c1449e51f51e6e3f57daee752475",
+      "fingerprint": "0e7ae6b4c7f3ca85a46aa06a70ab181b50d061b741b8adae8e4348e0084794a5",
       "state": "review",
       "history": []
     }

@@ -227,7 +227,8 @@ export async function govern(page,product,{owner,reviewLink,hook},capture){
     ['Where saved homes are kept',sharedPath,'Keep shortlists private.','Check that sharing a link never discloses the buyer’s shortlist.'],
   ];
   for(const [rule,path,reason,checks] of locks){
-    assert.equal(hook('codex',path),null);
+    // Ordinary rules can be shown with an edit that is allowed.
+    assert.equal(hook('codex',path)?.hookSpecificOutput.permissionDecision,undefined);
     await find(page,rule,rule);
     await click('Lock');
     await button(page,'Unlock').waitFor();
@@ -256,7 +257,8 @@ export async function govern(page,product,{owner,reviewLink,hook},capture){
     assert.equal(await page.locator('.pr-compare ins').first().innerText(),mapping);
     if(mapping!==path)await visible(page,'Left open (1)');
     await click('Done');
-    assert.equal(hook('codex',path),null);
+    // Ordinary rules can be shown with an edit that is allowed.
+    assert.equal(hook('codex',path)?.hookSpecificOutput.permissionDecision,undefined);
     await decide(true,approval);
     await click('Rule');
     await visible(page,'Changes to this rule require approval.');

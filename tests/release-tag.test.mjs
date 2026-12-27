@@ -170,7 +170,7 @@ test('unpacked bundle includes license notices, pinned services and Docker MCP m
     const mcp=read(join(folder,'plugins/contexture',file)).mcpServers.contexture;
     assert.equal(mcp.command,'node');
     assert.match(mcp.args[1],/com.contexture.worktree/);
-    assert.doesNotMatch(mcp.args[1],/\.config\/contexture\/bin/);
+    assert.match(mcp.args[1],/const result=id\?spawnSync\('docker'/);
   }
 });
 

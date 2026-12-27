@@ -99,10 +99,10 @@ Contexture installs into **your application's Git repository**. You don't need t
 **1. Install.** From the root of your app, with Docker running:
 
 ```bash
-npx @solo812/contexture install
+npx @solo812/contexture up
 ```
 
-Press Return to accept your folder name as the app name. When you see **ready at http://127.0.0.1:4780**, open that address.
+It asks nothing. When you see **Contexture is running at http://127.0.0.1:4780**, open the address it prints. Run the same command on any computer and in any project. Each checkout gets its own containers and a free port.
 
 **2. Check it.**
 
@@ -118,7 +118,7 @@ backend and find the tests that cover it. Show me the proposed changes
 before writing anything.
 ```
 
-Review the records, commit `contexture/`, and your teammates get the same guide with the same command.
+Review the records and commit `contexture/`. When a teammate with the plugin opens the project, their coding agent offers to set it up. Anyone else runs the same command.
 
 [Full setup guide](docs/get-started/README.md) · [Install without npm](docs/manual-install.md) · [Start, stop and upgrade](docs/operations.md) · [Try the Fieldwork demo](examples/monorepo/README.md#run-the-whole-example) · [Developer guide](contexture-developer-guide.md)
 

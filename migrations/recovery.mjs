@@ -1,5 +1,5 @@
 import {createHash,randomUUID} from 'node:crypto';
-import {cpSync,existsSync,lstatSync,mkdirSync,readFileSync,readdirSync,renameSync,rmSync,writeFileSync} from 'node:fs';
+import {constants,cpSync,existsSync,lstatSync,mkdirSync,readFileSync,readdirSync,renameSync,rmSync,writeFileSync} from 'node:fs';
 import {dirname,join} from 'node:path';
 
 export const read=file=>JSON.parse(readFileSync(file,'utf8'));
@@ -32,7 +32,8 @@ export function snapshot(options,manifest){
   const digests=paths.map((path,i)=>{
     const before=digest(path);
     const copy=join(backup,String(i));
-    if(before!==null)cpSync(path,copy,{recursive:true});
+    // On file systems that support it, a backup shares disk space until something changes.
+    if(before!==null)cpSync(path,copy,{recursive:true,mode:constants.COPYFILE_FICLONE});
     if(digest(copy)!==before||digest(path)!==before)throw Error('Concurrent change during backup');
     return before;
   });

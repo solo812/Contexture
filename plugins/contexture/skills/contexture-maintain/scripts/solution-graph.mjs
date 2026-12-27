@@ -53,6 +53,7 @@ function tokens(source,python){
 export function analyzeSource(path,source){
   const test=testFile.test(path),file=basename(path,extname(path));
   if(!supported.test(path))return {path,test,unsupported:true,functions:[],bindings:[]};
+  const markup=/\.(?:[jt]sx|mdx|vue|svelte|astro)$/i.test(path);
   const python=/\.(py|rb)$/i.test(path),ts=/\.[mc]?[jt]sx?$/i.test(path);
   const t=tokens(source,python),v=i=>t[i]?.v;
   const functions=[],bindings=[],declared=new Set(),classes=[];
@@ -128,6 +129,10 @@ export function analyzeSource(path,source){
     while(groups.length&&groups.at(-1).end<=i)groups.pop();
     const fn=scopes.at(-1)||top,name=v(i);
     if(!identifier.test(name)||ignore.has(name)||declared.has(i))continue;
+    // <Cart .../> uses a component. After a name, "<" opens a type argument instead.
+    if(markup&&/^[A-Z]/.test(name)&&v(i-1)==='<'&&(!identifier.test(v(i-2)||'')||['return','default','case'].includes(v(i-2)))&&![')',']'].includes(v(i-2))){
+      fn.calls.push({name,line:t[i].line,mode:'render'});continue;
+    }
     let open=i+1;
     if(v(open)==='<'){
       let next=open+1;
@@ -206,12 +211,13 @@ export function analyzeSource(path,source){
     fn.calls.push(call);
   }
   if(top.calls.length||!functions.length)functions.unshift(top);
-  for(const f of functions){delete f.start;delete f.end}
+  for(const f of functions){if(f.end!==undefined)f.last=(t[f.end]??t.at(-1)).line;delete f.start;delete f.end}
   const rules=[...new Set([...source.matchAll(/\bRule:\s*([A-Z][A-Z0-9_-]{1,79})\b/g)].map(m=>m[1]))];
   const imports=[];
   const module=ts&&/^\s*(?:import|export)\s/m.test(source);
-  if(ts)for(const match of source.matchAll(/(?:\bfrom\s*|\brequire\s*\(\s*|\bimport\s*\(\s*)['"](\.\.?\/[\w./-]+)['"]/g)){
-    imports.push(posix.join(posix.dirname(path),match[1]).replace(/\.[cm]?[jt]sx?$/,''));
+  if(ts)for(const match of source.matchAll(/(?:\bfrom\s*|\brequire\s*\(\s*|\bimport\s*\(\s*)['"]((?:\.\.?|[@~])\/[\w./-]+)['"]/g)){
+    // A folder alias such as @/ is matched by the end of the path.
+    imports.push((match[1][0]==='.'?posix.join(posix.dirname(path),match[1]):'*'+match[1].slice(1)).replace(/\.[cm]?[jt]sx?$/,''));
   }
   return {path,test,functions,bindings,rules,imports,module};
 }
@@ -222,7 +228,18 @@ function add(map,key,value){
   map.get(key).push(value);
 }
 const normalize=x=>x?.replace(/^_+|^I(?=[A-Z])/g,'').toLowerCase();
-export function buildGraph(files,scope){
+const stem=path=>path.replace(/\.(?:[cm]?[jt]sx?|vue|svelte)$/,'').replace(/\/index$/,'');
+// Which modules each file imports, with folder aliases resolved when only one file fits.
+export function importsOf(files){
+  const stems=[...new Set(files.map(f=>stem(f.path)))];
+  return new Map(files.map(f=>[f.path,new Set((f.imports??[]).flatMap(name=>{
+    if(name[0]!=='*')return [stem(name)];
+    const found=stems.filter(s=>s.endsWith(name.slice(1)));
+    return found.length===1?found:[];
+  }))]));
+}
+export {stem};
+export function buildGraph(files,scope,{candidates=false}={}){
   const nodes=[],defs=new Map(),routes=new Map(),listeners=new Map(),interfaces=[],resources=new Map();
   const gaps=[],tests=[];
   function node(value){
@@ -243,14 +260,14 @@ export function buildGraph(files,scope){
       if(fn.route||fn.topic)bind(n,n);
     }
   }
-  const imports=new Map(files.map(f=>[f.path,new Set(f.imports)]));
+  const imports=importsOf(files);
   const modules=new Set(files.filter(f=>f.module).map(f=>f.path));
   function resolve(call,path){
     const list=(defs.get(call.name)||[]).filter(n=>language(n.path)===language(path));
     if(language(path)==='js'){
       const local=list.filter(n=>n.path===path);
       if(local.length&&!call.receiver)return local;
-      const imported=list.filter(n=>imports.get(path).has(n.path.replace(/\.[cm]?[jt]sx?$/,'').replace(/\/index$/,'')));
+      const imported=list.filter(n=>imports.get(path).has(stem(n.path)));
       if(imported.length)return imported;
       if(modules.has(path)){
         if(call.receiver)return list.filter(n=>normalize(n.owner)===normalize(call.receiver));
@@ -291,7 +308,7 @@ export function buildGraph(files,scope){
       }else{
         const matches=route?(routes.get(route)||[]):call.kind?[]:resolve(call,f.path);
         if(matches.length===1)edge.to=matches[0].id;
-        else if(matches.length>1)edge.unresolved=matches.length+' possible targets';
+        else if(matches.length>1){edge.unresolved=matches.length+' possible targets';if(candidates&&matches.length<=8)edge.maybe=matches.map(n=>n.id)}
         else if(call.kind){
           edge.to=resource(call.kind,call.host||route||receiver||name,f,call).id;
         }else edge.unresolved='Unresolved call';

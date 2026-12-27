@@ -1,4 +1,4 @@
 interface:
   display_name: "Set up Contexture"
-  short_description: "Choose hosting and optional in-app inspection"
+  short_description: "Set up and start Contexture"
   default_prompt: "$contexture:setup"

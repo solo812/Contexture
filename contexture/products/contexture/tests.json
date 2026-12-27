@@ -1,7 +1,7 @@
 [
   {
     "path": "tests/agent-hooks.test.mjs",
-    "digest": "e1bebbf260620f27941a87f7720f52412b2ed352dba58e687988e699b130d7d2"
+    "digest": "0ccf2c73b16ff4461c08dd8bb61ee28521f9ecaf649560e5ad6383b448d242eb"
   },
   {
     "path": "tests/await-npm.test.mjs",
@@ -16,12 +16,24 @@
     "digest": "574d13fa7a4aef3ef2e3fe2f3903a5adccf74ba61363526f0d4b1a7f3b656a9e"
   },
   {
+    "path": "tests/change-review.test.mjs",
+    "digest": "bc2a6765b12f43ef029118e0982bb6d311ad795335b70047163f5dea3063825f"
+  },
+  {
+    "path": "tests/change.test.mjs",
+    "digest": "e29b9cdcac15f89bf9614423330c58d5273375e8da2857d4f2afadb9405a08cd"
+  },
+  {
+    "path": "tests/codemap.test.mjs",
+    "digest": "b01c421803145fe18f6851cbc82cad18acb226155f7799791c7db9095de4faad"
+  },
+  {
     "path": "tests/command-gate.test.mjs",
-    "digest": "122a59528bff08e60686ad809712a903b863cc9dea9e30c7ae79181016119402"
+    "digest": "bb140d948579b1135208a015463b2b5c19312aa2324776aa7a7c5d819ac285dd"
   },
   {
     "path": "tests/consumer-journey.test.mjs",
-    "digest": "7f7ba4553af8f690fb11c2d217c02b13c21c6a80a713336f7b69ff827dd1400d"
+    "digest": "a912dd20b7ae56e553a127fdc3214d70196cc3839dde5fb9a606d63d204fd58c"
   },
   {
     "path": "tests/context_site_test.py",
@@ -58,6 +70,10 @@
   {
     "path": "tests/fieldwork-workflows.mjs",
     "digest": "a4b956779026cdad5e56e915acc6feac542974c0decc4612cb9070e518f5ae37"
+  },
+  {
+    "path": "tests/fixtures/change-project.mjs",
+    "digest": "60eaf73a7c052a8a209b8583e4c8e72e4033dc14ab2191f11d65e953816e7120"
   },
   {
     "path": "tests/fixtures/decision.mjs",
@@ -108,6 +124,10 @@
     "digest": "3532c00c749a59bc0e3a74df82065fd68db014ad632cbad6701e3a9db19ee3ad"
   },
   {
+    "path": "tests/merged.test.mjs",
+    "digest": "7858b1b046630a258ba2d350966fc99fc66c1b26016cd9cec2cef31ef85d6e83"
+  },
+  {
     "path": "tests/monorepo.test.mjs",
     "digest": "e668a3ca510b539efb3dd029b4319b5fff3f6bdf96162f67c3b587f352aa26b3"
   },
@@ -117,7 +137,7 @@
   },
   {
     "path": "tests/oceanside-realty-stakeholder.mjs",
-    "digest": "352dd0a5f982d56291b14c7e12b2110d7ceaadddd0f3aebdfd6dd3956cc6c5f6"
+    "digest": "a003f5f1e9bca6bc715db34505f08cb12aaacc98946f8b9d8247b5ce053cb82a"
   },
   {
     "path": "tests/onboarding.test.mjs",
@@ -161,7 +181,7 @@
   },
   {
     "path": "tests/project.test.mjs",
-    "digest": "74eba2634b8a4ff9f1c915c688f4a3df692d1492a38b1793fa154ad4a4f061ba"
+    "digest": "2956c6571389fd3736c4c37cc93d394a4137e6c571ad5517af7a9b42003c0ff9"
   },
   {
     "path": "tests/reader_smoke.mjs",
@@ -181,7 +201,7 @@
   },
   {
     "path": "tests/release-tag.test.mjs",
-    "digest": "a084e3a8111bd5f6c8ffb3ac9b82b11fcd906f4daec2232a1b71591c52becd95"
+    "digest": "afa6c931bb05a84763fda33b00bbf7cafdcb48f72055c87365338fc5d68e6d90"
   },
   {
     "path": "tests/search_smoke.mjs",
@@ -216,8 +236,12 @@
     "digest": "1ac784c5c7ed0803fba4ca75cc1504424b45149e937b708e2d27c5d8b6b70ef0"
   },
   {
+    "path": "tests/up.test.mjs",
+    "digest": "47d23c1e41622efaf6a08adde2c87f953cae8cb59a520ad6640c075d8e77c271"
+  },
+  {
     "path": "tests/upkeep.test.mjs",
-    "digest": "b66852f0b39c21841d81949c8fe0f012c4fc354534b53132927be68fba947849"
+    "digest": "7a3b0b84a2c03c9cc3da8022cb3b399b5b926d31df08e63f40b5862ecff68650"
   },
   {
     "path": "tests/usage-loop.test.mjs",

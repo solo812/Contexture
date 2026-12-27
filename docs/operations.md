@@ -10,6 +10,7 @@ For an npm installation, run the command for the task you need.
 
 | Task | Command |
 | --- | --- |
+| Set up, start or match the team’s version | `npx @solo812/contexture up` |
 | Find the portal URL | `npx @solo812/contexture status` |
 | Check both services and data formats | `npx @solo812/contexture doctor` |
 | Stop | `npx @solo812/contexture stop` |
@@ -18,12 +19,27 @@ For an npm installation, run the command for the task you need.
 
 ## Run another checkout
 
-For a second checkout of the same app, choose a distinct Compose project and an available port on its first install. The application name stays in the shared config. For unattended first installs in a new app, set `CONTEXTURE_NAME` as well.
+Run `npx @solo812/contexture up` in each checkout. A second checkout or another app with the same name gets its own Compose project and a free port, including when the first one is stopped. To choose them yourself, set both on the first run.
 
 ```bash
 CONTEXTURE_COMPOSE_PROJECT=helloworld-preview CONTEXTURE_PORT=4781 \
-  npx @solo812/contexture install
+  npx @solo812/contexture up
 ```
+
+## Share settings with the team
+
+Commit `contexture/config.json`. It holds no paths, tokens or personal data.
+
+```json
+{
+  "application": "helloworld",
+  "version": "x.x",
+  "hosting": "docker",
+  "port": 4780
+}
+```
+
+`port` is a preference. A computer where it is busy uses the next free one. Set `hosting` to `offline` if the team uses only the files. Coding agents then stop offering to start the service. Older config files without these two fields keep working.
 
 ## First upgrade from an unversioned handbook
 

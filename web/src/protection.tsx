@@ -1,4 +1,4 @@
-import { useEffect, useMemo, useState, type FormEvent } from 'react';
+import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { diffWordsWithSpace } from 'diff';
 import { Lock, LockOpen, ArrowUpRight, Check, ChevronRight, Files, KeyRound, Link2, Minus, Pencil, Plus, RefreshCw, X } from 'lucide-react';
 import { errorText, getJson } from './api';
@@ -19,13 +19,13 @@ export const reviewTarget = (id: string): Partial<Route> => ({
 
 type Related = Pick<ContextRecord, 'id'|'kind'|'title'|'summary'|'generated'>;
 type State = 'pending'|'approved'|'denied'|'superseded';
-interface Revision {
+export interface Revision {
   revision: number; state: State; author: string; created_at: string; fingerprint: string;
   field: string; before: string; after: string; reason: string; implications: string;
   paths: string[]; open?: string[]; related: Related[]; snapshot: string; stale: boolean;
   before_commit?: string; reviewer?: string; reviewed_at?: string; note?: string; identity?: string; expires_at?: number;
 }
-interface Subject {
+export interface Subject {
   id: string; version: number; locked?:boolean; summary_field: string | null; paths: string[];
   open: string[]; related: Related[]; revisions: Revision[]; approvers: string[]; credential_required: boolean;
 }
@@ -42,14 +42,14 @@ function Status({ state }: {state: State}) {
 }
 
 const minimum = 12;
-function NewPasscode() {
+export function NewPasscode() {
   return <>
     <label className="field">New approval passcode<input type="password" name="passcode" required minLength={minimum} maxLength={200} autoComplete="new-password"/>
       <span>At least {minimum} characters. Use a phrase you don’t use anywhere else, and never give it to an agent. It can’t be recovered.</span></label>
     <label className="field">Repeat passcode<input type="password" name="repeat" required maxLength={200} autoComplete="new-password"/></label>
   </>;
 }
-function OwnerToken({required}:{required:boolean}) {
+export function OwnerToken({required}:{required:boolean}) {
   return required ? <label className="field">Owner token<input type="password" autoComplete="off" name="credential" required/></label> : null;
 }
 // Read every field, then clear the secrets before anything else can fail.
@@ -58,8 +58,8 @@ function secrets(form: HTMLFormElement) {
   form.querySelectorAll<HTMLInputElement>('input[type=password]').forEach(field => { field.value = ''; });
   return (name:string) => String(input.get(name) ?? '');
 }
-const mismatch = (get:(name:string)=>string) => get('passcode') === get('repeat') ? '' : 'The passcodes don’t match. Enter them again.';
-async function enrol(endpoint:string, get:(name:string)=>string, credentialRequired:boolean, sponsor?:string) {
+export const mismatch = (get:(name:string)=>string) => get('passcode') === get('repeat') ? '' : 'The passcodes don’t match. Enter them again.';
+export async function enrol(endpoint:string, get:(name:string)=>string, credentialRequired:boolean, sponsor?:string) {
   return getJson<{approvers:string[]}>(endpoint+'/approver', {
     body:{name:get('name').trim(), passcode:get('passcode'), ...(sponsor ? {sponsor, sponsor_passcode:get('sponsor')} : {})},
     receiptCredential:credentialRequired ? get('credential').trim() : undefined,
@@ -133,8 +133,8 @@ export function useApprovalQueue(path:string|undefined,index?:ContextIndex,appro
   return {pending,error:current?.error,reload:()=>setAttempt(v=>v+1)};
 }
 
-export function ProtectionList({queue, product, navigate}: {
-  queue:ReturnType<typeof useApprovalQueue>; product:string; navigate: Navigate;
+export function ProtectionList({queue, product, navigate, children}: {
+  children?:ReactNode; queue:ReturnType<typeof useApprovalQueue>; product:string; navigate: Navigate;
 }) {
   const {pending,error,reload}=queue;
   return <div className="content hb pr-page">
@@ -150,10 +150,11 @@ export function ProtectionList({queue, product, navigate}: {
           <Status state={item.state}/><ChevronRight size={16}/>
         </button>)}
       </section>}
+    {children}
   </div>;
 }
 
-function Compare({before,after}:{before:string;after:string}) {
+export function Compare({before,after}:{before:string;after:string}) {
   const words = useMemo(() => diffWordsWithSpace(before, after, {maxEditLength: 1500}), [before,after]);
   return <div className="pr-compare">
     <section><h3><Minus size={15}/>Before</h3>

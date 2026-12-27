@@ -45,9 +45,48 @@ node "$CTX/plugins/contexture/skills/contexture-maintain/scripts/apply.mjs" \
 
 Review and version the resulting `contexture/` and root guide with the host. A rebuild requires an existing product guide and leaves its data alone. Applying or maintaining a product guide is a separate, intentional write. Neither operation stages, commits or pushes anything.
 
-### Choose hosting and in-app inspection during setup
+### Set up a project with one command
 
-Codex onboarding opens **Set up Contexture**. The default action for ongoing work remains **Document product**. In an authorized client checkout, select **Set up Contexture** or invoke `$contexture:setup`. The skill runs the packaged `skills/setup/scripts/hosting.mjs` from the active host. This read-only check probes local Docker Engine and Compose, checks for project conflicts and finds an available loopback port starting at the registered port or 4780. It also lists the host’s tracked Compose files and Docker scripts. When one of those scripts starts the host stack, setup recommends starting Contexture from it. Otherwise it recommends a separate Docker service if Docker is available and native if not. The plan shows the Git root, products, paths, portal URL and API base on one shared port. Choose hosting and answer the separate **Enable** or **Skip** question about documenting UI elements and integrating the development inspector. The installer describes both changes before starting. Skip keeps normal product guide documentation available without changing the host UI. Change the proposed port, project or state location before confirming if needed. Local Docker and native hosting are supported. To keep a client on its existing service, select reuse. Installing plugin files, running `apply` and refreshing documentation alone do not provision a service.
+Most projects need no source build. From the application’s Git root on macOS or Linux, with Docker running:
+
+```sh
+npx @solo812/contexture up
+```
+
+The command is safe to repeat. It compares the project with this computer and does only what is missing.
+
+| Situation | Result |
+|---|---|
+| New project | Installs the CLI’s own release and creates an empty guide named after the folder. `CONTEXTURE_NAME` overrides the name. |
+| Clone with `contexture/config.json` | Installs the committed version. Tracked files stay unchanged. |
+| Installed and stopped | Starts the containers and prints the portal address. |
+| Team moved to another version | Backs up, matches it and restores the previous version if the change fails. |
+| Release folder removed by a Git cleanup | Downloads it again. |
+| Guide from before packaged releases | Stops and names the [migration preview](#adopting-an-unversioned-handbook). |
+
+`up` never changes the project’s version or rewrites guide records. Use `update` for that. Backups and release files share disk space with the originals on file systems that support copy-on-write, such as APFS. It downloads the CLI’s own release as well when the project uses an older one, so older projects get current setup behavior.
+
+**Shared settings.** `contexture/config.json` is committed and holds `application`, `version`, and optionally `hosting` (`docker` or `offline`) and `port`. A first install writes all four. An existing file gains the last two only when its version changes. The port is a preference. Paths, receipts, private state and personal choices stay under `$XDG_CONFIG_HOME/contexture/`.
+
+**Isolation.** The Compose project is the application name followed by `-contexture`. If other containers use that name, Contexture adds six characters of the checkout hash. The port starts at the preferred one or 4780 and skips busy ports and those registered to other checkouts. Explicit `CONTEXTURE_COMPOSE_PROJECT` and `CONTEXTURE_PORT` values are used as given. To move an installed checkout to another port, run `uninstall`, then `up`.
+
+**Coding agents.** Codex, Claude Code and Gemini CLI share one released plugin per user. Setting up an older project installs or keeps the newest plugin available. A client that already has Contexture from another marketplace, or cannot list plugins, is skipped with a message. A client failure leaves the service running.
+
+**Guide checks.** The first run on a computer enables the [session checks](#coding-session-hooks-and-scoped-discovery) if the committed manifest has `agent.enabled`. Later runs leave that choice alone, and linked worktrees follow their main checkout. With the checks it adds the [Git check](#handle-a-sensitive-change) for commits you make yourself, unless you turned it off or another hook exists. Codex hook trust always stays with the user in `/hooks`.
+
+#### What session start offers
+
+The plugin’s session hook reads `contexture/config.json`, the private receipt and the local readiness address. It never starts, installs or upgrades anything. When setup is missing, stopped or on another version, it tells the user and has the agent ask once before running `up` with the plugin’s own version. For a newer release the agent previews the upgrade, then asks once per checkout whether to run `update`. The question names the number of guide records that [regeneration](#regenerate-selected-guide-fields) would send to the AI client. Set `CONTEXTURE_REGENERATION_CLIENT=off` to upgrade without it. Projects without `contexture/config.json`, linked worktrees without their own installation, source builds and projects with `"hosting": "offline"` get no offer. After a no, the agent runs the setup helper with `--confirm offline skip`, which stops the question on that computer. Running `up` resumes it.
+
+Claude Code needs the plugin at user scope to notice a new clone. New released installations use that scope. An earlier local installation stays local and is updated in place.
+
+Test with `node --test tests/up.test.mjs`. It covers a new project, a clean clone, a name conflict, declining, a stopped service, a version change and a client that fails, using substitute `docker` and `curl` commands.
+
+### Choose hosting for a source build
+
+The rest of this section covers builds from the Contexture repository and native hosting. The skill keeps these steps in `skills/setup/source-build.md`.
+
+Codex onboarding opens **Set up Contexture**. The default action for ongoing work remains **Document product**. In an authorized client checkout, select **Set up Contexture** or invoke `$contexture:setup`. By default it asks one question and runs `up`. When you ask for a source build, native hosting or startup from the host’s script, the skill runs the packaged `skills/setup/scripts/hosting.mjs` from the active host. This read-only check probes local Docker Engine and Compose, checks for project conflicts and finds an available loopback port starting at the registered port or 4780. It also lists the host’s tracked Compose files and Docker scripts. When one of those scripts starts the host stack, setup recommends starting Contexture from it. Otherwise it recommends a separate Docker service if Docker is available and native if not. The plan shows the Git root, products, paths, portal URL and API base on one shared port. Choose hosting and answer the separate **Enable** or **Skip** question about documenting UI elements and integrating the development inspector. The installer describes both changes before starting. Skip keeps normal product guide documentation available without changing the host UI. Change the proposed port, project or state location before confirming if needed. Local Docker and native hosting are supported. To keep a client on its existing service, select reuse. Installing plugin files, running `apply` and refreshing documentation alone do not provision a service.
 
 From a terminal use the interactive setup after applying the product. The following example runs from the independent software checkout.
 
@@ -76,7 +115,13 @@ Use an empty folder or a dedicated Contexture state folder outside Git. Setup re
 
 ### Start Contexture with the host’s Docker stack
 
-Call the release from the script that already starts the host, after the host stack is up. Keep the call optional so a checkout without Contexture still starts.
+For a released install, add one line after the host stack. The version comes from `contexture/config.json`, so the script never needs an update. A failure leaves the application running.
+
+```sh
+npx -y @solo812/contexture up || echo "Contexture did not start. The application is unaffected."
+```
+
+For a source build, call the release from the script that already starts the host, after the host stack is up. Keep the call optional so a checkout without Contexture still starts.
 
 ```sh
 if [ -x third-party/contexture/contexture.rebuild.sh ]; then
@@ -165,7 +210,7 @@ Both clients receive the README logo. Export `plugins/contexture/skills/setup/in
 
 | Skill | Purpose | Example |
 |---|---|---|
-| `setup` | Choose hosting and optional source analysis, UI markers and a host-owned inspector build. | Send `$contexture:setup` in the client checkout. |
+| `setup` | Set up and start Contexture after one approval. Optionally add source analysis, UI markers and a host-owned inspector build, or run a source build. | Send `$contexture:setup` in the client checkout. |
 | `document-product` | Start or resume every registered product from the current working tree, backend first. Review existing documents, compare linked workbook tabs, trace evidence and complete opted-in UI inspection. | Select **Document product** and send it alone. |
 | `audit-product` | Check every area, feature, rule, document and source map against the current checkout and account for unverified work. | “$contexture:audit-product Find stale claims, repair verified gaps and show what still needs review.” |
 | `contexture` | Discover the application, assess an operation, retrieve scoped evidence, compile a product guide or turn a requested change into a reviewable proposal. | “/contexture assess the customer profile. Trace the save button through authorization, validation and async results.” |
@@ -200,10 +245,11 @@ For a locked rule, `Protected paths` lists the exact indexed files with approval
 
 **Signing a protected change requires a reviewer passcode.** On the rule under **AI & source data → Approvers**, choose **Set approval passcode**, or do it inside your first **Approve change**. Use at least 12 characters and a phrase you use nowhere else. Never type it into a chat, a terminal an agent can read, or a file. The passcode derives a signing key and neither is stored. Contexture keeps only the public key, in `contexture/approvers.json`. Commit that file: it holds no secret, and every checkout and release check needs it. Whoever sets the first passcode is trusted, so set it before agents start work. Each computer remembers the first approvers it sees for a repository and ignores a replacement that an existing approver did not sign. An existing approver confirms each new one with their own passcode. A forgotten passcode cannot be recovered. A person then replaces the entry in Git and deletes this repository's file under `~/.config/contexture/agents/approvers/` on each computer. The release audit reports the change for independent review.
 
-1. Register the Git checkout, confirm the correct repository, worktree and product, refresh the inventory and make sure the local service and clients use the same version. Keep the initial source in Git. Review the initial rule baseline with the host owner. See [Coding session hooks and scoped discovery](#coding-session-hooks-and-scoped-discovery) for the opt-in and CLI path. Confirm the host’s existing instructions before adding guidance. Enabling Contexture leaves Git hook settings unchanged.
+1. Register the Git checkout, confirm the correct repository, worktree and product, refresh the inventory and make sure the local service and clients use the same version. Keep the initial source in Git. Review the initial rule baseline with the host owner. See [Coding session hooks and scoped discovery](#coding-session-hooks-and-scoped-discovery) for the opt-in and CLI path. Confirm the host’s existing instructions before adding guidance. Setup also adds the [Git check](#handle-a-sensitive-change) unless you decline it or another hook exists.
 2. In **Business rules**, lock a written rule and choose **Review → Protect files**. For a new protection this opens a draft. Select the files that enforce the rule from **Files linked to this rule**. Suggestions come from visible evidence and **Implemented in**. The evidence author supplies labels such as **Primary implementation**. Nothing is selected on first use. Once you select a file, the other implementing files are covered with it. Clear one to leave it open. Each selection covers the entire file, including unrelated edits. Check shared callers with the team. Add missing paths manually, one per line, up to 100 different indexed Git-relative paths. Correct duplicates or outdated references if the server rejects them.
    Explain why and what must be checked, then choose **Submit for review**. Open **Review** on the same rule to see the request. A human approves or denies that exact mapping. A proposal alone leaves protection unchanged. Clearing the list is a separate removal request. A mapping approval cannot authorize code edits. Record it separately before relying on a new policy.
 3. In a locally enabled checkout, a supported write to a mapped file stops before execution. The denial includes the product, rule, state and a scoped URL ending in `&section=business-rules&id=business-rule%3AKEY&review=1`. Show the user that URL in chat. If there is no draft, open the rule to propose the exact change. A file shared by two products needs a decision from each.
+   An agent runs [`ask`](#handle-a-sensitive-change) to open one review for every rule of its change and wait for the answers.
 4. Read the current version and latest revision. Change one field per proposal. Keep the current summary field and exact value to request an implementation change under unchanged wording. Include the reason, consumers, exceptions, rollout risks and checks. The first revision uses input `revision: 0`. Subsequent submissions send the latest revision number. A revised draft supersedes the pending one at the same URL. Each related rule has its own review. Review scope again after changing a shared dependency.
 5. Use **View exact changes and evidence** to compare values, related work and protected files. Use **History** to select earlier revisions. **Revise proposal** preserves the earlier review. Return to the coding client to clarify an assumption or request another change. Reopen or reload the link to see the latest version. **Approve change** and **Deny change** require the approval passcode and a note. Approval updates the tracked guide and its history, and lets agents edit the covered files for up to 24 hours. Commit the rule, its code and `contexture/approvers.json` together. Denial retains the current rule. Neither action edits application code. On a 409, reload the current rule, inventory and dependent records before submitting another revision.
 
@@ -238,6 +284,9 @@ A successful submission returns the scoped portal link, revision and fingerprint
 | `POST /protection` | Owner or agent submits the JSON above. Send `Protected paths` as the field to request a new mapping. |
 | `POST /protection/decide` | The human review form sends id, revision, fingerprint, reviewer, passcode, note and boolean accept. There is no agent decision command. |
 | `POST /protection/approver` | Adds an approver from the portal. Send name and passcode, plus `sponsor` and `sponsor_passcode` once an approver exists. |
+| `GET /changes` | Changes that wait or waited for a person, newest first, up to 200. Add `?key=` for one. Each rule says whether it is protected and holds its `answer`. |
+| `POST /changes` | The Git check or an agent opens a review. Send `key`, `from` (`commit` or `agent`), `rules`, `code` and optionally `also` for other products in the same change. It cannot carry an answer. |
+| `POST /changes/answer` | The portal sends `key`, rule `id`, `name`, `note` and boolean `accept` for an ordinary rule. A protected rule returns 409 and needs `POST /protection/decide`. |
 | `GET /feedback` | Owner or agent reads threads in this workspace. Filter by `record` or `id`. Reader, reporter and customer access does not include this queue. |
 | `POST /feedback` | Create or append a message with a unique request key. Reuse a key only to retry the same payload. Version conflicts require reading the intervening replies. |
 
@@ -412,15 +461,15 @@ For a release edit only the root `manifest.json` version, run `node distribution
 Use the [installation instructions](https://github.com/solo812/Contexture/blob/main/docs/get-started/README.md) in a consuming Git root. The release pipeline builds GitHub archives, two multi-architecture GHCR images and the public npm CLI. These URLs require a published release. Source builds below remain available to contributors.
 
 ```sh
-npx @solo812/contexture install
+npx @solo812/contexture up
 npx @solo812/contexture status
 ```
 
-On a new repository the installer prompts once for an application name. Set `CONTEXTURE_NAME` for automation. Supply a unique `CONTEXTURE_COMPOSE_PROJECT` to override the default slug followed by `-contexture`. The port starts at 4780 and advances on conflict unless `CONTEXTURE_PORT` is set. The project has a loopback Atlas port and a private API service. Atlas forwards the original Host header to the API. Keep both on a trusted development machine. The local owner interface is accessible to anyone with loopback access. Use `start`, `stop`, `restart` and `status` from the same checkout. No Git hooks are installed. An upgrade can run [targeted regeneration](#regenerate-selected-guide-fields) before the service starts.
+See [Set up a project with one command](#set-up-a-project-with-one-command) for what `up` does. `install` remains available to pin a release or repeat a full installation. On a new repository `install` prompts once for an application name. Set `CONTEXTURE_NAME` for automation. Supply a unique `CONTEXTURE_COMPOSE_PROJECT` to override the default slug followed by `-contexture`. The port starts at 4780 and advances on conflict unless `CONTEXTURE_PORT` is set. The project has a loopback Atlas port and a private API service. Atlas forwards the original Host header to the API. Keep both on a trusted development machine. The local owner interface is accessible to anyone with loopback access. Use `start`, `stop`, `restart` and `status` from the same checkout. No Git hooks are installed. An upgrade can run [targeted regeneration](#regenerate-selected-guide-fields) before the service starts.
 
 A fresh installation creates an empty product with the application key and source root `.`. Review this boundary before documenting a monorepo. It skips migrations. Existing handbooks retain their registered products, roots and owner records. Stop older native or source-built services and other writers before adoption. Keep the same private state path. The installer uses `$XDG_CONFIG_HOME/contexture/deployments/<checkout-hash>.json` for its local receipt, `contexture/config.json` for the shared application and release pin, `contexture/manifest.json` for the application's handbook, and `contexture/<major.minor>/` for deployment files. Exclude machine-specific receipts and extracted bundles from Git. Keep product records and the handbook manifest together. Never commit private state or backup directories. Worktree identity derives from the physical Git root. Moving the checkout requires restoring its registered state under the corresponding scope.
 
-Replace `x.x` with a published release tag. With npm, install uses the team pin when present. Without a pin, install and update resolve GitHub's latest stable release. A clone with a team pin installs without prompting. Commit the pin together with the migrated handbook. A developer pulling that change runs install to upgrade their private state. The API checks schema compatibility before writing. Distinct worktrees require distinct Compose projects. Set `CONTEXTURE_COMPOSE_PROJECT` for a second checkout. `npx @solo812/contexture update x.x` pins a release. `npx @solo812/contexture downgrade x.x` requires a newer active installation. Only published bundles can be installed this way. The historical 0.14 format has a reverse data mapping, without a packaged 0.14 deployment. Use the newer release's migration engine for both directions. Inspect the target before stopping the current deployment. For example, from a host with the `x.x` bundle extracted and its existing state directory configured:
+Replace `x.x` with a published release tag. With npm, install uses the team pin when present. Without a pin, install and update resolve GitHub's latest stable release. A clone with a team pin installs without prompting. Commit the pin together with the migrated handbook. A developer pulling that change runs install to upgrade their private state. The API checks schema compatibility before writing. Distinct worktrees use distinct Compose projects, chosen automatically. `npx @solo812/contexture update x.x` pins a release. `npx @solo812/contexture downgrade x.x` requires a newer active installation. Only published bundles can be installed this way. The historical 0.14 format has a reverse data mapping, without a packaged 0.14 deployment. Use the newer release's migration engine for both directions. Inspect the target before stopping the current deployment. For example, from a host with the `x.x` bundle extracted and its existing state directory configured:
 
 ```sh
 node contexture/x.x/distribution/manage.mjs plan x.x
@@ -441,9 +490,9 @@ Snapshots live under `$XDG_CONFIG_HOME/contexture/recovery/<checkout-hash>/<time
 
 Run `npx @solo812/contexture doctor` to validate the project, Compose config, versions and HTTP readiness. Use `migrate --dry-run [version]` to list planned steps without changing the host. Use `backup` to snapshot this checkout and `restore TIMESTAMP` to restore a matching-version snapshot after another safety backup. Stop external writers first. `uninstall` removes the project containers, network and placement registration. Shared clients, knowledge, state, backups and release directories remain.
 
-The installer checks `codex --version`, `claude --version` and `gemini --version` in its shell. For detected clients it installs the Codex plugin for your user, installs Claude Code’s plugin locally for the host and links a Gemini CLI extension. The npm install uses the `contexture-release` marketplace. The unmodified manual bundle uses `contexture-local`. Docker deployments can run different versions, while shared client registrations use the last installed release. Check marketplace ownership before replacing one. Session hooks never fetch or install releases.
+The installer checks `codex --version`, `claude --version` and `gemini --version` in its shell. For detected clients it installs the Codex and Claude Code plugins for your user and links a Gemini CLI extension. The npm install uses the `contexture-release` marketplace. The unmodified manual bundle uses `contexture-local`. Docker deployments can run different versions, while shared client registrations use the newest installed release. Check marketplace ownership before replacing one. Session hooks never fetch or install releases.
 
-Packaged clients use Node to resolve the physical Git root, select exactly one running API by worktree and service labels, and start `docker exec -i` for MCP over standard I/O. No host binary is installed. Use the [client setup and checks](https://github.com/solo812/Contexture/blob/main/docs/mcp/README.md) to verify registration or copy the stdio settings from `contexture/<version>/plugins/contexture/.mcp.json` into another local client. Start a new session in the application and [verify the connection](#read-product-context-over-mcp) separately from `doctor`.
+Every plugin, including one added directly from the repository, uses Node to resolve the physical Git root, select exactly one running API by worktree and service labels, and start `docker exec -i` for MCP over standard I/O. Without that container it uses a native build from `CONTEXTURE_BIN` or `~/.config/contexture/bin/contexture`. With neither, it names the `up` command and exits. No host binary is required. `distribution/version.mjs --write` copies `distribution/mcp.cjs` into both plugin manifests. Use the [client setup and checks](https://github.com/solo812/Contexture/blob/main/docs/mcp/README.md) to verify registration or copy the stdio settings from `contexture/<version>/plugins/contexture/.mcp.json` into another local client. Start a new session in the application and [verify the connection](#read-product-context-over-mcp) separately from `doctor`.
 
 Atlas refreshes the active projection when the tab becomes visible and every 30 seconds while visible. The API, MCP product-context search and Atlas share weighted matching for exact IDs, governing paths, titles, newline-separated `Aliases`, word endings and single-edit title typos. The bounded in-memory token index reuses unchanged text by digest, rebuilds on demand after restart and has no binary files. Source projections remain filtered by access. Atlas also supports partial IDs and route navigation.
 
@@ -590,7 +639,7 @@ A guide record cites source files with a hash of the version someone reviewed. W
 | When | What happens |
 | --- | --- |
 | A session starts | The agent and the person see how many records are out of date, whoever caused it. Records with a changed source or a lost quote come first. The list returns every session until they are settled. |
-| The agent tries to finish | Stop is refused while its own changes leave records unsettled, in any checkout or worktree it changed. After three refusals with no progress the turn ends with a message naming them. They stay open for the next prompt and the next commit. |
+| The agent tries to finish | It is reminded once of the records its own changes leave unsettled, in any checkout or worktree it changed. If it stops anyway, the turn ends with a message naming them. They stay open for the next prompt, the next session and the next commit. |
 | The agent runs `git commit` | The command is refused while the files in that commit leave a record out of date. This also covers `git commit -a`, `git add` in the same command, `cd` and `git -C`. The commit message is never read as a file name. `resolve` and the commit can go in one command. |
 | A commit is made without the corrected record, or by a script | The agent is told straight away, with the commit named, and asked to commit the record next. |
 
@@ -614,7 +663,7 @@ The hooks also catch two shortcuts. A record with a new hash but no new wording 
 
 These are listed and never hold the agent:
 
-- Records that were out of date before the session changed anything, including work the person had already done and now asks to commit.
+- Records that were out of date before the session changed anything. If the code behind one is part of the commit, the commit still waits for it, whoever changed the code.
 - Files edited by another session in the same checkout, and files that arrive by pull, merge, rebase or branch switch.
 - Protected and locked business rules, which wait for their owner.
 
@@ -622,9 +671,74 @@ A file changed by something the hooks did not see, such as an editor open beside
 
 **Worktrees.** A Git worktree uses the opt-in of the checkout it belongs to. Its products, roots, rule directories and protection settings must match. If they differ, session start says that the checks are off there. Hook files for a worktree stay in its private Git folder. A list of the checkouts each session changed is kept for 14 days under `agents/sessions/` in the local Contexture settings. Automatic index refresh stays with the registered checkout, so a branch does not collect generated changes. When the plugin is installed and a checkout has no opt-in, session start says that the checks are off and gives the `enable` command. It never enables itself. `disable` in the registered checkout switches its worktrees off as well.
 
-**Limits.** The checks run inside an agent. A commit made in a terminal, an editor or on GitHub is not held. The command is read, not run, so a folder or file that comes from another command, such as `cd "$(cat path)"`, is judged from the commit afterwards. Its stale records appear at the next session start and in `outdated`. Gemini CLI has no session or stop events in this extension, so it gets the commit check only. A guide file that cannot be read is listed by name, and the other records are still checked. If the check itself fails, it says so and lets the work continue. Protected-rule denials are separate and still stop the edit.
+**Limits.** These checks run inside an agent. A commit made in a terminal or an editor is held only for a [sensitive change](#handle-a-sensitive-change), and one made on GitHub is not held. The command is read, not run, so a folder or file that comes from another command, such as `cd "$(cat path)"`, is judged from the commit afterwards. Its stale records appear at the next session start and in `outdated`. Gemini CLI has no session or stop events in this extension, so it gets the commit check only. A guide file that cannot be read is listed by name, and the other records are still checked. If the check itself fails, it says so and lets the work continue. Protected-rule denials are separate and still stop the edit.
 
 **Check it.** Run `node --test tests/upkeep.test.mjs` in the software checkout. Each test builds a throwaway repository. By hand, use a disposable applied host: change a cited file in an agent session, ask it to commit, and expect a refusal naming the record. Settle it with `resolve` and expect the commit to go through with the reason in the record's `history`.
+
+### Handle a sensitive change
+
+A change is sensitive when it touches a protected rule, or when the code drops a number or a name that an ordinary rule still uses. Contexture shows it to a person in the portal as a **Sensitive change detected** warning. It opens on its own in the default browser, and a commit or an agent waits for the answers.
+
+**One sitting.** The warning lists every affected rule in the change, across products, the way Git lists merge conflicts. Each entry shows what the rule says, the code before and now, and what uses that code. After each answer it moves to the next open rule. Work continues after the last answer. A no does not end the visit. New wording for a rule is decided first, because linked rules are judged by it.
+
+| Rule | What the person does | Where the answer is kept |
+| --- | --- | --- |
+| Protected | **Approve change** or **Deny change** with a note and the approval passcode. One entry of the passcode covers the whole sitting. | Signed in the rule’s own `history`, as for any [protected change](#decide-a-protected-change). |
+| Ordinary | **I checked this, the rule still holds** or **The change is wrong**. For new wording, **Use the new wording** or **Keep the old wording**. The name is required and a note is optional. | In the rule’s `history` when accepted, and under **Rule approvals → Checked changes** either way. |
+
+**In an agent session.** The agent asks before it edits a protected rule’s files, or when a rule and the code disagree. It writes every rule of the change to one file and runs `ask`. The warning opens at once and the agent waits up to nine minutes. After that the review stays open, and the same command continues waiting. Leave out `value` when the wording stays. `implications` is required for a protected rule.
+
+```json
+{"rules": [
+  {"product": "bookings", "id": "business-rule:refund", "reason": "Finance wants faster refunds.", "implications": "Staff refund up to $80 alone. Larger refunds still need a manager."},
+  {"product": "bookings", "id": "business-rule:fee", "value": "The fee is 200 cents.", "reason": "The fee was raised."}
+]}
+```
+
+```sh
+node "$AGENT" ask --input /absolute/path/to/rules.json
+```
+
+**In a commit you make yourself.** Setup adds a Git check to `.git/hooks/pre-commit` on that computer and says so before you agree. It runs for commits from a terminal or an editor. It never writes over a hook that someone else wrote, or into one kept in the repository. In that case it prints the line to add. When everything is accepted, the signed approval or your answer joins the same commit. For `git commit FILE`, Git cannot add files, so the check names them and asks you to commit again.
+
+```sh
+node "$AGENT" commits
+node "$AGENT" commits off
+node "$AGENT" commits on
+```
+
+**Nothing is asked twice.** An answer counts for the exact rule text and code it was given for. If a rule was settled in the agent session, the commit does not show it again. An approval covers the agent’s work under it for up to 24 hours. If a person then changes the same protected file by hand, that is a new question. A denied change is asked again only when someone commits it again.
+
+**When nobody can be asked.** If Contexture is stopped, a commit that breaks a protected rule is stopped with the command that starts it. An ordinary rule is only printed, and the commit goes through. An agent or a build that runs `git commit` is stopped without opening a browser. Set `CONTEXTURE_BROWSER` to another program, or to `none` to print the link only. `CONTEXTURE_APPROVAL_WAIT` sets the seconds to wait, normally 900 for a commit and 540 for an agent.
+
+**What it cannot stop.** `git commit --no-verify` skips every Git hook, and commits made on GitHub never run one. A computer without the plugin has no check either. The next agent session still reports a protected rule that was changed without a decision, and names the commit. Require the [deployment audit](#require-a-repository-audit-before-deployment) to stop it on the server. Rules about behavior without a number or a name in their text cannot be checked by a program, so the agent’s review below compares those.
+
+**Check it.** Build the service and the portal, then run `node --test tests/change-review.test.mjs`. It makes real commits against the real service. Set `CONTEXTURE_PLAYWRIGHT_MODULE` to include the walk through the portal.
+
+### Plan and review a change as a whole
+
+One feature can touch many files and records. Four commands let an agent handle it once instead of file by file. They change nothing in the code.
+
+1. `plan FILE_OR_FOLDER ...` before the first edit. It lists the protected rules, the ordinary rules, the records and everything that uses those files. The agent then asks for all approvals together.
+2. `settle` when the code is finished. It lists the records to update by feature, with the words the code no longer says. `settle --input FILE` saves new text or a reason for each of them in one step.
+3. `review` when a business rule is involved or the change affects five or more records and files. A fresh agent compares every record and rule with the finished code and with each other. It must quote the code for each. `review --input FILE` accepts the result only if each quote exists and nothing conflicts.
+4. `git commit` is refused until all of that is done.
+
+```sh
+node "$AGENT" plan src/refunds
+node "$AGENT" settle
+node "$AGENT" settle --input /absolute/path/to/settled.json
+node "$AGENT" review
+node "$AGENT" review --input /absolute/path/to/review.json
+```
+
+A reason copied from another record is refused. An agent cannot reword a business rule by itself. The clients do not all say which agent ran a command, so Contexture cannot prove that the review came from a fresh one. It checks the quotes instead.
+
+**How it knows what a change affects.** The [solution diagrams](#solution-diagrams) and these commands share one code map. It holds each function, component, endpoint and screen with its calls, its tests and the rules named beside it. From the changed lines Contexture walks backwards through constants, functions, HTTP calls and screens, across the front end and the back end, up to eight steps. A rule counts as affected when the change is in a file it names, in code that carries its ID in a comment such as `// Rule: PAY-001`, or in something that code calls. Nothing is written into your source.
+
+A match that could be more than one thing is marked `certain: false`. `not_readable` lists files in a language the map cannot parse. Calls chosen while the product runs, such as reflection, dependency injection or a name built from text, are not visible to it. For those, add the rule’s ID as a comment or name the file under **Implemented in**.
+
+**Check it.** Run `node --test tests/codemap.test.mjs tests/change.test.mjs`.
 
 ### Check manual edits between sessions
 
@@ -883,6 +997,27 @@ node "$MAINT/handbook.mjs" history --root "$APP" \
 
 Neither branch can predict the merged file’s hash. Contexture hashes the staged result and flags the rules and tests to recheck against both branches’ requirements.
 
+#### The agent writes the record again
+
+When two branches or worktrees change the same feature, neither branch's record describes the merged code. The agent reads the merged source and writes the record again. Nobody has to compare versions of a guide file.
+
+A record needs this when each branch changed the record itself or a file it cites, even if they changed different files and Git merged everything cleanly. The hooks act on the merge itself, on the commit and at the end of the turn.
+
+When a merge, rebase, pull or squash runs in an agent session, the agent is told at once which records to write again. It resolves conflicts in the application code first. For conflicts in guide files, `merged` replaces the markers with a valid draft and lists the source to read. A commit of an unfinished merge or squash is refused until those records are written, and the agent is held at the end of its turn as for any record its changes left out of date. If someone merges in a terminal, or pulls a server merge of a branch that is also on this computer, the next agent session in that checkout picks it up.
+
+```sh
+node "$AGENT" merged
+node "$AGENT" merged --product bookings --id feature:refunds --reason "Refunds are allowed for 14 days and cost two dollars."
+```
+
+The first command lists each record with the merged source to read. The second accepts one record after the agent has written it. It refuses text that still matches either branch, Git's combination of the two or the draft, when both branches had changed the wording. It also refuses a cited file that still has a conflict and a quote that is gone. The record's `history` keeps what each branch said, the new text, the reason, the reviewed hashes and the merge. After the last record the product index is rebuilt, so stage `contexture/products` with it. Once every record is written, the hooks ask for no further review of those files. A linked worktree leaves the index to the checkout that merges it.
+
+A protected or locked rule keeps the current branch's wording. The agent tells the owner in plain words what each branch wanted and asks which applies.
+
+A squash or rebase merge done on the server leaves no link to the other branch. If both branches changed the same file, session start still lists its records as out of date. If they changed different files, nothing reports it. Merge the main branch into the worktree before opening the pull request, and the check runs there.
+
+A pulled merge of a branch that was never on this computer is left to the people who made it. A merge with several common bases uses the one Git selects.
+
 #### Find the overlap
 
 Contexture finds the common base and compares it with each branch tip. It flags a path changed differently on both sides, even when Git merged it cleanly or someone chose one entire parent. A one-sided edit or identical final entries on the two branches do not create this extra review.
@@ -930,13 +1065,13 @@ node "$SCRIPTS/handbook.mjs" check --root . --reviewed "$REVIEW_KEY"
 
 Repeat the same branch selector when needed. Supply `--reviewed` once per individually reconciled source or record using its returned `reviewKey`. A key binds the path, base, parents and exact index, plus the product for shared sources. Any staged edit invalidates the key. The acknowledgement lasts for that invocation only. It cannot approve a rule or clear stale evidence, missing owner decisions or unsigned protected changes.
 
-Exit 2 means review remains, 1 means the check could not finish and 0 means the mapped checks passed. After a merge commit inspect `merge.unsigned` and rule confirmations against the first parent. The enabled Stop hook reports an active merge or new merge at HEAD during the turn and pauses automatic refresh on an overlap. This local check cannot prevent an independent Git commit.
+Exit 2 means review remains, 1 means the check could not finish and 0 means the mapped checks passed. After a merge commit inspect `merge.unsigned` and rule confirmations against the first parent. The enabled Stop hook reports an active merge or new merge at HEAD during the turn and pauses automatic refresh on an overlap. The hooks cannot prevent a commit made outside an agent session.
 
 #### Limits and verification
 
 Use full Git history and a single common base. Review merges with more than two parents in pairs. Detection follows the same path on each branch. Check renames and related changes across different paths separately. Inspect both tips before a squash or rebase erases their relationship.
 
-In the software checkout run `node --test tests/maintenance.test.mjs` for clean and conflicted merges, dropped changes, stale indexes, moved assertions, signature checks and shared-product reviews in disposable repositories.
+In the software checkout run `node --test tests/merged.test.mjs` for records written again after a merge, rebase or squash. Run `node --test tests/maintenance.test.mjs` for clean and conflicted merges, dropped changes, stale indexes, moved assertions, signature checks and shared-product reviews in disposable repositories.
 
 ### Trace a feature from a source mapping
 
@@ -1510,7 +1645,7 @@ Local and pull request checks validate the manifest and inspect an unpacked temp
 
 ## Developing Contexture
 
-For the Git workspace run `cargo build --locked`, `cargo test --locked`, `npm run build --prefix web`, then set `export CONTEXTURE_TEST_BIN="$PWD/target/debug/contexture"` and run `node --test tests/rebuild.test.mjs tests/agent-hooks.test.mjs tests/documentation.test.mjs tests/monorepo.test.mjs tests/onboarding.test.mjs tests/explorer.test.mjs tests/studio.test.mjs tests/cases.test.mjs tests/tasks.test.mjs tests/json-workspace.test.mjs tests/trace.test.mjs tests/pilot.test.mjs` in the software checkout. With Chrome and `CONTEXTURE_PLAYWRIGHT_MODULE` set to the absolute Playwright module, also run `node --test tests/studio_smoke.mjs tests/cases-smoke.mjs tests/inspector.test.mjs tests/placement.test.cjs`. Check for skips. Use `CONTEXTURE_TEST_PARSERS=1` with prepared parser dependencies. Provider tests substitute disposable executables and mocked HTTPS responses. This verifies request formatting and local controls without a paid call. Use the Fieldwork pilot for isolated runner and release evidence. Independent users, production runner provenance, business workbook reconciliation and signoff remain separate adoption checks.
+For the Git workspace run `cargo build --locked`, `cargo test --locked`, `npm run build --prefix web`, then set `export CONTEXTURE_TEST_BIN="$PWD/target/debug/contexture"` and run `node --test tests/rebuild.test.mjs tests/agent-hooks.test.mjs tests/change.test.mjs tests/change-review.test.mjs tests/codemap.test.mjs tests/documentation.test.mjs tests/monorepo.test.mjs tests/onboarding.test.mjs tests/explorer.test.mjs tests/studio.test.mjs tests/cases.test.mjs tests/tasks.test.mjs tests/json-workspace.test.mjs tests/trace.test.mjs tests/pilot.test.mjs` in the software checkout. With Chrome and `CONTEXTURE_PLAYWRIGHT_MODULE` set to the absolute Playwright module, also run `node --test tests/studio_smoke.mjs tests/cases-smoke.mjs tests/inspector.test.mjs tests/placement.test.cjs`. Check for skips. Use `CONTEXTURE_TEST_PARSERS=1` with prepared parser dependencies. Provider tests substitute disposable executables and mocked HTTPS responses. This verifies request formatting and local controls without a paid call. Use the Fieldwork pilot for isolated runner and release evidence. Independent users, production runner provenance, business workbook reconciliation and signoff remain separate adoption checks.
 
 The shell and `tools/rebuild.mjs` handle delivery. `tools/hosting.mjs` imports the plugin’s hosting helper to validate and remember each checkout’s placement. `tools/run.mjs` supplies the local service environment. `src/main.rs`, `src/client.rs`, `src/mcp.rs` and `src/api.rs` connect CLI, client, tools and server. `src/json/` is the default storage implementation. `web/src/` holds the React portal. `plugins/contexture/` owns the agent contracts and helpers. Read `vision.md` in the Contexture checkout for the purpose, record model and settled decisions, and `issues.md` for known gaps.
 

@@ -167,8 +167,8 @@ test('Stop can reconcile a changed guide record from the checkout without MCP',t
   }
   assert.equal(lookup('--query','answer').results[0].guidePath,undefined);
   const followup=event('Stop',{stop_hook_active:true});
-  assert.equal(followup.decision,'block');
-  assert.match(followup.reason,/operation:answer/);
+  assert.notEqual(followup.decision,'block');
+  assert.match(followup.systemMessage,/operation:answer/);
   assert.deepEqual(read(guidePath),record);
 });
 
@@ -335,8 +335,7 @@ test('shared changes, additions and removals stay discoverable beyond the size o
   assert.equal(all.filter(r=>r.change==='removed'&&r.path===path&&r.id?.startsWith('job:')).length,14);
   assert(all.some(r=>r.change==='added'&&r.path==='app/Features/New/Run.cs'&&r.product==='shop'));
   assert.equal(all.length,15);
-  // Ask three times without progress. Then let the turn end and say what is open.
-  for(let i=0;i<2;i++)assert.equal(event('Stop',{stop_hook_active:true}).decision,'block');
+  // Said once. Then let the turn end and say what is open.
   assert.match(event('Stop',{stop_hook_active:true}).systemMessage,/14 guide record\(s\).*They stay open/);
 });
 
@@ -433,7 +432,11 @@ test('Stop surfaces a guide-only merge even when the result keeps the first pare
   assert.match(stop.reason,/handbook\.mjs" check/);
   assert.ok(stop.reason.includes(path));
   assert.doesNotMatch(stop.reason,/Private details/);
-  assert.ok(event('Stop',{stop_hook_active:true}).systemMessage);
+  // Keeping one branch's record is not an answer. It has to be written again.
+  assert.match(event('Stop',{stop_hook_active:true}).systemMessage,/feature:guest was changed on both branches/);
+  write(path,{id:'feature:guest',kind:'feature',key:'guest',title:'Combined',summary:'Private details',links:[]});
+  assert.equal(agent('merged','--product','shop','--id','feature:guest','--reason','Describes the merged guest flow.').remaining,0);
+  assert.equal(event('Stop',{stop_hook_active:true}),null);
   event('UserPromptSubmit');
   assert.equal(event('Stop'),null);
 });

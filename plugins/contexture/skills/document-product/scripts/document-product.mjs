@@ -102,7 +102,7 @@ function documentProduct(inspect,verification){
   const health=manifest.agent?.enabled&&codex?{hookHealth:doctorReport(root,
     fileURLToPath(new URL('../../contexture-maintain/scripts/agent.mjs',import.meta.url)))}:{};
   if(setupRequired&&!inspect)return {root,...health,repo:manifest.repo,mode:'setup-required',setupRequired,
-    products:keys.map(product=>({product})),next:'Run the setup skill and wait for the missing hosting or inspector choice before refreshing.'};
+    products:keys.map(product=>({product})),next:'Run the setup skill and wait for its one answer before refreshing.'};
   const legacy=documents(root,manifest,{write:!inspect});
   // Every registered product is refreshed; none has to be named.
   const products=keys.map((product,i)=>{

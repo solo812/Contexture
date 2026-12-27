@@ -8,14 +8,14 @@ Install and sign in to the clients you use. Check that their commands work in th
 
 | Client | Check before installation | Check after installation |
 | --- | --- | --- |
-| [Claude Code](https://code.claude.com/docs/en/mcp) | `claude --version` | `claude plugin list --json` should show Contexture enabled for this project at local scope. |
+| [Claude Code](https://code.claude.com/docs/en/mcp) | `claude --version` | `claude plugin list --json` should show Contexture enabled at user scope. An earlier installation can show local scope. |
 | [Codex](https://developers.openai.com/codex/mcp/) | `codex --version` | `codex plugin list -m contexture-release --json` should show Contexture installed and enabled for your user. |
 | [Gemini CLI](https://geminicli.com/docs/tools/mcp-server/) | `gemini --version` | `gemini extensions list` should include the Contexture extension. |
 
-For a new app, [check the prerequisites](../get-started/README.md#1-check-your-environment), start Docker and run both commands at **your application’s Git root**. If you added a client later, rerun the installer there when it’s safe to restart the services. It uses the team’s release pin when available.
+For a new app, [check the prerequisites](../get-started/README.md#1-check-your-environment), start Docker and run both commands at **your application’s Git root**. If you added a client later, run `npx @solo812/contexture install` there when it’s safe to restart the services. It uses the team’s release pin when available.
 
 ```bash
-npx @solo812/contexture install
+npx @solo812/contexture up
 npx @solo812/contexture doctor
 ```
 

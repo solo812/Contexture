@@ -96,8 +96,8 @@ test('definite problems come before pages and the total is never cut',t=>{
   assert.doesNotMatch(text,/screen:pay/);
 });
 
-test('an agent cannot finish until each record it left out of date is settled',t=>{
-  const {edit,prompt,stop,correct,agent,read,file,record,git}=project(t);
+test('a turn is reminded once of each record it left out of date, and the commit waits for them',t=>{
+  const {edit,prompt,stop,correct,agent,read,file,record,git,shell}=project(t);
   record('operation:refund',[pay]);
   git('add','.');git('commit','-qm','Refund');
   prompt();
@@ -107,12 +107,14 @@ test('an agent cannot finish until each record it left out of date is settled',t
   assert.match(first.reason,/Your changes left 2 guide records to settle/);
   assert.match(first.reason,/shop operation:pay cites a changed file/);
   assert.doesNotMatch(first.reason,/operation:ship/);
-  // Another plugin's Stop hook or an earlier block does not use up the check.
-  assert.equal(stop({stop_hook_active:true}).decision,'block');
+  assert.match(first.reason,/This is said once.*settle --input FILE/);
+  // The turn can end after that. The commit still waits.
   correct('operation:pay','Charges two.');
   const next=stop({stop_hook_active:true});
-  assert.match(next.reason,/left 1 guide record to settle/);
-  assert.doesNotMatch(next.reason,/operation:pay cites/);
+  assert.notEqual(next.decision,'block');
+  assert.match(next.systemMessage,/1 guide record\(s\).*They stay open for the next session/);
+  assert.doesNotMatch(next.systemMessage,/operation:pay cites/);
+  assert.match(shell('git commit -qam x').denied,/operation:refund/);
   assert.throws(()=>agent('resolve','--id','operation:refund'),/--reason/);
   assert.throws(()=>agent('resolve','--id','operation:refund','--reason','ok'),/--reason/);
   agent('resolve','--id','operation:refund','--reason','Refunds never use the charged amount.');
@@ -128,7 +130,7 @@ test('giving up is limited, visible, and picked up again on the next prompt',t=>
   const {edit,prompt,stop,correct}=project(t);
   prompt();
   edit(pay,changed);
-  for(let i=0;i<3;i++)assert.equal(stop({stop_hook_active:i>0}).decision,'block');
+  assert.equal(stop().decision,'block');
   assert.match(stop({stop_hook_active:true}).systemMessage,/1 guide record\(s\).*They stay open/);
   assert.match(prompt(),/Your earlier changes in this session still leave 1 guide record/);
   // A question alone does not start the same argument again.
@@ -337,11 +339,12 @@ test('a cited file outside the product folders is judged by its own bytes',t=>{
 const wait=ms=>Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,ms);
 const held=result=>result?.decision==='block';
 
-test('work the user had already done can be committed, and a later change cannot',t=>{
-  const {write,prompt,shell,edit,correct,git}=project(t);
+test('a file a person changed by hand holds the commit that saves it, like any other',t=>{
+  const {write,prompt,shell,edit,correct,git,event}=project(t);
   write(pay,changed);
+  assert.match(event('SessionStart').hookSpecificOutput.additionalContext,/1 of them describes code that is changed but not committed yet/);
   prompt();
-  assert.equal(shell('git commit -qam "Save my work"').denied,undefined);
+  assert.match(shell('git commit -qam "Save my work"').denied,/operation:pay/);
   edit(pay,changed.replace('2','3'));
   assert.match(shell('git commit -qam x').denied,/operation:pay/);
   correct('operation:pay','Charges three.');
@@ -411,14 +414,14 @@ test('one damaged record does not switch the checks off, and is named',t=>{
 });
 
 test('a busy writer or a damaged index does not hide the records',t=>{
-  const {root,write,prompt,edit,stop}=project(t);
+  const {root,write,prompt,edit,stop,correct}=project(t);
   write('.git/contexture-trace.lock',{pid:process.pid,at:Date.now()});
   prompt();
   edit(pay,changed);
   assert.match(stop({stop_hook_active:true}).reason,/operation:pay/);
   rmSync(join(root,'.git/contexture-trace.lock'),{recursive:true});
   write('contexture/products/shop/reference.json','<<<<<<');
-  assert.match(stop({stop_hook_active:true}).reason,/operation:pay/);
+  assert.match(stop({stop_hook_active:true}).systemMessage,/operation:pay/);
 });
 
 test('deleting a record is raised once, and each reason covers only what it was written for',t=>{
@@ -473,12 +476,14 @@ test('resolve settles exactly what it says it does',t=>{
   git('add','.');git('commit','-qm','More');
   const reason=['--reason','The described steps are the same.'];
   assert.deepEqual(agent('resolve','--id','operation:both',...reason).skipped,['.github/ci.yml']);
-  assert.throws(()=>agent('resolve','--id','operation:quote',...reason),/quotes text/);
+  // One sentence cannot explain two records.
+  assert.throws(()=>agent('resolve','--id','operation:quote',...reason),/already given for operation:both/);
+  assert.throws(()=>agent('resolve','--id','operation:quote','--reason','The quoted line is close enough.'),/quotes text/);
   prompt();
   const old=read(file('operation:pay'));
   write(file('operation:pay'),{...old,evidence:[]});
   assert.match(stop().reason,/lost its source reference/);
-  agent('resolve','--id','operation:pay',...reason);
+  agent('resolve','--id','operation:pay','--reason','Charging needs no source reference here.');
   assert.equal(stop({stop_hook_active:true}),null);
   // A quote that was lost before this session is listed, not charged to it.
   prompt();
@@ -567,8 +572,10 @@ test('a merge made by someone else arrives like any other commit',t=>{
   write(pay,'// a\n// b\n// c\n// d\nCharge(1);\n// e\n// f\n// g\n// H\n');git('commit','-qam','Last line');
   git('merge','-q','--no-ff','-m','Merge pr','pr');
   git('checkout','-q','main');
+  // Neither branch is on this computer.
+  git('update-ref','refs/remotes/origin/up','up');git('branch','-qD','up','pr');
   prompt();
-  git('merge','-q','up');
+  git('merge','-q','origin/up');
   assert(!held(stop()));
   prompt();
   git('checkout','-q','-b','again','main~1');git('checkout','-q','main');
@@ -600,7 +607,7 @@ test('a session answers for every checkout it changed, wherever it stops',t=>{
   const first=stop();
   assert(held(first));
   assert(first.reason.includes('In '+tree+': Your changes left 1 guide record'));
-  assert(held(event('Stop',{cwd:dir,stop_hook_active:true})));
+  assert.match(event('Stop',{cwd:dir,stop_hook_active:true}).systemMessage,/In .*1 guide record\(s\)/);
   // The main folder's own commit is not held for the worktree's file.
   assert.equal(shell('git commit -q --allow-empty -m x').denied,undefined);
   for(const command of ['git -C .trees/a commit -qam x','cd .trees/a && git commit -qam x'])assert.match(shell(command).denied,/operation:pay/,command);
@@ -735,14 +742,14 @@ test('a worktree reached by path, by variable or made by the command is still co
   assert.match(made.after.reason,/saves code without 1 guide record/);
 });
 
-test('work left in a worktree before the session is not held when a command reaches it',t=>{
+test('work left in a worktree before the session is held at its commit, not at the end of the turn',t=>{
   const {dir,git,write,prompt,stop,shell}=project(t);
   const tree=join(dir,'tree');
   git('worktree','add','-q','-b','one',tree);
   write(pay,changed,tree);
   prompt();
-  assert.equal(shell('git -C ../tree commit -qam x').denied,undefined);
   assert(!held(stop()));
+  assert.match(shell('git -C ../tree commit -qam x').denied,/operation:pay/);
 });
 
 test('the first change in a checkout belongs to the session that made it',t=>{
@@ -758,7 +765,7 @@ test('new work after letting go is held, in this checkout and in a worktree',t=>
   const {dir,git,write,event,edit,prompt,stop}=project(t);
   prompt();
   edit(pay,changed);
-  for(let i=0;i<3;i++)assert(held(stop()));
+  assert(held(stop()));
   assert(!held(stop()));
   edit(ship,'class Ship { int a; }\n');
   assert.match(stop().reason,/operation:ship/);
@@ -766,7 +773,7 @@ test('new work after letting go is held, in this checkout and in a worktree',t=>
   git('worktree','add','-q','-b','one',tree);
   prompt('two');
   change(pay,changed);
-  for(let i=0;i<3;i++)assert(held(stop({session_id:'two'})));
+  assert(held(stop({session_id:'two'})));
   assert(!held(stop({session_id:'two'})));
   assert.match(prompt('two'),/earlier changes in this session still leave 1 guide records/);
   assert.equal(stop({session_id:'two'}),null);
@@ -957,8 +964,8 @@ test('an ID used in two files does not hold a session that did not cause it',t=>
   write(twin,{...old,summary:'Another text.'});git('add','.');git('commit','-qm','Twin again');
   write(pay,changed);
   prompt('two');
-  const {denied,after}=shell('git commit -qam x',{session:'two'});
-  assert.equal(denied,undefined);assert.equal(after,null);
+  // The changed file is part of this commit, so its record has to be right.
+  assert.match(shell('git commit -qam x',{session:'two'}).denied,/operation:pay/);
 });
 
 test('from an unregistered folder a prompt names every checkout with open work',t=>{
@@ -991,6 +998,9 @@ test('a turn that Stop settled is not opened again by a later look',t=>{
   assert.equal(stop(),null);
   prompt();shell('git -C ../tree log -1');
   assert.equal(stop(),null);
+  // The other file is still wrong when its change is committed.
+  assert.match(shell('git -C ../tree commit -qam x').denied,/operation:pay/);
+  correct('operation:pay','Charges two.',tree);
   assert.equal(shell('git -C ../tree commit -qam x').denied,undefined);
   // A new change by path is still owed.
   prompt();shell('printf "class Ship { int d; }" > ../tree/app/Ship.cs');stop();
@@ -1032,7 +1042,8 @@ test('resolve reaches every file that shares an ID',t=>{
   const {git,read,write,file,prompt,edit,agent,stop,shell}=project(t);
   write('contexture/products/shop/operations/zz-pay.json',{...read(file('operation:pay')),summary:'Second.'});git('add','.');git('commit','-qm','Two files');
   prompt();edit(pay,changed);
-  for(let i=0;i<2;i++){assert.equal(stop().decision,'block');agent('resolve','--id','operation:pay','--reason','The text does not name an amount.')}
+  assert.equal(stop().decision,'block');
+  for(let i=0;i<2;i++)agent('resolve','--id','operation:pay','--reason','The text does not name an amount.');
   assert.equal(stop(),null);
   assert.equal(shell('git commit -qam x').denied,undefined);
 });

@@ -3,7 +3,7 @@
   "kind": "feature",
   "key": "protection",
   "title": "Rule protection",
-  "summary": "Before a mapped edit, resolve every affected rule and its exact human decision.",
+  "summary": "Before a mapped edit, resolve every affected rule and its exact human decision. Show a person every sensitive change in one visit, with the rule, the code before and now, and what uses it. Hold their own commit until a protected rule has a decision. Keep each answer with their name and do not ask again until something changes.",
   "source": "Repository",
   "row": 0,
   "links": [
@@ -14,11 +14,11 @@
   ],
   "fields": {
     "Title": "Rule protection",
-    "Description": "Before a mapped edit, resolve every affected rule and its exact human decision.",
+    "Description": "Before a mapped edit, resolve every affected rule and its exact human decision. Show a person every sensitive change in one visit, with the rule, the code before and now, and what uses it. Hold their own commit until a protected rule has a decision. Keep each answer with their name and do not ask again until something changes.",
     "Related records": "business-rule:human-review\ntest:verify-protection\ndecision:stakeholder\ntest:verify-stakeholder",
     "Business area": "Rule protection",
-    "Implemented in": "src/api/protection.rs\nweb/src/protection.tsx\nsrc/api/approvers.rs\nplugins/contexture/skills/contexture-maintain/scripts/signatures.mjs\nplugins/contexture/skills/contexture-maintain/scripts/protection.mjs\nplugins/contexture/skills/contexture-maintain/scripts/audit.mjs",
-    "Tests": "tests/json-workspace.test.mjs\ntests/oceanside-realty-stakeholder.mjs\ntests/consumer-journey.test.mjs\ntests/signatures.test.mjs\ntests/command-gate.test.mjs"
+    "Implemented in": "src/api/protection.rs\nweb/src/protection.tsx\nsrc/api/approvers.rs\nplugins/contexture/skills/contexture-maintain/scripts/signatures.mjs\nplugins/contexture/skills/contexture-maintain/scripts/protection.mjs\nplugins/contexture/skills/contexture-maintain/scripts/audit.mjs\nplugins/contexture/skills/contexture-maintain/scripts/approve.mjs\nplugins/contexture/skills/contexture-maintain/scripts/outside.mjs\nsrc/api/changes.rs\nweb/src/change-warning.tsx",
+    "Tests": "tests/json-workspace.test.mjs\ntests/oceanside-realty-stakeholder.mjs\ntests/consumer-journey.test.mjs\ntests/signatures.test.mjs\ntests/command-gate.test.mjs\ntests/change-review.test.mjs\ntests/change.test.mjs"
   },
   "editable": [
     "Title",

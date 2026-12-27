@@ -68,7 +68,7 @@ export function pluginInfo(source,manual){
     logo,'hooks/gemini.json',
     ...['diagrams.mjs','solution-graph.mjs','solution-view.mjs','solution.css','theme.css'].map(p=>'skills/contexture-maintain/scripts/'+p),
     ...['agent','brief','health','apply','release','organization','legacy','reference','directory','drift','handbook','merge','preflight','protection','audit','deployment','signatures','evidence','test-explanations','todo','usage'].map(s=>'skills/contexture-maintain/scripts/'+s+'.mjs'),
-    ...['analysis/package.json','analysis/package-lock.json','scripts/inspector.mjs','scripts/upgrade.mjs','scripts/embed.mjs','scripts/verify.mjs','inspector/ContextureEmbedding.cs','inspector/releases.json','scripts/analyze.mjs','scripts/workflows.mjs','inspection.md',
+    ...['analysis/package.json','analysis/package-lock.json','scripts/inspector.mjs','scripts/upgrade.mjs','scripts/embed.mjs','scripts/verify.mjs','inspector/ContextureEmbedding.cs','inspector/releases.json','scripts/analyze.mjs','scripts/workflows.mjs','inspection.md','source-build.md',
       'inspector/contexture.css','inspector/contexture-blade.js','inspector/contexture-inspect.svg','inspector/build.mjs'].map(p=>'skills/setup/'+p),
     'skills/setup/scripts/hosting.mjs','skills/setup/agents/openai.yaml','skills/document-product/scripts/document-product.mjs','skills/document-product/scripts/regenerate.mjs','skills/document-product/agents/openai.yaml',
     'skills/audit-product/scripts/audit-product.mjs','skills/audit-product/agents/openai.yaml',
@@ -196,12 +196,16 @@ export function installClaude(host,bundle,version,claude){
   }
   const [own,shared]=output('git',['rev-parse','--path-format=absolute','--git-dir','--git-common-dir'],host).split('\n');
   const linked=own!==shared;
-  const installed=()=>JSON.parse(output(claude,['plugin','list','--json'],host))
-    .find(p=>p.id===id&&p.scope==='local'&&p.projectPath===host);
+  const find=scope=>JSON.parse(output(claude,['plugin','list','--json'],host))
+    .find(p=>p.id===id&&p.scope===scope&&(scope==='user'||p.projectPath===host));
+  // A released plugin serves every project, so the next clone can offer its own setup.
+  // It stays quiet in projects without Contexture. Source builds stay with their checkout.
+  const scope=market==='contexture-release'&&!find('local')?'user':'local';
+  const installed=()=>find(scope);
   const prior=installed();
-  if(!prior)run(claude,['plugin','install',id,'--scope','local'],host);
-  else if(prior.version!==version&&!linked)run(claude,['plugin','update',id,'--scope','local'],host);
-  if(!installed()?.enabled)run(claude,['plugin','enable',id,'--scope','local'],host);
+  if(!prior)run(claude,['plugin','install',id,'--scope',scope],host);
+  else if(prior.version!==version&&!linked)run(claude,['plugin','update',id,'--scope',scope],host);
+  if(!installed()?.enabled)run(claude,['plugin','enable',id,'--scope',scope],host);
   const active=installed(),loaded=marketplace();
   if(linked&&active?.enabled&&active.version!==version&&loaded?.source==='directory'&&loaded.path===bundle){
     console.log('Claude loads '+version+' from '+bundle+'. This worktree still records '+active.version+'.');

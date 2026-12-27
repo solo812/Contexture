@@ -109,3 +109,45 @@
   .hb .pr-tabs button { padding:10px 6px }
   .pr-history small { margin-left:0 }
 }
+
+/* A commit is waiting. Nothing else on the page matters until it is answered. */
+dialog.cw { width:min(95vw,1080px); max-height:94vh; border-color:#d98a1f }
+dialog.cw::backdrop { background:#10182099 }
+.cw-band { display:flex; gap:14px; align-items:flex-start; padding:16px 20px; color:#6b3b00; background:#fff1d6; border-bottom:1px solid #f0c987 }
+.cw-band svg { flex:none; margin-top:2px }
+.cw-band strong { font-size:17px }
+.cw-band p { margin:2px 0 0 }
+.cw-band[data-done] { color:#14532d; background:#e4f6ea; border-color:#a9dcbb }
+.cw-sitting { display:grid; grid-template-columns:250px minmax(0,1fr) }
+.cw-sitting[data-single] { grid-template-columns:minmax(0,1fr) }
+.cw-sitting nav { padding:16px 12px; border-right:1px solid var(--border); background:var(--surface-sunken) }
+.cw-sitting nav p { margin:0 8px 6px; font-weight:600 }
+.cw-sitting progress { width:calc(100% - 16px); height:6px; margin:0 8px 12px; accent-color:var(--primary) }
+.cw-sitting ol { display:grid; gap:4px; margin:0; padding:0; list-style:none }
+.cw-sitting li button { width:100%; display:flex; gap:8px; align-items:flex-start; padding:8px; text-align:left; color:var(--ink); background:none; border:1px solid transparent; border-radius:6px }
+.cw-sitting li button[aria-current] { background:var(--surface); border-color:var(--primary-border) }
+.cw-sitting li svg { flex:none; margin-top:2px; color:#9a5b00 }
+.cw-sitting li [data-state=accepted] svg { color:#24733f }
+.cw-sitting li [data-state=refused] svg { color:#b3392f }
+.cw-sitting li small { display:block; color:var(--ink-2) }
+.cw-rule { display:grid; gap:14px; align-content:start; min-width:0; padding:18px 20px }
+.cw-rule h3 { margin:0; font-size:18px }
+.cw-rule h3:focus { outline:none }
+.cw-rule h4 { margin:0 0 4px; font-size:13px; color:var(--ink-2) }
+.cw-says { margin:0; font-size:16px; white-space:pre-wrap }
+.cw-answered { margin:0; font-weight:600 }
+.cw-file,.cw-sign { display:grid; gap:8px }
+.cw-sign[hidden] { display:none }
+.cw-file > code { overflow-wrap:anywhere; font-size:13px }
+.cw-sides { display:grid; grid-template-columns:1fr 1fr; gap:8px }
+.cw-sides > div { min-width:0 }
+.cw-sides pre { margin:0; padding:10px; max-height:260px; overflow:auto; font:13px/1.5 var(--mono); border-radius:6px; border:1px solid var(--border) }
+.cw-sides [data-side=before] pre { background:#fdf0ee }
+.cw-sides [data-side=after] pre { background:#ecf8f0 }
+.cw-used ul { margin:8px 0; padding-left:20px; overflow-wrap:anywhere }
+@media (max-width:720px) {
+  .cw-sitting,.cw-sides { grid-template-columns:minmax(0,1fr) }
+  .cw-sitting nav { border-right:0; border-bottom:1px solid var(--border) }
+}
+.cw-about { margin:0; white-space:pre-wrap }
+.cw .pr-actions { position:sticky; bottom:66px; padding:10px 0; background:var(--surface) }

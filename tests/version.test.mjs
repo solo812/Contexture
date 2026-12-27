@@ -13,8 +13,7 @@ test('editing just manifest.json sets every release version and preserves depend
   const plugin='plugins/contexture';
   const packages=['distribution/cli/package.json','web/package.json','web/package-lock.json',
     plugin+'/.claude-plugin/plugin.json',plugin+'/.codex-plugin/plugin.json',plugin+'/gemini-extension.json'];
-  const creator=plugin+'/skills/contexture-maintain/scripts/apply.mjs';
-  for(const file of [...packages,creator,'Cargo.toml','Cargo.lock','migrations/registry.json']){
+  for(const file of [...packages,'Cargo.toml','Cargo.lock','migrations/registry.json']){
     mkdirSync(dirname(join(root,file)),{recursive:true});
     copyFileSync(file,join(root,file));
   }
@@ -36,7 +35,6 @@ test('editing just manifest.json sets every release version and preserves depend
   assert.deepEqual(json('contexture/products/contexture/business-rules/human-review.json'),
     read('contexture/products/contexture/business-rules/human-review.json'));
   for(const file of packages)assert.equal(json(file).version,semver);
-  assert(readFileSync(join(root,creator),'utf8').includes("schemaVersion:'"+next+"'"),'new guides use the release version');
   const lock=json('web/package-lock.json').packages,original=read('web/package-lock.json').packages;
   assert.equal(lock[''].version,semver);
   delete lock[''];delete original[''];
@@ -87,4 +85,10 @@ test('reject conflicts in any registry including paginated tags and fail closed 
   for(const conflict of ['/tags?','/releases?','npmjs.org','contexture-api','contexture-atlas'])
     await assert.rejects(check(conflict),/must be newer/);
   await assert.rejects(check('failure'),/503/);
+});
+
+test('a guide created by the plugin opens in the service of the same release',()=>{
+  const creator='plugins/contexture/skills/contexture-maintain/scripts/apply.mjs';
+  const {schemaVersion}=JSON.parse(readFileSync('contexture/manifest.json'));
+  assert(readFileSync(creator,'utf8').includes("format:'contexture/1',schemaVersion:'"+schemaVersion+"'"),'Set the new guide version in '+creator+' to '+schemaVersion);
 });

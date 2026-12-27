@@ -25,7 +25,7 @@
   },
   {
     "path": "distribution/version.mjs",
-    "digest": "48f368c9bb7368a3e2c6f8ce5117c32b04deec0ac1e0f7681364f10634f58239"
+    "digest": "8a95c0c3e6280e52bb39095d2c5a1c0ddf87390ac392fcf719c40c94d36b28ed"
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/agent.mjs",

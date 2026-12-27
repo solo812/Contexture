@@ -229,7 +229,7 @@
   },
   {
     "path": "tests/version.test.mjs",
-    "digest": "753dc72701a43401b4d7e09ac6633b30ca18483eb8cbd7e6baf848875ae26302"
+    "digest": "7ae4172e7428402545ae9148f8566a8b6ff6ce00b53a36b3df00743d1a0c3133"
   },
   {
     "path": "tests/workbook_release_test.py",

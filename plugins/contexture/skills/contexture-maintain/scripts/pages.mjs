@@ -33,12 +33,13 @@ export function pages(root,files,{roots=[],bytes}={}){
   raw.push(...fromWeb.pages);unresolved.push(...fromWeb.unresolved);actions.push(...fromWeb.actions);
 
   const referrers=reverseRefs(ctx);
-  const out=new Map(),used=new Set(),meta=new Map();
+  const out=new Map(),used=new Set(),meta=new Map(),spelled=new Map();
   const inRoots=path=>!roots.length||roots.some(r=>path.startsWith(r.replace(/\/+$/,'')+'/'));
   for(const page of raw){
     if(!inRoots(page.template))continue;
     const done=finish(ctx,page,referrers,page.own!==false);
     for(const p of done.reached)used.add(p);
+    for(const alias of page.aliases||[])if(!spelled.has(alias.toLowerCase()))spelled.set(alias.toLowerCase(),[alias,page.route]);
     meta.set(done.page,{controller:page.controller?.name});
     for(const tab of done.tabs)meta.set(tab,{controller:page.controller?.name,parent:done.page});
     for(const record of [done.page,...done.tabs]){
@@ -55,8 +56,11 @@ export function pages(root,files,{roots=[],bytes}={}){
   const list=[...out.values()].sort((a,b)=>byText(a.route,b.route)||byText(a.template,b.template));
   retitle(list,initialisms(ctx.paths.filter(p=>templateFile.test(p)&&ctx.layer.get(p)!=='tests').map(ctx.text)));
   list.unresolved=unresolved.sort((a,b)=>byText(a.template||a.handler||'',b.template||b.handler||'')||byText(a.action||'',b.action||''));
+  // Another page can own the longer address. It keeps it.
+  const aliases=Object.fromEntries([...spelled].filter(([key,[,route]])=>!out.has(key)&&out.has(route.toLowerCase()))
+    .map(([,pair])=>pair).sort((a,b)=>byText(a[0],b[0])));
   let found;
-  Object.defineProperty(list,'surface',{get:()=>found??=surface(ctx,list,meta,actions)});
+  Object.defineProperty(list,'surface',{get:()=>found??={...surface(ctx,list,meta,actions),...(Object.keys(aliases).length?{aliases}:{})}});
   return list;
 }
 

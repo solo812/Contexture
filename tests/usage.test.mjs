@@ -23,6 +23,7 @@ const profile=generated('screen','profile','Profile page',{Description:'Shows th
   ['feature:accounts','business-rule:acc-001']);
 const billing=generated('screen','billing','Billing page',{Description:'Shows invoices.',Route:'/:tenant/Billing'},['feature:accounts']);
 const surface={actions:[{route:'/:tenantSlug/api/known/:id',methods:['POST'],path:'src/Known.cs'}],controls:['#row-*','@Login'],
+  aliases:{'/:tenantSlug/Accounts/Profile/Index':'/:tenantSlug/Accounts/Profile'},
   scripts:['js/app.js'],outputs:['/dist/'],pages:{'/:tenantSlug/Accounts/Profile':{actions:['/:tenantSlug/api/known/:id']}}};
 
 function fixture(t,inspector={enabled:true,origins:[app],notOurs:[{path:'/vendor/*',reason:'Third-party widget'}]}){
@@ -179,6 +180,11 @@ test('the list shows open, gap and excluded items and closes what the guide cont
   const {send,usage,state}=await start(t,f);
   const items=[
     {kind:'page',page:'/:value/Accounts/Profile',shape:'/:value/Accounts/Profile'},
+    // The same page with its default action written out.
+    {kind:'link',page:'/:tenant/Accounts/Profile/Index',shape:'/:value/api/known/:value'},
+    {kind:'thin',page:'/:tenant/Accounts/Profile/Index',shape:'description,rules,feature'},
+    {kind:'page',page:'/:value/Accounts/Profile/Index',shape:'/:value/Accounts/Profile/Index'},
+    action('/:value/Accounts/Profile/Index'),
     action('/:value/api/known/:value'),
     {kind:'link',page:'/:tenant/Accounts/Profile',shape:'/:value/api/known/:value'},
     {kind:'control',page:'/:tenant/Accounts/Profile',shape:'#row-:value'},
@@ -200,7 +206,7 @@ test('the list shows open, gap and excluded items and closes what the guide cont
   assert.equal((await send(message([action('/:value/api/fresh'),action('/:value/api/missed/:value')]))).status,204);
   let list=await usage();
   // A link both ends of which are known closes after the re-scan.
-  assert.equal(list.closed,8);
+  assert.equal(list.closed,12);
   const view=list.items.map(i=>[i.state,i.kind,i.shape]);
   assert.deepEqual(view,[
     ['open','action','/:value/api/fresh'],
@@ -214,7 +220,7 @@ test('the list shows open, gap and excluded items and closes what the guide cont
   // The refreshed guide now contains the billing page, described and with a feature.
   f.reference([feature,rule,profile,billing]);
   list=await usage();
-  assert.equal(list.closed,10);
+  assert.equal(list.closed,14);
   assert.deepEqual(list.items.map(i=>i.shape),['/:value/api/fresh','/:value/api/missed/:value','/vendor/widget/:value']);
 });
 

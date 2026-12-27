@@ -13,7 +13,8 @@ test('editing just manifest.json sets every release version and preserves depend
   const plugin='plugins/contexture';
   const packages=['distribution/cli/package.json','web/package.json','web/package-lock.json',
     plugin+'/.claude-plugin/plugin.json',plugin+'/.codex-plugin/plugin.json',plugin+'/gemini-extension.json'];
-  for(const file of [...packages,'Cargo.toml','Cargo.lock','migrations/registry.json']){
+  const creator=plugin+'/skills/contexture-maintain/scripts/apply.mjs';
+  for(const file of [...packages,creator,'Cargo.toml','Cargo.lock','migrations/registry.json']){
     mkdirSync(dirname(join(root,file)),{recursive:true});
     copyFileSync(file,join(root,file));
   }
@@ -35,6 +36,7 @@ test('editing just manifest.json sets every release version and preserves depend
   assert.deepEqual(json('contexture/products/contexture/business-rules/human-review.json'),
     read('contexture/products/contexture/business-rules/human-review.json'));
   for(const file of packages)assert.equal(json(file).version,semver);
+  assert(readFileSync(join(root,creator),'utf8').includes("schemaVersion:'"+next+"'"),'new guides use the release version');
   const lock=json('web/package-lock.json').packages,original=read('web/package-lock.json').packages;
   assert.equal(lock[''].version,semver);
   delete lock[''];delete original[''];

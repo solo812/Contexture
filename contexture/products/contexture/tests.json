@@ -1,7 +1,7 @@
 [
   {
     "path": "tests/agent-hooks.test.mjs",
-    "digest": "8079a1d43e568b677fb3382c7e5d2ec652f12aad0aa08159af44591495188e53"
+    "digest": "3c53836ba4282e9750ae80a003ae407bed5347fa3534190d885bb1af763ea265"
   },
   {
     "path": "tests/await-npm.test.mjs",
@@ -85,7 +85,7 @@
   },
   {
     "path": "tests/inspector.test.mjs",
-    "digest": "beecd038b8b1758fdd3b91563a4f7a30c5845f99d09285f5540417d315b18c10"
+    "digest": "741945ad7eaad50d3075c2ca116639d83e4a38d46f1fb3fd1c19dbc77cc95a59"
   },
   {
     "path": "tests/json-workspace.test.mjs",
@@ -133,7 +133,7 @@
   },
   {
     "path": "tests/pages.test.mjs",
-    "digest": "dd59ea5a25ba462022c275c9cd3dcc78765d083527f70a5a4b15f6568ddebb54"
+    "digest": "0ef3cdf5a40e1aa397bc66def543850941b98792144ebfadf4fc5cbc0e5c5b0e"
   },
   {
     "path": "tests/pilot-scale.mjs",
@@ -177,7 +177,7 @@
   },
   {
     "path": "tests/reference.test.mjs",
-    "digest": "9656983bc2fd5822f67205a2af4951a41e459e8cde01331e8496ff7fba251ac3"
+    "digest": "7ba2263c94664597453e37c5b3f0c2891913fbd5913a164273c135394e6ea873"
   },
   {
     "path": "tests/release-tag.test.mjs",
@@ -205,7 +205,7 @@
   },
   {
     "path": "tests/test-explanations.test.mjs",
-    "digest": "40ef8a8b754f3e1bec26a0b49782f530a82dc5ac4fded0e241691b7a75ffaa94"
+    "digest": "18d368bd1f969cceb535d6318ed32510dba93e528add53296faf46abdf2521bb"
   },
   {
     "path": "tests/trace.test.mjs",
@@ -213,7 +213,7 @@
   },
   {
     "path": "tests/usage-loop.test.mjs",
-    "digest": "32468e2637713935ca41fa18c9de1ba0acab91c8831fb9bb38a5400e57e6e6a3"
+    "digest": "cf1a7091445651cdfb2e05dd3bcc40b35026c29d579a4be6421438eb8f52fe20"
   },
   {
     "path": "tests/usage-page.test.mjs",
@@ -221,11 +221,11 @@
   },
   {
     "path": "tests/usage.test.mjs",
-    "digest": "fa347194d8234b426e02f015a7a31fd3aa23bf6d3ccc5d296e24f26e770edff5"
+    "digest": "3257f1e1ac0f4a80abfde27514e70406144c4feff8512eeba68dde69665d95de"
   },
   {
     "path": "tests/version.test.mjs",
-    "digest": "7f1ce9825c088de704ff055033ddbb8ec05e63dea4bca1e60346e65f340f3b8a"
+    "digest": "753dc72701a43401b4d7e09ac6633b30ca18483eb8cbd7e6baf848875ae26302"
   },
   {
     "path": "tests/workbook_release_test.py",

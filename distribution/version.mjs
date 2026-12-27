@@ -101,6 +101,11 @@ export function synchronize(root=process.cwd(),write=false){
     if(!re.test(text))throw Error('Missing Contexture package in '+file);
     plan(file,text.replace(re,(_,prefix)=>prefix+'"'+semver+'"'));
   }
+  // A guide created by the plugin must open in the service of the same release.
+  const creator=plugin+'/skills/contexture-maintain/scripts/apply.mjs',stamp=/(format:'contexture\/1',schemaVersion:)'[^']+'/;
+  const source=load(creator);
+  if(!stamp.test(source))throw Error('Missing new guide version in '+creator);
+  plan(creator,source.replace(stamp,(_,prefix)=>prefix+"'"+v+"'"));
   const dir=plugin+'/skills/setup/inspector/',index=dir+'releases.json',history=json(index);
   for(const [file,hashes] of Object.entries(history.assets)){
     if(!/^[\w.-]+$/.test(file))throw Error('Unexpected inspector filename');

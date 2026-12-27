@@ -314,6 +314,27 @@ test('coverage includes written rules without a rule page and separates linked t
   assert.deepEqual(reference.coverage.rules,{total:1,implemented:1,tested:1,standalone:1});
 });
 
+test('a written feature keeps its files after its page is removed, and no empty twin appears', () => {
+  const scan=scanner();
+  const paths={backend:['app/command/Features/Checks/Run.cs','app/command/Features/Fleet/List.cs'],tests:['app/command/Features/Checks/RunTests.cs']};
+  for(const [layer,list] of Object.entries(paths))for(const path of list)scan.visit(path,layer,Buffer.from('[Fact] public void Runs() { Assert.True(ok); }'));
+  const layers={frontend:[],documentation:[],...Object.fromEntries(Object.entries(paths).map(([layer,list])=>[layer,list.map(path=>({path}))]))};
+  const make=(...authored)=>build({repo:'demo',product:'shop',roots:['app/command'],scan,layers,authored});
+  const feature=(key,title)=>({id:'feature:'+key,kind:'feature',key,title,summary:title,links:[],fields:{Description:title}});
+  const before=make();
+  assert.equal(before.owner.get(paths.backend[0]),'checks');
+  // The name with the root in front wins even while the short twin still exists.
+  for(const written of [[feature('command-checks','Department checks')],[feature('checks','Checks'),feature('command-checks','Department checks')]]){
+    const {owner,titles,files,reference}=make(...written);
+    assert.deepEqual([...paths.backend,...paths.tests].map(path=>owner.get(path)),['command-checks','fleet','command-checks']);
+    assert.equal(titles.get('command-checks'),'Department checks');
+    assert.deepEqual(files,{total:3,documented:2});
+    assert.deepEqual(reference.coverage.undocumented,['feature:fleet']);
+    assert(!reference.records.some(r=>r.id==='feature:checks'));
+    assert.deepEqual(reference.records.filter(r=>r.kind==='test').map(r=>r.fields.Scope),['feature:command-checks']);
+  }
+});
+
 test('written rules follow citations after a page is removed without changing the authored files', t => {
   const {root, write, read, git} = host(t);
   const dir = 'contexture/products/shop/';

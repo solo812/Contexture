@@ -56,3 +56,57 @@ test('test records link to the rule for that case and never infer a successful r
     assert.equal(t.fields.Criteria,undefined);
   }
 });
+
+test('NUnit constraints and FluentAssertions are recognized without exporting fixture text',()=>{
+  const code=[
+    '[Test] public void Reads() {',
+    '  Assert.That(count, Is.EqualTo(3));',
+    '  Assert.That(errors, Is.Not.Empty, "never-export-this");',
+    '  Assert.That(rows, Has.Count.EqualTo(2));',
+    '  Assert.That(ready);',
+    '  visit.Status.Should().Be(VisitStatus.Completed, "never-export-this");',
+    '  rows.Select(r => r.Id)',
+    '    .Should().NotBeNull().And.Contain(first);',
+    '  file.Should().Be("""',
+    '    never-export-this { "a": 1 }',
+    '    """);',
+    '  path.Should().Be(@"C:\\never-export-this\\");',
+    '}',
+    '[Test] public async Task Refuses() => await save.Should().ThrowAsync<DomainException>();',
+    '[Test] public void Kind() => result.Should().BeOfType<NotFoundResult>();',
+    '[Test] public void Helper() { CheckVisit(visit); }',
+  ].join('\n');
+  const [reads,refuses,kind,helper]=explainTests('tests/VisitTests.cs',code);
+  assert.deepEqual(reads.checks.map(c=>[c.line,c.check]),[
+    [2,'count equals 3'],[3,'errors is not empty'],[4,'rows has count 2'],[5,'ready is true'],
+    [6,'visit Status equals Visit status Completed'],[8,'rows Select(r => r Id) is present'],[8,'rows Select(r => r Id) includes first'],
+    [9,'file equals the fixture text'],[12,'path equals the fixture text']]);
+  assert.deepEqual(refuses.checks.map(c=>c.check),['save throws an error']);
+  assert.deepEqual(kind.checks.map(c=>c.check),['result should be of type Not found result']);
+  assert.equal(helper.checks.length,0);
+  assert.doesNotMatch(JSON.stringify([reads,refuses,kind,helper]),/never-export-this/);
+});
+
+test('a check is listed only when its meaning is certain, and nested strings stay private',()=>{
+  const checks=(path,...lines)=>explainTests(path,lines.join('\n')).flatMap(t=>t.checks.map(c=>c.check));
+  const cs=(...lines)=>checks('tests/A.cs','[Test] public void A() {',...lines,'}');
+  // AssertJ, Hamcrest and testtools share the name and not the meaning.
+  assert.deepEqual(checks('tests/ATest.java','@Test void a() {','  assertThat(isBlocked).isFalse();','  assertThat(name, matcher);','}'),[]);
+  assert.deepEqual(checks('tests/test_a.py','def test_a(self):','    self.assertThat(x, Equals(3))'),[]);
+  assert.deepEqual(cs('Assert.That(x, !Is.Null);','Assert.That(x, matcher);','Assert.That(x, new EqualConstraint(4));'),[]);
+  assert.deepEqual(cs('Assert.That(x, NUnit.Framework.Is.EqualTo(3));','Assert.That(x, Is.InRange(1, 5));','Assert.That(x, Is.EqualTo(3).Or.EqualTo(4));',
+    'Assert.That(x, Is.GreaterThan(1).And.LessThan(5));','x.Should().BeInRange(1, 5, "because");','x.Should().BeOneOf(1, 2);'),
+    ['x equals 3','x is in range 1 to 5','x equals 3 or equals 4','x is greater than 1 and less than 5','x should be in range 1 to 5','x should be one of 1 or 2']);
+  const nested=cs('msg.Should().Be($"{(n == 1 ? "SecretOne" : "SecretMany")} rows");','Assert.That(msg, Is.EqualTo($@"{(a ? "SecretOne" : $"{b}SecretMany")} ""x"""));',
+    'Assert.Equal($"{{SecretOne}} {n}", msg);','var c = \'"\'; done.Should().BeTrue();');
+  assert.deepEqual(nested,['msg equals the fixture text','msg equals the fixture text','msg equals the fixture text','done is true']);
+});
+
+test('large or unfinished test files are read quickly',()=>{
+  const rows=Array.from({length:3000},(_,i)=>'  new Row { Id = '+i+' }.Should().Be(row);').join('\n');
+  const open=Array.from({length:3000},(_,i)=>'[Test] public void T'+i+'() => Check((');
+  const started=performance.now();
+  assert.equal(explainTests('tests/A.cs','[Test] public void A() {\n'+rows+'\n}')[0].checks.length,3000);
+  assert.equal(explainTests('tests/A.cs',open.join('\n')).length,3000);
+  assert(performance.now()-started<5000);
+});

@@ -333,3 +333,63 @@ test('surface: controls behind custom tags, helpers and fixed lookups in code', 
   });
   assert.deepEqual(list.surface.controls,['#detailsPanel','#editor','#filterPanel','#lateDialog','#profileForm','#resetDialog','@InQueue']);
 });
+
+test('MVC defaults written out in an address lead to the same page, and an action that returns another has a page', () => {
+  const list=read({
+    'app/Program.cs':'app.MapControllerRoute("service", "{tenant}/Service/{controller=Schedule}/{action=Index}/{id?}");\napp.MapControllerRoute("default", "{controller=Home}/{action=Index}/{id?}");',
+    'app/Controllers/ScheduleController.cs':`public class ScheduleController : Controller {
+  public Task<ActionResult> Index() => Board(false);
+  public Task<ActionResult> Overdue() => Board(overdueOnly: true);
+  public async Task<ActionResult> Board(bool overdueOnly = false) { return Render(overdueOnly); }
+  private ActionResult Render(bool overdue) { return View("~/Views/Schedule/Board.cshtml"); }
+  public string Count() => Format(1);
+  public string Format(int n) => "";
+}
+public class OrdersController : Controller { public IActionResult Index() => View(); }`,
+    'app/Views/Schedule/Board.cshtml':'<h1>Schedule</h1>','app/Views/Orders/Index.cshtml':'<h1>Orders</h1>',
+  });
+  assert.deepEqual(routes(list),['/:tenant/Service','/:tenant/Service/Orders','/:tenant/Service/Schedule/Board','/:tenant/Service/Schedule/Overdue']);
+  assert.deepEqual(list.surface.aliases,{'/:tenant/Service/Orders/Index':'/:tenant/Service/Orders',
+    '/:tenant/Service/Schedule':'/:tenant/Service','/:tenant/Service/Schedule/Index':'/:tenant/Service'});
+});
+
+test('surface: a component model names its control, an icon or a label does not', () => {
+  const list=read({
+    'app/Kit/Models.cs':'public sealed record PillGroup(string Name, string Label);\npublic record FilterPanel(string id, string Title);\npublic record EmptyState(string Icon, string Title);\npublic record Upload(string FileName);',
+    'app/Views/Orders/Index.cshtml':`@{ var sheetId = Model.Id + "-filters"; }
+@await Html.PartialAsync("_Pills", new PillGroup("order-status", "Status"))
+@await Html.PartialAsync("_Panel", new Kit.FilterPanel(sheetId, "Filter orders"))
+@await Html.PartialAsync("_Empty", new EmptyState("calendar-clock", "Nothing yet"))
+@{ var upload = new Upload("sample-file"); }
+<section app-filter-panel="orderFilterPanel" title="Read-only"></section>
+@{ var id = $"order-{Model.Key}-note"; }<input id="@id" />`,
+  });
+  assert.deepEqual(list.surface.controls,['#*-filters','#order-*-note','#order-status','#orderFilterPanel','@*-filters','@order-status','@orderFilterPanel']);
+});
+
+test('an action that sometimes shows another page keeps its own view and is not a second page', () => {
+  const list=read({
+    'app/Program.cs':'app.MapControllerRoute("default", "{controller=Home}/{action=Index}/{id?}");',
+    'app/Controllers/OrdersController.cs':`public class OrdersController : Controller {
+  public IActionResult Index() { return View("~/Views/Orders/Index.cshtml"); }
+  public IActionResult Legacy(int id) { if (id == 0) return Index(); return View("OldOrder"); }
+  public IActionResult Download(int id) { if (id == 0) return Index(); return File(bytes, "text/csv"); }
+  public IActionResult Data() { var html = Render(new Index()); return Json(html); }
+  public IActionResult Panel(bool ajax) { if (!ajax) return Index(); return PartialView("_Panel"); }
+}`,
+    'app/Views/Orders/Index.cshtml':'<h1>Orders</h1><div data-url="/Orders/Panel"></div>','app/Views/Orders/OldOrder.cshtml':'<h1>Old</h1>','app/Views/Orders/_Panel.cshtml':'<p>Panel</p>',
+  });
+  assert.deepEqual(routes(list),['/Orders','/Orders/Legacy/:id?']);
+  assert.equal(list.find(p=>p.route==='/Orders/Legacy/:id?').template,'app/Views/Orders/OldOrder.cshtml');
+});
+
+test('surface: every assigned id is kept, and data values never become controls', () => {
+  const list=read({
+    'app/Models.cs':'public record PersonRow(string LastName);',
+    'app/Views/Orders/Index.cshtml':`@{ var id = "first-item"; }<input id="@id" />@{ id = ""; }
+@{ var rowId = "row-value"; }<div data-id="@rowId"></div>
+@if (more) { var id = "second-item"; <input id="@id" /> }
+@{ var person = new PersonRow("McDonald-Smith"); }`,
+  });
+  assert.deepEqual(list.surface.controls,['#first-item','#second-item']);
+});

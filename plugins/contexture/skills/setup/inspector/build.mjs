@@ -265,6 +265,30 @@ function mergeRoutes(hand,generated,ignoreCase){
   return {routes,unmatched:[...sources.values()].filter(s=>!s.generated).flatMap(s=>s.hand)};
 }
 
+// A page also opens with its defaults written out: "/Orders/Index" for "/Orders". Give those
+// addresses the same records and tabs. An address that is a page of its own keeps its own.
+function addAliases(routes,aliases,ignoreCase){
+  const pages=new Map(),added=new Map();
+  if(!aliases||typeof aliases!=='object')return added;
+  const key=pattern=>routeKey(pattern,ignoreCase);
+  for(const pattern of Object.keys(routes)){
+    const {base,path}=key(pattern);
+    (pages.get(base)||pages.set(base,[]).get(base)).push([pattern,pattern.slice(path.length)]);
+  }
+  for(const [alias,route] of Object.entries(aliases)){
+    try{
+      if(pages.has(key(alias).base))continue;
+      for(const [pattern,query] of pages.get(key(route).base)||[]){
+        routes[alias+query]=structuredClone(routes[pattern]);
+        added.set(alias+query,pattern);
+      }
+    }catch{} // A malformed address adds nothing.
+  }
+  // Never let a second spelling make two real pages ambiguous.
+  for(const tie of blade.conflicts(routes,ignoreCase))for(const pattern of tie)if(added.delete(pattern))delete routes[pattern];
+  return added;
+}
+
 // The page check's index: what the source has, so the page reports only what it does not.
 // Names and scripts travel as 32-bit FNV-1a hashes in base 36; entries holding * stay readable.
 export const USAGE_LIMIT=250*1024;
@@ -293,7 +317,7 @@ export function notOurs(value){
 // masked address only meets parameters as parameters); a tab that adds nothing to its page is left
 // out (look up the page without its query); and links["*"] holds the actions at least half the
 // pages link (every page has them as well as its own).
-export function usageIndex(surface,{routes,screens,published,ignoreCase=false,excluded=[],limit=USAGE_LIMIT}){
+export function usageIndex(surface,{routes,screens,published,ignoreCase=false,excluded=[],limit=USAGE_LIMIT,added=new Map()}){
   // A page's links use the same key as the published page it matches.
   const keyOf=pattern=>{try{const k=routeKey(pattern,ignoreCase);return k.base+'?'+k.query}catch{return null}};
   const published_=new Map();
@@ -335,6 +359,8 @@ export function usageIndex(surface,{routes,screens,published,ignoreCase=false,ex
   const thin={};
   for(const [route,list] of [...marks].sort((a,b)=>order(a[0],b[0])))
     if(list.length&&(base(route)===route||!same(list,marks.get(base(route)))))thin[route]=list;
+  // Another spelling of a page has the page's links and marks.
+  for(const [alias,route] of added)for(const list of [links,thin])if(list[route])list[alias]=list[route];
   const rest={actions,links,controls:controls.hashed,patterns:[...controls.patterns,...scripts.patterns],scripts:scripts.hashed,
     outputs:[...new Set((surface.outputs||[]).filter(o=>typeof o==='string'))].sort(order),thin,notOurs:[...new Set(excluded)].sort(order)};
   // A very large application keeps the check of pages, actions and controls and gives up the links between them.
@@ -427,6 +453,7 @@ export function development(input=here){
   const records=productRecords(join(base,'../../products',String(settings.product)),warnings);
   const pages=generate(records,warnings);
   const {routes,unmatched}=mergeRoutes(hand,pages.routes,ignoreCase);
+  const added=addAliases(routes,records.surface?.aliases,ignoreCase);
   const ties=blade.conflicts(routes,ignoreCase);
   if(ties.length)throw Error('Two routes match the same addresses equally well: '+ties[0].join(' and ')+'. Make one more specific in the page records or inspector.json.');
   const {origins,portal,scope,routeSource,routeCase}=blade.normalizeConfig({...settings,worktree:place.worktree,routes});
@@ -444,7 +471,7 @@ export function development(input=here){
   const published={};
   for(const id of [...wanted].sort())if(records.all.has(id))published[id]=pages.project(records.all.get(id));
   const excluded=notOurs(settings.notOurs);
-  const usage=records.surface?usageIndex(records.surface,{routes,screens:pages.screens,published,ignoreCase,excluded}):null;
+  const usage=records.surface?usageIndex(records.surface,{routes,screens:pages.screens,published,ignoreCase,excluded,added}):null;
   if(usage&&!usage.links)warnings.push('This product is large, so the inspector does not check which page uses which server action.');
   const map=JSON.stringify({records:published,routes,...(usage?{usage}:{})});
   const options={ctxMapDigest:sha(map),ctxPortal:portal,ctxOrigins:origins.join(' '),ctxProduct:scope.product,ctxRepo:scope.repo,

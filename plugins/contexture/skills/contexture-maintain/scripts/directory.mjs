@@ -1,7 +1,7 @@
 // Local working-tree directory. Keep source text and test bodies out of hooks.
 import {lstatSync,readdirSync,realpathSync} from 'node:fs';
 import {join} from 'node:path';
-import {digestOf,diskBytes,inventory,read} from './apply.mjs';
+import {digestOf,diskBytes,ineligible,inventory,read} from './apply.mjs';
 import {reviewPages} from '../../setup/scripts/workflows.mjs';
 import {reader} from './brief.mjs';
 import {cite,guide,readReference,routeMatches,ruleIdOf,search,withRuleEvidence} from './reference.mjs';
@@ -137,27 +137,53 @@ export function governs(root,index,target){
   const byId=new Map(index.items.map(i=>[i.id,i]));
   const ruleItems=new Map(index.items.filter(i=>i.ruleId).map(i=>[i.ruleId.toUpperCase(),i]));
   const ruleBrief=item=>({id:item.id,ruleId:item.ruleId,title:item.title});
-  const tests=new Set();
+  const tests=new Set(),naming=new Set();
   const collect=list=>list.map(id=>ruleItems.get(id.toUpperCase())).filter(Boolean);
-  let screens=[],feature=null,cited=[];
+  let screens=[],feature=null,cited=[],note;
   if(target.startsWith('/')){
     // A tab's own screen first; otherwise the page that holds it.
     const candidates=index.items.filter(i=>i.kind==='screen'&&i.route);
     const page=route=>route.split(/\?[A-Za-z_][\w.-]*=/)[0];
-    screens=candidates.filter(i=>routeMatches(i.route,target)&&/\?[A-Za-z_][\w.-]*=/.test(i.route));
-    if(!screens.length)screens=candidates.filter(i=>routeMatches(i.route,target));
-    if(!screens.length)screens=candidates.filter(i=>!/\?[A-Za-z_][\w.-]*=/.test(i.route)&&routeMatches(i.route,page(target)));
+    const at=address=>{
+      let found=candidates.filter(i=>routeMatches(i.route,address)&&/\?[A-Za-z_][\w.-]*=/.test(i.route));
+      if(!found.length)found=candidates.filter(i=>routeMatches(i.route,address));
+      if(!found.length)found=candidates.filter(i=>!/\?[A-Za-z_][\w.-]*=/.test(i.route)&&routeMatches(i.route,page(address)));
+      return found;
+    };
+    screens=at(target);
+    // "/Orders/Index?view=late" is the page the guide lists as "/Orders?view=late".
+    const path=page(target.split('#')[0]);
+    const named=screens.length?null:Object.entries(index.reference?.surface?.aliases||{}).find(([alias])=>routeMatches(alias,path));
+    if(named){
+      const given=path.split('/').filter(Boolean),values=new Map(named[0].split('/').filter(Boolean).map((s,i)=>[s.replace(/\?$/,''),given[i]]));
+      const real='/'+named[1].split('/').filter(Boolean).map(s=>s.startsWith(':')?values.get(s.replace(/\?$/,''))??(s.endsWith('?')?'':s):s).filter(Boolean).join('/');
+      screens=at(real+target.split('#')[0].slice(path.length));
+    }
     const votes=new Map();
     for(const s of screens)if(s.feature)votes.set(s.feature,(votes.get(s.feature)||0)+1);
     feature=byId.get([...votes].sort((a,b)=>b[1]-a[1])[0]?.[0])||null;
     cited=collect([...new Set(screens.flatMap(s=>s.rules||[]))]);
   }else{
-    const text=diskBytes(root,target)?.toString();
-    if(text===undefined)throw Error('Choose an eligible source file of this checkout, or a route starting with /');
-    const known=[...cite(text,null).keys()].filter(id=>ruleItems.has(id.toUpperCase()));
-    cited=collect(known);
-    feature=index.items.find(i=>i.kind==='feature'&&i.files?.includes(target))||null;
-    screens=index.items.filter(i=>i.kind==='screen'&&i.files?.includes(target));
+    const why=ineligible(target);
+    if(why==='path')throw Error('Give a path relative to the checkout root, or a route starting with /');
+    if(why==='excluded')throw Error('Contexture does not read hidden, generated, vendored or credential-like files. Look up the feature or rule instead');
+    if(why){
+      // An ordinary file the inventory leaves out, such as a Makefile. Never read it.
+      // Only records that name it can say anything about it.
+      const file=join(root,target);
+      let plain=false;
+      try{plain=lstatSync(file).isFile()&&realpathSync(file)===file}catch{} // Missing, or below a file.
+      if(!plain)throw Error('No regular file at this path in the checkout');
+      for(const i of index.items)if(i.record&&mappedPaths(i.record,index.reference).has(target))naming.add(i);
+      cited=[...naming].filter(i=>i.ruleId);
+      note='Contexture does not index this kind of file, so it was not read. Only records that name it are listed. Inspect the file itself.';
+    }else{
+      const text=diskBytes(root,target)?.toString();
+      if(text===undefined)throw Error('Choose an eligible source file of this checkout, or a route starting with /');
+      cited=collect([...cite(text,null).keys()].filter(id=>ruleItems.has(id.toUpperCase())));
+    }
+    feature=index.items.find(i=>i.kind==='feature'&&(i.files?.includes(target)||naming.has(i)))||null;
+    screens=index.items.filter(i=>i.kind==='screen'&&(i.files?.includes(target)||naming.has(i)));
     if(!feature){
       const votes=new Map();
       for(const r of cited)if(r.feature)votes.set(r.feature,(votes.get(r.feature)||0)+1);
@@ -168,13 +194,14 @@ export function governs(root,index,target){
   const others=feature?index.items.filter(i=>i.ruleId&&i.feature===feature.id&&!citedIds.has(i.id)):[];
   for(const r of [...cited,...others])for(const line of lines(r.record?.fields?.Tests))if(!/^and \d+ more$/.test(line))tests.add(line);
   const related=index.items.filter(i=>!i.generated&&i.kind!=='feature'&&i.kind!=='business-rule'&&i.kind!=='screen'&&
-    (feature&&i.links.includes(feature.id)||(i.record?.evidence||[]).some(e=>e.path===target)));
+    (feature&&i.links.includes(feature.id)||naming.has(i)||(i.record?.evidence||[]).some(e=>e.path===target)))
+    .sort((a,b)=>naming.has(b)-naming.has(a));
   // A page can serve more than its owner feature, such as a lab results tab on a customer.
   const also=[...new Set(screens.flatMap(s=>s.links||[]))].filter(id=>id.startsWith('feature:')&&id!==feature?.id)
     .map(id=>byId.get(id)).filter(Boolean).slice(0,4).map(f=>({id:f.id,title:f.title,
       rules:index.items.filter(i=>i.ruleId&&i.feature===f.id&&!citedIds.has(i.id)).slice(0,40).map(ruleBrief)}));
   const testList=[...tests].sort();
-  return {product:index.product,target,
+  return {product:index.product,target,...(note?{note}:{}),
     feature:feature?{id:feature.id,title:feature.title,summary:feature.summary,
       status:feature.record?.fields?.['Documentation status']||(feature.generated?'Undocumented':'Documented')}:null,
     screens:screens.slice(0,8).map(s=>({id:s.id,title:s.title,route:s.route})),

@@ -99,7 +99,7 @@
     },
     {
       "path": "docs/file-fingerprints.html",
-      "digest": "9699cab19cd72540b1fecaee06f9d99d20a2a61336eb01078da689f6080528ab",
+      "digest": "0fae44e33515b5d3ed1668cd63529285c01ca6c9b12101285a87da98a92a5175",
       "hints": []
     },
     {
@@ -109,7 +109,7 @@
     },
     {
       "path": "docs/merge-review.html",
-      "digest": "0d368c065286138ddf3f858bbde00d8c6d8f0f9a0abb0620ae9f130f904d882e",
+      "digest": "498de576067b76d92e509fa62d38c24a4fb2eefb7cbbb8b5fd62bbf937ed87cd",
       "hints": []
     },
     {
@@ -144,7 +144,7 @@
     },
     {
       "path": "docs/usage-coverage.md",
-      "digest": "b3ef9072b6c83fdb8bcb8d8aa17dd90839e7bcfcb2084e1cd760f6ab96a739e4",
+      "digest": "5e64deb48ebd39165d2df01aa52647cf7fd7346a62063fd57763851b1abb5daf",
       "hints": []
     },
     {
@@ -199,7 +199,7 @@
         "src/studio/evidence.rs",
         "src/studio/guide.rs"
       ],
-      "fingerprint": "0d1acaed2cc834a9539a39fad59ba6c02dfd1619dcb077a9bd93e30a44fde30d",
+      "fingerprint": "d6a21967c2570a7a7233ecb9b7454dba6d187a4b670b93359296cd17b23cd948",
       "state": "review",
       "history": []
     },
@@ -243,7 +243,7 @@
         "distribution/published.mjs",
         "distribution/version.mjs"
       ],
-      "fingerprint": "c88f24d52efda77f886f44040d0f3a52827a6fac74c81bf3090dcc9216d97d02",
+      "fingerprint": "5b61ef829dfee05f54bc94f83a8dbb67966fc94f6f486edab965a697ed40ed51",
       "state": "review",
       "history": []
     },
@@ -277,7 +277,7 @@
         "plugins/contexture/skills/contexture-maintain/scripts/product-audit.mjs",
         "plugins/contexture/skills/contexture-maintain/scripts/protection.mjs"
       ],
-      "fingerprint": "d1745a5ca7c03e3b59606e2980d6f98ccbea1accd6c6f349248f2132715a8e46",
+      "fingerprint": "c43478ef80df9a31f5c0ec19866a0e75adce4345e455132e67f5c9441ddc7843",
       "state": "review",
       "history": []
     },
@@ -293,7 +293,7 @@
         "plugins/contexture/skills/contexture-maintain/scripts/trace.mjs",
         "plugins/contexture/skills/contexture-maintain/scripts/usage.mjs"
       ],
-      "fingerprint": "e01585f3a143234122bc96d66103c6531d81d6624a9ce1b412d7d71389221d57",
+      "fingerprint": "fc291ed4683dc2c8754343e6a1903788753a19069fed6ae95060278a58194021",
       "state": "review",
       "history": []
     },
@@ -455,7 +455,7 @@
         "tests/json-workspace.test.mjs",
         "tests/legacy-cli.test.mjs"
       ],
-      "fingerprint": "bfeb81551c76fdd14f99d6d47d19c7fe46201f46da1416cff25a433ef3724dfb",
+      "fingerprint": "ebfbf360df5dcafe118c6a425e4fed3b059c026e655e4594451415f266f6fdc1",
       "state": "review",
       "history": []
     },
@@ -489,7 +489,7 @@
         "tests/search_smoke.mjs",
         "tests/signatures.test.mjs"
       ],
-      "fingerprint": "e1705f82b11da5fd3d4c1de15801f859f4028f20c2d8c8b803d5d289d47668a3",
+      "fingerprint": "cf2194b92e26aad624e810a856c70675992a2dde3ee194bab5e12d24a5ab64d9",
       "state": "review",
       "history": []
     },
@@ -509,7 +509,7 @@
         "tests/version.test.mjs",
         "tests/workbook_release_test.py"
       ],
-      "fingerprint": "4bba93283b8766f35a646a9f89ed47a007c77e3f97b06546f6e86b4e42556184",
+      "fingerprint": "0834785b8e409488b31fbb2e1ffdeb11e1909bd736af1dca05ba46368dcd7196",
       "state": "review",
       "history": []
     },
@@ -718,7 +718,7 @@
       "paths": [
         "docs/file-fingerprints.html"
       ],
-      "fingerprint": "48ac2a1f32a0f18aff7c4f2b8d54004625408384e10315d66a10646bb4f7eb1a",
+      "fingerprint": "5d395798b40e90b75ea47d1150946cc3809b0b9abdc186f8c0c5b3b08b6d7ec3",
       "state": "review",
       "history": []
     },
@@ -740,7 +740,7 @@
       "paths": [
         "docs/merge-review.html"
       ],
-      "fingerprint": "2eb0db51642ce15efa5ad60e725ff405b7ec0be7366f0835a79ed3363ea8fe18",
+      "fingerprint": "ae03aeac06758aa725615d4a0a47c8af82f73bd8ff4a58812b15777070ff63cc",
       "state": "review",
       "history": []
     },
@@ -817,7 +817,7 @@
       "paths": [
         "docs/usage-coverage.md"
       ],
-      "fingerprint": "8f839f01635dcf2681205269168cb318895c76f48a77f275add77ee969fa269a",
+      "fingerprint": "e9c8bb9974da9a921e339802c0f4b758f604baf50a1073cfd11cd9daecb0cf35",
       "state": "review",
       "history": []
     },

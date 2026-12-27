@@ -66,6 +66,21 @@ test('a miss is re-scanned in the next session, closes when found and is otherwi
   const report=run('document-product/scripts/document-product.mjs',[]);
   assert.deepEqual(report.products[0].next.slice(0,2).map(item=>[item.kind,item.missing]),[['used','action'],['used','thin']]);
 
+  // A page's default action written out is the page itself, here and in the open application.
+  write('app/Program.cs','app.MapControllerRoute("default", "{controller=Home}/{action=Index}/{id?}");');
+  write('app/Controllers/StockController.cs','public class StockController : Controller { public IActionResult Index() => View(); }');
+  write('app/Views/Stock/Index.cshtml','<h1>Stock</h1>');
+  execFileSync(process.execPath,[join(skills,'contexture-maintain/scripts/apply.mjs'),'--root','.','--working-tree'],{cwd:root,env,stdio:'pipe'});
+  const before=JSON.parse(readFileSync(join(dir,'usage.json'))).items;
+  store([...before,{kind:'page',page:'/Stock/Index',shape:'/Stock/Index',...seen('2026-12-15T10:00:00.000Z')},
+    {kind:'page',page:'/Stock/Other',shape:'/Stock/Other',...seen('2026-12-15T10:00:00.000Z')}]);
+  assert.deepEqual(list().missed.filter(item=>item.kind==='page').map(item=>item.shape),['/Stock/Other']);
+  const governed=address=>run('contexture-maintain/scripts/agent.mjs',['lookup','--product','shop','--path',address]).screens.map(s=>s.route);
+  assert.deepEqual(governed('/Stock/Index'),['/Stock']);
+  assert.deepEqual(governed('/stock/index?view=late'),['/Stock']);
+  assert.deepEqual(governed('/Stock/Other'),[]);
+  store(before);
+
   // The owner leaves out what is not part of the product.
   const file='contexture/inspector/shop/inspector.json',config=JSON.parse(readFileSync(join(root,file)));
   write(file,{...config,notOurs:[{path:'/built/*',reason:'Third-party widget'}]});

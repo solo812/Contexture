@@ -30,10 +30,22 @@ function refreshBlade(root,repo,product,id){
   return mapped?'reload page':'no open mapped item';
 }
 
-export function defer(root,{repo},{product,feature,title,summary,id}){
+// A handoff needs the problem, the work and how to check it. Keep line breaks,
+// refuse other control characters.
+const LONGEST=4000;
+function wording(value,flag,purpose){
+  const text=value?.replace(/\r\n?/g,'\n').trim();
+  if(!text||text.length>LONGEST||/[\x00-\x09\x0b-\x1f\x7f]/.test(text))
+    throw Error('Use '+flag+' for '+purpose+', in at most '+LONGEST+' characters. Line breaks are fine, other control characters are not');
+  return text;
+}
+
+export function defer(root,{repo},{product,feature,title,summary:proposal,id,'next-action':action,verification}){
   if(!/^feature:[\w-]{1,150}$/.test(feature))throw Error('Specify --feature feature:KEY');
   if(!blade.todoLabel(title))throw Error('Use a short blade-safe --title without private information');
-  if(!summary?.trim()||summary.length>1000||/[\x00-\x1f]/.test(summary))throw Error('Use a concise --summary of the proposed change');
+  const summary=wording(proposal,'--summary','the problem or proposed change');
+  const handoff={...(action===undefined?{}:{'Next action':wording(action,'--next-action','the work to do next')}),
+    ...(verification===undefined?{}:{Verification:wording(verification,'--verification','how to check the result')})};
   return withLock(root,()=>{
     const dir=join(root,'contexture/products',product);
     // Written and generated records alike: a to-do can belong to a feature the refresh found.
@@ -52,8 +64,8 @@ export function defer(root,{repo},{product,feature,title,summary,id}){
     const links=id?[feature,id]:[feature];
     const key='deferred-'+digestOf([feature,title.toLowerCase().replace(/\s+/g,' ')]).slice(0,24);
     const guidePath='contexture/products/'+product+'/todos/'+key+'.json';
-    const todo=entry('todo',key,title,summary.trim(),links,{
-      'Studio schema':'1',Lifecycle:'Active',Scope:feature,Type:'Task',Status:'Requested','Blade title':title
+    const todo=entry('todo',key,title,summary,links,{
+      'Studio schema':'1',Lifecycle:'Active',Scope:feature,Type:'Task',Status:'Requested','Blade title':title,...handoff
     });
     todo.editable.push('Status','Next action','Verification','Completion reason');
     todo.history.push({version:1,action:'create',actor:'Agent',field:'Created',previous:'',value:title,at:new Date().toISOString(),reason:'Deferred at user request'});
@@ -62,7 +74,8 @@ export function defer(root,{repo},{product,feature,title,summary,id}){
     const old=localJson(root,guidePath);
     if(old){
       if(old.id!==todo.id||old.kind!=='todo'||old.fields?.Scope!==feature||!old.links?.includes(feature)||
-         old.summary!==todo.summary||old.title?.toLowerCase()!==title.toLowerCase()||!!id&&!old.links.includes(id))
+         old.summary!==todo.summary||old.title?.toLowerCase()!==title.toLowerCase()||!!id&&!old.links.includes(id)||
+         Object.entries(handoff).some(([name,value])=>old.fields[name]!==value))
         throw Error('A different or edited to-do exists. Review '+guidePath+' before saving');
     }else save(join(root,guidePath),todo,null);
     const saved=localJson(root,guidePath);

@@ -350,10 +350,10 @@ function record(kind,key,title,summary,source,links,fields,summaryField){
     title_field:'Title',summary_field:summaryField,version:1,history:[],generated:true};
 }
 
-// Files go to the most specific documented page: <feature>-<use case>, then the
+// Files go to the most specific documented page or written feature: <feature>-<use case>, then the
 // feature, each also tried with the root's name in front (core-, command-). A file
 // outside any Features folder joins the feature most of its cited rules belong to.
-function assign(files,roots,pageKeys,ruleFeature,citations){
+function assign(files,roots,featureKeys,ruleFeature,citations){
   const ordered=[...roots].sort((a,b)=>b.length-a.length);
   const owner=new Map(),names=new Map();
   for(const {path} of files){
@@ -364,7 +364,7 @@ function assign(files,roots,pageKeys,ruleFeature,citations){
       const feature=kebab(folder),useCase=/\/UseCases\/([^/]+)\//i.exec(path)?.[1];
       const candidates=unique([...(useCase?[prefix&&prefix+'-'+feature+'-'+kebab(useCase),feature+'-'+kebab(useCase)]:[]),
         prefix&&prefix+'-'+feature,feature].filter(Boolean).map(keyOf));
-      const key=candidates.find(k=>pageKeys.has(k))||keyOf(feature);
+      const key=candidates.find(k=>featureKeys.has(k))||keyOf(feature);
       owner.set(path,key);
       if(!names.has(key))names.set(key,words(folder));
       continue;
@@ -461,7 +461,9 @@ export function build({repo,product,roots,layers,scan,rules:ruleDirs,authored=[]
   }
   const ruleFeature=new Map();
   for(const page of pageOf.values())for(const rule of page.rules)ruleFeature.set(rule.id,page.key);
-  const {owner,names}=assign(files,roots,new Set(pageOf.keys()),ruleFeature,scan.citations);
+  // A written feature keeps its files after its page is removed.
+  const written=new Map(authored.filter(r=>r.kind==='feature').map(r=>[r.id.slice('feature:'.length),r]));
+  const {owner,names}=assign(files,roots,new Set([...pageOf.keys(),...written.keys()]),ruleFeature,scan.citations);
   for(const page of pages)owner.set(page.path,page.key);
 
   const authoredRules=new Map(),authoredRoutes=new Map(),authoredIds=new Set();
@@ -500,7 +502,7 @@ export function build({repo,product,roots,layers,scan,rules:ruleDirs,authored=[]
   const features=new Map();
   for(const [key,lists] of members){
     const page=pageOf.get(key);
-    const title=page?.title||names.get(key)||words(key);
+    const title=page?.title||written.get(key)?.title||names.get(key)||words(key);
     const description=page?page.summary||'Documented on '+page.path+'.':'Not documented yet.';
     const fields={Title:title,Description:description};
     if(page)fields['Canonical source']=page.path;

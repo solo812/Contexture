@@ -1,6 +1,16 @@
 # Changelog
 
-## 1.7 (unreleased)
+## 1.8 (unreleased)
+
+- Drift reports show the reviewed commit, later commits and changed lines for each stale record. Running `drift.mjs` directly now prints the report instead of nothing.
+- Save a full handoff in a to-do with several lines, a next action and verification steps.
+- Look up a file that Contexture does not index, such as a Makefile, and see the records that name it.
+- Recognize NUnit constraints, FluentAssertions, raw strings and expression-bodied C# tests.
+- Treat ASP.NET addresses with written-out defaults as the same page. Find pages behind delegated actions and more named controls.
+- Keep files, tests and screens with a written feature after its rule page is removed. A refresh no longer creates an empty twin feature.
+- Prompts that only steer an agent no longer add unrelated records.
+
+## 1.7
 
 - Check Codex hook trust, registration and workspace access independently during installation and inspection. Recover verified legacy registrations and missing generated references when safe.
 - Add optional illustrated HTML details to a feature or business rule from Overview. Paste images directly into the editor.

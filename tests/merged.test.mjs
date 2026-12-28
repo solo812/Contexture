@@ -8,6 +8,8 @@ import {existsSync,mkdirSync,mkdtempSync,readFileSync,realpathSync,rmSync,writeF
 import {dirname,join,resolve} from 'node:path';
 import {tmpdir} from 'node:os';
 import {apply} from '../plugins/contexture/skills/contexture-maintain/scripts/apply.mjs';
+import {diagrams} from '../plugins/contexture/skills/contexture-maintain/scripts/diagrams.mjs';
+import {workingState} from '../plugins/contexture/skills/contexture-maintain/scripts/drift.mjs';
 import {combine} from '../plugins/contexture/skills/contexture-maintain/scripts/merged.mjs';
 
 const scripts=resolve('plugins/contexture/skills/contexture-maintain/scripts');
@@ -128,11 +130,39 @@ test('two worktrees change one feature in different files, and the agent writes 
   assert(!saved.denied&&!saved.failed);
   assert.match(now.history[0].previous,/^[0-9a-f]{12}: Sends twice\.\n[0-9a-f]{12}: Charges twice\.$/);
   assert.equal(now.history[0].value,'Charges twice, then sends twice.');
-  assert.match(done.next,/Stage contexture\/products/);
+  assert.match(done.next,/Stage the contexture folder/);
   // The first attempt to finish succeeds, with nothing left for a person to check.
   assert.equal(p.stop(),null);
   p.prompt();
   assert.notEqual(p.stop()?.decision,'block');
+});
+
+test('generated files that both branches changed are written again from the merged source, never merged by hand',t=>{
+  const p=twoBranches(t),lines=(first,last)=>code('Pay',first,last);
+  p.agent('diagrams');p.git('add','.');p.git('commit','-qm','Diagrams');p.gitIn(p.tree,'merge','-q','--ff-only','main');
+  const regenerate=at=>{
+    apply({root:at,product:'shop',workingTree:true});
+    const manifest=p.read('contexture/manifest.json',at);
+    diagrams(at,manifest,workingState(at,manifest,manifest.products,{full:true}).snapshots);
+  };
+  const branch=(at,text)=>{p.write(pay,text,at);p.correct('operation:pay','Changed.',at);regenerate(at);p.gitIn(at,'add','.');p.gitIn(at,'commit','-qm','Change')};
+  branch(p.tree,lines('Charge(2); Audit();','Log();'));
+  branch(p.root,lines('Charge(1);','Log(); Close();'));
+  p.prompt();
+  assert(p.shell('git merge -q --no-edit other').failed);
+  const unmerged=p.git('diff','--name-only','--diff-filter=U').split('\n');
+  assert(unmerged.some(f=>f.startsWith('contexture/diagrams/parts/')),unmerged.join());
+  assert(unmerged.every(f=>f.startsWith('contexture/')));
+  const list=p.merged();
+  assert(!list.conflicts&&!list.note,JSON.stringify(list));
+  assert.deepEqual(list.refreshed,['shop']);
+  assert.match(list.next,/git add -A contexture/);
+  const files=()=>Object.fromEntries(p.git('ls-files','--cached','--others','--exclude-standard','contexture').split('\n').filter(f=>existsSync(join(p.root,f))).map(f=>[f,readFileSync(join(p.root,f),'utf8')]));
+  const made=files();
+  for(const [path,text] of Object.entries(made))assert.doesNotMatch(text,/^(?:<{7}|>{7}|={7})/m,path);
+  assert.match(made[Object.keys(made).find(f=>f.startsWith('contexture/diagrams/parts/'))],/Audit.*Close/s,'Both changes are in it');
+  regenerate(p.root);
+  assert.deepEqual(files(),made,'It is exactly what a refresh of the merged source writes');
 });
 
 test('a merge that Git completes cleanly still needs the record written again',t=>{

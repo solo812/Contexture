@@ -3,8 +3,10 @@ import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {example} from './prepare.mjs';
+import {requireLab} from './lab.mjs';
 
 const {chromium}=await import(process.env.CONTEXTURE_PLAYWRIGHT_MODULE||'playwright-core');
+requireLab(join(example,'.lab'));
 const {ports,worktree}=JSON.parse(readFileSync(join(example,'.lab/lab.json')));
 const browser=await chromium.launch({channel:'chrome'});
 try{

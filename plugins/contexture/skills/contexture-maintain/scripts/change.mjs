@@ -11,6 +11,7 @@ import {codeMap,dependents} from './codemap.mjs';
 import {later} from './outside.mjs';
 import {guard} from './protection.mjs';
 import {pathsOf} from './signatures.mjs';
+import {accounted as setAside} from './gaps.mjs';
 import {rewritten,unwritten} from './merged.mjs';
 import {attempt,blobs,checkReason,diff,diskBytes,headOf,label,lost,names,ownerHeld,quoteStates,resolveRecord,seal} from './upkeep.mjs';
 
@@ -56,7 +57,8 @@ export function affected(root,manifest,files,used){
     const through=used.callers.filter(c=>c.sure&&(row.paths.has(c.path)||carries(row.record,spoken(root,c))));
     if(through.length)found.push({...row,files:[...new Set(through.map(c=>c.from))].sort(),through:[...new Set(through.map(c=>c.name))].slice(0,6),proof:[...new Set(through.map(c=>c.path))]});
   }
-  return {found,unmapped:files.filter(path=>!covered.has(path)&&!ineligible(path)&&application(path)&&manifest.products.some(p=>inRoots(manifest,p,path)))};
+  const unmapped=files.filter(path=>!covered.has(path)&&!ineligible(path)&&application(path)&&manifest.products.some(p=>inRoots(manifest,p,path)));
+  return {found,unmapped:setAside(root,manifest,unmapped)};
 }
 
 const spoken=(root,{path,line,last})=>attempt(()=>diskBytes(root,path).toString('utf8').split('\n').slice(Math.max(0,line-4),last??line).join('\n'),'');
@@ -152,7 +154,7 @@ function check(root,product,record,{reason,text},guide){
 const find=(root,product,id)=>[...guideRecords(root,product,[])].find(({record})=>record.id===id);
 
 // The owner approved this change and an agent made it. Point the rule at the new
-// code. Its wording and its signed history stay exactly as they were decided.
+// code. Its wording and its recorded decisions stay exactly as they were decided.
 function carryApproval(root,dir,{product,guidePath,record}){
   const paths=attempt(()=>pathsOf(record),[]),stale=(record.evidence??[]).filter(e=>{const bytes=attempt(()=>diskBytes(root,e.path),undefined);return bytes&&sha(bytes)!==e.sha256});
   if(record.history?.[0]?.action!=='approved'||!stale.length||!stale.every(e=>paths.includes(e.path)))return false;
@@ -247,7 +249,7 @@ export function settleAll(root,manifest,dir,entries,covered){
       reasons.set(key,id);settled.push(id);
     }catch(error){failed.push({id,problem:error.message})}
   }
-  return {settled:settled.length,failed,next:failed.length?'Fix the listed records and run settle again with only those.':'Stage contexture/products with the code.'};
+  return {settled:settled.length,failed,next:failed.length?'Fix the listed records and run settle again with only those.':'Stage the contexture folder with the code.'};
 }
 
 // One review of the finished change. It is needed when a rule is involved or the

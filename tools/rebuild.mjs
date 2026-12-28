@@ -66,7 +66,7 @@ export function pluginInfo(source,manual){
     codex.interface?.defaultPrompt?.[0]==='$contexture:document-product','Missing setup or default documentation action');
   for(const required of [
     logo,'hooks/gemini.json',
-    ...['diagrams.mjs','solution-graph.mjs','solution-view.mjs','solution.css','theme.css'].map(p=>'skills/contexture-maintain/scripts/'+p),
+    ...['diagrams.mjs','reference-parts.mjs','saved-rows.mjs','solution-files.mjs','solution-graph.mjs','solution-view.mjs','solution.css','theme.css'].map(p=>'skills/contexture-maintain/scripts/'+p),
     ...['agent','brief','health','apply','release','organization','legacy','reference','directory','drift','handbook','merge','preflight','protection','audit','deployment','signatures','evidence','test-explanations','todo','usage'].map(s=>'skills/contexture-maintain/scripts/'+s+'.mjs'),
     ...['analysis/package.json','analysis/package-lock.json','scripts/inspector.mjs','scripts/upgrade.mjs','scripts/embed.mjs','scripts/verify.mjs','inspector/ContextureEmbedding.cs','inspector/releases.json','scripts/analyze.mjs','scripts/workflows.mjs','inspection.md','source-build.md',
       'inspector/contexture.css','inspector/contexture-blade.js','inspector/contexture-inspect.svg','inspector/build.mjs'].map(p=>'skills/setup/'+p),

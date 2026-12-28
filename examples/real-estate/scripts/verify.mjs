@@ -5,6 +5,7 @@ import {join} from 'node:path';
 import {createInterface} from 'node:readline';
 import {pathToFileURL} from 'node:url';
 import {agentPath,environment,example} from './prepare.mjs';
+import {requireLab} from './lab.mjs';
 
 const read=path=>JSON.parse(readFileSync(path));
 const address=port=>'http://127.0.0.1:'+port;
@@ -61,6 +62,7 @@ async function mcp(host,env,worktree,server){
 }
 
 export async function verify(lab,{compose=true,quiet=false,server}={}){
+  requireLab(lab);
   const {host,ports,worktree,version}=read(join(lab,'lab.json'));
   const env=environment(lab);
   const reports=[];

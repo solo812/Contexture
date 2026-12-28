@@ -6,6 +6,9 @@ import {existsSync,mkdirSync,mkdtempSync,readFileSync,realpathSync,renameSync,rm
 import {dirname,join,resolve} from 'node:path';
 import {tmpdir} from 'node:os';
 import {apply} from '../plugins/contexture/skills/contexture-maintain/scripts/apply.mjs';
+import {savedFingerprint} from '../plugins/contexture/skills/contexture-maintain/scripts/drift.mjs';
+import {load} from '../plugins/contexture/skills/contexture-maintain/scripts/reference-parts.mjs';
+import {savedDiagrams} from './fixtures/saved-diagrams.mjs';
 
 const plugin=resolve('plugins/contexture');
 const script=join(plugin,'skills/contexture-maintain/scripts/agent.mjs');
@@ -98,9 +101,9 @@ test('the working directory resolves a single rule, feature and screen without c
 });
 
 test('Stop catches shell writes and added files, opens one review, preserves curated text and refreshes only affected products',t=>{
-  const {agent,event,source,write,read,verify,lookup}=fixture(t);
+  const {agent,event,root,source,write,read,verify,lookup}=fixture(t);
   const index=p=>'contexture/products/'+p+'/index.json';
-  const untouched=read(index('desk')),old=read(index('shop'));
+  const digests=()=>['shop','desk'].map(p=>savedFingerprint(root,p)),untouched=read(index('desk')),old=digests();
   const rule='contexture/products/shop/business-rules/pay.json';
   write(rule,{id:'business-rule:pay',summary:'Owner wording'});
   agent('enable');
@@ -112,11 +115,12 @@ test('Stop catches shell writes and added files, opens one review, preserves cur
   assert.equal(stop.decision,'block');
   assert.match(stop.reason,/shop changed workflow: \/order/);
   assert.doesNotMatch(stop.reason,/private content|desk/);
-  assert.notEqual(read(index('shop')).fingerprint,old.fingerprint);
+  assert.notEqual(digests()[0],old[0]);assert.equal(digests()[1],old[1]);
   assert.deepEqual(read(index('desk')),untouched);
   assert.equal(read(rule).summary,'Owner wording');
   assert(lookup('--id','screen:order').results[0].review.stale);
-  assert(event('Stop',{stop_hook_active:true}).systemMessage);
+  // The agent reviewed these matches. They are not shown to the person again.
+  assert.equal(event('Stop',{stop_hook_active:true}),null);
   event('UserPromptSubmit');
   verify();
   assert.equal(event('Stop'),null);
@@ -127,15 +131,19 @@ test('Stop catches shell writes and added files, opens one review, preserves cur
 });
 
 test('shared inputs refresh both products and unrelated prior drift does not force a continuation',t=>{
-  const {agent,event,read,write}=fixture(t);
+  const {agent,event,root,write}=fixture(t);
   agent('enable');
   write('contexture/products/shop/screens/unrelated.json',{id:'screen:unrelated',evidence:[{path:'missing.cs',sha256:'old'}]});
-  const indices=()=>['shop','desk'].map(product=>read('contexture/products/'+product+'/index.json').fingerprint);
+  const indices=()=>['shop','desk'].map(product=>savedFingerprint(root,product));
   const old=indices();
   event('UserPromptSubmit');
   write('shared/Features/Cost/Cost.cs','Updated();');
-  assert.equal(event('Stop'),null);
+  // The changed file itself has no record, so it is named once. The older drift is not.
+  const said=event('Stop');
+  assert.match(said.reason,/1 changed file \(1 line\) has no guide record/);
+  assert.doesNotMatch(said.reason,/unrelated/);
   indices().forEach((hash,i)=>assert.notEqual(hash,old[i]));
+  assert.equal(event('Stop',{stop_hook_active:true}),null);
 });
 
 test('Stop can reconcile a changed guide record from the checkout without MCP',t=>{
@@ -340,23 +348,23 @@ test('shared changes, additions and removals stay discoverable beyond the size o
 });
 
 test('an added feature without evidence gets a single assessment and a revert restores the index',t=>{
-  const {agent,event,read,root,write}=fixture(t);
-  const index='contexture/products/shop/index.json',original=read(index).fingerprint;
+  const {agent,event,root,write}=fixture(t),saved=()=>savedFingerprint(root,'shop'),original=saved();
   const path='app/Features/Shipping/New.cs';
   agent('enable');
   event('UserPromptSubmit');
   write(path,'Deliver();');
   const first=event('Stop');
   assert.match(first.reason,/unmapped.*Shipping/);
-  assert.notEqual(read(index).fingerprint,original);
+  assert.notEqual(saved(),original);
   rmSync(join(root,path));
   assert.equal(event('Stop',{stop_hook_active:true}),null);
-  assert.equal(read(index).fingerprint,original);
+  assert.equal(saved(),original);
   event('UserPromptSubmit');
   write(path,'Deliver();');
   assert.equal(event('Stop').decision,'block');
   // Clients which omit stop_hook_active also get at most one continuation.
-  assert.match(event('Stop').systemMessage,/No repeat review/);
+  // Matches the agent already reviewed are not repeated to the person.
+  assert.equal(event('Stop'),null);
   assert.equal(event('Stop'),null);
 });
 
@@ -632,7 +640,7 @@ test('Stop reads the bytes independently of the cache and preserves prior manual
   write('app/docs/checkout.md','Manual change outside a session');
   event('UserPromptSubmit');
   write(source,'A separate edit();');
-  assert.match(event('Stop').reason,/Automatic refresh paused/);
+  assert.match(event('Stop').reason,/did not update the shop guide index this turn[^]*No action is needed/);
   assert.deepEqual(read('contexture/products/shop/index.json'),baseline);
   const changes=driftReport(root,2,'--full').products[0].changes;
   assert.deepEqual(changes.map(c=>c.path).sort(),[source,'app/docs/checkout.md'].sort());
@@ -772,12 +780,12 @@ test('a legacy receipt still supplies prompt evidence after a committed guidance
 test('the prompt hook restores only a missing derived reference with unchanged source, preserving deletions and authored work',t=>{
   const {agent,event,root,read,write,source}=fixture(t);
   agent('enable');
-  const file='contexture/products/shop/reference.json',prior=read(file);
+  const file='contexture/products/shop/reference.json',saved=()=>load(join(root,'contexture/products/shop')),prior=saved();
   rmSync(join(root,file));
   const submit=()=>event('UserPromptSubmit',{prompt:'Explain PAY-001'}).hookSpecificOutput.additionalContext;
   assert.match(submit(),/Restored the missing generated reference/);
-  assert.deepEqual(read(file),prior);
-  event('Stop');
+  assert.deepEqual(saved(),prior);
+  event('Stop');assert.equal(read(file).records,undefined,'The records go to the small files');
   execFileSync('git',['add',file],{cwd:root});
   rmSync(join(root,file));
   assert.match(submit(),/Inspect deletions/);
@@ -833,12 +841,48 @@ test('the workspace check retries transient failures and reports incompatible or
   assert.equal(count,2);
   assert.match(await check(async()=>new Response('',{status:409})),/HTTP 409.*local guide/);
   assert.match(await check(async()=>directory('different')),/port and worktree/);
+  const other=await workspaceIssue(target,{...manifest,schemaVersion:'1.6'},async()=>Response.json({error:'conflict',message:'incompatible handbook version, install the team release'},{status:409}));
+  assert.match(other,/port 4780 does not accept this guide’s version \(1\.6\)/);
+  const gone=await workspaceIssue({...target,released:true,version:'1.9'},{...manifest,schemaVersion:'1.10'},async()=>{throw Error('refused')});
+  assert.match(gone,/port 4780 is not answering\. It was installed as 1\.9 and this guide is on 1\.10, so it cannot start\./);
+  assert.match(gone,/@solo812\/contexture@1\.10\.0 up/);
+  assert.doesNotMatch(other+gone,/\n/);
+});
+
+test('a guide behind or ahead of the plugin is one line with both versions and the command for this install',async()=>{
+  const {guideDrift}=await import('../plugins/contexture/skills/contexture-maintain/scripts/versions.mjs'),drift=(guide,service)=>guideDrift({schemaVersion:guide},service,'1.10.0');
+  assert.equal(drift('1.10'),'');assert.equal(drift(undefined),'');
+  // 1.6 and 1.9 are older than 1.10, although they sort after it as text.
+  for(const guide of ['1.6','1.9'])assert.match(drift(guide,{released:true,registered:true}),new RegExp('^Contexture versions differ\\. This guide is on '+guide.replace('.','\\.')+' and the installed plugin is 1\\.10, .*migrate --dry-run 1\\.10".*update 1\\.10"'));
+  assert.match(drift('1.9',{registered:true}),/manage\.mjs plan 1\.10".*manage\.mjs migrate 1\.10"/);
+  assert.match(drift('1.9'),/contexture@1\.10\.0 install 1\.10"/);
+  assert.match(drift('1.11'),/plugin needs an update\. Run "npx -y @solo812\/contexture@1\.11\.0 up"/);
+  assert.doesNotMatch(drift('1.9')+drift('1.11'),/\n/);
+});
+
+test('session start and doctor report an older guide and a registered service that is down, and change neither',t=>{
+  const f=fixture(t),manifest=JSON.parse(readFileSync(join(f.root,'contexture/manifest.json')));
+  f.agent('enable');
+  assert.doesNotMatch(JSON.stringify(f.event('SessionStart')),/versions differ|not answering/);
+  const path=join(f.root,'contexture/manifest.json'),text=JSON.stringify({...manifest,schemaVersion:'1.6'});
+  writeFileSync(path,text);
+  // A source build keeps only its port, without the setup questions.
+  const ports=join(f.env.XDG_CONFIG_HOME,'contexture/ports');
+  mkdirSync(ports,{recursive:true});writeFileSync(join(ports,createHash('sha256').update(f.root).digest('hex').slice(0,24)),'1024');
+  delete f.env.CONTEXTURE_PORT;
+  const {systemMessage,hookSpecificOutput}=f.event('SessionStart');
+  for(const said of [systemMessage,hookSpecificOutput.additionalContext]){
+    assert.equal(said.match(/versions differ\. This guide is on 1\.6 and the installed plugin is \d+\.\d+,/g)?.length,1);
+    assert.equal(said.match(/is not answering\./g)?.length,1);
+  }
+  const issues=JSON.parse(spawnSync(process.execPath,[script,'doctor'],{cwd:f.root,env:{...f.env,CONTEXTURE_CODEX_BIN:'/nowhere'},encoding:'utf8'}).stdout).issues.join('\n');
+  assert.match(issues,/versions differ\./);assert.match(issues,/is not answering\./);
+  assert.equal(readFileSync(path,'utf8'),text);
 });
 
 test('solution diagrams bootstrap every product, repair missing outputs, and follow shared edits and deletions',t=>{
   const {agent,event,root,read,write,source}=fixture(t);
-  const dir='contexture/diagrams/',html=join(root,dir+'solution.html');
-  const graph=key=>read(dir+'product-'+key+'.json');
+  const dir='contexture/diagrams/',html=join(root,dir+'solution.html'),graph=key=>savedDiagrams(root).graph(key);
   write(source,'class Pay { void Run() { SharedCost(); } }');
   write('shared/Features/Cost/Cost.cs','class Cost { void SharedCost() {} }');
   write('office/Desk.cs','class Desk { void DeskOnly(){ SharedCost(); } }');
@@ -846,13 +890,14 @@ test('solution diagrams bootstrap every product, repair missing outputs, and fol
   assert(!existsSync(html));
   agent('enable');event('SessionStart');
   const initial=readFileSync(html,'utf8');
-  assert.match(initial,/DeskOnly/);
-  assert.match(initial,/SharedCost/);
+  for(const name of ['DeskOnly','SharedCost'])assert(graph().nodes.some(n=>n.name===name));
+  assert.doesNotMatch(initial,/DeskOnly|SharedCost/,'The page holds no copy of the data beside it');
   assert.doesNotMatch(JSON.stringify(graph('shop')),/DeskOnly|PRIVATE/);
   assert(!agent('diagrams').changed);
-  rmSync(html);rmSync(join(root,dir+'product-desk.json'));
+  const part=dir+savedDiagrams(root).scripts.find(name=>readFileSync(join(root,dir,name),'utf8').includes('DeskOnly')),drawn=readFileSync(join(root,part),'utf8');
+  rmSync(html);rmSync(join(root,part));
   event('UserPromptSubmit');
-  assert.equal(readFileSync(html,'utf8'),initial);
+  assert.equal(readFileSync(html,'utf8'),initial);assert.equal(readFileSync(join(root,part),'utf8'),drawn);
   assert(graph('desk').nodes.some(n=>n.name==='DeskOnly'));
   write('shared/Features/Cost/Cost.cs','class Cost { void SharedCost() { db.SaveChanges(); } }');
   event('Stop');

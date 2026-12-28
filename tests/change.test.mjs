@@ -159,16 +159,22 @@ test('one review of the whole change stands between a rule and its commit',t=>{
 
 test('a small change without a rule needs no review, and a wide one explains its unmapped files',t=>{
   const {agent,answer,write,commit}=project(t);
+  const plain=(...files)=>agent('set-aside',...files,'--reason','Only constants, without behavior.');
   write('src/one.js','export const one = 1;\n');
+  assert.match(commit(),/1 changed file \(1 line\) has no guide record/);
+  plain('src/one.js');
   assert.equal(commit(),undefined);
   assert.equal(agent('review').needed,false);
   for(const n of [2,3,4,5])write('src/n'+n+'.js','export const n = '+n+';\n');
-  write('src/n.test.js','test();\n');
-  assert.match(commit(),/5 changed files that no record describes/);
+  write('src/n6.js','export const n = 6;\n');write('src/n.test.js','test();\n');
+  assert.match(commit(),/5 changed files \(5 lines\) have no guide record[\s\S]*5 changed files that no record describes/);
   const files=agent('review').unmapped;
-  assert.equal(files.length,5);
+  // The one set aside before already has its reason.
+  assert.deepEqual(files,['src/n2.js','src/n3.js','src/n4.js','src/n5.js','src/n6.js']);
   assert.match(answer('review',{records:[],conflicts:[],unmapped:[{files:files.slice(1),reason:'Constants without behavior.'}]}).problems[0],/described nowhere/);
   assert.equal(answer('review',{records:[],conflicts:[],unmapped:[{files,reason:'Constants without behavior.'}]}).accepted,true);
+  assert.doesNotMatch(commit(),/needs one review/);
+  plain(...files);
   assert.equal(commit(),undefined);
 });
 

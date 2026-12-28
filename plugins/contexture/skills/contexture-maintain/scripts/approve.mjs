@@ -5,10 +5,10 @@ import {spawn} from 'node:child_process';
 import {copyFileSync,mkdirSync,mkdtempSync,readFileSync,writeFileSync} from 'node:fs';
 import {join,resolve} from 'node:path';
 import {setTimeout as delay} from 'node:timers/promises';
-import {isDeepStrictEqual} from 'node:util';
 import {apply,read,save,sha,workspacePortal} from './apply.mjs';
 import {affected,dropped,isRule,receipted,usedBy} from './change.mjs';
 import {guideRecords,localJson} from './directory.mjs';
+import {gitPerson,launched,reworded,unnamed} from './named.mjs';
 import {attempt,blobs,checkReason,diskBytes,git,headOf,names,noted,ownerHeld} from './upkeep.mjs';
 
 // An agent or a build has no person in front of a browser.
@@ -47,18 +47,6 @@ export function contradicted(root,dir,files){
 }
 
 const said=record=>String(record.fields?.[record.summary_field]||record.summary||'').trim();
-// What someone changed in the rule's own record: one field, or more than a review can hold.
-function reworded(old,now){
-  const plain=({version,history,evidence,...r})=>({...r,evidence:evidence?.map(({sha256,...e})=>e)});
-  if(isDeepStrictEqual(plain(old),plain(now)))return null;
-  const changed=[...new Set([...Object.keys(old.fields??{}),...Object.keys(now.fields??{})])].filter(k=>old.fields?.[k]!==now.fields?.[k]);
-  const field=changed[0]??(old.summary!==now.summary?old.summary_field:old.title!==now.title?old.title_field:null);
-  if(changed.length>1||!field)return {many:true};
-  const value=changed.length?now.fields[field]??'':field===old.summary_field?now.summary:now.title;
-  // A half-finished edit, such as a new summary beside the old field, still means one new text.
-  if(typeof value!=='string'||field===old.summary_field&&now.summary!==old.summary&&now.summary!==value)return {many:true};
-  return {field,value};
-}
 const short=(text,room)=>{const bytes=Buffer.from(text);return bytes.length<=room?text:bytes.subarray(0,room-8).toString('utf8').replace(/\uFFFD+$/,'')+'\n…'};
 // Both sides of each changed place, with two lines around it.
 function sides(root,path){
@@ -104,10 +92,11 @@ export async function decide(root,rows,ordinary=[],{say=text=>console.error(text
     const response=await fetch(url,{method:body?'POST':'GET',headers:{'X-Contexture-Client':'agent','Content-Type':'application/json'},
       ...(body?{body:JSON.stringify(body)}:{}),redirect:'error',signal:AbortSignal.timeout(10000)});
     const result=await response.json().catch(()=>({}));
-    if(!response.ok)throw Object.assign(Error(result.message||'The review could not be prepared.'),{status:response.status});
+    if(!response.ok)throw Object.assign(Error(result.message||'The review could not be prepared.'),{status:response.status,old:response.status===404||!result.message});
     return result;
   };
-  if(rows.some(row=>row.id==='approvers'||!row.product))return stop('The list of approvers may only be changed in Contexture.');
+  // Git already knows who works here, so the page does not have to ask.
+  const reviewer=gitPerson(root,env),who=reviewer?{reviewer}:{};
   const digest=path=>attempt(()=>sha(diskBytes(root,path)),null),all=[...rows,...ordinary];
   const sources=[...new Set(all.flatMap(row=>row.files))].filter(path=>!path.startsWith('contexture/')).sort(),start=JSON.stringify(sources.map(digest));
   process.once('SIGINT',interrupted);process.once('SIGTERM',interrupted);
@@ -140,12 +129,12 @@ export async function decide(root,rows,ordinary=[],{say=text=>console.error(text
       const field=row.edited?.field??summary_field,value=row.edited?.value??read(row.disk).fields?.[field];
       if(!field||typeof value!=='string')throw Object.assign(Error('Open the rule and propose the change there: '+link(row.product,{id:row.id,review:'1'}).portal),{status:409});
       if(agent&&['approved','denied'].includes(open?.state)&&open.field===field&&open.after===value&&open.reason===row.reason&&open.implications===row.implications&&
-        (open.state==='denied'||open.expires_at>Date.now()/1000))return {field,value};
+        (open.state==='denied'||open.expires_at===undefined||open.expires_at>Date.now()/1000))return {field,value};
       const reason=row.reason??(row.behind.length?'A person changed the code behind this rule outside an agent and is committing it.':'A person reworded this rule outside an agent and is committing it.');
       const lines=row.behind.slice(0,40).map(path=>sides(root,path)).map(c=>c.path+'\nBefore:\n'+short(c.before,1200)+'\nNow:\n'+short(c.after,1200)).join('\n\n');
       const implications=row.implications??short((lines?lines+'\n\n':'')+(row.users.length?'Used by: '+row.users.slice(0,12).join(', ')+'.\n':'')+'Approve only if the code still does what the rule says.',5800);
       if(!(open?.state==='pending'&&!open.stale&&open.field===field&&open.after===value&&open.implications===implications))
-        await call(row.product,'protection',{body:{id:row.id,version,revision:revisions.length,field,value,reason,implications}});
+        await call(row.product,'protection',{body:{id:row.id,version,revision:revisions.length,field,value,reason,implications,...(reviewer?{review_by:reviewer}:{})}});
       return {field,value};
     };
     const sittings=[],products=[...new Set(all.map(row=>row.product))];
@@ -167,14 +156,14 @@ export async function decide(root,rows,ordinary=[],{say=text=>console.error(text
           shown.push({id:row.id,text:row.wording??said(read(join(root,row.file))),...(row.wording===undefined?{}:{was:said(read(join(root,row.file)))}),missing:row.missing,files:row.files,used_by:users(row.files),about:row.about??''});
         for(const rule of shown)rule.state=hash([rule.id,rule.text,rule.was??null,rule.files.filter(path=>!path.startsWith('contexture/')).map(path=>[path,digest(path)])]);
         const code=[...new Set(shown.flatMap(rule=>rule.files))].filter(path=>sources.includes(path)).slice(0,40).map(path=>sides(root,path));
-        sittings.push({product,body:{from:agent?'agent':'commit',key:hash([product,shown.map(rule=>rule.state)]),rules:shown,code}});
+        sittings.push({product,body:{...who,from:agent?'agent':'commit',key:hash([product,shown.map(rule=>rule.state)]),rules:shown,code}});
       }
       // The first page also lists the other products, so one visit covers the commit.
       const [first,...rest]=sittings;
       for(const one of rest)one.notice=await call(one.product,'changes',{body:one.body});
       first.notice=await call(first.product,'changes',{body:{...first.body,also:rest.map(({product,body})=>({product,key:body.key}))}});
     }catch(error){
-      if(rows.length)return stop(error.status?'Contexture could not open the review: '+error.message+(error.status===404?' Update Contexture with npx @solo812/contexture up.':''):'Contexture is not running, so a protected rule cannot be approved. '+begin);
+      if(rows.length)return stop(error.status?'Contexture could not open the review: '+error.message+(error.old?' Update Contexture with npx @solo812/contexture up.':''):'Contexture is not running, so a protected rule cannot be approved. '+begin);
       // An ordinary rule informs. It does not hold work when nobody can be asked.
       say('Contexture could not show this in the browser'+(error.status?' ('+error.message+')':' because it is not running')+'. Check these rules yourself:\n'+
         ordinary.map(row=>name(row)+' still says '+row.missing.join(', ')+'. The code no longer does.').join('\n'));
@@ -231,6 +220,9 @@ export async function decide(root,rows,ordinary=[],{say=text=>console.error(text
 // An agent needs its user now, before or during the work. Every rule in the list
 // is asked in one sitting. An answer given here counts at the commit as well.
 export async function ask(root,manifest,input,options={}){
+  // Waiting for a browser helps nobody in a run that was started without a person.
+  if(launched(options.env))return {answered:false,problem:'Nobody is at the screen in this run.',
+    next:'Edit the files of a rule that was named when the run was started. The decision is recorded by itself. For any other protected rule: '+unnamed};
   const list=Array.isArray(input)?input:input?.rules;
   if(!Array.isArray(list)||!list.length||list.length>50)throw Error('Give a list of 1 to 50 rules.');
   const rows=[],ordinary=[],seen=new Set();

@@ -13,7 +13,8 @@ import {broken,fee,mail,newFee,project,refund,script,sha} from './fixtures/chang
 import {apply,entry} from '../plugins/contexture/skills/contexture-maintain/scripts/apply.mjs';
 
 const binary=resolve(process.env.CONTEXTURE_TEST_BIN||'target/debug/contexture'),skip=!existsSync(binary)&&'Build the service first';
-const passcode='synthetic review phrase',who='Synthetic owner';
+// Git already knows who works in the checkout.
+const who='Fixture',email='fixture@example.invalid';
 async function serving(t,prepare=()=>{}){
   const host=project(t),{root,env,dir}=host;
   prepare(host);
@@ -44,11 +45,10 @@ async function serving(t,prepare=()=>{}){
     req.on('error',fail);req.end(data);
   });
   const notice=async(link,product,key=link.get('change'))=>(await call(link,'changes?key='+key,undefined,product)).changes[0];
-  let enrolled=false;
   const decide=async(link,id,accept,note='Checked.')=>{
-    if(!enrolled){await call(link,'protection/approver',{name:who,passcode});enrolled=true}
-    const [last]=(await call(link,'protection?id='+id)).revisions;
-    return call(link,'protection/decide',{id,revision:last.revision,fingerprint:last.fingerprint,accept,reviewer:who,passcode,note});
+    const {phrase,revisions:[last]}=await call(link,'protection?id='+id);
+    assert.deepEqual(last.review_by,{email,name:who});
+    return call(link,'protection/decide',{id,revision:last.revision,fingerprint:last.fingerprint,accept,...last.review_by,confirm:accept?phrase:'',note});
   };
   const answer=(link,id,accept,note='',product,key=link.get('change'))=>call(link,'changes/answer',{key,id,accept,name:who,note},product);
   const input=join(dir,'ask.json'),ask=rules=>{writeFileSync(input,JSON.stringify({rules}));return start(process.execPath,script,'ask','--input',input)};
@@ -60,27 +60,28 @@ test('one sitting covers every rule in a commit, and nothing already answered co
   write(refund,broken);write(fee,newFee);
   const waiting=start('git','commit','-qam','By hand'),link=await page(1),seen=await notice(link);
   assert.equal(seen.from,'commit');
+  assert.deepEqual(seen.reviewer,{email,name:who});
   assert.deepEqual(seen.rules.map(r=>[r.id,r.protected,r.missing]),[['business-rule:refund',true,['50']],['business-rule:fee',false,['100']]]);
   assert.equal(seen.code.find(c=>c.path===refund).before,'export const needsManager = amount => amount > 50;');
   assert.equal(seen.code.find(c=>c.path===refund).after,'export const needsManager = amount => false;');
   // A click is not enough for a protected rule.
-  await assert.rejects(answer(link,'business-rule:refund',true),/passcode/);
+  await assert.rejects(answer(link,'business-rule:refund',true),/confirmation phrase/);
   await answer(link,'business-rule:fee',false,'The fee must stay.');
   // One no does not end the visit. The other rule is still asked.
   await delay(1500);
   assert.equal(git('log','--format=%s').stdout.trim(),'Base');
   await decide(link,'business-rule:refund',true,'Agreed with finance.');
   const stopped=await waiting;
-  assert.equal(stopped.status,1);assert.match(stopped.error,/Synthetic owner said no to “Fee”: The fee must stay\./);
+  assert.equal(stopped.status,1);assert.match(stopped.error,/Fixture said no to “Fee”: The fee must stay\./);
   // The approval stands. Only the refused rule is asked again.
   const again=start('git','commit','-qam','By hand'),second=await page(2);
   assert.deepEqual((await notice(second)).rules.map(r=>r.id),['business-rule:fee']);
   await answer(second,'business-rule:fee',true,'100 is the old price.');
   const made=await again;
   assert.equal(made.status,0,made.error);
-  assert.match(made.error,/added your signed approval to this commit/);
+  assert.match(made.error,/added your (?:approval|answer) to this commit/);
   const saved=git('show','--name-only','--format=','HEAD').stdout.trim().split('\n');
-  for(const path of [refund,fee,place('business-rule:refund'),place('business-rule:fee'),'contexture/approvers.json'])assert(saved.includes(path),path+' is missing from '+saved);
+  for(const path of [refund,fee,place('business-rule:refund'),place('business-rule:fee')])assert(saved.includes(path),path+' is missing from '+saved);
   assert.equal(git('status','--porcelain').stdout,'');
   // Both answers are kept in Git with the name of the person.
   assert.equal(read(place('business-rule:refund')).history[0].actor,who);
@@ -114,7 +115,7 @@ test('an agent gets the answer in its session, and the commit does not ask again
   assert.equal(JSON.parse((await ask(rules.slice(0,1))).text).answers[0].accepted,true);
   assert.equal(pages().length,1);
   assert.notEqual(edit(refund,broken)?.permissionDecision,'deny');
-  // The approved change is made. The rule follows it, and its signed history stays as it was.
+  // The approved change is made. The rule follows it, and its history stays as it was.
   const signed=read(place('business-rule:refund')).history;
   assert.equal(answerFile('settle',[{id:'business-rule:refund',reason:'The approved change is in the code now.'}]).settled,1);
   assert.equal(read(place('business-rule:refund')).evidence[0].sha256,sha(broken));
@@ -148,7 +149,7 @@ test('a hand edit after an in-session approval is a new question, before any com
   await decide(second,'business-rule:refund',true,'This one too.');
   const made=await next;
   assert.equal(made.status,0,made.error);
-  assert.doesNotMatch(git('status','--porcelain').stdout,/business-rules|approvers|src\//);
+  assert.doesNotMatch(git('status','--porcelain').stdout,/business-rules|src\//);
 });
 
 test('reworded linked rules and other products share the sitting',{skip},async t=>{
@@ -202,19 +203,16 @@ test('the warning walks a person through every rule in the portal',{skip:skip||!
   const shots=process.env.CONTEXTURE_SCREENSHOTS;
   if(shots)await tab.screenshot({path:join(shots,'warning.png')});
   await warning.getByRole('button',{name:'Approve change'}).click();
-  // The browser asks for the missing passcode, so nothing was decided.
+  // The page says what to type, so nothing was decided.
+  await warning.getByRole('alert').filter({hasText:'Please type "rule SHOP-REFUND protection overwritten"'}).waitFor();
   await warning.getByText('0 of 2 handled').waitFor();
-  await warning.getByLabel('Your name').fill(who);
-  await warning.getByLabel(/New approval passcode/).fill(passcode);await warning.getByLabel('Repeat passcode').fill(passcode);
-  await warning.getByRole('button',{name:'Approve change'}).click();
-  await warning.getByText('Add a note.').waitFor();
-  await warning.getByLabel('Decision note').fill('Agreed.');
+  await warning.getByText('Recorded as Fixture · fixture@example.invalid.').waitFor();
+  await warning.getByLabel('Please type "rule SHOP-REFUND protection overwritten" below to overwrite this locked protection.').fill('rule shop-refund protection overwritten');
   await warning.getByRole('button',{name:'Approve change'}).click();
   // It moves on to the next rule by itself.
   await warning.getByText('1 of 2 handled').waitFor({timeout:30000});
   await warning.getByRole('heading',{name:'Fee',exact:true}).waitFor();
   await warning.getByText('The code no longer does.').waitFor();
-  await warning.getByLabel('Your name').fill(who);
   if(shots){await tab.setViewportSize({width:390,height:844});await tab.screenshot({path:join(shots,'warning-phone.png')});await tab.setViewportSize({width:1280,height:900})}
   await warning.getByRole('button',{name:/the rule still holds/}).click();
   await warning.getByText('Everything is handled.').waitFor();

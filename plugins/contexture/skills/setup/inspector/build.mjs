@@ -67,6 +67,34 @@ export function belongsTo(feature,record,get){
   return record.kind==='screen'&&record.links.some(id=>/^operation:/.test(id)&&belongsTo(feature,get(id),get));
 }
 
+// The refresh saves its records and evidence in many small files.
+// This file is copied into the host, so it reads them without help from the plugin.
+function savedReference(root,file){
+  const head=JSON.parse(readFileSync(file));
+  if(head?.format!=='contexture-reference/2')return head;
+  const {surface,...rest}=head,out={...rest,format:'contexture-reference/1',records:[],links:{},ruleEvidence:{},templates:{}};
+  const maps={link:out.links,rule:out.ruleEvidence,template:out.templates},actions=[],pages={};
+  const folder=join(root,'../../reference',basename(root));
+  if(realpathSync(folder)!==folder)throw Error('Unexpected link');
+  for(const name of readdirSync(folder).filter(n=>/^[a-z0-9-]+\.json$/.test(n)).sort()){
+    const part=join(folder,name);
+    if(!lstatSync(part).isFile())throw Error('Unexpected link');
+    const [header,...rows]=JSON.parse(readFileSync(part));
+    if(header?.product!==head.product)throw Error('Unexpected product');
+    for(const row of rows){
+      if(!Array.isArray(row))out.records.push(row);
+      else if(row[0]==='action')actions.push(row[2]);
+      else (row[0]==='page'?pages:maps[row[0]])[row[1]]=row[2];
+    }
+  }
+  const order=(a,b)=>a<b?-1:a>b?1:0;
+  out.records.sort((a,b)=>order(a.id,b.id));
+  out.templates=Object.fromEntries(Object.entries(out.templates).sort(([a],[b])=>order(a,b)));
+  if(surface)out.surface={...surface,actions:actions.sort((a,b)=>order(a.route,b.route)||order(a.path,b.path)),
+    pages:Object.fromEntries(Object.entries(pages).sort(([a],[b])=>order(a,b)))};
+  return out;
+}
+
 // Records a person wrote win over the refresh's generated reference.json.
 // reference.json may be missing on an older host.
 const folders={features:'feature',operations:'operation',screens:'screen','business-rules':'business-rule'};
@@ -87,7 +115,7 @@ export function productRecords(root,warnings=[]){
   }
   const file=join(root,'reference.json');
   if(lstatSync(file,{throwIfNoEntry:false})?.isFile()&&realpathSync(file)===file){
-    const reference=JSON.parse(readFileSync(file));
+    const reference=savedReference(root,file);
     if(reference?.format!=='contexture-reference/1')warnings.push('Ignored reference.json: unknown format.');
     else{
       // Only augment visible authored rules. Never create a rule from a citation.

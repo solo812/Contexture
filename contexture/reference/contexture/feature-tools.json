@@ -1,0 +1,4 @@
+[{"format":"contexture-reference-part/1","product":"contexture","part":"feature-tools"}
+,{"id":"feature:tools",
+"kind":"feature","key":"tools","title":"Developer operations","summary":"Not documented yet.","source":"Source map","row":0,"links":[],"fields":{"Title":"Developer operations","Description":"Not documented yet.","Documentation status":"Undocumented","frontend":"tools/guide-pages.mjs\ntools/hosting.mjs\ntools/pilot.mjs\ntools/rebuild.mjs\ntools/run.mjs\ntools/self.mjs\ntools/watch-codex.mjs","backend":"tools/context_instructions.py\ntools/context_site.py\ntools/open_contexture.py","tests":"","documentation":""},"editable":["Title","Description"],"title_field":"Title","summary_field":"Description","version":1,"history":[],"generated":true}
+]

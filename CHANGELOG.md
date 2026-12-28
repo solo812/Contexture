@@ -2,6 +2,12 @@
 
 ## 1.10 (unreleased)
 
+- Get out of any lock from your own terminal with `contexture unlock RULE_OR_FILE`, `contexture unlock --all` or `contexture checks off`. No passcode, service or Docker is needed, and each command says how to undo it. Agents and builds cannot run them. A committed unlock appears in the pull request and passes the release check as the owner’s decision. See `docs/unlocking.md`.
+- Approvals are gentler. One lasts until the rule change is committed, and only a change to the rule itself asks again. Linked rules, file contents and scope no longer reopen a review. The confirmation sentence ignores case and spacing.
+- The end-of-turn messages in Codex and Claude Code say plainly what happened and whether anything is needed. Matches the agent already checked are not repeated.
+- Approval passcodes, signing keys and the list of approvers are gone. To approve a protected change, type the sentence the page shows, such as “rule TOUR-01 protection overwritten”. The decision is recorded under your Git email. An existing `contexture/approvers.json` is ignored, and the upgrade to 1.10 deletes it. Earlier decisions stay in each rule’s history.
+- The release and deployment audits check that a decision is recorded for each protected change. They report the recorded email and note when it differs from the author of the commit. They no longer prove who approved.
+- An agent that runs with nobody at the screen can change protected rules that were named when it was started: `agent.mjs run --allow-protected business-rule:KEY --reason "why" -- COMMAND`. For other protected rules it leaves a proposal. See [unattended runs](contexture-developer-guide.md#change-a-protected-rule-with-nobody-at-the-screen).
 - Set up any project on any computer with `npx @solo812/contexture up`. It asks nothing, uses the version your team committed and is safe to repeat.
 - Coding agents notice at session start when a project’s Contexture is missing, stopped or on another version than the team’s, and ask once before running that command. Declining is remembered on that computer. For a newer release they show what would change and ask before upgrading.
 - Each checkout gets its own Docker project and a free port automatically. Ports of stopped projects stay reserved.
@@ -9,6 +15,12 @@
 - One plugin serves every project on a computer. An older project no longer replaces it with an older plugin, and a plugin you already have is not installed twice.
 - The plugin’s live tools work without a native build when it is added directly from the repository. They say what to run when Contexture is stopped.
 - Installing on another computer never regenerates shared guide records.
+- An upgrade leaves no files of older versions behind. It removes older release folders and inspector builds, and keeps and names anything Contexture did not make.
+- A guide file that cannot be converted no longer stops an upgrade. It stays as it was, and `contexture/<version>/conversion_errors/` says why and what to do. See [conversion errors](contexture-developer-guide.md#work-through-conversion-errors).
+- Upgrade tasks can be listed and closed with one command. A person can accept the existing wording of all rules that are not protected. The list keeps who did it and when.
+- A deleted upgrade task list comes back at the next upgrade with the unfinished tasks only.
+- Upgrading erases old approval passcodes from the project, the computer and its recovery snapshots. Past decisions stay in each rule’s history.
+- Release authors can add steps that rewrite guide files. A release without an upgrade step fails its checks.
 - Backups share disk space with the originals where the file system allows it.
 - When two branches or worktrees change the same feature, the agent reads the merged code and writes the guide record again. This covers merges, rebases, squashes and changes to different files. Conflicts in guide files are cleared for it, and nobody has to compare versions. See [merged guides](contexture-developer-guide.md#reconcile-a-guide-changed-on-both-branches).
 - A sensitive change opens a warning in your browser with the rule, the code before and now, and what uses it. It walks you through every affected rule in one sitting. Your answers are saved with your name in the rule’s history. See [sensitive changes](contexture-developer-guide.md#handle-a-sensitive-change).
@@ -16,7 +28,14 @@
 - Agents ask for decisions inside the session with `agent.mjs ask` and continue when you answer. The commit does not ask again unless something changed.
 - A code map follows each change through constants, functions, endpoints and screens, in the front end and the back end, to find every rule and record it affects.
 - Agents plan a change against all its rules before the first edit, update its records in one step and have the whole change reviewed once before the commit. A reason copied from another record is refused. See [how to plan and review a change](contexture-developer-guide.md#plan-and-review-a-change-as-a-whole).
+- `agent.mjs gaps` lists the source files, and the functions of large files, that no guide record describes. An agent works through them in the background, and either writes a record or sets the file aside with a reason. Its commit waits for changed files that have neither. `gaps --check` does the same for a pull request. See [source that no record describes](contexture-developer-guide.md#find-source-that-no-record-describes).
+- `agent.mjs pin` stores a hash for files that a rule only names, so a later edit is noticed. A pin never says that the rule was reviewed.
 - Protected rules that were changed outside an agent are reported at the next session with the commit that did it.
+- A commit you make yourself says at once which guide records it leaves out of date. It refreshes what needs no judgment and asks whether to update the rest with your coding agent, commit anyway or cancel. See [commits and records](contexture-developer-guide.md#commit-code-that-leaves-records-behind).
+- Session start and `doctor` say when the guide, the plugin and the local service are on different versions, with the command to run. Sample labs prepared by an older version stop with the next step instead of failing later.
+- `contexture/business_protections.yaml` lists every protected rule in one file you can read and edit by rule ID. `agent.mjs protections` lists, adds, changes and backfills entries. Weakening one needs the owner’s decision. See [protected rules in one file](contexture-developer-guide.md#list-the-protected-rules-in-one-file).
+- Contexture notices calculations that nobody has locked, such as fees, rates and limits, and the agent asks you yes or no about one at a time. A no is saved with the date, the code and who answered. See [suggested locks](contexture-developer-guide.md#suggest-business-logic-to-lock).
+- Generated guide files are saved in many small files and nothing is saved twice, so branches that change different code rarely conflict in them. When they do, the agent’s merge step writes these files again. The upgrade removes the old large files. See [what is saved](contexture-developer-guide.md#solution-diagrams).
 - An agent is reminded once when it stops with unsettled records. The commit is what waits for them.
 - A coding agent that cannot be set up no longer undoes a working installation. Missing or stopped Docker gives a plain instruction.
 

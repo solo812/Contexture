@@ -77,7 +77,7 @@ Juntos, esses recursos dão à sua equipe um jeito mais limpo de entender o prod
 | **Conhecimento que falta** | Invisível | Mostrado claramente como "ainda não documentado", nunca preenchido com suposições |
 | **Manter atualizado** | Desatualiza em silêncio | Atualização opcional após cada commit; divergências vão para uma caixa de revisão |
 | **Informação desatualizada** | O próximo agente a lê como verdade | As evidências são verificadas de novo quando a fonte muda, e uma pessoa resolve a diferença |
-| **Regras críticas** | Mais um parágrafo que qualquer um pode sobrescrever | Podem ser bloqueadas, com aprovação humana assinada antes que um agente as altere |
+| **Regras críticas** | Mais um parágrafo que qualquer um pode sobrescrever | Podem ser bloqueadas, com aprovação humana registrada antes que um agente as altere |
 | **Revisar o trabalho da IA** | Ler o diff e adivinhar a intenção | A proposta diz o que muda, por quê e quem é afetado |
 
 ## Como funciona
@@ -86,7 +86,7 @@ Juntos, esses recursos dão à sua equipe um jeito mais limpo de entender o prod
 2. **Documente.** Peça ao seu agente para documentar uma ação, uma tela ou uma área inteira. Ele rastreia a interface até o backend, encontra os testes e propõe registros. Você os revisa antes que qualquer coisa seja gravada.
 3. **Faça commit.** Os registros são arquivos JSON em `contexture/` no seu repositório, então o conhecimento é revisado, versionado e ramificado junto com o código que ele descreve. Nenhum segredo nem dado de cliente entra ali.
 4. **Use em todo lugar.** Ative as dicas no seu build de desenvolvimento, navegue pelo portal e deixe cada sessão de agente buscar um resumo focado via MCP.
-5. **Mantenha vivo.** Conforme o produto muda, os agentes atualizam apenas os registros afetados pelo diff. Divergências entre o aplicativo e o guia vão para revisão, e uma pessoa decide. **Agentes não podem aprovar uma regra protegida. Cada decisão é assinada com uma senha que só uma pessoa conhece.**
+5. **Mantenha vivo.** Conforme o produto muda, os agentes atualizam apenas os registros afetados pelo diff. Divergências entre o aplicativo e o guia vão para revisão, e uma pessoa decide. **Agentes não podem aprovar uma regra protegida. Uma pessoa confirma cada decisão digitando uma frase que cita a regra.**
 
 O Contexture é **local-first** e funciona com **qualquer stack**: o inspetor é JavaScript puro sobre HTML, carrega apenas em builds de desenvolvimento e nunca vai para produção. Seu aplicativo funciona exatamente igual com o Contexture parado.
 
@@ -153,10 +153,10 @@ A maioria das regras deve continuar fácil de editar. Algumas nunca podem mudar 
 Uma regra desbloqueada segue em frente. O agente a altera conforme necessário, a nova redação fica registrada como uma revisão da regra, e você a verifica depois em **Review changes**, com a redação atual e a proposta lado a lado.
 
 <p align="center">
-  <a href="../../assets/diagrams/rule-protection.svg"><img src="../../assets/diagrams/rule-protection.svg" width="820" alt="Um agente tenta editar uma regra bloqueada ou um arquivo que a implementa. A edição é interrompida e o agente recebe um link para a revisão da regra. O agente propõe o que muda, por quê e quem é afetado. Uma pessoa aprova ou recusa e assina com uma senha privada. O trabalho aprovado continua por até 24 horas e a CI pode auditar o resultado. Se a regra estiver desbloqueada, a edição segue em frente, a nova redação é registrada com o motivo e o responsável compara depois a redação atual e a proposta em Review changes."></a>
+  <a href="../../assets/diagrams/rule-protection.svg"><img src="../../assets/diagrams/rule-protection.svg" width="820" alt="Um agente tenta editar uma regra bloqueada ou um arquivo que a implementa. A edição é interrompida e o agente recebe um link para a revisão da regra. O agente propõe o que muda, por quê e quem é afetado. Uma pessoa aprova digitando uma frase de confirmação ou recusa com uma nota. O trabalho aprovado continua por até 24 horas e a CI pode auditar o resultado. Se a regra estiver desbloqueada, a edição segue em frente, a nova redação é registrada com o motivo e o responsável compara depois a redação atual e a proposta em Review changes."></a>
 </p>
 
-**Apenas regras bloqueadas precisam de aprovação.** Escolha **Lock** para proteger uma regra contra mudanças acidentais. **Unlock** permite que a regra evolua. Nenhuma das duas ações exige senha.
+**Apenas regras bloqueadas precisam de aprovação.** Escolha **Lock** para proteger uma regra contra mudanças acidentais. **Unlock** permite que a regra evolua.
 
 Compare as versões e confira os efeitos antes de aprovar ou recusar a alteração. [Oceanside Realty · Docker Compose](../../examples/real-estate/README.md)
 
@@ -225,7 +225,7 @@ Tudo isso é criado e gerenciado direto no produto. Sem precisar de código.
 | **Áreas funcionais e funcionalidades** | Agrupe funcionalidades relacionadas e veja onde as pessoas as usam. |
 | **Operações de negócio** | Descreva cada fluxo de trabalho: quem o executa, como começa, termina e falha. |
 | **Regras de negócio** | Escreva uma regra uma única vez com um ID estável e conecte-a a cada funcionalidade que ela governa. |
-| **Bloqueios e aprovações de regras** | Bloqueie uma regra crítica e depois aprove ou recuse cada mudança proposta com uma decisão assinada e um histórico. |
+| **Bloqueios e aprovações de regras** | Bloqueie uma regra crítica e depois aprove ou recuse cada mudança proposta com uma decisão registrada e um histórico. |
 | **Integrações com terceiros** | Explique quais dados um serviço recebe e o que acontece se ele falhar. |
 | **Telas e cálculos** | Saiba para que serve cada página e aba e como cada número exibido é calculado. |
 | **Dicas de contexto no aplicativo** | Ative as dicas para ver as regras por trás de uma tela, seção ou botão. |

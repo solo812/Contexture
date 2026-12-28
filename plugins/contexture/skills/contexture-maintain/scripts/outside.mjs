@@ -7,24 +7,27 @@ import {fileURLToPath} from 'node:url';
 import {read,save,sha} from './apply.mjs';
 import {registration} from './preflight.mjs';
 import {compare} from './audit.mjs';
-import {guard,unauthorized} from './protection.mjs';
-import {approversPath,pathsOf} from './signatures.mjs';
+import {guard,unauthorized,unconfirmed} from './protection.mjs';
+import {pathsOf,ruleLocked} from './signatures.mjs';
 import {attempt,blobs,diff,git,headOf,isAncestor,names} from './upkeep.mjs';
 
 const agent=join(dirname(fileURLToPath(import.meta.url)),'agent.mjs');
 const ruleFile=/^contexture\/products\/([a-z0-9-]+)\/business-rules\/[A-Za-z0-9_-]+\.json$/;
 const store=dir=>join(dir,'protected.json');
 
-// The files protected in one commit or, without one, in the working tree too.
+// The files protected in one commit. A rule the owner unlocked covers nothing.
 function covered(root,commits){
   const files=new Map();
-  const collect=(path,record)=>{
+  const collect=(path,record,locks)=>{
+    if(!ruleLocked(record,locks?.[record.id]))return;
     const paths=attempt(()=>pathsOf(record),[]);
     if(paths.length)for(const file of [path,...paths])(files.get(file)??files.set(file,new Set()).get(file)).add(record.id);
   };
   for(const commit of commits){
-    const rules=names(root,'ls-tree','-r','--name-only','-z',commit,'--','contexture/products').filter(p=>ruleFile.test(p));
-    for(const [path,bytes] of blobs(root,commit,rules))attempt(()=>collect(path,JSON.parse(bytes)));
+    const all=names(root,'ls-tree','-r','--name-only','-z',commit,'--','contexture/products');
+    const rules=all.filter(p=>ruleFile.test(p)),indexes=all.filter(p=>/^contexture\/products\/[a-z0-9-]+\/index\.json$/.test(p));
+    const locks=new Map([...blobs(root,commit,indexes)].map(([path,bytes])=>[path.split('/')[2],attempt(()=>JSON.parse(bytes).rule_locks??{},{})]));
+    for(const [path,bytes] of blobs(root,commit,rules))attempt(()=>collect(path,JSON.parse(bytes),locks.get(path.split('/')[2])));
   }
   return files;
 }
@@ -38,7 +41,7 @@ export function uncommitted(root,only){
   const head=headOf(root);
   if(!head)return [];
   const files=covered(root,[head]);
-  const changed=diff(root,'HEAD').filter(path=>files.has(path)&&path!==approversPath&&(!only||only.has(path)));
+  const changed=diff(root,'HEAD').filter(path=>files.has(path)&&(!only||only.has(path)));
   if(!changed.length)return [];
   const old=blobs(root,head,changed);
   const bad=unauthorized(root,changed.map(path=>({path,before:old.get(path)??null})),false).map(f=>f.path);
@@ -50,7 +53,7 @@ export function uncommitted(root,only){
   return describe(root,head,[...byRule].filter(([id,paths])=>waiting.has(id)||paths.some(p=>ruleFile.test(p))).map(([id,files])=>({id,files,file:place.get(id)??''})));
 }
 
-// Commits since the last look that changed protected files without a signed
+// Commits since the last look that changed protected files without a recorded
 // decision. The starting point only moves on when nothing is open, so a finding
 // stays until the file is put back or its owner approves the rule's new version.
 export function committed(root,dir){
@@ -64,7 +67,7 @@ export function committed(root,dir){
   const from=isAncestor(root,base,head)?base:attempt(()=>git(root,'merge-base',base,head).trim(),head);
   const files=from===head?new Map():covered(root,[from]);
   const touched=files.size?diff(root,from,head).filter(path=>files.has(path)):[];
-  const open=!touched.length?[]:describe(root,from,compare(root,from,head).filter(f=>!f.recorded).map(f=>({id:f.id,file:f.file,files:f.edits?.length?f.edits:[f.file],
+  const open=!touched.length?[]:describe(root,from,unconfirmed(root,compare(root,from,head)).map(f=>({id:f.id,file:f.file,files:f.edits?.length?f.edits:[f.file],
     commit:attempt(()=>git(root,'log','-n','1','--format=%H',from+'..'+head,'--',...(f.edits?.length?f.edits:[f.file])).trim(),'')})));
   keep(open.length?{base:from,head,open}:{base:head});
   return open;
@@ -76,7 +79,7 @@ export function later(root,dir,{writes=[],agent=false,only}={}){
   const file=join(dir,'approved-files.json'),head=headOf(root);
   if(!head)return [];
   const files=covered(root,[head]),prior=attempt(()=>read(file),null)??{};
-  const changed=new Set(diff(root,'HEAD').filter(path=>files.has(path)&&path!==approversPath&&!ruleFile.test(path)));
+  const changed=new Set(diff(root,'HEAD').filter(path=>files.has(path)&&!ruleFile.test(path)));
   const paths=new Set([...changed,...writes.filter(path=>files.has(path)&&!ruleFile.test(path))]);
   if(!paths.size&&!Object.keys(prior).length)return [];
   const place=new Map([...files].filter(([path])=>ruleFile.test(path)).flatMap(([path,ids])=>[...ids].map(id=>[id,path])));
@@ -109,8 +112,8 @@ export function companions(root,staged){
   if(!head||!staged.size)return [];
   const files=covered(root,[head]),ids=new Set([...staged].flatMap(path=>[...files.get(path)??[]]));
   if(!ids.size)return [];
-  const wanted=new Set([approversPath,...[...files].filter(([path,by])=>ruleFile.test(path)&&[...by].some(id=>ids.has(id))).map(([path])=>path)]);
-  return [...new Set([...diff(root,'HEAD'),...names(root,'ls-files','--others','--exclude-standard','-z','--',approversPath)])].filter(path=>wanted.has(path)&&existsSync(join(root,path)));
+  const wanted=new Set([...files].filter(([path,by])=>ruleFile.test(path)&&[...by].some(id=>ids.has(id))).map(([path])=>path));
+  return diff(root,'HEAD').filter(path=>wanted.has(path)&&existsSync(join(root,path)));
 }
 
 // The Git check for commits made without an agent. Setup adds it where no hook

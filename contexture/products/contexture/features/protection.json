@@ -3,22 +3,23 @@
   "kind": "feature",
   "key": "protection",
   "title": "Rule protection",
-  "summary": "Before a mapped edit, resolve every affected rule and its exact human decision. Show a person every sensitive change in one visit, with the rule, the code before and now, and what uses it. Hold their own commit until a protected rule has a decision. Keep each answer with their name and do not ask again until something changes.",
+  "summary": "Before a mapped edit, resolve every affected rule and its exact human decision. Show a person every sensitive change in one visit, with the rule, the code before and now, and what uses it. They approve by typing a sentence that names the rule and deny with a note. Record their Git email. Hold their own commit until a protected rule has a decision and do not ask again until something changes. In a run with nobody at the screen, allow only the rules that were named when it was started and leave a proposal for the others. List every protected rule in one file a person can edit, and refuse a weaker entry without the owner’s decision. Ask once, yes or no, about calculations that nobody has locked. Let a person unlock any rule or file from their own terminal at any time. An agent cannot.",
   "source": "Repository",
   "row": 0,
   "links": [
     "business-rule:human-review",
     "test:verify-protection",
     "decision:stakeholder",
-    "test:verify-stakeholder"
+    "test:verify-stakeholder",
+    "test:verify-protection-list"
   ],
   "fields": {
     "Title": "Rule protection",
-    "Description": "Before a mapped edit, resolve every affected rule and its exact human decision. Show a person every sensitive change in one visit, with the rule, the code before and now, and what uses it. Hold their own commit until a protected rule has a decision. Keep each answer with their name and do not ask again until something changes.",
-    "Related records": "business-rule:human-review\ntest:verify-protection\ndecision:stakeholder\ntest:verify-stakeholder",
+    "Description": "Before a mapped edit, resolve every affected rule and its exact human decision. Show a person every sensitive change in one visit, with the rule, the code before and now, and what uses it. They approve by typing a sentence that names the rule and deny with a note. Record their Git email. Hold their own commit until a protected rule has a decision and do not ask again until something changes. In a run with nobody at the screen, allow only the rules that were named when it was started and leave a proposal for the others. List every protected rule in one file a person can edit, and refuse a weaker entry without the owner’s decision. Ask once, yes or no, about calculations that nobody has locked. Let a person unlock any rule or file from their own terminal at any time. An agent cannot.",
+    "Related records": "business-rule:human-review\ntest:verify-protection\ndecision:stakeholder\ntest:verify-stakeholder\ntest:verify-protection-list",
     "Business area": "Rule protection",
-    "Implemented in": "src/api/protection.rs\nweb/src/protection.tsx\nsrc/api/approvers.rs\nplugins/contexture/skills/contexture-maintain/scripts/signatures.mjs\nplugins/contexture/skills/contexture-maintain/scripts/protection.mjs\nplugins/contexture/skills/contexture-maintain/scripts/audit.mjs\nplugins/contexture/skills/contexture-maintain/scripts/approve.mjs\nplugins/contexture/skills/contexture-maintain/scripts/outside.mjs\nsrc/api/changes.rs\nweb/src/change-warning.tsx",
-    "Tests": "tests/json-workspace.test.mjs\ntests/oceanside-realty-stakeholder.mjs\ntests/consumer-journey.test.mjs\ntests/signatures.test.mjs\ntests/command-gate.test.mjs\ntests/change-review.test.mjs\ntests/change.test.mjs"
+    "Implemented in": "src/api/protection.rs\nweb/src/protection.tsx\nsrc/api/reviewer.rs\nplugins/contexture/skills/contexture-maintain/scripts/signatures.mjs\nplugins/contexture/skills/contexture-maintain/scripts/protection.mjs\nplugins/contexture/skills/contexture-maintain/scripts/audit.mjs\nplugins/contexture/skills/contexture-maintain/scripts/approve.mjs\nplugins/contexture/skills/contexture-maintain/scripts/named.mjs\nplugins/contexture/skills/contexture-maintain/scripts/outside.mjs\nsrc/api/changes.rs\nweb/src/change-warning.tsx\nsrc/api/approvers.rs\nplugins/contexture/skills/contexture-maintain/scripts/protections.mjs\nplugins/contexture/skills/contexture-maintain/scripts/protection-list.mjs\nplugins/contexture/skills/contexture-maintain/scripts/suggestions.mjs",
+    "Tests": "tests/json-workspace.test.mjs\ntests/oceanside-realty-stakeholder.mjs\ntests/consumer-journey.test.mjs\ntests/decisions.test.mjs\ntests/unattended.test.mjs\ntests/command-gate.test.mjs\ntests/change-review.test.mjs\ntests/change.test.mjs\ntests/signatures.test.mjs\ntests/protections.test.mjs"
   },
   "editable": [
     "Title",

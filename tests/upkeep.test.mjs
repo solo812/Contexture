@@ -441,7 +441,8 @@ test('deleting a record is raised once, and each reason covers only what it was 
   write(file('operation:pay'),old);
   rmSync(join(root,file('operation:pay')));
   assert.match(stop({stop_hook_active:true}).reason,/operation:pay · record deleted, source still exists/);
-  assert.match(stop({stop_hook_active:true}).systemMessage,/record deleted/);
+  // The agent was told. The same match is not repeated to the person.
+  assert.equal(stop({stop_hook_active:true}),null);
 });
 
 test('a new record or reference must match the code it cites',t=>{

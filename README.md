@@ -77,7 +77,7 @@ Together these give your team a cleaner way to understand the product today and 
 | **Missing knowledge** | Invisible | Shown plainly as "not documented yet" and never filled in with guesswork |
 | **Keeping current** | Drifts silently | Optional refresh after each commit; disagreements go to a review inbox |
 | **Stale information** | The next agent reads it as the truth | Evidence is rechecked when its source changes, and a person settles the difference |
-| **Critical rules** | One more paragraph anyone can overwrite | Lockable, with a signed human approval before an agent changes them |
+| **Critical rules** | One more paragraph anyone can overwrite | Lockable, with a recorded human approval before an agent changes them |
 | **Reviewing AI work** | Read the diff and guess the intent | The proposal states what changes, why and who is affected |
 
 ## How it works
@@ -86,7 +86,7 @@ Together these give your team a cleaner way to understand the product today and 
 2. **Document.** Ask your agent to document an action, a screen or a whole area. It traces the UI to the backend, finds the tests and proposes records. You review them before anything is written.
 3. **Commit.** Records are JSON under `contexture/` in your repository, so knowledge is reviewed, versioned and branched with the code it describes. No secrets or customer data go in.
 4. **Use it everywhere.** Turn on hints in your development build, browse the portal, and let every agent session pull a scoped brief over MCP.
-5. **Keep it alive.** As the product changes, agents update only the records their diff touched. Disagreements between the app and the guide go to review, and a person decides. **Agents cannot approve a protected rule. Each decision is signed with a passcode only a person knows.**
+5. **Keep it alive.** As the product changes, agents update only the records their diff touched. Disagreements between the app and the guide go to review, and a person decides. **Agents cannot approve a protected rule. A person confirms each one by typing a sentence that names the rule.**
 
 Contexture is **local-first** and works with **any stack**: the inspector is plain JavaScript over HTML, loads only in development builds and never ships to production. Your app works exactly the same with Contexture stopped.
 
@@ -153,16 +153,16 @@ Most rules should stay easy to change. A few must never change by accident. **Lo
 An unlocked rule keeps moving. The agent changes it as needed, the new wording is recorded as a rule revision, and you verify it later under **Review changes**, with the current and proposed wording side by side.
 
 <p align="center">
-  <a href="assets/diagrams/rule-protection.svg"><img src="assets/diagrams/rule-protection.svg" width="820" alt="An agent edits a rule or the code behind it. For a locked rule, the edit is stopped with a link to the rule's review, the agent proposes what changes, why and who is affected, a person approves or denies with a private passcode, and approved work continues for up to 24 hours. For an unlocked rule, the edit goes ahead, the new wording is recorded with its reason, and the owner compares current and proposed wording later in Review changes."></a>
+  <a href="assets/diagrams/rule-protection.svg"><img src="assets/diagrams/rule-protection.svg" width="820" alt="An agent edits a rule or the code behind it. For a locked rule, the edit is stopped with a link to the rule's review, the agent proposes what changes, why and who is affected, a person approves by typing a confirmation or denies with a note, and approved work continues for up to 24 hours. For an unlocked rule, the edit goes ahead, the new wording is recorded with its reason, and the owner compares current and proposed wording later in Review changes."></a>
 </p>
 
-**Only locked rules need approval.** Choose **Lock** to protect a rule from accidental changes. **Unlock** lets the rule evolve. Neither action requires a passcode.
+**Only locked rules need approval.** Choose **Lock** to protect a rule from accidental changes. **Unlock** lets the rule evolve.
 
 In the Oceanside Realty demo, the showing desk needs to decide whether buyers can book with 12 hours of notice instead of 24. **Business rules → Change approvals needed** opens the list of outstanding decisions. Select a rule to see the proposal, who it affects and what to check. **History** keeps earlier decisions on the same page.
 
 [![A locked Oceanside Realty business rule with the proposed notice period, business impact, and approval controls](assets/screenshots/oceanside-realty-review.png)](assets/screenshots/oceanside-realty-review.png)
 
-[How rule approvals work](docs/change-approvals.md) · [Where approver names come from](docs/change-approvals.md#who-can-approve-a-change) · [Check the guide before deployment](docs/deployment.md)
+[How rule approvals work](docs/change-approvals.md) · [Who can approve](docs/change-approvals.md#who-can-approve-a-change) · [Runs with nobody at the screen](contexture-developer-guide.md#change-a-protected-rule-with-nobody-at-the-screen) · [Check the guide before deployment](docs/deployment.md)
 
 The product map groups real connections by business area. From the development inspector, **New request** opens a private thread for a question, enhancement or required change. Agents can reply. Owners prioritize and close the work. Open **Tests** to see what each recognized case checks, where an assertion can fail and which results remain unverified.
 
@@ -172,7 +172,7 @@ The product map groups real connections by business area. From the development i
 | [Inspector in a running app](assets/screenshots/oceanside-realty-blade.png) | [Test explanation](assets/screenshots/oceanside-realty-generated.png) |
 | ![Live listing search with rule filter](assets/screenshots/oceanside-realty-blade.png) | ![Source checks and limits on a showing test](assets/screenshots/oceanside-realty-generated.png) |
 
-**Where protection applies.** Enable the local agent integration and the client's hooks. Set an approval passcode before agents start, and commit `contexture/approvers.json`. List every file that implements a rule, including shared services. A separate editor, an unsupported tool or an unlisted caller can bypass a local hook. Use the [staged and release checks](contexture-developer-guide.md#verify-the-implementation-and-release) plus independent merge review. Never share the passcode with an agent.
+**Where protection applies.** Enable the local agent integration and the client's hooks. List every file that implements a rule, including shared services. A separate editor, an unsupported tool or an unlisted caller can bypass a local hook. Use the [staged and release checks](contexture-developer-guide.md#verify-the-implementation-and-release) plus independent merge review.
 
 ## Inside the Contexture portal
 
@@ -234,7 +234,7 @@ All of these are authored and managed right in the product. No code required.
 | **Functional areas and features** | Group related features and see where people use them. |
 | **Business operations** | Describe each workflow, who performs it, how it starts, ends and fails. |
 | **Business rules** | Write a rule once under a stable ID and link it to every feature it governs. |
-| **Rule locks and approvals** | Lock a critical rule, then approve or deny each proposed change with a signed decision and a history. |
+| **Rule locks and approvals** | Lock a critical rule, then approve or deny each proposed change with a recorded decision and a history. |
 | **Third-party integrations** | Explain what data a service receives and what happens if it fails. |
 | **Screens and calculations** | Know what each page and tab is for and how every number on it is worked out. |
 | **In-app context hints** | Toggle hints to see the rules behind a screen, section or button. |

@@ -77,7 +77,7 @@ Ensemble, ces atouts offrent à votre équipe une façon plus claire de comprend
 | **Connaissance manquante** | Invisible | Signalée clairement comme « pas encore documentée », jamais comblée par des suppositions |
 | **Rester à jour** | Dérive en silence | Actualisation facultative après chaque commit ; les divergences arrivent dans une boîte de revue |
 | **Informations obsolètes** | L’agent suivant les prend pour la vérité | Les preuves sont revérifiées quand leur source change, et une personne tranche l’écart |
-| **Règles critiques** | Un paragraphe de plus que n’importe qui peut écraser | Verrouillables, avec une approbation humaine signée avant qu’un agent ne les modifie |
+| **Règles critiques** | Un paragraphe de plus que n’importe qui peut écraser | Verrouillables, avec une approbation humaine enregistrée avant qu’un agent ne les modifie |
 | **Relire le travail de l’IA** | Lire le diff et deviner l’intention | La proposition indique ce qui change, pourquoi et qui est concerné |
 
 ## Comment ça marche
@@ -86,7 +86,7 @@ Ensemble, ces atouts offrent à votre équipe une façon plus claire de comprend
 2. **Documentez.** Demandez à votre agent de documenter une action, un écran ou tout un domaine. Il remonte de l’interface jusqu’au backend, trouve les tests et propose des fiches. Vous les relisez avant que quoi que ce soit ne soit écrit.
 3. **Commitez.** Les fiches sont des fichiers JSON dans `contexture/` au sein de votre dépôt : la connaissance est relue, versionnée et branchée avec le code qu’elle décrit. Aucun secret ni aucune donnée client n’y entre.
 4. **Utilisez-le partout.** Activez les repères dans votre build de développement, parcourez le portail et laissez chaque session d’agent récupérer une synthèse ciblée via MCP.
-5. **Faites-le vivre.** Quand le produit évolue, les agents ne mettent à jour que les fiches touchées par leur diff. Les divergences entre l’application et le guide partent en revue, et c’est une personne qui tranche. **Un agent ne peut pas approuver une règle protégée. Chaque décision est signée avec un code secret que seule une personne connaît.**
+5. **Faites-le vivre.** Quand le produit évolue, les agents ne mettent à jour que les fiches touchées par leur diff. Les divergences entre l’application et le guide partent en revue, et c’est une personne qui tranche. **Un agent ne peut pas approuver une règle protégée. Une personne confirme chaque décision en tapant une phrase qui nomme la règle.**
 
 Contexture est **local-first** et fonctionne avec **n’importe quelle stack** : l’inspecteur est du JavaScript simple sur du HTML, ne se charge que dans les builds de développement et n’est jamais livré en production. Votre application fonctionne exactement de la même façon quand Contexture est arrêté.
 
@@ -153,10 +153,10 @@ La plupart des règles doivent rester faciles à modifier. Quelques-unes ne doiv
 Une règle non verrouillée continue d’avancer. L’agent la modifie au besoin, la nouvelle formulation est enregistrée comme une révision de la règle, et vous la vérifiez plus tard dans **Review changes**, avec la formulation actuelle et la formulation proposée côte à côte.
 
 <p align="center">
-  <a href="../../assets/diagrams/rule-protection.svg"><img src="../../assets/diagrams/rule-protection.svg" width="820" alt="Un agent tente de modifier une règle verrouillée ou un fichier qui l’applique. La modification est bloquée et l’agent reçoit un lien vers la revue de la règle. L’agent propose ce qui change, pourquoi et qui est concerné. Une personne approuve ou refuse et signe avec un code secret personnel. Le travail approuvé peut continuer pendant 24 heures au plus, et la CI peut auditer le résultat. Si la règle n’est pas verrouillée, la modification se poursuit, la nouvelle formulation est enregistrée avec son motif, et le responsable compare ensuite la formulation actuelle et la formulation proposée dans Review changes."></a>
+  <a href="../../assets/diagrams/rule-protection.svg"><img src="../../assets/diagrams/rule-protection.svg" width="820" alt="Un agent tente de modifier une règle verrouillée ou un fichier qui l’applique. La modification est bloquée et l’agent reçoit un lien vers la revue de la règle. L’agent propose ce qui change, pourquoi et qui est concerné. Une personne approuve en tapant une phrase de confirmation ou refuse avec une note. Le travail approuvé peut continuer pendant 24 heures au plus, et la CI peut auditer le résultat. Si la règle n’est pas verrouillée, la modification se poursuit, la nouvelle formulation est enregistrée avec son motif, et le responsable compare ensuite la formulation actuelle et la formulation proposée dans Review changes."></a>
 </p>
 
-**Seules les règles verrouillées exigent une approbation.** Choisissez **Lock** pour protéger une règle contre les changements accidentels. **Unlock** lui permet d’évoluer. Aucune de ces actions n’exige de code secret.
+**Seules les règles verrouillées exigent une approbation.** Choisissez **Lock** pour protéger une règle contre les changements accidentels. **Unlock** lui permet d’évoluer.
 
 Comparez les versions et examinez les conséquences avant d’approuver ou de refuser la modification. [Oceanside Realty](../../examples/real-estate/README.md)
 
@@ -225,7 +225,7 @@ Tout se rédige et se gère directement dans le produit. Aucun code requis.
 | **Domaines fonctionnels et fonctionnalités** | Regroupez les fonctionnalités liées et voyez où elles sont utilisées. |
 | **Opérations métier** | Décrivez chaque processus, qui l’exécute, comment il démarre, se termine et échoue. |
 | **Règles métier** | Rédigez une règle une seule fois sous un identifiant stable et reliez-la à chaque fonctionnalité qu’elle régit. |
-| **Verrous et approbations de règles** | Verrouillez une règle critique, puis approuvez ou refusez chaque changement proposé avec une décision signée et un historique. |
+| **Verrous et approbations de règles** | Verrouillez une règle critique, puis approuvez ou refusez chaque changement proposé avec une décision enregistrée et un historique. |
 | **Intégrations tierces** | Expliquez quelles données un service reçoit et ce qui se passe s’il tombe en panne. |
 | **Écrans et calculs** | Sachez à quoi sert chaque page et chaque onglet, et comment chaque chiffre affiché est calculé. |
 | **Repères de contexte dans l’application** | Activez les repères pour voir les règles derrière un écran, une section ou un bouton. |

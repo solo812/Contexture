@@ -78,7 +78,7 @@ Juntas, estas piezas dan a tu equipo una forma más clara de entender el product
 | **Conocimiento que falta** | Invisible | Se muestra claramente como «aún no documentado» y nunca se rellena con suposiciones |
 | **Mantenerlo al día** | Se desactualiza sin que nadie lo note | Actualización opcional tras cada commit; las discrepancias van a una bandeja de revisión |
 | **Información desactualizada** | El siguiente agente la toma como cierta | Las evidencias se vuelven a comprobar cuando cambia su origen y una persona resuelve la diferencia |
-| **Reglas críticas** | Un párrafo más que cualquiera puede sobrescribir | Se pueden bloquear y exigen una aprobación humana firmada antes de que un agente las cambie |
+| **Reglas críticas** | Un párrafo más que cualquiera puede sobrescribir | Se pueden bloquear y exigen una aprobación humana registrada antes de que un agente las cambie |
 | **Revisar el trabajo de la IA** | Leer el diff y adivinar la intención | La propuesta indica qué cambia, por qué y a quién afecta |
 
 ## Cómo funciona
@@ -154,10 +154,10 @@ La mayoría de las reglas deben seguir siendo fáciles de editar. Unas pocas no 
 Una regla sin bloquear sigue su curso. El agente la cambia cuando hace falta, la nueva redacción queda registrada como una revisión de la regla y tú la verificas después en **Review changes**, con la redacción actual y la propuesta una junto a la otra.
 
 <p align="center">
-  <a href="../../assets/diagrams/rule-protection.svg"><img src="../../assets/diagrams/rule-protection.svg" width="820" alt="Un agente intenta editar una regla bloqueada o un archivo que la implementa. La edición se detiene y el agente recibe un enlace a la revisión de la regla. El agente propone qué cambia, por qué y a quién afecta. Una persona aprueba o rechaza y firma con una clave privada. El trabajo aprobado continúa durante un máximo de 24 horas y la CI puede auditar el resultado. Si la regla no está bloqueada, la edición sigue adelante, la nueva redacción se registra con su motivo y el responsable compara después la redacción actual y la propuesta en Review changes."></a>
+  <a href="../../assets/diagrams/rule-protection.svg"><img src="../../assets/diagrams/rule-protection.svg" width="820" alt="Un agente intenta editar una regla bloqueada o un archivo que la implementa. La edición se detiene y el agente recibe un enlace a la revisión de la regla. El agente propone qué cambia, por qué y a quién afecta. Una persona aprueba escribiendo una frase de confirmación o rechaza con una nota. El trabajo aprobado continúa durante un máximo de 24 horas y la CI puede auditar el resultado. Si la regla no está bloqueada, la edición sigue adelante, la nueva redacción se registra con su motivo y el responsable compara después la redacción actual y la propuesta en Review changes."></a>
 </p>
 
-**Solo las reglas bloqueadas necesitan aprobación.** Elige **Lock** para proteger una regla frente a cambios accidentales. **Unlock** permite que la regla evolucione. Ninguna de las dos acciones requiere clave.
+**Solo las reglas bloqueadas necesitan aprobación.** Elige **Lock** para proteger una regla frente a cambios accidentales. **Unlock** permite que la regla evolucione.
 
 El agente se detiene antes de editar un archivo protegido. Compara las dos versiones y revisa las consecuencias antes de aprobar o rechazar el cambio. [Oceanside Realty · Docker Compose](../../examples/real-estate/README.md)
 
@@ -226,7 +226,7 @@ Todo se crea y se gestiona directamente en el producto. Sin escribir código.
 | **Áreas funcionales y funciones** | Agrupa funciones relacionadas y ve dónde las usan las personas. |
 | **Operaciones de negocio** | Describe cada flujo de trabajo: quién lo realiza, cómo empieza, cómo termina y cómo falla. |
 | **Reglas de negocio** | Escribe una regla una sola vez con un ID estable y enlázala a todas las funciones que rige. |
-| **Bloqueo y aprobación de reglas** | Bloquea una regla crítica y aprueba o rechaza cada cambio propuesto con una decisión firmada y un historial. |
+| **Bloqueo y aprobación de reglas** | Bloquea una regla crítica y aprueba o rechaza cada cambio propuesto con una decisión registrada y un historial. |
 | **Integraciones con terceros** | Explica qué datos recibe un servicio y qué pasa si falla. |
 | **Pantallas y cálculos** | Entiende para qué sirve cada página y pestaña y cómo se obtiene cada número que muestra. |
 | **Pistas de contexto en la aplicación** | Activa las pistas para ver las reglas detrás de una pantalla, una sección o un botón. |

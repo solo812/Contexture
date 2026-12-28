@@ -1,0 +1,33 @@
+{
+  "id": "decision:generated-files",
+  "kind": "decision",
+  "key": "generated-files",
+  "title": "Keep generated guide files small and mergeable",
+  "summary": "Save generated records, evidence and diagrams in many small files with one entry per line and nothing repeated. Readers put them together. The same source always gives the same bytes, without times or digests that differ on every branch. After a merge write them again from the merged source and never merge them by hand.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:integration",
+    "decision:fingerprints",
+    "decision:merge"
+  ],
+  "fields": {
+    "Title": "Keep generated guide files small and mergeable",
+    "Description": "Save generated records, evidence and diagrams in many small files with one entry per line and nothing repeated. Readers put them together. The same source always gives the same bytes, without times or digests that differ on every branch. After a merge write them again from the merged source and never merge them by hand.",
+    "Related records": "feature:integration\ndecision:fingerprints\ndecision:merge",
+    "Date": "2026-12-27",
+    "Business area": "Coding clients",
+    "Status": "Proposed for owner review",
+    "Rationale": "The guide of a large product held one copy of its diagrams for each product and another inside the offline page, and one reference file with every test. An ordinary change rewrote all of them, and two branches conflicted in almost every merge. The offline page loads its parts as scripts because a browser does not let a local page read JSON files. The four source lists and the work queue stay one file each, because other checks read them by name.",
+    "Release": "1.10"
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": []
+}

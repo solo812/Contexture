@@ -3,6 +3,7 @@
 import {spawn,spawnSync} from 'node:child_process';
 import {existsSync} from 'node:fs';
 import {createInterface} from 'node:readline';
+import {serviceDrift} from './versions.mjs';
 
 const desktop='/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex';
 const expected=['sessionStart','userPromptSubmit','preToolUse','postToolUse','stop'];
@@ -57,13 +58,14 @@ export function doctorReport(root,script,env=process.env){
 
 // A ready process can still reject the checkout. Check the workspace directory,
 // without sending credentials or accepting a redirect to another service.
-export async function workspaceIssue({portal,worktree},{repo,products},request=fetch){
+export async function workspaceIssue(service,manifest,request=fetch){
+  const {portal,worktree}=service,{repo,products}=manifest;
   const url=new URL('/api/v1/workspaces',portal);
   if(url.hostname!=='127.0.0.1'||url.protocol!=='http:')return 'Review the local workspace address.';
   for(let attempt=0;attempt<2;attempt++){
     try{
       const response=await request(url,{redirect:'error',signal:AbortSignal.timeout(1400)});
-      if(response.status===409)return 'Contexture returned HTTP 409. Check the service, handbook and private state versions and any active refresh. Use the local guide while resolving the conflict. Review the migration plan before changing versions.';
+      if(response.status===409)return /incompatible handbook version/.test((await response.json().catch(()=>null))?.message)?serviceDrift(service,manifest,true):'Contexture returned HTTP 409. Check the service, handbook and private state versions and any active refresh. Use the local guide while resolving the conflict. Review the migration plan before changing versions.';
       if(response.status===401||response.status===403)return 'Workspace access was denied. Use the approved client credentials or the local guide.';
       if(response.status>=500&&!attempt)continue;
       if(!response.ok)return 'The local workspace check returned HTTP '+response.status+'. Verify the service and registered port.';
@@ -74,5 +76,5 @@ export async function workspaceIssue({portal,worktree},{repo,products},request=f
       return '';
     }catch{/* Retry one transient failure, without changing the host service. */}
   }
-  return 'The configured Contexture service is unavailable. Check its local startup and logs. Use the local guide and respect host permissions before a restart.';
+  return serviceDrift(service,manifest);
 }

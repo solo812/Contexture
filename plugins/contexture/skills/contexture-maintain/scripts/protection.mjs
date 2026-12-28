@@ -3,11 +3,10 @@
 import {execFileSync} from 'node:child_process';
 import {existsSync,lstatSync,mkdirSync,readFileSync,readdirSync,realpathSync} from 'node:fs';
 import {homedir} from 'node:os';
-import {dirname,join,resolve} from 'node:path';
+import {dirname,join} from 'node:path';
 import {isDeepStrictEqual} from 'node:util';
 import {read,save,sha} from './apply.mjs';
-import {review} from './audit.mjs';
-import {approvers,approversPath,digest,extended,granted,honest,pathsOf} from './signatures.mjs';
+import {digest,honest,pathsOf,ruleLocked} from './signatures.mjs';
 
 const env={...Object.fromEntries(Object.entries(process.env).filter(([k])=>!k.startsWith('GIT_'))),...honest};
 const field='Protected paths';
@@ -31,31 +30,15 @@ function settled(record){
   return {...record,evidence:record.evidence.map(({sha256,...e})=>e)};
 }
 
-function linkedDigests(rule,records){
-  const linked={};
-  for(const {history,version,...record} of records.values()){
-    // Ignore approval bookkeeping on neighbors. Otherwise two protected rules
-    // that link to each other could never both finish an impact review.
-    // Linked features, operations and tests describe the work. Updating them is
-    // how an approved change gets finished, so only linked rules stay bound.
-    if(record.kind==='business-rule'&&(rule.links.includes(record.id)||record.links.includes(rule.id)))linked[record.id]=digest(settled(record));
-  }
-  return linked;
-}
-
-// A sequence of approved amendments can share one commit. A later denial or
-// pending revision cancels access immediately. A grant never crosses a commit
-// of the reviewed rule or a change to its source base.
-function permitted(rows,old,rule,based,records,editingCode,trusted){
+// An approval lasts until the reviewed rule is committed. Only a change to the
+// rule itself, or a later denial or pending revision, cancels it sooner.
+// The receipt is written by the local service, outside the checkout.
+function permitted(rows,old,rule,editingCode){
   const last=rows?.at(-1);
-  // Without a signature the receipt is only a file that any program can write.
-  if(!rule||last?.state!=='approved'||!trusted(last)||!(last.expires_at>Date.now()/1000)
-      || !last.reviewer || !last.reviewed_at || !last.note
+  if(!rule||last?.state!=='approved'||!last.reviewer||!last.reviewed_at
       || last.accepted_digest!==digest(settled(rule)) || isDeepStrictEqual(settled(old),settled(rule)))return false;
   if(editingCode&&last.field===field)return false;
-  if(!isDeepStrictEqual(last.linked,linkedDigests(rule,records())))return false;
-  const paths=pathsOf(rule);
-  if(!isDeepStrictEqual(paths,last.paths)||paths.some(p=>!based(p,last.sources?.[p])))return false;
+  if(Array.isArray(last.paths)&&!isDeepStrictEqual(pathsOf(rule),last.paths))return false;
   // A first installation has no tracked rule yet. Only a receipt for the
   // exact reviewed result can grant access, including in this case.
   if(!old)return true;
@@ -63,38 +46,42 @@ function permitted(rows,old,rule,based,records,editingCode,trusted){
   let cursor=last.accepted_digest;
   for(const row of rows.slice().reverse()){
     if(row.state!=='approved')continue;
-    if(cursor!==row.accepted_digest||!trusted(row))return false;
+    if(cursor!==row.accepted_digest)return false;
     cursor=row.prior_digest;
     if(cursor===base)return true;
   }
   return false;
 }
 
-function evaluate(before,after,paths,history,source,records,staged,signer){
+// Whether a rule needs a person's decision, and which files that covers.
+// The owner's lock decides. An index edited by hand can add a lock but cannot
+// remove one: an unlock counts once the owner's own choice matches it, or once
+// it is committed. A rule without a lock entry is locked when it lists files.
+export function lockState(old,rule,{prior,now,choice}={}){
+  const id=(rule??old)?.id;
+  const lock=now?.[id],chosen=lock!==undefined&&isDeepStrictEqual(lock,choice?.[id]);
+  const nowLocked=ruleLocked(rule??old,lock);
+  const wasLocked=ruleLocked(old,prior?.[id])&&!chosen;
+  const paths=[...new Set([...(wasLocked?pathsOf(old):[]),...(nowLocked?pathsOf(rule??old):[])])];
+  return {locked:nowLocked||wasLocked,paths};
+}
+
+function evaluate(before,after,paths,history,locks,staged){
   const blocked=[],approved=new Set();
   const fold=p=>!staged&&['darwin','win32'].includes(process.platform)?p.normalize('NFC').toLowerCase():p;
   const targets=paths===null?null:[...paths].map(fold);
   const hit=path=>staged?paths.has(path):targets?.some(p=>fold(path)===p||fold(path).startsWith(p+'/'));
   const files=[...new Set([...before.keys(),...after.keys()])];
-  const trust=(product,id)=>row=>granted(signer.approvers,{repo:signer.repo,worktree:signer.worktree,product,id},row);
-  // Two rules can share a file. Work allowed by the first approval may be in the
-  // file when the second is decided. Both still start from the same commit.
-  const based=(path,reviewedAs)=>{
-    if(!reviewedAs)return false;
-    const head=source(path);
-    return head===reviewedAs||files.some(file=>{
-      const match=file.match(ruleFile);
-      return match&&history(match[1])?.['business-rule:'+match[2]]?.some(row=>row.state==='approved'&&
-        row.sources?.[path]===head&&trust(match[1],'business-rule:'+match[2])(row));
-    });
-  };
   for(const file of files){
     const match=file.match(ruleFile);
     if(!match)continue;
     const [,product,key]=match,id='business-rule:'+key;
     const old=before.get(file),rule=after.get(file);
-    const protectedPaths=[...new Set([...pathsOf(old),...pathsOf(rule)])];
-    if(!protectedPaths.length)continue;
+    const {locked,paths:protectedPaths}=lockState(old,rule,locks(product));
+    if(!locked)continue;
+    // A locked rule that lists no files still guards its own record here. The
+    // staged check covers that case through the rule lock digest.
+    if(staged&&!protectedPaths.length)continue;
     const affected=paths===null?protectedPaths:protectedPaths.filter(hit);
     const changed=staged?!isDeepStrictEqual(old,rule):hit(file);
     if(!affected.length&&!changed)continue;
@@ -102,30 +89,32 @@ function evaluate(before,after,paths,history,source,records,staged,signer){
     if(staged&&!old&&!affected.length)continue;
     const rows=history(product)?.[id];
     const latest=rows?.at(-1);
-    const trusted=trust(product,id);
-    if(!(changed&&!staged)&&permitted(rows,old,rule,based,()=>records(product),affected.length,trusted)){
+    if(!(changed&&!staged)&&permitted(rows,old,rule,affected.length)){
       approved.add(file);
       continue;
     }
     blocked.push({product,id,paths:[...affected,...(changed?[file]:[])],
-      state:changed&&!staged?'review-only':latest?.state==='approved'?(trusted(latest)?'stale':'unverified'):latest?.state||'required',
+      state:changed&&!staged?'review-only':latest?.state==='approved'?'stale':latest?.state||'required',
       revision:latest?.revision||0});
   }
   return {blocked,approved};
 }
 
-export function stagedProtection(repo,before,after,reviews,{root,name,product}){
+// On a computer where it can be checked, an unlock found in a commit counts only
+// if the owner's own choice beside the checkout matches it. A build has no such
+// choice and relies on the review of the pull request.
+export function unlockedHere(root,finding){
+  if(!finding.recorded||!finding.unlock)return finding.recorded;
+  const repo=read(join(root,'contexture/manifest.json'))?.repo,product=finding.file.split('/')[2];
+  return isDeepStrictEqual(privateReviews(root,repo,product).rule_locks?.[finding.id],finding.unlock);
+}
+const notHere='This unlock was not made by the owner on this computer. Only a person can unlock a rule, with contexture unlock in their own terminal or in Contexture.';
+export const unconfirmed=(root,findings)=>findings.filter(f=>!unlockedHere(root,f)).map(f=>f.recorded?{...f,recorded:false,reason:notHere}:f);
+
+export function stagedProtection(repo,before,after,reviews){
   const paths=new Set(repo.text('diff','--cached','--no-renames','--name-only','-z',repo.head,'--').split('\0'));
-  const register=ref=>repo.text(...(ref?['ls-tree','--name-only',ref]:['ls-files']),'--',approversPath)?
-    JSON.parse(repo.blob(ref,approversPath)):null;
-  const old=register(repo.head),next=register('');
-  const result=evaluate(before,after,paths,p=>reviews.get(p)?.protections,
-    path=>sha(repo.blob(repo.head,path)),
-    product=>new Map([...after].filter(([path])=>path.startsWith('contexture/products/'+product+'/'))),true,
-    {approvers:approvers(old??next),repo:name,worktree:worktreeOf(root)});
-  if(old&&!extended(name,old,next))
-    result.blocked.push({product,id:'approvers',paths:[approversPath],state:'review-only',revision:0});
-  return result;
+  return evaluate(before,after,paths,p=>reviews.get(p)?.protections,
+    p=>{const r=reviews.get(p);return {prior:r?.priorLocks,now:r?.locks,choice:r?.choices}},true);
 }
 
 // One Git batch even for hundreds of rules. Skip all other file bodies.
@@ -179,83 +168,80 @@ function list(dir){
   try{return realpathSync(dir)===dir?readdirSync(dir):[]}catch{return []}
 }
 
+// Lock entries from the last commit and from the working copy, plus the owner's
+// own choices kept by the local service. An unreadable index falls back to HEAD.
+function locksOf(root,repo,blob){
+  const known=new Map();
+  return product=>{
+    if(known.has(product))return known.get(product);
+    const index='contexture/products/'+product+'/index.json';
+    let prior={},now;
+    try{const bytes=blob(index);prior=bytes?JSON.parse(bytes).rule_locks??{}:{}}catch{/* No usable lock list in HEAD. */}
+    try{now=read(join(root,index))?.rule_locks}catch{/* Conflict markers or a partial write. */}
+    const value={prior,now:now??prior,choice:privateReviews(root,repo,product).rule_locks??{}};
+    known.set(product,value);
+    return value;
+  };
+}
+
 // Another hook may store the same answer first.
 function remember(file,value,prior){
   mkdirSync(dirname(file),{recursive:true,mode:0o700});
   try{save(file,value,prior)}catch(error){if(!existsSync(file))throw error}
 }
 
-// Remember the first register this computer sees for a repository. Until it is
-// committed nothing else vouches for it, and a swapped one must not take over.
-const pins=()=>join(process.env.XDG_CONFIG_HOME||join(homedir(),'.config'),'contexture','agents','approvers');
-export const pinOf=common=>join(pins(),sha(common)+'.json');
-const commonOf=root=>realpathSync(resolve(root,execFileSync('git',['-C',root,'rev-parse','--git-common-dir'],{env,encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim()));
-export const keeps=(repo,before,after)=>!before||isDeepStrictEqual(before,after)||!!after&&extended(repo,before,after);
-function pinned(root,repo,register){
-  const file=pinOf(commonOf(root)),known=read(file);
-  let valid=false;
-  try{valid=keeps(repo,known,register)}catch{/* Keep the register already known. */}
-  if(!valid)return known;
-  if(register&&!isDeepStrictEqual(known,register)){
-    remember(file,register,known);
-  }
-  return register;
-}
-
-// The tracked register decides. An edit to the working copy cannot add an
-// approver. Before the first commit only the working copy exists.
 function load(root){
   root=realpathSync(root);
   const config=read(join(root,'contexture/manifest.json'));
   if(!config?.products?.every(p=>/^[a-z0-9-]+$/.test(p)))throw Error('Invalid product scope');
   const base=baseline(root);
   const after=new Map(config.products.flatMap(p=>[...diskRecords(root,p,true)]));
-  const tracked=base.blob(approversPath);
-  const register=pinned(root,config.repo,tracked?JSON.parse(tracked):read(join(root,approversPath)));
-  return {root,config,...base,after,register,signer:{approvers:approvers(register),repo:config.repo,worktree:worktreeOf(root)}};
+  return {root,config,...base,after,locks:locksOf(root,config.repo,base.blob)};
 }
 
 // Callers pass normalized Git paths, or null when a command's targets cannot
 // be determined. A direct write to a rule must always go through the portal.
 export function guard(root,paths,state=load(root)){
-  const {config,before,after,source,signer}=state;
+  const {config,before,after,locks}=state;
   root=state.root;
-  const privateByProduct=new Map(),records=new Map();
+  const privateByProduct=new Map();
   const {blocked}=evaluate(before,after,paths===null?null:new Set(paths),
     p=>{
       if(!privateByProduct.has(p))privateByProduct.set(p,privateReviews(root,config.repo,p).protections);
       return privateByProduct.get(p);
-    },source,p=>{
-      if(!records.has(p))records.set(p,diskRecords(root,p,false));
-      return records.get(p);
-    },false,signer);
-  if(paths?.some(p=>p.toLowerCase()===approversPath))
-    blocked.push({product:config.products[0],id:'approvers',paths:[approversPath],state:'review-only',revision:0});
+    },locks,false);
   return blocked;
 }
 
 // Everything a person's decision covers in this checkout: the rules, the files
-// they protect and the register of approvers. This runs around every command,
+// they protect. This runs around every command,
 // so it needs one quick Git call and remembers the rest by tree.
 const trees=()=>join(process.env.XDG_CONFIG_HOME||join(homedir(),'.config'),'contexture','agents','trees');
 export async function watched(root,git){
-  const [head,tree,register]=(await git(root,['cat-file','--batch-check=%(objectname)'],
-    ['HEAD','HEAD:contexture/products','HEAD:'+approversPath].join('\n')+'\n')).split('\n')
+  const [head,tree]=(await git(root,['cat-file','--batch-check=%(objectname)'],
+    ['HEAD','HEAD:contexture/products'].join('\n')+'\n')).split('\n')
     .map(row=>/^[a-f0-9]{40,64}$/.test(row)?row:null);
   const files=new Set();
-  const collect=(path,record)=>{const paths=pathsOf(record);if(paths.length)for(const p of [path,...paths])files.add(p)};
+  // A rule with a lock entry is watched even when it lists no files.
+  const locked=(product,index)=>{try{return Object.keys(read(join(root,index(product)))?.rule_locks??{})}catch{return []}};
+  const collect=(path,record,ids)=>{const paths=pathsOf(record);if(paths.length||ids.includes(record?.id))for(const p of [path,...paths])files.add(p)};
   if(tree){
-    const cache=join(trees(),tree+'.json');
+    const cache=join(trees(),tree+'-locks.json');
     let known=read(cache);
     if(!Array.isArray(known)){
-      known=[...baseline(root).before].filter(([,r])=>pathsOf(r).length).flatMap(([path,r])=>[path,...pathsOf(r)]);
+      const base=baseline(root),heads=new Map();
+      const ids=path=>{const product=path.split('/')[2];if(!heads.has(product)){
+        try{heads.set(product,Object.keys(JSON.parse(base.blob('contexture/products/'+product+'/index.json')??'{}').rule_locks??{}))}
+        catch{heads.set(product,[])}}return heads.get(product)};
+      known=[...base.before].filter(([path,r])=>pathsOf(r).length||ids(path).includes(r?.id)).flatMap(([path,r])=>[path,...pathsOf(r)]);
       remember(cache,known,read(cache));
     }
     for(const path of known)files.add(path);
   }
-  for(const product of list(join(root,'contexture/products')))
-    for(const [path,record] of diskRecords(root,product,true))collect(path,record);
-  if(files.size||register||existsSync(join(root,approversPath)))files.add(approversPath);
+  for(const product of list(join(root,'contexture/products'))){
+    const ids=locked(product,p=>'contexture/products/'+p+'/index.json');
+    for(const [path,record] of diskRecords(root,product,true))collect(path,record,ids);
+  }
   return {head,files:[...files]};
 }
 
@@ -271,37 +257,31 @@ function sameContent(tracked,bytes){
   return plain(tracked)===plain(bytes);
 }
 
-export function unauthorized(root,changed,moved){
+const pause=ms=>Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,ms);
+
+export function unauthorized(root,changed){
   const state=load(root);
   const fresh=path=>{try{return readFileSync(join(state.root,path))}catch{return null}};
   return changed.filter(({path,before})=>{
     const bytes=fresh(path),tracked=state.blob(path);
-    if(path===approversPath){
-      // Judge the register against what was known before, never against a commit
-      // the same command may have made. An older branch can hold an older one,
-      // or none. The remembered register still decides who can approve.
-      if(!bytes)return !!tracked||!moved;
-      try{
-        const old=before?JSON.parse(before):null,now=JSON.parse(bytes);
-        return !keeps(state.config.repo,old,now)&&!(tracked?.equals(bytes)&&keeps(state.config.repo,now,old));
-      }catch{return true}
-    }
     // Returning to the tracked version, or switching branches.
     if(bytes?tracked&&sameContent(tracked,bytes):!tracked)return false;
+    if(!guard(root,[path],state).length)return false;
     const match=path.match(ruleFile);
-    if(!match)return guard(root,[path],state).length>0;
+    if(!match)return true;
     if(!bytes)return true;
     let rule;
     try{rule=JSON.parse(bytes)}catch{return true}
     const [,product,key]=match,id='business-rule:'+key;
-    if(before&&isDeepStrictEqual(settled(JSON.parse(before)),settled(rule)))return false;
-    // A person decided in the portal while the command was running.
-    // It writes the record first and the receipt after, so the signed history counts too.
-    if(before)try{
-      if(review(JSON.parse(before),rule,false,{approvers:state.signer.approvers,repo:state.config.repo,product,id}))return false;
-    }catch{/* Not a decision. */}
-    const last=privateReviews(state.root,state.config.repo,product).protections?.[id]?.at(-1);
-    return !(last?.state==='approved'&&last.accepted_digest===digest(settled(rule))&&
-      granted(state.signer.approvers,{repo:state.config.repo,worktree:state.signer.worktree,product,id},last));
+    if(before)try{if(isDeepStrictEqual(settled(JSON.parse(before)),settled(rule)))return false}catch{/* Not JSON before. */}
+    // A person decided in the portal while the command was running. The service
+    // writes the record first and the receipt just after. A history entry alone
+    // is text anyone can write, so only the receipt counts.
+    const receipt=()=>{
+      const last=privateReviews(state.root,state.config.repo,product).protections?.[id]?.at(-1);
+      return last?.state==='approved'&&last.accepted_digest===digest(settled(rule));
+    };
+    for(let i=0;i<10;i++){if(receipt())return false;pause(100)}
+    return !receipt();
   });
 }

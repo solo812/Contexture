@@ -248,14 +248,14 @@ test('criteria are compared by key and a moved assertion stays blocked until it 
   assert.equal(check(root,{reviewed:[fixed.merge.records[0].reviewKey]}).blocked,false);
 });
 
-test('committed protected rule edits still need a signature after merge review',t=>{
+test('committed protected rule edits still need a decision after merge review',t=>{
   const host=native(t),{root,git,write,dir}=host;
   mkdirSync(join(root,dir,'business-rules'));
   const set=text=>write(rulePath,entry('business-rule','access','Access',text,[],{'Protected paths':'app.js'}));
   set('Original');
   branches(host,()=>set('First'),()=>set('Second'));
   git('merge','--no-commit','-s','ours','topic');
-  set('Combined');git('add',rulePath);git('commit','-qm','unsigned change');
+  set('Combined');git('add',rulePath);git('commit','-qm','unapproved change');
   const reviewed=[check(root).merge.records[0].reviewKey];
   const result=check(root,{reviewed});
   assert.equal(result.merge.unsigned[0].file,rulePath);

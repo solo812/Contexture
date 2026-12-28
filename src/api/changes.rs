@@ -1,7 +1,7 @@
 //! A commit is waiting because someone changed the code behind a business rule by
 //! hand. Hold what the person has to see and log their answer. A protected rule
-//! still needs a signed approval. An acknowledgement never replaces one.
-use super::{ApiResult, App, Role, protection::portal_only, validated};
+//! still needs its typed confirmation. An acknowledgement never replaces one.
+use super::{ApiResult, App, Role, protection::portal_only, reviewer::Person, validated};
 use crate::{
     library,
     model::Scope,
@@ -64,6 +64,9 @@ pub(super) struct Notice {
     /// Other products in the same commit, so a person handles everything at once.
     #[serde(default)]
     also: Vec<Also>,
+    /// The Git user of the checkout that waits, so the page need not ask who answers.
+    #[serde(default)]
+    reviewer: Option<Person>,
 }
 
 #[derive(Deserialize, Serialize)]
@@ -141,6 +144,9 @@ pub(super) async fn open(
         {
             return Err(Invalid("Describe between 1 and 50 rules and the code that changed.".into()));
         }
+        if let Some(person) = &input.reviewer {
+            person.check()?;
+        }
         let hidden = hidden(d, role);
         for rule in &input.rules {
             let record = d.record(&rule.id)?;
@@ -198,7 +204,7 @@ pub(super) async fn answer(
             return Err(Invalid("Enter your name and a note of up to 600 characters on one line.".into()));
         }
         if d.rule_locked(d.record(&input.id)?) {
-            return Err(Conflict("This rule is protected. Decide with your passcode."));
+            return Err(Conflict("This rule is protected. Type the confirmation phrase to decide."));
         }
         let rule = d
             .private

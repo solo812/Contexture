@@ -1,7 +1,6 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import {execFileSync,spawnSync} from 'node:child_process';
-import {generateKeyPairSync,sign} from 'node:crypto';
 import {mkdirSync,mkdtempSync,readFileSync,realpathSync,rmSync,symlinkSync,writeFileSync} from 'node:fs';
 import {dirname,join,resolve} from 'node:path';
 import {tmpdir} from 'node:os';
@@ -33,14 +32,11 @@ function fixture(t){
     git('add','.');
     for(const product of ['shop','billing'])apply({root,repo:'demo',product,include:[product],staged:true});
   };
-  const {publicKey,privateKey}=generateKeyPairSync('ed25519');
-  const key=publicKey.export({format:'der',type:'spki'}).subarray(-32).toString('hex');
   const approve=()=>{
     const old=read(rule);
     const event={action:'approved',field:'Canonical text',previous:old.summary,value:'Charge two dollars.',
       actor:'Owner',reason:'Review the fee.',implications:'Check all refunds.',at:'2026-12-01T00:00:00Z',
-      key,base_digest:digest(old),review_revision:1,fingerprint:'a'.repeat(64)};
-    event.signature=sign(null,Buffer.from('contexture-approval/1\n'+digest({repo:'demo',product:'billing',id:old.id,event})),privateKey).toString('hex');
+      email:'owner@example.invalid',identity:'Git user email, typed confirmation',base_digest:digest(old),review_revision:1,fingerprint:'a'.repeat(64)};
     save(rule,{...old,version:2,history:[event],summary:event.value,fields:{...old.fields,'Canonical text':event.value}});
   };
   git('init','-q','-b','main');
@@ -48,7 +44,6 @@ function fixture(t){
   save('shop/start.js','export const ok=true;');
   save(source,'export const fee=2;');
   save(spec,expectation.assertion+'\n');
-  save('contexture/approvers.json',{format:'contexture-approvers/1',approvers:[{name:'Owner',key}]});
   save(rule,entry('business-rule','refund','Refund','Charge $2.',[],{'Protected paths':source}));
   save(record,entry('test','refund','Refund','Fee applies.',[expectation.rule],{
     Given:'An eligible refund',When:'Paying the fee',Criteria:JSON.stringify([expectation])}));
@@ -79,13 +74,17 @@ test('a clean deployment reads all products and binds optional test results to H
   assert.equal(git('status','--porcelain'),'');
 });
 
-test('a signed first change cannot authorize a later edit, even after regenerating every layer',t=>{
+test('an approved first change cannot authorize a later edit, even after regenerating every layer',t=>{
   const {run,save,approve,refresh,commit}=fixture(t);
-  approve();save(source,'export const fee = 2;');refresh();commit();
+  approve();save(source,'export const fee = 2;');refresh();
+  const first=commit();
   assert.equal(run().ok,true);
+  // Someone else committed it. That is worth a note and holds nothing.
+  assert.deepEqual(run().decisions,[{commit:first,id:'business-rule:refund',reviewer:'Owner',email:'owner@example.invalid',
+    identity:'Git user email, typed confirmation',note:'Decided by owner@example.invalid. The commit was written by test@example.invalid.'}]);
   save(source,'export const fee = 0;');refresh();
   const commitId=commit();
-  const issue=run().issues.find(row=>row.code==='unsigned-change');
+  const issue=run().issues.find(row=>row.code==='unapproved-change');
   assert.equal(issue.commit,commitId);
   assert.deepEqual(issue.edits,[source]);
 });
@@ -108,7 +107,7 @@ test('check the whole guide even if the modified product or its roots disappear'
   const {root,save,read,run,commit,git}=fixture(t);
   const config=read('contexture/manifest.json');
   config.products=['billing'];delete config.roots.shop;
-  git('rm','-r','-q','contexture/products/shop');
+  git('rm','-r','-q','contexture/products/shop','contexture/reference/shop');
   save('contexture/manifest.json',config);commit();
   assert.ok(run().issues.some(i=>i.code==='scope-reduced'&&i.product==='shop'));
   rmSync(join(root,'contexture/products/billing/reference.json'));commit();
@@ -128,9 +127,9 @@ test('the CLI distinguishes invalid inputs, dirty candidates and policy failures
   save(source,'manual edit');
   assert.ok(check(2,'--base',base).issues.some(i=>i.code==='dirty-checkout'));
   git('add',source);commit();
-  assert.ok(check(2,'--base',base).issues.some(i=>i.code==='unsigned-change'));
+  assert.ok(check(2,'--base',base).issues.some(i=>i.code==='unapproved-change'));
   git('replace','HEAD',head);
-  assert.ok(check(2,'--base',base).issues.some(i=>i.code==='unsigned-change'));
+  assert.ok(check(2,'--base',base).issues.some(i=>i.code==='unapproved-change'));
 });
 
 test('an overlapping clean merge is held even when its inventories are fresh',t=>{
@@ -183,8 +182,8 @@ test('missing history or a baseline outside the first-parent chain cannot pass',
   assert.throws(()=>deployment({root:shallow,base}),/full Git history/);
 });
 
-test('a locked business rule cannot be silently edited, unlocked or relocked in a deployment',t=>{
-  const {read,save,commit,run}=fixture(t);
+test('a locked rule cannot be silently edited, and an owner’s unlock is reported without failing the release',t=>{
+  const {read,save,commit,run,refresh}=fixture(t);
   const path='contexture/products/billing/index.json',id='business-rule:refund';
   const history=[{locked:true,at:'2026-12-15T11:00:00Z'}];
   const lock={digest:digest(read(rule)),history};
@@ -193,12 +192,28 @@ test('a locked business rule cannot be silently edited, unlocked or relocked in 
   commit();assert.equal(run({base}).ok,true);
   save(rule,{...read(rule),title:'Other title'});commit();
   assert(run({base}).issues.some(i=>i.code==='locked-rule-changed'));
-  lock.digest=null;history.push({locked:false,at:'2026-12-15T12:00:00Z'});
-  update();commit();
-  assert(run({base}).issues.some(i=>i.code==='rule-lock-changed'));
+  save(rule,{...read(rule),title:'Refund'});commit();
+  const kept={...lock,history:[...history]};
+  lock.digest=null;history.push({locked:false,at:'2026-12-15T12:00:00Z',by:'pat@example.invalid',reason:'Locked by mistake.'});
+  update();const unlocked=commit();
+  const later=run({base});
+  assert(!later.issues.some(i=>i.code==='rule-lock-changed'));
+  assert.deepEqual(later.decisions,[{commit:unlocked,id,reviewer:'pat@example.invalid',
+    note:'Unlocked from the command line. Reason: Locked by mistake.'}]);
+  // Free to edit until it is locked again.
+  save(source,'export const fee=2; // free');refresh();commit();
   lock.digest=digest(read(rule));history.push({locked:true,at:'2026-12-15T13:00:00Z'});
-  update();commit();
-  assert(run({base}).issues.some(i=>i.code==='rule-lock-changed'));
+  update();const relocked=commit();
+  assert.equal(run({base:unlocked}).ok,true,JSON.stringify(run({base:unlocked}).issues));
+  save(source,'export const fee=0;');refresh();commit();
+  assert(run({base:relocked}).issues.some(i=>i.code==='unapproved-change'));
+  // Taking the lock out, or rewriting what happened, is not an unlock.
+  const index=read(path);
+  for(const locks of [{},{[id]:{digest:null,history:[{locked:false,at:'2026-12-15T12:00:00Z'}]}},{[id]:{digest:null,history:kept.history}}]){
+    save(path,{...index,rule_locks:locks});const bad=commit();
+    assert(run({base:relocked}).issues.some(i=>i.code==='unapproved-change'&&i.commit===bad||i.code==='invalid-rule-lock'),JSON.stringify(locks));
+    save(path,index);commit();
+  }
 });
 
 test('a trusted unlocked rule retains file references without requiring approval',t=>{
@@ -213,5 +228,8 @@ test('a trusted unlocked rule retains file references without requiring approval
   const result=run({base});
   assert.equal(result.ok,true,JSON.stringify(result.issues));
   assert.equal(result.products.find(p=>p.product==='billing').locked,0);
-  assert.equal(run().ok,false,'changing the trusted lock policy must remain visible');
+  // From before the unlock, the change of policy stays visible as the owner's choice.
+  const whole=run();
+  assert.equal(whole.ok,true,JSON.stringify(whole.issues));
+  assert.deepEqual(whole.decisions,[{commit:base,id,reviewer:'the owner',note:'Unlocked in Contexture.'}]);
 });

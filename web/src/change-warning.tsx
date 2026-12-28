@@ -2,7 +2,7 @@ import { useEffect, useRef, useState } from 'react';
 import { AlertTriangle, Check, ChevronLeft, ChevronRight, CircleCheck, CircleX, Circle, X } from 'lucide-react';
 import { errorText, getJson } from './api';
 import { Dialog, Failure } from './components';
-import { Compare, enrol, mismatch, NewPasscode, OwnerToken, type Subject } from './protection';
+import { called, Compare, instruction, isEmail, OwnerToken, PhraseField, ReviewerLine, typedPhrase, useReviewer, type Person, type Subject } from './protection';
 import type { Navigate } from './routes';
 
 interface Answer { accept: boolean; name: string; note: string; at: string }
@@ -10,13 +10,11 @@ interface ChangedRule {
   id: string; title: string; protected: boolean; text: string; was?: string | null; missing: string[]; files: string[]; used_by: string[]; about?: string; answer?: Answer;
 }
 interface Change {
-  key: string; at: string; from: 'agent' | 'commit'; rules: ChangedRule[]; code: {path: string; before: string; after: string}[]; also?: {product: string; key: string}[];
+  key: string; at: string; from: 'agent' | 'commit'; rules: ChangedRule[]; code: {path: string; before: string; after: string}[]; also?: {product: string; key: string}[]; reviewer?: Person | null;
 }
 /** One rule to decide, from any product in the change. */
 interface Item { rule: ChangedRule; change: Change; endpoint: string; product: string; subject?: Subject; state: 'waiting' | 'accepted' | 'refused' }
 
-const nameKey = 'contexture.reviewer';
-const saved = () => { try { return localStorage.getItem(nameKey) ?? ''; } catch { return ''; } };
 const line = (text: string) => text.replace(/\s+/g, ' ').trim();
 
 function stateOf(rule: ChangedRule, subject?: Subject): Item['state'] {
@@ -36,10 +34,10 @@ export function ChangeWarning({ path, changeKey, navigate, reload }: {path: stri
   const [note, setNote] = useState('');
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState('');
-  const [name, setName] = useState(saved);
-  const [reviewer, setReviewer] = useState('');
-  // The passcode stays in this form only, so one entry covers the whole sitting.
-  const secrets = useRef<HTMLFormElement>(null);
+  const [typed, setTyped] = useState('');
+  const reviewer = useReviewer(items?.[0]?.change.reviewer);
+  // A configured owner token stays in this form only, so one entry covers the whole sitting.
+  const token = useRef<HTMLFormElement>(null);
   const heading = useRef<HTMLHeadingElement>(null);
   useEffect(() => {
     const controller = new AbortController();
@@ -72,7 +70,7 @@ export function ChangeWarning({ path, changeKey, navigate, reload }: {path: stri
     const timer = window.setTimeout(() => setAttempt(v => v + 1), 1500);
     return () => window.clearTimeout(timer);
   }, [stale, items]);
-  useEffect(() => { setNote(''); setProblem(''); heading.current?.focus({preventScroll: true}); }, [at, !items]);
+  useEffect(() => { setNote(''); setTyped(''); setProblem(''); heading.current?.focus({preventScroll: true}); }, [at, !items]);
 
   const total = items?.length ?? 0, left = items?.filter(item => item.state === 'waiting').length ?? 0;
   const refused = items?.filter(item => item.state === 'refused').length ?? 0, done = total > 0 && !left;
@@ -81,34 +79,28 @@ export function ChangeWarning({ path, changeKey, navigate, reload }: {path: stri
   // New wording affects linked rules, so it is decided before them.
   const first = items?.findIndex(other => other.state === 'waiting' && other.rule.protected && other.rule.was != null && other.product === item?.product) ?? -1;
   const blocked = !!rule?.protected && rule.was == null && first >= 0;
-  const signer = items?.find(other => other.subject)?.subject, enrolled = !!signer?.approvers.length;
-  const signing = items?.some(other => other.rule.protected && other.state === 'waiting');
+  const credential = !!items?.some(other => other.subject?.credential_required);
   const close = () => { reload(); navigate({change: undefined}); };
 
   async function answer(accept: boolean) {
     if (!item || !rule) return;
     setBusy(true); setProblem('');
     try {
+      const {person} = reviewer;
+      if (!isEmail(person.email)) return setProblem('Enter your Git email. It is kept with your answer.');
       if (rule.protected) {
-        const form = secrets.current!;
-        if (!form.reportValidity()) return;
-        const input = new FormData(form), get = (key: string) => String(input.get(key) ?? '');
-        if (!line(note)) return setProblem('Add a note. It is kept with your decision.');
-        let who = reviewer || signer!.approvers[0] || '';
-        if (!enrolled) {
-          if (mismatch(get)) return setProblem(mismatch(get));
-          await enrol(item.endpoint + '/protection', get, signer!.credential_required);
-          who = get('name').trim(); setName(who);
-        }
+        if (accept && !typedPhrase(typed, subject!.phrase)) return setProblem(instruction(subject!.phrase));
+        if (!accept && !line(note)) return setProblem('Add a note that says why. It is kept with your decision.');
+        const form = token.current;
+        if (form && !form.reportValidity()) return;
         await getJson(item.endpoint + '/protection/decide', {
-          body: {id: rule.id, revision: latest!.revision, fingerprint: latest!.fingerprint, accept, reviewer: who, passcode: get('passcode'), note: note.trim()},
-          receiptCredential: signer!.credential_required ? get('credential').trim() : undefined,
+          body: {id: rule.id, revision: latest!.revision, fingerprint: latest!.fingerprint, accept, email: person.email, name: person.name ?? null, confirm: accept ? typed : '', note: note.trim()},
+          receiptCredential: form ? String(new FormData(form).get('credential') ?? '').trim() : undefined,
         });
       } else {
-        if (!name.trim()) return setProblem('Enter your name. It is kept with your answer.');
-        await getJson(item.endpoint + '/changes/answer', {body: {key: item.change.key, id: rule.id, accept, name: name.trim(), note: line(note)}});
-        try { localStorage.setItem(nameKey, name.trim()); } catch { /* Private browsing keeps nothing. */ }
+        await getJson(item.endpoint + '/changes/answer', {body: {key: item.change.key, id: rule.id, accept, name: called(person).slice(0, 120), note: line(note)}});
       }
+      reviewer.keep();
       setNote('');
       setAttempt(v => v + 1);
     } catch (e) { setProblem(errorText(e)); setAttempt(v => v + 1); }
@@ -161,21 +153,13 @@ export function ChangeWarning({ path, changeKey, navigate, reload }: {path: stri
         {item.state === 'waiting' && (blocked ? <p className="feedback warning">Decide on the new wording first. This rule depends on it.
           {' '}<button type="button" className="text-button" onClick={() => setAt(first)}>Go to {items[first]!.rule.title}</button></p> :
           latest?.stale ? <p role="status">Preparing the current version of this review…</p> : <>
-            {!rule.protected && <label className="field">Your name<input value={name} required maxLength={120} autoComplete="name" onChange={e => setName(e.target.value)}/></label>}
-            <label className="field">{rule.protected ? 'Decision note' : 'Note (optional)'}<textarea value={note} rows={2} maxLength={rule.protected ? 2000 : 600} onChange={e => setNote(e.target.value)}/></label>
+            {rule.protected && <PhraseField phrase={subject!.phrase} value={typed} change={setTyped}/>}
+            <label className="field">{rule.protected ? 'Note (needed only when you deny)' : 'Note (optional)'}<textarea value={note} rows={2} maxLength={rule.protected ? 2000 : 600} onChange={e => setNote(e.target.value)}/></label>
+            <ReviewerLine reviewer={reviewer}/>
           </>)}
-        {/* The signature fields stay in place between rules, so the passcode is entered once. */}
-        {signing && signer && <form ref={secrets} className="cw-sign" hidden={!rule.protected || item.state !== 'waiting' || blocked || latest?.stale} onSubmit={e => e.preventDefault()}>
-          {enrolled ? <>
-            <label className="field">Approver<select value={reviewer || signer.approvers[0]} onChange={e => setReviewer(e.target.value)}>{signer.approvers.map(who => <option key={who}>{who}</option>)}</select></label>
-            <label className="field">Approval passcode<input key="passcode" type="password" name="passcode" required maxLength={200} autoComplete="off"/></label>
-          </> : <>
-            <p className="feedback warning">No one can approve yet. Choose a passcode only you know. It signs this decision and every later one.</p>
-            <label className="field">Your name<input name="name" defaultValue={name} required maxLength={120} autoComplete="name"/></label>
-            <NewPasscode/>
-          </>}
-          <OwnerToken required={signer.credential_required}/>
-          <small>One entry covers every rule in this review. The passcode is never stored.</small>
+        {credential && left > 0 && <form ref={token} className="cw-sign" hidden={!rule.protected || item.state !== 'waiting' || blocked || latest?.stale} onSubmit={e => e.preventDefault()}>
+          <OwnerToken required/>
+          <small>One entry covers every rule in this review.</small>
         </form>}
         {problem && <Failure message={problem}/>}
         {item.state === 'waiting' && !blocked && !latest?.stale && <div className="pr-actions">

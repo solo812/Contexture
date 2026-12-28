@@ -5,6 +5,7 @@ import {existsSync,mkdirSync,mkdtempSync,readFileSync,rmSync,realpathSync,readdi
 import {homedir,tmpdir} from 'node:os';
 import {basename,join} from 'node:path';
 import {pathToFileURL} from 'node:url';
+import {commands as personal,run,usage as escapes} from './locks.mjs';
 
 const commands=['up','install','update','downgrade','migrate','backup','restore','status','doctor','start','stop','restart','uninstall'];
 const [command='help',...args]=process.argv.slice(2);
@@ -14,8 +15,10 @@ if((command==='--version'||command==='-V')&&!args.length){
   console.log('contexture '+own);
   process.exit(0);
 }
+// These need no Docker, service or release files, so a person can always get out of a lock.
+if(personal.includes(command))process.exit(run(command,args));
 if(!commands.includes(command)){
-  console.log(usage+'\n\nStart here: contexture up installs and starts Contexture for this project. It is safe to repeat.');
+  console.log(usage+'\n\nStart here: contexture up installs and starts Contexture for this project. It is safe to repeat.\n\nStuck behind a lock?\n'+escapes);
   process.exit(['help','--help'].includes(command)?0:1);
 }
 const valid=v=>typeof v==='string'&&/^(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(v);

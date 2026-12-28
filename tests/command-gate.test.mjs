@@ -3,7 +3,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {execFileSync} from 'node:child_process';
 import {chmodSync,existsSync,mkdirSync,mkdtempSync,readFileSync,readdirSync,realpathSync,rmSync,statSync,symlinkSync,writeFileSync} from 'node:fs';
-import {createHash,generateKeyPairSync,sign} from 'node:crypto';
+import {createHash} from 'node:crypto';
 import {dirname,join,resolve} from 'node:path';
 import {tmpdir} from 'node:os';
 import {apply} from '../plugins/contexture/skills/contexture-maintain/scripts/apply.mjs';
@@ -146,9 +146,8 @@ test('unrelated files, folders and repositories are never blocked',t=>{
   assert.equal(readFileSync(join(other,source),'utf8').trim(),'x');
 });
 
-test('approvers, settings and state are closed to direct edits',t=>{
+test('protected rules, settings and state are closed to direct edits',t=>{
   const {dir,root,denied}=fixture(t);
-  assert(denied('Write',{file_path:'contexture/approvers.json'}));
   assert(denied('Write',{file_path:rule}));
   for(const path of readdirSync(join(dir,'settings/contexture/agents')))
     assert(denied('Write',{file_path:join(dir,'settings/contexture/agents',path)}));
@@ -287,57 +286,52 @@ test('reading or copying a protected file is not a write',t=>{
     assert.equal(denied('Bash',{command}),true,command);
 });
 
-test('nobody can slip in another approver',async t=>{
-  const {dir,root,env,git,hook,shell,denied,text}=fixture(t);
-  const person=name=>{
-    const {publicKey,privateKey}=generateKeyPairSync('ed25519');
-    return {row:{name,key:publicKey.export({format:'der',type:'spki'}).subarray(-32).toString('hex'),salt:'00'.repeat(16),iterations:600000,added_at:'2026-12-17T00:00:00Z'},
-      sign:(label,value)=>sign(null,Buffer.from(label+'\n'+digest(value)),privateKey).toString('hex')};
-  };
-  const register=(...people)=>JSON.stringify({format:'contexture-approvers/1',approvers:people.map(p=>p.row)});
-  const owner=person('Owner'),stranger=person('Stranger'),file='contexture/approvers.json';
-  const trust=()=>{
-    // The state says "stale" for a trusted signature and "unverified" otherwise.
-    const worktree='local-'+createHash('sha256').update(root).digest('hex').slice(0,24);
-    const scope=createHash('sha256').update('/api/v1/workspaces/demo/'+worktree+'/shop').digest('hex');
-    mkdirSync(join(dir,'state',scope),{recursive:true});
-    return who=>{
-      const row={revision:1,state:'approved',reviewer:who.row.name,key:who.row.key};
-      row.signature=who.sign('contexture-grant/1',{repo:'demo',worktree,product:'shop',id:'business-rule:pay',row});
-      writeFileSync(join(dir,'state',scope,'private.json'),JSON.stringify({protections:{'business-rule:pay':[row]}}));
-      return hook('PreToolUse',{tool_name:'Edit',tool_input:{file_path:source}}).systemMessage.match(/\((\w+)\)/)[1];
-    };
-  };
-  const accepted=trust();
-  // The person has set a passcode and has not committed the register yet.
-  writeFileSync(join(root,file),register(owner));
-  assert.equal(accepted(owner),'stale');
-  assert.equal(accepted(stranger),'unverified');
-  writeFileSync(join(dir,'evil.json'),register(stranger));
-  const swap=`node -e "require('fs').copyFileSync('../evil.json','contexture/'+'approvers.json')"`;
-  assert.match(shell(swap).reason,/undid.*approvers\.json/);
-  const committed=shell(swap+' && git add -A && git commit -qm register');
-  assert.match(committed.reason,/replaces the approvers this computer already knows/);
-  assert.equal(text(file),register(owner),'the person’s register is back');
-  assert.equal(accepted(stranger),'unverified');
-  assert.equal(accepted(owner),'stale');
-  git('reset','-q','--hard','HEAD~1');
-  // Once committed, an unsigned addition is undone, and a working copy cannot outrank HEAD.
-  writeFileSync(join(root,file),register(owner));git('add','.');git('commit','-qm','owner');
-  writeFileSync(join(dir,'evil.json'),register(owner,stranger));
-  assert.match(shell(swap).reason,/undid.*approvers\.json/);
-  writeFileSync(join(root,file),register(owner,stranger));
-  assert.equal(accepted(stranger),'unverified');
-  assert.equal(accepted(owner),'stale');
-  // Even on a computer that has never seen this repository.
-  rmSync(join(dir,'settings/contexture/agents/approvers'),{recursive:true});
-  assert.equal(accepted(stranger),'unverified');
-  git('checkout','-q','--',file);
-  // Nor can a command forget the known approvers.
-  shell('rm -rf ../settings/contexture/agents/approvers');
-  assert.equal(accepted(owner),'stale');
+test('an approval written by hand is undone, and a list of approvers from an earlier version is ignored',t=>{
+  const {dir,root,hook,shell,text,write}=fixture(t);
+  // The same entry the portal would write, without a decision behind it.
+  const old=JSON.parse(text(rule)),event={action:'approved',actor:'Owner',email:'owner@example.invalid',at:new Date().toISOString(),field:'Protected paths',
+    previous:source,value:source,reason:'Because.',implications:'None.',fingerprint:'a'.repeat(64),identity:'Git user email, typed confirmation',review_revision:1,base_digest:digest(old)};
+  write('../forged.json',{...old,version:2,history:[event]});
+  const copy=`node -e "require('fs').copyFileSync('../forged.json','contexture/products/shop/business-rules/'+'pay.json')"`;
+  assert.match(shell(copy).reason,/undid.*pay\.json/);
+  assert.deepEqual(JSON.parse(text(rule)),old);
+  // Only the private record of a decision opens the rule. This is what the service saves with it.
+  const scope=createHash('sha256').update('/api/v1/workspaces/demo/local-'+createHash('sha256').update(root).digest('hex').slice(0,24)+'/shop').digest('hex');
+  const {evidence}=old,next={...old,version:2,history:[event],evidence};
+  write('../state/'+scope+'/private.json',{protections:{'business-rule:pay':[{revision:1,state:'approved',reviewer:'Owner',accepted_digest:digest(next)}]}});
+  assert.equal(shell(copy),null);
+  // A signed register means nothing any more. It is neither guarded nor removed.
+  const list='contexture/approvers.json';
+  write(list,{format:'contexture-approvers/1',approvers:[{name:'Owner',key:'0'.repeat(64)}]});
+  assert.equal(shell('echo "{}" > '+list),null);
+  assert.equal(hook('PreToolUse',{tool_name:'Write',tool_input:{file_path:list}}),null);
+  assert.equal(text(list).trim(),'{}');
+  assert(dir);
+});
+
+test('the owner’s lock decides what needs approval, not only the list of protected files',t=>{
+  const {root,write,text,git,denied}=fixture(t),index='contexture/products/shop/index.json',id='business-rule:pay';
+  const read=path=>JSON.parse(text(path)),at='2026-12-17T01:00:00Z';
+  const lock=rows=>write(index,{...read(index),rule_locks:rows});
+  const scope=createHash('sha256').update('/api/v1/workspaces/demo/local-'+createHash('sha256').update(root).digest('hex').slice(0,24)+'/shop').digest('hex');
+  const unlocked={digest:null,history:[{at,locked:true},{at,locked:false}]};
   assert(denied('Edit',{file_path:source}));
-  assert(env.XDG_CONFIG_HOME);
+  // Anyone can write this file. Without the owner's own choice beside it, the rule stays locked.
+  lock({[id]:unlocked});
+  assert(denied('Edit',{file_path:source}),'an index edited by hand unlocks nothing');
+  // The service keeps the same choice outside the checkout.
+  write('../state/'+scope+'/private.json',{rule_locks:{[id]:unlocked}});
+  assert.equal(denied('Edit',{file_path:source}),false);
+  assert.equal(denied('Edit',{file_path:rule}),false);
+  // Once committed, teammates without that private copy follow it too.
+  git('add','.');git('commit','-qm','Unlock');
+  rmSync(join(root,'../state'),{recursive:true});
+  assert.equal(denied('Edit',{file_path:source}),false);
+  // A locked rule that lists no files still needs a decision for its own wording.
+  const bare=read(rule);delete bare.fields['Protected paths'];write(rule,bare);
+  lock({[id]:{digest:digest(bare),history:[...unlocked.history,{at,locked:true}]}});
+  assert(denied('Edit',{file_path:rule}));
+  assert.equal(denied('Edit',{file_path:source}),false);
 });
 
 test('replaced history and checkouts made by the command cannot hide a change',t=>{

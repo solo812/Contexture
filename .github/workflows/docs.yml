@@ -57,7 +57,7 @@ jobs:
           npm install --prefix "$RUNNER_TEMP/browser" --ignore-scripts playwright-core@1.56.1
           export CONTEXTURE_PLAYWRIGHT_MODULE="$RUNNER_TEMP/browser/node_modules/playwright-core/index.mjs"
           node --test tests/docs-versions.test.mjs tests/documentation.test.mjs tests/project.test.mjs
-      - run: node --test tests/deployment.test.mjs tests/rebuild.test.mjs tests/maintenance.test.mjs tests/merged.test.mjs tests/version.test.mjs tests/await-npm.test.mjs tests/plugin-update.test.mjs tests/agent-hooks.test.mjs tests/test-explanations.test.mjs tests/trace.test.mjs tests/legacy-migration.test.mjs tests/legacy-cli.test.mjs tests/up.test.mjs tests/change.test.mjs tests/codemap.test.mjs
+      - run: node --test tests/deployment.test.mjs tests/rebuild.test.mjs tests/maintenance.test.mjs tests/merged.test.mjs tests/version.test.mjs tests/await-npm.test.mjs tests/plugin-update.test.mjs tests/agent-hooks.test.mjs tests/gaps.test.mjs tests/commit-records.test.mjs tests/test-explanations.test.mjs tests/trace.test.mjs tests/legacy-migration.test.mjs tests/legacy-cli.test.mjs tests/upgrade.test.mjs tests/up.test.mjs tests/locks.test.mjs tests/change.test.mjs tests/codemap.test.mjs
       - name: Exercise release packaging for software changes
         if: steps.scope.outputs.documentation != 'true'
         run: node --test tests/release-tag.test.mjs

@@ -5,12 +5,16 @@ import {pathToFileURL} from 'node:url';
 
 import {buildWork,generate,snapshot as source} from './apply.mjs';
 import {privateReviews,stagedProtection} from './protection.mjs';
-import {approversPath,digest as recordDigest,ruleLocked} from './signatures.mjs';
+import {digest as recordDigest,ruleLocked} from './signatures.mjs';
+// Checkouts from before 1.10 can still hold the old approval register. It is ignored.
+const approversPath='contexture/approvers.json';
 import {git,mergeScope,reviewMerge,sourceOverlaps} from './merge.mjs';
 import {compare} from './audit.mjs';
 import {drift} from './drift.mjs';
 import {teamConstraints} from './ontology.mjs';
 import {mergeRecords} from './reference.mjs';
+import {loadSaved,partsFolder} from './reference-parts.mjs';
+import {format as diagramFormat} from './solution-files.mjs';
 import {featureLinks,linkFormat} from './organization.mjs';
 import {reviewPages} from '../../setup/scripts/workflows.mjs';
 
@@ -55,6 +59,7 @@ export function scan(root,feature,staged=false) {
 function parse(bytes) {
   try {return JSON.parse(bytes);} catch {throw Error('Invalid handbook JSON.');}
 }
+export const savedReference=(repo,rev,names,product)=>loadSaved(names,paths=>repo.blobs(rev,paths),product);
 export function snapshot(repo,rev) {
   const names = repo.text(...(rev ? ['ls-tree','-rz','--name-only',rev] : ['ls-files','-z']),
     '--','contexture/').split('\0').filter(Boolean);
@@ -67,15 +72,19 @@ export function snapshot(repo,rev) {
     products.every(p=>typeof p==='string' && slug.test(p)) && new Set(products).size===products.length,
     'Expected contexture/1 and distinct product keys.');
   // Generated records in reference.json are valid link targets for written records.
-  const generated=new Map(products.map(p=>{
-    const path='contexture/products/'+p+'/reference.json';
-    return [p,new Set(names.includes(path)?read(path).records?.map(r=>r.id)||[]:[])];
-  }));
+  const generated=new Map(products.map(p=>[p,new Set(savedReference(repo,rev,names,p)?.records?.map(r=>r.id))]));
   for (const path of names) {
     // Inspector assets are not product records. Review the scoped map below
     // using the same staged snapshot as the rest of the product guide.
     if (path===manifest||path===approversPath||path.startsWith('contexture/inspector/')) continue;
-    if(path==='contexture/diagrams/solution.html')continue;
+    if(path==='contexture/diagrams/solution.html'||/^contexture\/diagrams\/parts\/[a-z0-9-]+\.js$/.test(path))continue;
+    if(products.some(p=>path.startsWith(partsFolder(p)))&&/\/[a-z0-9-]+\.json$/.test(path))continue;
+    if(path==='contexture/diagrams/index.json'){
+      const saved=read(path);
+      requireValue(saved.format===diagramFormat&&saved.repo===read(manifest).repo&&isDeepStrictEqual(saved.products,products)&&
+        isDeepStrictEqual(saved.roots,roots),'Invalid diagram scope '+path);
+      continue;
+    }
     const diagram=path.match(/^contexture\/diagrams\/product-([a-z0-9-]+)\.json$/);
     if(diagram){
       const graph=read(path);
@@ -85,6 +94,9 @@ export function snapshot(repo,rev) {
     }
     if(path==='contexture/ontology.json'){teamConstraints(read(path));continue}
     if(path==='contexture/config.json'){read(path);continue}
+    // Pins and set-asides from gaps.mjs: written team data, checked for their format only.
+    const claim=path.match(/^contexture\/products\/([a-z0-9-]+)\/claims\/(set-aside|pins)\/[0-9a-f]\.json$/);
+    if(claim&&products.includes(claim[1])){requireValue(read(path)?.format==='contexture-'+claim[2]+'/1','Invalid claims file '+path);continue}
     const index=path.match(/^contexture\/products\/([a-z0-9-]+)\/(frontend|backend|tests|documentation|catalog|trace-work|migration-tasks|index|reference)\.json$/);
     if(index && products.includes(index[1])){read(path);continue}
     const folder=path.match(/^contexture\/products\/([a-z0-9-]+)\/features\/(?:[\w-]+|unassigned\.rules)\/(?:feature|business-rules\/[\w-]+)\.json$/);
@@ -121,7 +133,7 @@ export function snapshot(repo,rev) {
 
 // The lightweight editing lock is distinct from a signed file grant. Check
 // the complete authored record, including any attempt to replace its digest.
-export function checkRuleLocks(product,prior,next,records,{deploy=false}={}){
+export function checkRuleLocks(product,prior,next,records){
   const old=prior?.rule_locks??{},locks=next?.rule_locks??{};
   const issues=[];
   requireValue(locks && typeof locks==='object' && !Array.isArray(locks) &&
@@ -138,10 +150,9 @@ export function checkRuleLocks(product,prior,next,records,{deploy=false}={}){
     }
     if(lock.digest && (!record||record.id!==id||recordDigest(record)!==lock.digest))
       issues.push({code:'locked-rule-changed',product,id});
-    // A signed decision can advance a locked rule's digest. File approvals
-    // and the first-parent audit verify that transition independently.
-    if(deploy && previous?.digest && history.length!==previous.history.length)
-      issues.push({code:'rule-lock-changed',product,id});
+    // The history above only grows, so any new entry after a lock starts with an
+    // unlock the owner recorded. The first-parent audit reports it, and checks
+    // every edit made while the rule was locked.
   }
   return issues;
 }
@@ -179,12 +190,12 @@ export function check(root,options={}) {
     return {base:repo.head,blocked:true,conflicts,overlaps,
       reason:'Resolve index conflicts and stage the candidate before rechecking both branches.'};
   }
-  const index=scope?.paths.length||scope?.sources.length?repo.text('ls-files','--stage','-z'):null;
+  const index=scope?.paths.length||scope?.sources.length||scope?.rebuilt.length?repo.text('ls-files','--stage','-z'):null;
   const before=snapshot(repo,repo.head), after=snapshot(repo,'');
   const stale=[], confirmations=[], features=[];
   const config=parse(repo.blob('',manifest));
   const staged=new Map(),reviews=new Map(),contexts=new Map();
-  const tracked=new Set(repo.text('ls-files','-z','--','contexture/products').split('\0'));
+  const guide=repo.text('ls-files','-z','--','contexture/products','contexture/reference').split('\0'),tracked=new Set(guide);
   const edited=new Set(repo.text('diff','--cached','--no-renames','--name-only','-z','--','contexture/products').split('\0'));
   const maps=new Set(repo.text('ls-files','-z','--','contexture/inspector').split('\0'));
   if(config.roots)for(const product of config.products){
@@ -212,8 +223,8 @@ export function check(root,options={}) {
     const candidate=tracked.has(indexPath)?parse(repo.blob('',indexPath)):null;
     for(const issue of checkRuleLocks(product,previous,candidate,after))
       stale.push({path:indexPath,reason:issue.code,id:issue.id});
-    if(scope?.paths.includes(indexPath)&&tracked.has(indexPath)&&
-        parse(repo.blob('',indexPath)).fingerprint!==digest(JSON.stringify(layers)))
+    const saved=candidate?.fingerprint;
+    if(scope?.paths.includes(indexPath)&&saved!==undefined&&saved!==digest(JSON.stringify(layers)))
       stale.push({path:indexPath,reason:'merged inventory fingerprint changed'});
     const referencePath=dir+'reference.json';
     if(tracked.has(referencePath)){
@@ -221,8 +232,8 @@ export function check(root,options={}) {
       // generated copy, so that alone does not block a commit.
       const source=({pages,records,drift,ruleEvidence})=>({pages,drift,ruleEvidence,
         records:records.filter(r=>!tracked.has('contexture/products/'+product+'/'+r.kind+'s/'+r.key+'.json'))});
-      const actual=parse(repo.blob('',referencePath));
-      const current=scope?.paths.includes(referencePath)?isDeepStrictEqual(actual,built.reference):
+      const actual=savedReference(repo,'',guide,product);
+      const current=scope&&[...scope.paths,...scope.rebuilt].some(p=>p===referencePath||p.startsWith(partsFolder(product)))?isDeepStrictEqual(actual,built.reference):
         isDeepStrictEqual(source(actual),source(built.reference));
       if(!current)stale.push({path:referencePath,reason:'reference changed'});
     }
@@ -262,7 +273,7 @@ export function check(root,options={}) {
   }
   const protection=stagedProtection(repo,before,after,reviews,{root:realpathSync(root),name:config.repo,product:config.products[0]});
   const merge=scope&&reviewMerge(repo,scope,index,{staged,stale,contexts,after,reviewed:options.reviewed??[]});
-  // Once committed, HEAD vs index can be empty. Replay signed protections
+  // Once committed, HEAD vs index can be empty. Replay recorded protections
   // and check the original rule transition separately from later staged edits.
   if(merge?.revision){
     const findings=compare(root,merge.parents[0],merge.revision);

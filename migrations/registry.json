@@ -258,7 +258,13 @@
     "up": {
       "products": {
         "rename": {},
-        "analyze": []
+        "analyze": [],
+        "transforms": [
+          "share-conversion-errors",
+          "erase-passcodes",
+          "list-protections",
+          "split-generated-files"
+        ]
       },
       "private": {
         "rename": {}
@@ -268,7 +274,13 @@
     "down": {
       "products": {
         "rename": {},
-        "analyze": []
+        "analyze": [],
+        "transforms": [
+          "share-conversion-errors",
+          "erase-passcodes",
+          "list-protections",
+          "split-generated-files"
+        ]
       },
       "private": {
         "rename": {}

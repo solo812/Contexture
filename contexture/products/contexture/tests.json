@@ -1,7 +1,7 @@
 [
   {
     "path": "tests/agent-hooks.test.mjs",
-    "digest": "0ccf2c73b16ff4461c08dd8bb61ee28521f9ecaf649560e5ad6383b448d242eb"
+    "digest": "6129ca2b1c5a8ed8346808221ee964221503b9cba6679d09926a06a4ff3d8d40"
   },
   {
     "path": "tests/await-npm.test.mjs",
@@ -17,11 +17,11 @@
   },
   {
     "path": "tests/change-review.test.mjs",
-    "digest": "bc2a6765b12f43ef029118e0982bb6d311ad795335b70047163f5dea3063825f"
+    "digest": "63c7556fba00b343b2b76b1e6a2103488578676b4c41450878fa2a7614033bff"
   },
   {
     "path": "tests/change.test.mjs",
-    "digest": "e29b9cdcac15f89bf9614423330c58d5273375e8da2857d4f2afadb9405a08cd"
+    "digest": "8d6d8655a50739dd4b2ad89cc57452dec1342ae77affa1e81388db5f57616fc7"
   },
   {
     "path": "tests/codemap.test.mjs",
@@ -29,19 +29,27 @@
   },
   {
     "path": "tests/command-gate.test.mjs",
-    "digest": "bb140d948579b1135208a015463b2b5c19312aa2324776aa7a7c5d819ac285dd"
+    "digest": "03b0e2bd42aa0c42f327c6c3e2037efcf7afd820515c45bb180d5c6a9cdbf03a"
+  },
+  {
+    "path": "tests/commit-records.test.mjs",
+    "digest": "3fb4c3e3d53ebe1e883c5d7bbd90f26ca577e5d1edfbadb0862af142f4069651"
   },
   {
     "path": "tests/consumer-journey.test.mjs",
-    "digest": "a912dd20b7ae56e553a127fdc3214d70196cc3839dde5fb9a606d63d204fd58c"
+    "digest": "5471f4ffb434423472af095796345feee3d152db16beea14bf8c7ade68a9f021"
   },
   {
     "path": "tests/context_site_test.py",
     "digest": "303eeac4d01d802c9e0acdbe4749baf4954c1d90046f466450fe03cf8dc21854"
   },
   {
+    "path": "tests/decisions.test.mjs",
+    "digest": "a45523889d716521691beb481954bfbc1b0e7ee67528c493ad8928dc98267a60"
+  },
+  {
     "path": "tests/deployment.test.mjs",
-    "digest": "da813f1a5718af4711ec80cf026b28406adac3958f6aec79d3a79c7df9063795"
+    "digest": "011a31af94ef74c3445caae916b88ccf2ca91b5e57624d81fd3d5b4ddff65e3f"
   },
   {
     "path": "tests/docs-versions.test.mjs",
@@ -77,7 +85,7 @@
   },
   {
     "path": "tests/fixtures/decision.mjs",
-    "digest": "763cf3fdeb945c4d416d4afdadd93449211dc6c8a373aeb17c3db8d540dcf30a"
+    "digest": "7618a52df08545dfb1565e9b1ec5cbe8f14efc8a544224eef586c88410adcc55"
   },
   {
     "path": "tests/fixtures/inspector-0.14.1/contexture-blade.js",
@@ -92,6 +100,22 @@
     "digest": "cbbe60eeebf151ec6f466341bea3ff9c6b31103d8f2123d3928bafc0beec8e19"
   },
   {
+    "path": "tests/fixtures/saved-diagrams.mjs",
+    "digest": "4bc94592f5e95b1bb9555910c22a97d078f8746efcf4c747571592f70b012ca1"
+  },
+  {
+    "path": "tests/fixtures/terminal.py",
+    "digest": "6e32293c96e139cc246c747dfb97714d62b63cbe56421087a384cb6d213e58b0"
+  },
+  {
+    "path": "tests/gaps.test.mjs",
+    "digest": "6cf9c16b3b09c0b5039d8be5b2ce541e88845eb51b926343b6708bd4870ea569"
+  },
+  {
+    "path": "tests/generated-files.test.mjs",
+    "digest": "1a82ec4d9da92980615126bcaf93b00d05251733fb418d60e9052308f8616dec"
+  },
+  {
     "path": "tests/handbook_review_smoke.py",
     "digest": "5666db1c0072d270fedbbe857c4c6d1ca440dbf29467b082814254383e39528f"
   },
@@ -100,36 +124,44 @@
     "digest": "e7b76359f03a053781141f23e758854084446f9b176826d8cbd1aa129cb7765a"
   },
   {
+    "path": "tests/ignored.test.mjs",
+    "digest": "700b09313b012f94e50e348c1fafe4bfd0c4492772aa08f40d75628535c4eeb2"
+  },
+  {
     "path": "tests/inspector.test.mjs",
     "digest": "741945ad7eaad50d3075c2ca116639d83e4a38d46f1fb3fd1c19dbc77cc95a59"
   },
   {
     "path": "tests/json-workspace.test.mjs",
-    "digest": "77fb2833bd8187be867af625ea90064bf1e05c8c2ddd957285bc5573a9132e58"
+    "digest": "e95b8bf167eaaffe5507ca35cfff85e5be1cfc2c43bc46da0b58619003be41aa"
   },
   {
     "path": "tests/legacy-cli.test.mjs",
-    "digest": "af8743d5d1e6b9d05838e1b957e82c571c588afce5e3050a438a44165278ba25"
+    "digest": "15a636eb68fea3f5c3d2c016a310550195d04aa29a2a421987ed2eb30aa48e73"
   },
   {
     "path": "tests/legacy-migration.test.mjs",
-    "digest": "86b44d62a6bee5a9e937c7c8b641c0b4981a6fc8339cdb99677e70ce56d23180"
+    "digest": "d28f0f2c3e76481083cdd70dc88464a99cbf72c5be7abcec85a3b8e80cd44932"
   },
   {
     "path": "tests/legacy.test.mjs",
     "digest": "113b2c9002704acce82990dbf1a793abc2d2b4461a8c15e74ee050142ee6988f"
   },
   {
+    "path": "tests/locks.test.mjs",
+    "digest": "e08e4d1cd02f42a94a8762bb6387ac1a2ba7c8895c3ba2bdb4c6b1bb69588fb2"
+  },
+  {
     "path": "tests/maintenance.test.mjs",
-    "digest": "3532c00c749a59bc0e3a74df82065fd68db014ad632cbad6701e3a9db19ee3ad"
+    "digest": "4c00920bf39f4a063290f743392a85f4c8845d13068a414b63bbec7b48db7f41"
   },
   {
     "path": "tests/merged.test.mjs",
-    "digest": "7858b1b046630a258ba2d350966fc99fc66c1b26016cd9cec2cef31ef85d6e83"
+    "digest": "3d0299c8c146ac58791173a44c194da9029653b42bfecf543ab0df2991c2c8c2"
   },
   {
     "path": "tests/monorepo.test.mjs",
-    "digest": "e668a3ca510b539efb3dd029b4319b5fff3f6bdf96162f67c3b587f352aa26b3"
+    "digest": "0097a50441989f8e778c8e50da69bffe8a0085686bb11f420854075374ebf1c6"
   },
   {
     "path": "tests/oceanside-real-estate-screens.mjs",
@@ -137,7 +169,7 @@
   },
   {
     "path": "tests/oceanside-realty-stakeholder.mjs",
-    "digest": "a003f5f1e9bca6bc715db34505f08cb12aaacc98946f8b9d8247b5ce053cb82a"
+    "digest": "5a6669d3fc7aa3a671e3ff1ee56c0253dd41d096fa357b1cad52b2426ad6e609"
   },
   {
     "path": "tests/onboarding.test.mjs",
@@ -184,12 +216,16 @@
     "digest": "2956c6571389fd3736c4c37cc93d394a4137e6c571ad5517af7a9b42003c0ff9"
   },
   {
+    "path": "tests/protections.test.mjs",
+    "digest": "4e1088ea24ac6fcedd61e7948aa9d5e5d21228b34c7f47f8201fee54744923fa"
+  },
+  {
     "path": "tests/reader_smoke.mjs",
     "digest": "f48140b78e5969954457b58d58b3b427e66f5a27873ed5224bb0d8fb8f328a9f"
   },
   {
     "path": "tests/real-estate.test.mjs",
-    "digest": "4195fddbe72c0f034e3eda600dd08e05329a952129b845b9ea2049d0122a4bb1"
+    "digest": "7021a828395511826521aaede27aa19856e96ca95ff881331aa3cb42c87c13f6"
   },
   {
     "path": "tests/rebuild.test.mjs",
@@ -197,7 +233,7 @@
   },
   {
     "path": "tests/reference.test.mjs",
-    "digest": "7ba2263c94664597453e37c5b3f0c2891913fbd5913a164273c135394e6ea873"
+    "digest": "ad82122be79feea03c924ae7213028f6c2f857d05267f48d4e7aaad531e5bcf4"
   },
   {
     "path": "tests/release-tag.test.mjs",
@@ -208,12 +244,8 @@
     "digest": "4481497596c819f122c5e441bdfc29ce949bb6408dbc78e187736e080bc0e716"
   },
   {
-    "path": "tests/signatures.test.mjs",
-    "digest": "9c4669b822985c6041efe7e416743648735e2d3673697b49a8a0b66e33798087"
-  },
-  {
     "path": "tests/solution-diagrams.test.mjs",
-    "digest": "3bc67e3562009bb6ce95d7c5a672eb3c3b27ac270c32fe8c7117fc9c4c64f187"
+    "digest": "4b5733c2efbdc10f5e54e85ef00500e766ee8384b66430ae6aaf64a4f46b4f9c"
   },
   {
     "path": "tests/studio.test.mjs",
@@ -236,16 +268,24 @@
     "digest": "1ac784c5c7ed0803fba4ca75cc1504424b45149e937b708e2d27c5d8b6b70ef0"
   },
   {
+    "path": "tests/unattended.test.mjs",
+    "digest": "dd3aac316c87b2c8ccc6b3dae867005a97603afda8c850e1e3a16212003ba271"
+  },
+  {
     "path": "tests/up.test.mjs",
     "digest": "47d23c1e41622efaf6a08adde2c87f953cae8cb59a520ad6640c075d8e77c271"
   },
   {
+    "path": "tests/upgrade.test.mjs",
+    "digest": "d50bfcd8b61a3fe5783b455e5c523c574bec915f3f8237bbe21ba23fdb3ffe5f"
+  },
+  {
     "path": "tests/upkeep.test.mjs",
-    "digest": "7a3b0b84a2c03c9cc3da8022cb3b399b5b926d31df08e63f40b5862ecff68650"
+    "digest": "64f11838c4ae1675827b99c343fcbfa5e069b2ded7ee1127946f195acd265b10"
   },
   {
     "path": "tests/usage-loop.test.mjs",
-    "digest": "cf1a7091445651cdfb2e05dd3bcc40b35026c29d579a4be6421438eb8f52fe20"
+    "digest": "610aa0b8e1ccc6c65b292071d6c05246a6261b645b3246a436e6383b2777e7b4"
   },
   {
     "path": "tests/usage-page.test.mjs",

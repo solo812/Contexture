@@ -1,7 +1,7 @@
 import test from 'node:test';
 import assert from 'node:assert/strict';
 import { execFileSync, spawn } from 'node:child_process';
-import { mkdtempSync, rmSync, readFileSync } from 'node:fs';
+import { mkdtempSync, rmSync, readFileSync, writeFileSync } from 'node:fs';
 import { join, resolve } from 'node:path';
 import { tmpdir } from 'node:os';
 import { randomBytes } from 'node:crypto';
@@ -9,6 +9,7 @@ import { createServer } from 'node:net';
 import { once } from 'node:events';
 import { setTimeout as delay } from 'node:timers/promises';
 import { prepare } from '../examples/monorepo/scripts/prepare.mjs';
+import { guideIssue } from '../examples/monorepo/scripts/lab.mjs';
 import { products } from '../examples/monorepo/scripts/products.mjs';
 
 const demo = resolve('examples/monorepo');
@@ -17,6 +18,18 @@ function checkout(t) {
   t.after(() => rmSync(dir, { recursive: true, force: true }));
   return dir;
 }
+test('a saved sample guide from another version is refused with both versions and the next step', (t) => {
+  const saved = checkout(t);
+  const current = join(demo, 'contexture');
+  assert.equal(guideIssue(saved, current), '');
+  const { schemaVersion } = JSON.parse(readFileSync(join(current, 'manifest.json')));
+  writeFileSync(join(saved, 'manifest.json'), JSON.stringify({ schemaVersion }));
+  assert.equal(guideIssue(saved, current), '');
+  writeFileSync(join(saved, 'manifest.json'), JSON.stringify({ schemaVersion: '1.4' }));
+  const issue = guideIssue(saved, current);
+  assert.ok(issue.includes('on Contexture 1.4 and the software is now ' + schemaVersion));
+  assert.match(issue, /docker compose down --volumes.*deletes/);
+});
 test('the plugin can recreate and refresh both product handbooks before the first commit', (t) => {
   const source = checkout(t);
   const reports = prepare(source, join(demo, 'contexture'));

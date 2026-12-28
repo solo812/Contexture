@@ -7,6 +7,7 @@ import {apply,sha} from '../../../plugins/contexture/skills/contexture-maintain/
 import {catalog,today} from './catalog.mjs';
 import {seed,routes,save} from './handbook.mjs';
 import {teamOntology} from './policies.mjs';
+import {labIssue} from './lab.mjs';
 
 export const example=realpathSync(fileURLToPath(new URL('..',import.meta.url)));
 const software=resolve(example,'../..');
@@ -52,7 +53,7 @@ export function prepare(output,ports={node:24980,python:24981,portal:24982}){
   if(settings.schemaVersion!==version)throw Error('The example schema is stale. Check distribution/version.mjs.');
   if(new Set(Object.values(ports)).size!==3 || ['node','python','portal'].some(k=>!Number.isInteger(ports[k])||ports[k]<1024||ports[k]>65535))
     throw Error('Choose three different local ports between 1024 and 65535.');
-  if(existsSync(output))throw Error('This lab already exists. To resume it, run Docker Compose. Move it aside before seeding a new one.');
+  if(existsSync(output))throw Error(labIssue(output)||'This lab already exists. To resume it, run Docker Compose. Move it aside before seeding a new one.');
   mkdirSync(output,{mode:0o700});
   const lab=realpathSync(output), host=join(lab,'host');
   mkdirSync(host);

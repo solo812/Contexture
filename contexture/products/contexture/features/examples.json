@@ -3,7 +3,7 @@
   "kind": "feature",
   "key": "examples",
   "title": "Consumer verification",
-  "summary": "Ask buyer and brokerage questions in two fictional markets. Check the same business rules, boundaries and protections against both implementations.",
+  "summary": "Ask buyer and brokerage questions in two fictional markets. Check the same business rules, boundaries and protections against both implementations. A prepared example stops with both versions and the next step when the software has moved on.",
   "source": "Repository",
   "row": 0,
   "links": [
@@ -14,11 +14,11 @@
   ],
   "fields": {
     "Title": "Consumer verification",
-    "Description": "Ask buyer and brokerage questions in two fictional markets. Check the same business rules, boundaries and protections against both implementations.",
+    "Description": "Ask buyer and brokerage questions in two fictional markets. Check the same business rules, boundaries and protections against both implementations. A prepared example stops with both versions and the next step when the software has moved on.",
     "Related records": "business-rule:synthetic\ntest:verify-examples\ndecision:stakeholder\ntest:verify-stakeholder",
     "Business area": "Consumer verification",
-    "Implemented in": "examples/real-estate/scripts/prepare.mjs",
-    "Tests": "tests/real-estate.test.mjs\ntests/oceanside-realty-stakeholder.mjs\ntests/consumer-journey.test.mjs"
+    "Implemented in": "examples/real-estate/scripts/prepare.mjs\nexamples/real-estate/scripts/lab.mjs\nexamples/monorepo/scripts/lab.mjs",
+    "Tests": "tests/real-estate.test.mjs\ntests/oceanside-realty-stakeholder.mjs\ntests/consumer-journey.test.mjs\ntests/monorepo.test.mjs"
   },
   "editable": [
     "Title",

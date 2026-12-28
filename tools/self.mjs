@@ -1,5 +1,5 @@
 // The same Git-backed product guide and agent read path used by consumers.
-import {cpSync,mkdtempSync,readFileSync,realpathSync,rmSync} from 'node:fs';
+import {cpSync,existsSync,mkdtempSync,readFileSync,realpathSync,rmSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {join} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -12,6 +12,7 @@ import {analyze,readTeam} from '../plugins/contexture/skills/contexture-maintain
 import {synchronize} from '../distribution/version.mjs';
 import {syncGuidePages} from './guide-pages.mjs';
 import {archiveOnBump} from '../web/docs/versions.mjs';
+import {labIssue} from '../examples/real-estate/scripts/lab.mjs';
 
 const root=realpathSync(fileURLToPath(new URL('../',import.meta.url)));
 const cli=join(root,'plugins/contexture/skills/contexture-maintain/scripts/agent.mjs');
@@ -81,5 +82,8 @@ if(action==='lookup'||action==='record'){
     console.log({model,rules:count('business-rule'),features:count('feature'),
       decisions:count('decision'),tests:count('test'),files:inventory.size,
       relationships:relations.edges.length,relationWarnings:relations.findings.length});
+    // A prepared lab is local and outside Git, so it is worth a warning and never a failure.
+    const lab=join(root,'examples/real-estate/.lab'),stale=existsSync(lab)&&labIssue(lab,root);
+    if(stale)console.warn('Warning. '+stale);
   }finally{rmSync(scratch,{recursive:true,force:true})}
 }else throw Error('Use check, refresh, guard, lookup, record or decisions.');

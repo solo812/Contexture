@@ -1,0 +1,64 @@
+# Business rules that nobody may change without the owner's decision.
+#
+# Each entry is one rule:
+#   id          the rule's ID in the guide, such as business-rule:late-fee
+#   product     the product it belongs to
+#   protection  "wording" covers the rule's own text.
+#               "wording and code" also covers the files below, and every file
+#               the rule lists under "Implemented in".
+#   files       whole files that are covered
+#   left_open   files that implement the rule and stay open on purpose
+#   note        optional, in your own words
+#   added, added_by, source   when, by whom (Git email) and where it came from
+#
+# To protect another rule, copy an entry and change it. Keep the indentation, use
+# spaces and put each comment on its own line. Removing or weakening an entry needs
+# the owner's decision in Contexture first.
+version: 1
+protections:
+  - id: business-rule:human-review
+    product: contexture
+    protection: wording and code
+    files:
+      - src/api/protection.rs
+    left_open: []
+    added: 2026-12-19T04:39:33Z
+    added_by: 10555626+solo812@users.noreply.github.com
+    source: backfilled
+  - id: business-rule:model-version
+    product: contexture
+    protection: wording and code
+    files:
+      - distribution/version.mjs
+    left_open: []
+    added: 2026-12-19T04:39:33Z
+    added_by: 10555626+solo812@users.noreply.github.com
+    source: backfilled
+  - id: business-rule:pre-edit
+    product: contexture
+    protection: wording and code
+    files:
+      - plugins/contexture/skills/contexture-maintain/scripts/preflight.mjs
+      - plugins/contexture/skills/contexture-maintain/scripts/protection.mjs
+    left_open: []
+    added: 2026-12-19T04:39:33Z
+    added_by: 10555626+solo812@users.noreply.github.com
+    source: backfilled
+  - id: business-rule:test-evidence
+    product: contexture
+    protection: wording and code
+    files:
+      - src/studio/evidence.rs
+    left_open: []
+    added: 2026-12-19T04:39:33Z
+    added_by: 10555626+solo812@users.noreply.github.com
+    source: backfilled
+  - id: business-rule:workspace-privacy
+    product: contexture
+    protection: wording and code
+    files:
+      - src/api/feedback.rs
+    left_open: []
+    added: 2026-12-19T04:39:33Z
+    added_by: 10555626+solo812@users.noreply.github.com
+    source: backfilled

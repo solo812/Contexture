@@ -2,7 +2,7 @@
 // fixture may provide credentials for the write portion of this walkthrough.
 import assert from 'node:assert/strict';
 import {readFileSync} from 'node:fs';
-import {confirmDecision} from './fixtures/decision.mjs';
+import {decideInPage} from './fixtures/decision.mjs';
 
 const rows=readFileSync(new URL('../docs/oceanside-realty-stakeholder-review.md',import.meta.url),'utf8')
   .split('\n').filter(line=>/^\| \d+ \|/.test(line))
@@ -204,17 +204,9 @@ export async function govern(page,product,{owner,reviewLink,hook},capture){
     assert((await text(page)).includes(reason));
     assert((await text(page)).includes(checks));
   };
-  const reviewer='Synthetic Oceanside Realty owner';
+  const reviewer='owner@example.invalid';
   const decide=async(accept,note)=>{
-    await click(accept?'Approve change':'Deny change');
-    if(await page.getByLabel('Your name').count()){
-      await page.getByLabel('Your name').fill(reviewer);
-      await page.getByLabel('New approval passcode').fill('synthetic oceanside realty phrase');
-      await page.getByLabel('Repeat passcode').fill('synthetic oceanside realty phrase');
-    }else await page.getByLabel('Approval passcode').fill('synthetic oceanside realty phrase');
-    await page.getByLabel('Decision note').fill(note);
-    await page.getByLabel('Owner token').fill(owner);
-    await confirmDecision(page,accept);
+    await decideInPage(page,accept,{email:reviewer,note,owner});
     await visible(page,(accept?'Approved':'Denied')+' by '+reviewer);
     await visible(page,note);
     assert.match(await page.locator('.pr-signed small').first().innerText(),/\d{4}.*\d+:\d+:\d+/);

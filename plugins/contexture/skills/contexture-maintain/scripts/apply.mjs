@@ -7,6 +7,7 @@ import {join} from 'node:path';
 import {parseArgs,isDeepStrictEqual} from 'node:util';
 import {pathToFileURL} from 'node:url';
 import * as reference from './reference.mjs';
+import {store} from './reference-parts.mjs';
 import {pluginVersion} from './release.mjs';
 import {organize} from './organization.mjs';
 import {digest,honest,pathsOf} from './signatures.mjs';
@@ -348,6 +349,14 @@ function reviewBase(root,repo,product,fingerprint,rules){
   save(file,{...base,sources,links},prior);
 }
 
+// Files are replaced one at a time. The service waits while this mark is there, so that it
+// never answers from half of a refresh. It ignores a mark that a stopped process left.
+function replacing(dir,action){
+  const mark=join(dir,'.refreshing');
+  rmSync(mark,{force:true});
+  writeFileSync(mark,'');
+  try{return action()}finally{rmSync(mark,{force:true})}
+}
 function refresh({root,repo,product,include=[],staged=false,workingTree=false,inspect=false,data}){
   requireThat(!staged||!workingTree,'Choose one source snapshot');
   root=realpathSync(root);
@@ -381,40 +390,47 @@ function refresh({root,repo,product,include=[],staged=false,workingTree=false,in
   directory(data);directory(join(data,'products'));
   directory(dir);
   const index=join(dir,'index.json'),prior=read(index);
-  let changed=0;
-  const counts={};
-  for(const [layer,files] of Object.entries(layers)){
-    const file=join(dir,layer+'.json');
-    changed+=save(file,files,read(file));
-    counts[layer]=files.length;
-  }
-  // Report written records whose evidence no longer matches. Never rewrite a human
-  // decision or advance evidence on the strength of a hash.
-  const current=new Map(Object.values(layers).flat().map(f=>[f.path,f.digest]));
-  const review=[],rules=[];
-  for (const collection of readdirSync(dir,{withFileTypes:true}).filter(e=>e.isDirectory())){
-    const folder=join(dir,collection.name);
-    for(const filename of readdirSync(folder).filter(n=>n.endsWith('.json'))){
-      const record=read(join(folder,filename));
-      if(record?.kind==='business-rule')rules.push(record);
-      if(!record?.managed&&record?.evidence?.some(e=>current.get(e.path)!==e.sha256))review.push(record.id);
+  return replacing(dir,()=>{
+    let changed=0;
+    const counts={};
+    for(const [layer,files] of Object.entries(layers)){
+      const file=join(dir,layer+'.json');
+      changed+=save(file,files,read(file));
+      counts[layer]=files.length;
     }
-  }
-  if(data===join(root,'contexture'))reviewBase(root,repo,product,fingerprint,rules);
-  if(prior?.fingerprint!==fingerprint){
-    changed+=save(index,{...prior,source:'Git · '+product,revision:workingTree?'Working tree '+fingerprint:staged?'Index '+fingerprint:revision,
-      fingerprint,indexed_at:new Date().toISOString()},prior);
-  }
-  changed+=save(path,manifest,old);
-  const file=join(dir,'reference.json');
-  changed+=save(file,built.reference,read(file));
-  changed+=migrate(built);
-  if(manifest.schemaVersion?.localeCompare('1.7','en',{numeric:true})>=0)changed+=organize(dir,product,save);
-  const queue=workIndex(dir,repo,product,layers,providers,built.groups);
-  changed+=queue.changed;
-  return {repo,product,counts,work:queue.work,coverage:{...built.reference.coverage,undocumented:built.reference.coverage.undocumented.length,
-    files:built.files,drift:built.reference.drift.length},...(built.warnings.length?{warnings:built.warnings}:{}),
-    changed,review,...workspacePortal(root,repo,product,{section:'features'})};
+    // Report written records whose evidence no longer matches. Never rewrite a human
+    // decision or advance evidence on the strength of a hash.
+    const current=new Map(Object.values(layers).flat().map(f=>[f.path,f.digest]));
+    const review=[],rules=[];
+    for (const collection of readdirSync(dir,{withFileTypes:true}).filter(e=>e.isDirectory())){
+      const folder=join(dir,collection.name);
+      for(const filename of readdirSync(folder).filter(n=>n.endsWith('.json'))){
+        const record=read(join(folder,filename));
+        if(record?.kind==='business-rule')rules.push(record);
+        if(!record?.managed&&record?.evidence?.some(e=>current.get(e.path)!==e.sha256))review.push(record.id);
+      }
+    }
+    if(data===join(root,'contexture'))reviewBase(root,repo,product,fingerprint,rules);
+    if(workingTree){
+      // A digest of every file or a time would differ on every branch and conflict in every
+      // merge. Readers work it out from the four source lists instead.
+      const {fingerprint:saved,revision:from,indexed_at,...kept}=prior??{};
+      if(!prior||saved!==undefined&&(saved!==fingerprint||String(from).startsWith('Working tree ')))
+        changed+=save(index,{...kept,source:'Git · '+product},prior);
+    }else if(prior?.fingerprint!==fingerprint){
+      changed+=save(index,{...prior,source:'Git · '+product,revision:staged?'Index '+fingerprint:revision,
+        fingerprint,indexed_at:new Date().toISOString()},prior);
+    }
+    changed+=save(path,manifest,old);
+    changed+=store(dir,built.reference,(file,head)=>save(file,head,read(file)));
+    changed+=migrate(built);
+    if(manifest.schemaVersion?.localeCompare('1.7','en',{numeric:true})>=0)changed+=organize(dir,product,save);
+    const queue=workIndex(dir,repo,product,layers,providers,built.groups);
+    changed+=queue.changed;
+    return {repo,product,counts,work:queue.work,coverage:{...built.reference.coverage,undocumented:built.reference.coverage.undocumented.length,
+      files:built.files,drift:built.reference.drift.length},...(built.warnings.length?{warnings:built.warnings}:{}),
+      changed,review,...workspacePortal(root,repo,product,{section:'features'})};
+  });
 }
 export function workspacePortal(root,repo,product,target){
   const key=sha(root).slice(0,24);

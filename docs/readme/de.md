@@ -77,7 +77,7 @@ Zusammen geben sie deinem Team einen aufgeräumteren Weg, das Produkt heute zu v
 | **Fehlendes Wissen** | Unsichtbar | Klar als „noch nicht dokumentiert“ markiert und nie mit Vermutungen aufgefüllt |
 | **Aktuell bleiben** | Driftet unbemerkt ab | Optionale Aktualisierung nach jedem Commit; Widersprüche landen in einem Prüfeingang |
 | **Veraltete Informationen** | Der nächste Agent hält sie für die Wahrheit | Belege werden erneut geprüft, wenn sich ihre Quelle ändert, und ein Mensch klärt die Abweichung |
-| **Kritische Regeln** | Ein weiterer Absatz, den jeder überschreiben kann | Sperrbar, mit signierter Freigabe durch einen Menschen, bevor ein Agent sie ändert |
+| **Kritische Regeln** | Ein weiterer Absatz, den jeder überschreiben kann | Sperrbar, mit festgehaltener Freigabe durch einen Menschen, bevor ein Agent sie ändert |
 | **KI-Arbeit prüfen** | Das Diff lesen und die Absicht erraten | Der Vorschlag sagt, was sich ändert, warum und wen es betrifft |
 
 ## So funktioniert es
@@ -153,10 +153,10 @@ Die meisten Regeln sollen leicht änderbar bleiben. Einige wenige dürfen sich n
 Eine entsperrte Regel bleibt in Bewegung. Der Agent ändert sie nach Bedarf, der neue Wortlaut wird als Revision der Regel festgehalten, und du prüfst ihn später unter **Review changes**, mit aktuellem und vorgeschlagenem Wortlaut nebeneinander.
 
 <p align="center">
-  <a href="../../assets/diagrams/rule-protection.svg"><img src="../../assets/diagrams/rule-protection.svg" width="820" alt="Ein Agent versucht, eine gesperrte Regel oder eine Datei zu ändern, die sie umsetzt. Die Änderung wird gestoppt, und der Agent erhält einen Link zur Prüfung der Regel. Der Agent schlägt vor, was sich ändert, warum und wen es betrifft. Ein Mensch gibt frei oder lehnt ab und signiert mit einem privaten Passcode. Freigegebene Arbeit läuft bis zu 24 Stunden weiter, und CI kann das Ergebnis prüfen. Ist die Regel entsperrt, läuft die Änderung weiter, der neue Wortlaut wird mit Begründung festgehalten, und der Verantwortliche vergleicht später den aktuellen und den vorgeschlagenen Wortlaut unter Review changes."></a>
+  <a href="../../assets/diagrams/rule-protection.svg"><img src="../../assets/diagrams/rule-protection.svg" width="820" alt="Ein Agent versucht, eine gesperrte Regel oder eine Datei zu ändern, die sie umsetzt. Die Änderung wird gestoppt, und der Agent erhält einen Link zur Prüfung der Regel. Der Agent schlägt vor, was sich ändert, warum und wen es betrifft. Ein Mensch gibt frei, indem er einen Bestätigungssatz eintippt, oder lehnt mit einer Notiz ab. Freigegebene Arbeit läuft bis zu 24 Stunden weiter, und CI kann das Ergebnis prüfen. Ist die Regel entsperrt, läuft die Änderung weiter, der neue Wortlaut wird mit Begründung festgehalten, und der Verantwortliche vergleicht später den aktuellen und den vorgeschlagenen Wortlaut unter Review changes."></a>
 </p>
 
-**Nur gesperrte Regeln brauchen eine Freigabe.** Mit **Lock** schützt du eine Regel vor versehentlichen Änderungen. Mit **Unlock** kann sie sich weiterentwickeln. Für keine der beiden Aktionen ist ein Passcode nötig.
+**Nur gesperrte Regeln brauchen eine Freigabe.** Mit **Lock** schützt du eine Regel vor versehentlichen Änderungen. Mit **Unlock** kann sie sich weiterentwickeln.
 
 Bei Änderungen an geschützten Dateien hält der Agent an. Prüfe den Vergleich und die Folgen, bevor du die Änderung genehmigst oder ablehnst. [Oceanside Realty · Docker Compose](../../examples/real-estate/README.md)
 
@@ -225,7 +225,7 @@ All das wird direkt im Produkt erstellt und verwaltet. Ganz ohne Code.
 | **Funktionsbereiche und Funktionen** | Zusammengehörige Funktionen bündeln und sehen, wo sie genutzt werden. |
 | **Geschäftsabläufe** | Jeden Ablauf beschreiben: wer ihn ausführt, wie er beginnt, endet und scheitert. |
 | **Geschäftsregeln** | Eine Regel einmal unter einer stabilen ID formulieren und mit jeder Funktion verknüpfen, für die sie gilt. |
-| **Regelsperren und Freigaben** | Eine kritische Regel sperren und jede vorgeschlagene Änderung mit einer signierten Entscheidung und einem Verlauf freigeben oder ablehnen. |
+| **Regelsperren und Freigaben** | Eine kritische Regel sperren und jede vorgeschlagene Änderung mit einer festgehaltenen Entscheidung und einem Verlauf freigeben oder ablehnen. |
 | **Integrationen von Drittanbietern** | Erklären, welche Daten ein Dienst erhält und was passiert, wenn er ausfällt. |
 | **Ansichten und Berechnungen** | Wissen, wozu jede Seite und jeder Tab dient und wie jede Zahl darauf zustande kommt. |
 | **Kontexthinweise in der App** | Hinweise einschalten und die Regeln hinter einer Ansicht, einem Abschnitt oder einem Button sehen. |

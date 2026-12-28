@@ -41,6 +41,9 @@
 .pr-history .pr-preview { padding:10px 0 }
 .pr-actions { position:sticky; bottom:0; padding:14px 0; background:var(--surface); border-top:1px solid var(--border) }
 .pr-actions .pr-deny { color:#a92c36; margin-right:auto }
+/* The phrase a person types is the decision, so give the box the width of the sentence. */
+.pr-decide { display:grid; gap:14px; padding-top:18px; border-top:1px solid var(--border); white-space:normal }
+.pr-who { margin:0; font-size:14px; color:var(--ink-2) }
 .pr-signed { background:#f3f7f9; padding:15px; border-radius:9px }
 .pr-signed p { margin-top:7px }
 .pr-page .pr-filter { background:white; border:1px solid var(--border); border-radius:9px; padding:10px 15px; width:100%; font-size:14px }

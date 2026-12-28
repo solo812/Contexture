@@ -6,9 +6,9 @@ import {fileURLToPath} from 'node:url';
 import {isDeepStrictEqual,parseArgs} from 'node:util';
 import {audit} from './audit.mjs';
 import {buildWork,digestOf,generate,snapshot as sources,sourceCandidate} from './apply.mjs';
-import {checkRuleLocks,snapshot as recordsAt} from './handbook.mjs';
+import {checkRuleLocks,savedReference,snapshot as recordsAt} from './handbook.mjs';
 import {git,checkAssertions,mergeScope,sourceOverlaps} from './merge.mjs';
-import {approvers,approversPath,pathsOf,ruleLocked} from './signatures.mjs';
+import {pathsOf,ruleLocked} from './signatures.mjs';
 import {reviewPages} from '../../setup/scripts/workflows.mjs';
 
 const manifest='contexture/manifest.json';
@@ -87,8 +87,8 @@ function verifyProduct(root,repo,config,product,tree,records,issues){
     check(path,isDeepStrictEqual(rows,load(path)));
   }
   const index=load(prefix+'index.json');
-  check(prefix+'index.json',index?.fingerprint===digestOf(layers));
-  check(prefix+'reference.json',isDeepStrictEqual(reference,load(prefix+'reference.json')));
+  check(prefix+'index.json',!!index&&(index.fingerprint===undefined||index.fingerprint===digestOf(layers)));
+  check(prefix+'reference.json',isDeepStrictEqual(reference,savedReference(repo,revision,[...tree],product)));
   for(const {id,source} of reference.drift)issues.push({code:'rule-wording-drift',product,id,source});
   const queue=prefix+'trace-work.json',previous=load(queue);
   check(queue,previous&&isDeepStrictEqual(previous,buildWork(config.repo,product,layers,providers,groups,previous,
@@ -137,8 +137,11 @@ export function deployment({root='.',base,head,results}={}){
       !config.roots[product].some(root=>root==='.'||old===root||old.startsWith(root+'/'))))
       issues.push({code:'scope-reduced',product});
   }
-  for(const {file,id,commit,edits,recorded,added} of findings){
-    if(!recorded||added)issues.push({code:added?'untrusted-first-register':'unsigned-change',commit,file,id,edits});
+  // Report who is recorded as deciding. A different commit author is a note, never a failure.
+  const decisions=[];
+  for(const {file,id,commit,edits,recorded,reviewer,email,identity,note} of findings){
+    if(!recorded)issues.push({code:'unapproved-change',commit,file,id,edits});
+    else decisions.push({commit,id,reviewer,...(email?{email}:{}),...(identity?{identity}:{}),...(note?{note}:{})});
   }
   const tree=new Set();
   for(const row of repo.text('ls-tree','-rz',to).split('\0').filter(Boolean)){
@@ -146,7 +149,6 @@ export function deployment({root='.',base,head,results}={}){
     if(/^100(?:644|755) blob /.test(row))tree.add(file);
     else if(file.startsWith('contexture/'))issues.push({code:'nonregular-guide-file',file});
   }
-  if(tree.has(approversPath))approvers(read(repo,to,approversPath));
   const products=config.products.map(p=>verifyProduct(root,repo,config,p,tree,after,issues));
   for(const product of config.products){
     const path=scope(product)+'index.json';
@@ -181,7 +183,7 @@ export function deployment({root='.',base,head,results}={}){
     repo.text('ls-files','--others','--exclude-standard','-z').split('\0').some(p=>p.startsWith('contexture/')||sourceCandidate(p)))
     issues.push({code:'dirty-checkout'});
   ensure(repo.text('rev-parse','HEAD')===to,'Candidate changed during audit.');
-  return {ok:!issues.length,from,to,products,outcomes:expected.size,runnerReport:results!==undefined,issues};
+  return {ok:!issues.length,from,to,products,outcomes:expected.size,runnerReport:results!==undefined,decisions,issues};
 }
 
 // Escape command markers in untrusted paths before writing to hosted CI logs.

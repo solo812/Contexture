@@ -90,6 +90,12 @@ npx @solo812/contexture restore 1797383681602
 
 The migration preview lists enabled inspectors due for an update under `inspectors`. The release updates all eligible packages and existing static development builds automatically. It preserves `inspector.json` and stops for review if a copied file has local edits. Review the differences before accepting any replacement. Reload each development page and compare the version under **Hover** with the script URL. Restart servers that keep the old adapter in memory.
 
+An upgrade runs every step between your version and the new one, then removes the files of older versions. Your records, decisions and history stay. Files that Contexture did not make are kept and named.
+
+- **Something could not be converted?** The file stays as it was. The reason is saved in `contexture/<new version>/conversion_errors/`. Commit that folder. Your coding agent offers to work through it at its next session. [How to resolve one](../contexture-developer-guide.md#work-through-conversion-errors).
+- **Work a script cannot do** is saved as upgrade tasks. Your agent tells you how many are open and can finish them with you. If you like the wording you have, one command accepts it for all rules that are not protected. If you delete the task list, the next upgrade puts back what is unfinished. [How tasks close](../contexture-developer-guide.md#finish-the-upgrade-tasks).
+- **Upgrading to 1.10 erases old approval passcodes** from the project, this computer and its recovery snapshots. Past decisions stay in each rule’s history. Every teammate runs `npx @solo812/contexture up` once to clear their own computer. Commits made before the upgrade still contain the old register, so change that passcode anywhere else you used it.
+
 Pause handbook writers first. Replace `x.x` with a published release tag. For npm installations, choose **one** command.
 
 **Upgrade to latest**

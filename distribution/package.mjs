@@ -4,7 +4,7 @@ import {tmpdir} from 'node:os';
 import {pathToFileURL} from 'node:url';
 import {dirname,join,resolve} from 'node:path';
 import {pluginInfo,verifyMarketplaces} from '../tools/rebuild.mjs';
-import {read,compare,registry} from '../migrations/engine.mjs';
+import {read,compare,registry,validateSteps} from '../migrations/engine.mjs';
 
 import {profiles,synchronize} from './version.mjs';
 import {syncBridge} from './bridge.mjs';
@@ -14,7 +14,7 @@ export function validateRelease(){
   const {v}=synchronize();
   syncBridge();
   const m=read('manifest.json');
-  if(registry.at(-1)?.to!==v)throw Error('Expected migration profile for '+v);
+  validateSteps(v);
   requireNewer(v,'Git tag',execFileSync('git',['tag','--list'],{encoding:'utf8'}).split('\n'));
   const base=process.env.BASE_SHA;
   if(base){

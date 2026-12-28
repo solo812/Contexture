@@ -1,0 +1,35 @@
+{
+  "id": "test:verify-protection-list",
+  "kind": "test",
+  "key": "verify-protection-list",
+  "title": "Verify the protected rule list and lock questions",
+  "summary": "The protected rule list accepts more protection, refuses less without a decision, and each lock question is asked once.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:protection",
+    "business-rule:human-review"
+  ],
+  "fields": {
+    "Title": "Verify the protected rule list and lock questions",
+    "Description": "The protected rule list accepts more protection, refuses less without a decision, and each lock question is asked once.",
+    "Related records": "feature:protection\nbusiness-rule:human-review",
+    "Business area": "Rule protection",
+    "Implemented in": "plugins/contexture/skills/contexture-maintain/scripts/protections.mjs\nplugins/contexture/skills/contexture-maintain/scripts/protection-list.mjs\nplugins/contexture/skills/contexture-maintain/scripts/suggestions.mjs",
+    "Tests": "tests/protections.test.mjs",
+    "Verification": "node --test tests/protections.test.mjs",
+    "Execution": "Run it in the software checkout. This record holds no outcome.",
+    "Given": "A throwaway project with one protected rule and one unlocked calculation.",
+    "When": "An agent changes the list, or a turn ends and the user answers.",
+    "Criteria": "[{\"key\":\"weaken\",\"rule\":\"business-rule:human-review\",\"setup\":\"An agent removes or narrows an entry of the list.\",\"level\":\"Integration\",\"then\":\"The command is refused with the review link and the list is unchanged.\",\"path\":\"tests/protections.test.mjs\",\"line\":134,\"end\":134,\"assertion\":\"assert.match(r.stderr,/^Protected rule\\\\. Human review required before this edit\\\\.\\\\nshop · business-rule:(?:fee|refund) .*section=business-rules&id=business-rule%3A(?:fee|refund)&review=1/);\"},{\"key\":\"commit\",\"rule\":\"business-rule:human-review\",\"setup\":\"An agent commits a list without a rule that is still protected.\",\"level\":\"Integration\",\"then\":\"The commit is stopped until a person has decided.\",\"path\":\"tests/protections.test.mjs\",\"line\":162,\"end\":162,\"assertion\":\"assert.match(at.commit(),/This commit would weaken a protected rule[^]*business-rule:refund no longer protects the rule/);\"},{\"key\":\"ask\",\"rule\":\"business-rule:human-review\",\"setup\":\"A turn ends after a new unlocked calculation was written.\",\"level\":\"Integration\",\"then\":\"The agent is told to ask the user one yes or no question.\",\"path\":\"tests/protections.test.mjs\",\"line\":214,\"end\":214,\"assertion\":\"assert.match(said.reason,/Ask the user this one question now[^]*AskUserQuestion in Claude Code[^]*Question: Lock lateFee in src\\\\/late\\\\.js\\\\? It computes the late fee from balance, days overdue and daily rate[^]*Yes, lock it\\\\. No, leave it open\\\\.[^]*Never answer for the user/);\"},{\"key\":\"decline\",\"rule\":\"business-rule:human-review\",\"setup\":\"The user says no.\",\"level\":\"Integration\",\"then\":\"The date, code and person are saved with the word declined.\",\"path\":\"tests/protections.test.mjs\",\"line\":231,\"end\":231,\"assertion\":\"assert.deepEqual([row.product,row.file,row.function,row.answered_by,row.answer],['shop',late,'lateFee','fixture@example.invalid','declined']);\"}]"
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": []
+}

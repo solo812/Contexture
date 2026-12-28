@@ -12,8 +12,8 @@ import {registration} from './preflight.mjs';
 import {guard} from './protection.mjs';
 import {honest,ruleLocked} from './signatures.mjs';
 
-const env={...Object.fromEntries(Object.entries(process.env).filter(([k])=>!k.startsWith('GIT_'))),...honest};
-const run=(root,args,options)=>execFileSync('git',['--literal-pathspecs','-C',root,...args],{env,stdio:['pipe','pipe','ignore'],maxBuffer:256*1024*1024,...options});
+export const env={...Object.fromEntries(Object.entries(process.env).filter(([k])=>!k.startsWith('GIT_'))),...honest};
+export const run=(root,args,options)=>execFileSync('git',['--literal-pathspecs','-C',root,...args],{env,stdio:['pipe','pipe','ignore'],maxBuffer:256*1024*1024,...options});
 export const git=(root,...args)=>run(root,args,{encoding:'utf8'});
 export const names=(root,...args)=>git(root,...args).split('\0').filter(Boolean);
 export const attempt=(work,otherwise)=>{try{return work()}catch{return otherwise}};
@@ -68,11 +68,11 @@ function reader(root,inputs){
 }
 
 // Text that a record quotes from a file, with the lines it was taken from.
-function quotes(record){
+export function quotes(record){
   const rows=attempt(()=>JSON.parse(record.fields?.['Source excerpts']||'[]'),[]);
   return Array.isArray(rows)?rows.filter(q=>q&&typeof q.path==='string'&&typeof q.code==='string'&&q.code.trim()):[];
 }
-const plain=text=>text.replaceAll('\r\n','\n');
+export const plain=text=>text.replaceAll('\r\n','\n');
 const quoteKey=q=>digestOf([q.path,plain(q.code)]).slice(0,16);
 export function quoteStates(root,record,only,files=new Map()){
   return quotes(record).filter(q=>!only||only.has(q.path)).map(q=>{
@@ -411,10 +411,10 @@ export function outstanding(root,manifest,snapshots){
 }
 
 // Read many committed files with one Git process.
-export function blobs(root,commit,paths){
+export function blobs(root,commit,paths,options){
   const found=new Map(),list=paths.filter(p=>!p.includes('\n'));
   if(!list.length)return found;
-  const out=run(root,['cat-file','--batch'],{input:list.map(p=>commit+':'+p).join('\n')+'\n'});
+  const out=run(root,['cat-file','--batch'],{input:list.map(p=>commit+':'+p).join('\n')+'\n',...options});
   let at=0;
   for(const path of list){
     const end=out.indexOf(10,at),size=/ blob (\d+)$/.exec(out.subarray(at,end).toString())?.[1];
@@ -425,8 +425,8 @@ export function blobs(root,commit,paths){
   }
   return found;
 }
-const record=bytes=>attempt(()=>{const value=JSON.parse(bytes);return usable(value)?value:null},null);
-function busy(root){
+export const record=bytes=>attempt(()=>{const value=JSON.parse(bytes);return usable(value)?value:null},null);
+export function busy(root){
   const dir=resolve(root,git(root,'rev-parse','--git-dir').trim());
   return ['MERGE_HEAD','CHERRY_PICK_HEAD','REVERT_HEAD','rebase-merge','rebase-apply'].some(n=>existsSync(join(dir,n)));
 }

@@ -3,7 +3,7 @@
   "kind": "decision",
   "key": "identity",
   "title": "Record the owner’s decision on the rule",
-  "summary": "Let the owner approve or deny the exact request on the rule without separate enrollment. Keep signed evidence for independent checks. A commit author never gains approval rights by appearing in history.",
+  "summary": "Let the person running the agent approve or deny the exact request on the rule. Identify them by the checkout’s Git email and ask them to type a sentence that names the rule. Use no passcode, signing key or list of approvers.",
   "source": "Repository",
   "row": 0,
   "links": [
@@ -12,13 +12,13 @@
   ],
   "fields": {
     "Title": "Record the owner’s decision on the rule",
-    "Description": "Let the owner approve or deny the exact request on the rule without separate enrollment. Keep signed evidence for independent checks. A commit author never gains approval rights by appearing in history.",
+    "Description": "Let the person running the agent approve or deny the exact request on the rule. Identify them by the checkout’s Git email and ask them to type a sentence that names the rule. Use no passcode, signing key or list of approvers.",
     "Related records": "feature:protection\nbusiness-rule:human-review",
-    "Date": "2026-12-18",
+    "Date": "2026-12-27",
     "Business area": "Rule protection",
     "Status": "Proposed for owner review",
-    "Rationale": "People should be able to decide a change in the portal they already use. Evidence from the workspace identifies the service that recorded a decision. Teams that need individual identity checks must also control access to that service.",
-    "Release": "1.4"
+    "Rationale": "The owner runs the coding agent and owns the code, so Git already knows who decides. A typed sentence prevents an approval by accident. The record shows whose checkout made the decision. It does not prove who was at the keyboard, so a team that needs that reviews the pull request.",
+    "Release": "1.10"
   },
   "editable": [
     "Title",

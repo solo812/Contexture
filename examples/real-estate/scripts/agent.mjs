@@ -3,8 +3,10 @@ import {spawnSync,execFileSync} from 'node:child_process';
 import {existsSync,readFileSync} from 'node:fs';
 import {join} from 'node:path';
 import {example,environment,agentPath} from './prepare.mjs';
+import {requireLab} from './lab.mjs';
 
 const lab=join(example,'.lab');
+requireLab(lab);
 const {host}=JSON.parse(readFileSync(join(lab,'lab.json')));
 const [action,product='node',...args]=process.argv.slice(2);
 if(!['node','python'].includes(product))throw Error('Choose node or python.');

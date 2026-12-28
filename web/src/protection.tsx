@@ -1,6 +1,6 @@
 import { useEffect, useMemo, useState, type FormEvent, type ReactNode } from 'react';
 import { diffWordsWithSpace } from 'diff';
-import { Lock, LockOpen, ArrowUpRight, Check, ChevronRight, Files, KeyRound, Link2, Minus, Pencil, Plus, RefreshCw, X } from 'lucide-react';
+import { Lock, LockOpen, ArrowUpRight, Check, ChevronRight, Files, Link2, Minus, Pencil, Plus, RefreshCw, X } from 'lucide-react';
 import { errorText, getJson } from './api';
 import { Dialog, Failure } from './components';
 import { businessRuleHint, recordKind, sectionOfKind, type ContextIndex, type ContextRecord } from './context-model';
@@ -17,17 +17,20 @@ export const reviewTarget = (id: string): Partial<Route> => ({
   ...clearedSelection, view: 'guide', section: 'business-rules', review: true, id,
 });
 
+/** Who decides, as Git knows them. */
+export interface Person { email: string; name?: string | null }
+
 type Related = Pick<ContextRecord, 'id'|'kind'|'title'|'summary'|'generated'>;
 type State = 'pending'|'approved'|'denied'|'superseded';
 export interface Revision {
   revision: number; state: State; author: string; created_at: string; fingerprint: string;
   field: string; before: string; after: string; reason: string; implications: string;
   paths: string[]; open?: string[]; related: Related[]; snapshot: string; stale: boolean;
-  before_commit?: string; reviewer?: string; reviewed_at?: string; note?: string; identity?: string; expires_at?: number;
+  before_commit?: string; review_by?: Person | null; reviewer?: string; email?: string; reviewed_at?: string; note?: string; identity?: string; expires_at?: number;
 }
 export interface Subject {
   id: string; version: number; locked?:boolean; summary_field: string | null; paths: string[];
-  open: string[]; related: Related[]; revisions: Revision[]; approvers: string[]; credential_required: boolean;
+  open: string[]; related: Related[]; revisions: Revision[]; phrase: string; credential_required: boolean;
 }
 type ReviewItem = Pick<Revision, 'revision'|'state'|'created_at'> & {id:string;title:string};
 
@@ -41,68 +44,45 @@ function Status({ state }: {state: State}) {
   return <span data-state={state} className="pr-state">{{pending:'Needs review', approved:'Approved', denied:'Denied', superseded:'Superseded'}[state]}</span>;
 }
 
-const minimum = 12;
-export function NewPasscode() {
-  return <>
-    <label className="field">New approval passcode<input type="password" name="passcode" required minLength={minimum} maxLength={200} autoComplete="new-password"/>
-      <span>At least {minimum} characters. Use a phrase you don’t use anywhere else, and never give it to an agent. It can’t be recovered.</span></label>
-    <label className="field">Repeat passcode<input type="password" name="repeat" required maxLength={200} autoComplete="new-password"/></label>
-  </>;
+const personKey = 'contexture.person';
+function remembered(): Person | undefined {
+  try {
+    const value = JSON.parse(localStorage.getItem(personKey) ?? 'null');
+    return typeof value?.email === 'string' && value.email ? value : undefined;
+  } catch { return undefined; }
+}
+export const isEmail = (value: string) => /^[^\s@]+@[^\s@]+$/.test(value);
+export const called = (person: Person) => person.name?.trim() || person.email;
+/** The plugin passes the checkout's Git email with a review. Without one the page asks once and remembers the answer. */
+export function useReviewer(given?: Person | null) {
+  const [own,setOwn] = useState(remembered);
+  const [typed,setTyped] = useState<string>();
+  const known = typed === undefined ? (given?.email ? given : own) : undefined;
+  const person: Person = known ?? {email:(typed ?? '').trim()};
+  return {
+    person, known:!!known, typed:typed ?? '', setTyped, edit:()=>setTyped(person.email),
+    keep:() => {
+      if (known) return;
+      try { localStorage.setItem(personKey,JSON.stringify(person)); } catch { /* Private browsing keeps nothing. */ }
+      setOwn(person);
+    },
+  };
+}
+export function ReviewerLine({reviewer:r}: {reviewer:ReturnType<typeof useReviewer>}) {
+  return r.known ? <p className="pr-who">Recorded as {r.person.name ? r.person.name+' · '+r.person.email : r.person.email}.{' '}
+    <button type="button" className="text-button" onClick={r.edit}>Change</button></p> :
+    <label className="field">Your Git email<input type="email" value={r.typed} required maxLength={254} autoComplete="email" onChange={e=>r.setTyped(e.target.value)}/>
+      <span>It is recorded with your decision. This browser remembers it.</span></label>;
+}
+export const instruction = (phrase:string) => 'Please type "'+phrase+'" below to overwrite this locked protection.';
+const plain = (value:string) => value.replace(/\s+/g,' ').trim().toLowerCase();
+export const typedPhrase = (value:string, phrase:string) => plain(value) === plain(phrase);
+export function PhraseField({phrase,value,change}: {phrase:string;value:string;change:(value:string)=>void}) {
+  return <label className="field">{instruction(phrase)}<input value={value} maxLength={400} autoComplete="off" autoCapitalize="off" spellCheck={false}
+    onChange={e=>change(e.target.value)}/></label>;
 }
 export function OwnerToken({required}:{required:boolean}) {
   return required ? <label className="field">Owner token<input type="password" autoComplete="off" name="credential" required/></label> : null;
-}
-// Read every field, then clear the secrets before anything else can fail.
-function secrets(form: HTMLFormElement) {
-  const input = new FormData(form);
-  form.querySelectorAll<HTMLInputElement>('input[type=password]').forEach(field => { field.value = ''; });
-  return (name:string) => String(input.get(name) ?? '');
-}
-export const mismatch = (get:(name:string)=>string) => get('passcode') === get('repeat') ? '' : 'The passcodes don’t match. Enter them again.';
-export async function enrol(endpoint:string, get:(name:string)=>string, credentialRequired:boolean, sponsor?:string) {
-  return getJson<{approvers:string[]}>(endpoint+'/approver', {
-    body:{name:get('name').trim(), passcode:get('passcode'), ...(sponsor ? {sponsor, sponsor_passcode:get('sponsor')} : {})},
-    receiptCredential:credentialRequired ? get('credential').trim() : undefined,
-  });
-}
-
-function Approvers({names, endpoint, credentialRequired, changed}:{
-  names:string[]; endpoint:string; credentialRequired:boolean; changed:()=>void;
-}) {
-  const [open,setOpen] = useState(false);
-  const [busy,setBusy] = useState(false);
-  const [error,setError] = useState('');
-  const [sponsor,setSponsor] = useState(names[0] ?? '');
-  async function add(e:FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const get = secrets(e.currentTarget);
-    if (mismatch(get)) return setError(mismatch(get));
-    setBusy(true); setError('');
-    try { await enrol(endpoint,get,credentialRequired,sponsor || undefined); setOpen(false); changed(); }
-    catch (e) { setError(errorText(e)); }
-    finally { setBusy(false); }
-  }
-  return <section className="panel pr-list">
-    <h2><KeyRound size={18}/>Approvers <span>{names.length}</span></h2>
-    <p>{names.length ? names.join(', ')+'. Commit contexture/approvers.json so every checkout and release check knows who can approve.' :
-      'No one can approve yet. Set an approval passcode before agents start work.'}</p>
-    <button type="button" className="button" onClick={()=>{setSponsor(names[0] ?? '');setOpen(true);}}><Plus size={15}/>{names.length ? 'Add approver' : 'Set approval passcode'}</button>
-    {open && <Dialog title={names.length ? 'Add an approver' : 'Set an approval passcode'} busy={busy} close={()=>setOpen(false)}>
-      <form onSubmit={add}><div className="dialog-body">
-        <label className="field">Approver’s name<input name="name" required maxLength={120} autoComplete="name"/></label>
-        <NewPasscode/>
-        {!!names.length && <>
-          <label className="field">Confirmed by<select value={sponsor} onChange={e=>setSponsor(e.target.value)}>{names.map(n=><option key={n}>{n}</option>)}</select></label>
-          <label className="field">{sponsor}’s passcode<input type="password" name="sponsor" required maxLength={200} autoComplete="off"/></label>
-        </>}
-        <OwnerToken required={credentialRequired}/>
-        {error && <Failure message={error}/>}
-      </div><footer className="dialog-actions">
-        <button type="button" className="button" disabled={busy} onClick={()=>setOpen(false)}>Cancel</button>
-        <button className="button primary" type="submit" disabled={busy}>{busy ? 'Saving…' : 'Save approver'}</button>
-      </footer></form>
-    </Dialog>}
-  </section>;
 }
 
 // One request drives both the navigation count and the list. Never show the
@@ -240,8 +220,9 @@ function Preview({revision:r, route, beforeCommit}:{revision:Revision;route:Rout
     </Dialog>}
     {r.reviewer && <div className="pr-signed">
       <h3>{r.state === 'approved' ? 'Approved' : 'Denied'} by {r.reviewer}</h3>
-      <small>{r.reviewed_at && date(r.reviewed_at)}</small>
-      <p>{r.note}</p>
+      <small>{[r.email !== r.reviewer && r.email, r.reviewed_at && date(r.reviewed_at)].filter(Boolean).join(' · ')}</small>
+      {r.identity?.startsWith('named at launch') && <p>Nobody was at the screen. The person or pipeline that started the run named this rule.</p>}
+      {r.note && <p>{r.note}</p>}
       {r.expires_at && r.field!==pathsField && <small>Approval window ends {date(new Date(r.expires_at*1000).toISOString())}. Other changes can invalidate it earlier.</small>}
     </div>}
   </>;
@@ -338,61 +319,45 @@ function Draft({record,data,endpoint,close,saved}:{
   </form>;
 }
 
-function Decision({revision:r, endpoint, data, accept, close, saved, record}:{
-  revision:Revision; endpoint:string; data:Subject; accept:boolean; close:()=>void; saved:(message:string)=>void; record:ContextRecord;
+function Decision({revision:r, endpoint, data, blocked, saved, children}:{
+  revision:Revision; endpoint:string; data:Subject; blocked:boolean; saved:(message:string)=>void; children:ReactNode;
 }) {
   const [busy,setBusy] = useState(false);
   const [error,setError] = useState('');
-  const [approvers,setApprovers] = useState(data.approvers);
-  const [reviewer,setReviewer] = useState(data.approvers[0] ?? '');
-  const action = accept ? 'Approve' : 'Deny';
-  async function decide(e:FormEvent<HTMLFormElement>) {
-    e.preventDefault();
-    const get = secrets(e.currentTarget);
-    if (!approvers.length && mismatch(get)) return setError(mismatch(get));
-    setBusy(true);
-    setError('');
+  const [typed,setTyped] = useState('');
+  const [note,setNote] = useState('');
+  const reviewer = useReviewer(r.review_by);
+  async function decide(form:HTMLFormElement, accept:boolean) {
+    if (accept && !typedPhrase(typed,data.phrase)) return setError(instruction(data.phrase));
+    if (!accept && !note.trim()) return setError('Add a note that says why. It is kept with your decision.');
+    if (!form.reportValidity()) return;
+    const {email,name} = reviewer.person;
+    setBusy(true); setError('');
     try {
-      let name = reviewer;
-      if (!approvers.length) {
-        const result = await enrol(endpoint,get,data.credential_required);
-        name = get('name').trim();
-        setApprovers(result.approvers);
-        setReviewer(name);
-      }
       await getJson(endpoint+'/decide', {
-        body: {id:data.id, revision:r.revision, fingerprint:r.fingerprint, accept, reviewer:name, passcode:get('passcode'), note:get('note')},
-        receiptCredential: data.credential_required ? get('credential').trim() : undefined,
+        body: {id:data.id, revision:r.revision, fingerprint:r.fingerprint, accept, email, name:name ?? null, confirm:accept ? typed : '', note:note.trim()},
+        receiptCredential: data.credential_required ? String(new FormData(form).get('credential') ?? '').trim() : undefined,
       });
+      reviewer.keep();
       saved('Revision ' + r.revision + (accept ? ' approved.' : ' denied.'));
     } catch(e) { setError(errorText(e)); }
     finally { setBusy(false); }
   }
-  return <Dialog title={action+' revision '+r.revision+'?'} busy={busy} close={close}>
-    <form onSubmit={decide}>
-      <div className="dialog-body">
-        <strong>{record.title}</strong>
-        <p>{!accept ? 'This closes the proposal. The rule stays unchanged.' : r.field === pathsField ? 'This changes which files are protected and records your decision. It doesn’t allow any code edits.' :
-          'This updates the guide, records your decision, and lets agents edit the protected files for up to 24 hours.'}</p>
-        {approvers.length ? <>
-          <label className="field">Approver<select value={reviewer} onChange={e=>setReviewer(e.target.value)}>{approvers.map(n=><option key={n}>{n}</option>)}</select></label>
-          <label className="field">Approval passcode<input type="password" name="passcode" required maxLength={200} autoComplete="off"/></label>
-        </> : <>
-          <p className="feedback warning">No one can approve yet. Choose a passcode only you know. It signs this decision and every later one.</p>
-          <label className="field">Your name<input name="name" required maxLength={120} autoComplete="name"/></label>
-          <NewPasscode/>
-        </>}
-        <label className="field">Decision note<textarea name="note" required maxLength={2000} rows={3}/></label>
-        <OwnerToken required={data.credential_required}/>
-        <small>Contexture signs the decision with your passcode and records the time. The passcode is never stored. Omit sensitive information.</small>
-        {error && <Failure message={error}/>}
-      </div>
-      <footer className="dialog-actions">
-        <button type="button" className="button" disabled={busy} onClick={close}>Cancel</button>
-        <button className={'button ' + (accept ? 'primary' : 'danger')} disabled={busy} type="submit">{busy ? 'Checking…' : 'Confirm '+(accept ? 'approval' : 'denial')}</button>
-      </footer>
-    </form>
-  </Dialog>;
+  return <form className="pr-decide" onSubmit={e=>{e.preventDefault();void decide(e.currentTarget,true);}}>
+    <PhraseField phrase={data.phrase} value={typed} change={setTyped}/>
+    <label className="field">Note<textarea value={note} maxLength={2000} rows={2} onChange={e=>setNote(e.target.value)}/>
+      <span>Optional when you approve. Needed when you deny.</span></label>
+    <ReviewerLine reviewer={reviewer}/>
+    <OwnerToken required={data.credential_required}/>
+    <small>{r.field === pathsField ? 'Approving changes which files are protected. It doesn’t allow any code edits.' :
+      'Approving updates the guide and lets agents edit the protected files until the change is committed.'} Denying leaves the rule as it is.</small>
+    {error && <Failure message={error}/>}
+    <div className="pr-actions">
+      <button className="button primary" type="submit" disabled={busy || blocked || r.stale}><Check size={16}/>{busy ? 'Saving…' : 'Approve change'}</button>
+      <button className="button pr-deny" type="button" disabled={busy || blocked} onClick={e=>void decide(e.currentTarget.form!,false)}><X size={16}/>Deny change</button>
+      {children}
+    </div>
+  </form>;
 }
 
 export function RuleReview({path, index, record, route, owner, navigate, reload, error, live}:{
@@ -403,7 +368,6 @@ export function RuleReview({path, index, record, route, owner, navigate, reload,
   const [data,setData] = useState<Subject>();
   const [problem,setProblem] = useState('');
   const [message,setMessage] = useState('');
-  const [decision,setDecision] = useState<boolean>();
   const [draftOpen,setEditing] = useState<boolean>();
   const [selected,setSelected]=useState<number>();
   const editing = !!draftOpen && !!route.review && isProtected(record);
@@ -418,7 +382,7 @@ export function RuleReview({path, index, record, route, owner, navigate, reload,
       .catch(e => { if (!controller.signal.aborted) setProblem(errorText(e)); });
     return () => controller.abort();
   }, [endpoint,record.id,record.ruleLock?.history.length,refresh]);
-  useEffect(()=>{setDecision(undefined); setEditing(false); setSelected(undefined); setMessage('');}, [route.review,route.ruleHistory,record.ruleLock?.history.length]);
+  useEffect(()=>{setEditing(false); setSelected(undefined); setMessage('');}, [route.review,route.ruleHistory,record.ruleLock?.history.length]);
   const latest = data?.revisions[0];
   // Preserve the review snapshot. The current index only supplies a display label for generated source analyses.
   const withKinds = (rows:Related[]) => rows.map(row => ({...row, generated:row.generated ?? index.byId.get(row.id)?.generated}));
@@ -440,7 +404,7 @@ export function RuleReview({path, index, record, route, owner, navigate, reload,
   }, [data, latest, endpoint, record.id]);
   const outdated = data && (data.version !== record.version || (data.locked!==undefined && data.locked!==isProtected(record)));
   function update(notice:string) {
-    setMessage(notice); setChanged(false); setDecision(undefined); setEditing(false);
+    setMessage(notice); setChanged(false); setEditing(false);
     setData(undefined); setRefresh(v=>v+1); reload();
   }
   const history=!!route.ruleHistory;
@@ -471,9 +435,6 @@ export function RuleReview({path, index, record, route, owner, navigate, reload,
         <span>Changes to this rule require approval.</span>
         {latest?.state==='pending' && <button className="text-button" onClick={()=>go({review:true})}>Review pending change <ChevronRight size={15}/></button>}
       </div>}
-    {route.tab==='evidence' && owner && data && <div className="pr-page">
-      <Approvers names={data.approvers} credentialRequired={data.credential_required} endpoint={endpoint} changed={()=>update('Approvers updated.')}/>
-    </div>}
     {(review || history) && <section className="pr-page pr-inline" aria-label={history?'Rule history':'Rule review'}>
       <div className="pr-line">
         <h2>{history?'History':showing?.state==='pending'?'Proposed change':'Review'}</h2>
@@ -504,15 +465,9 @@ export function RuleReview({path, index, record, route, owner, navigate, reload,
           {showing.stale && <p className="feedback warning" role="alert">The work changed since this request was made. Choose Revise proposal and submit it again before approving.</p>}
           <Preview key={showing.fingerprint} revision={{...showing,related:withKinds(showing.related)}} route={route}
             beforeCommit={!history && showing.state==='pending' && !showing.stale ? record.beforeCommit : undefined}/>
-          {review && <div className="pr-actions">
-            {showing.state === 'pending' && (owner ? <>
-              <button type="button" className="button primary" disabled={showing.stale || blocked || !locked} onClick={() => setDecision(true)}><Check size={16}/>Approve change</button>
-              <button type="button" className="button pr-deny" disabled={blocked} onClick={() => setDecision(false)}><X size={16}/>Deny change</button>
-            </> : <p>An owner must confirm this revision.</p>)}
-            {revise}
-          </div>}
-          {review && decision !== undefined && locked && !blocked && !(decision && showing.stale) && showing.state==='pending' &&
-            <Decision revision={showing} accept={decision} record={record} endpoint={endpoint} data={data} saved={update} close={() => setDecision(undefined)}/>}
+          {review && (showing.state==='pending' && owner && locked ?
+            <Decision key={showing.fingerprint} revision={showing} endpoint={endpoint} data={data} blocked={blocked} saved={update}>{revise}</Decision> :
+            <>{showing.state==='pending' && <p>An owner must confirm this revision.</p>}<div className="pr-actions">{revise}</div></>)}
         </div> : review && <div className="pr-preview">
           <h3>{data.paths.length ? 'File changes require approval' : 'No pending changes'}</h3>
           <p>{record.fields[data.summary_field || ''] || record.summary}</p>

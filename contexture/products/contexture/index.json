@@ -1,10 +1,7 @@
 {
-  "fingerprint": "80fd3e07adbd37df8b064609e161a67c2e672c8b64d64df783f4f62afeb4c403",
-  "indexed_at": "2026-12-27T23:46:28.600Z",
-  "revision": "Working tree 80fd3e07adbd37df8b064609e161a67c2e672c8b64d64df783f4f62afeb4c403",
   "rule_locks": {
     "business-rule:pre-edit": {
-      "digest": "437a4376156f94230bd6ccc37979d13f09da2f5973183ce11f2ec36a680d8cc5",
+      "digest": null,
       "history": [
         {
           "at": "2026-12-19T03:56:45.138746628Z",
@@ -13,6 +10,56 @@
         {
           "at": "2026-12-19T03:56:59.247341302Z",
           "locked": true
+        },
+        {
+          "at": "2026-12-28T03:02:23.514Z",
+          "locked": false,
+          "by": "10555626+solo812@users.noreply.github.com",
+          "reason": "Owner removed the locked-file feature"
+        }
+      ]
+    },
+    "business-rule:human-review": {
+      "digest": null,
+      "history": [
+        {
+          "at": "2026-12-28T03:02:23.474Z",
+          "locked": false,
+          "by": "10555626+solo812@users.noreply.github.com",
+          "reason": "Owner removed the locked-file feature"
+        }
+      ]
+    },
+    "business-rule:model-version": {
+      "digest": null,
+      "history": [
+        {
+          "at": "2026-12-28T03:02:23.496Z",
+          "locked": false,
+          "by": "10555626+solo812@users.noreply.github.com",
+          "reason": "Owner removed the locked-file feature"
+        }
+      ]
+    },
+    "business-rule:test-evidence": {
+      "digest": null,
+      "history": [
+        {
+          "at": "2026-12-28T03:02:23.531Z",
+          "locked": false,
+          "by": "10555626+solo812@users.noreply.github.com",
+          "reason": "Owner removed the locked-file feature"
+        }
+      ]
+    },
+    "business-rule:workspace-privacy": {
+      "digest": null,
+      "history": [
+        {
+          "at": "2026-12-28T03:02:23.547Z",
+          "locked": false,
+          "by": "10555626+solo812@users.noreply.github.com",
+          "reason": "Owner removed the locked-file feature"
         }
       ]
     }

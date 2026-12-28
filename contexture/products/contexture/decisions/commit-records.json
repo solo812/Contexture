@@ -1,0 +1,32 @@
+{
+  "id": "decision:commit-records",
+  "kind": "decision",
+  "key": "commit-records",
+  "title": "Ask at the commit, and never hold a person by default",
+  "summary": "Let a person’s commit go through and tell them which guide records it leaves out of date. Refresh only moved quotes, changed line endings and the source index. Ask before a coding agent rewrites any record.",
+  "source": "Repository",
+  "row": 0,
+  "links": [
+    "feature:integration",
+    "business-rule:pre-edit"
+  ],
+  "fields": {
+    "Title": "Ask at the commit, and never hold a person by default",
+    "Description": "Let a person’s commit go through and tell them which guide records it leaves out of date. Refresh only moved quotes, changed line endings and the source index. Ask before a coding agent rewrites any record.",
+    "Related records": "feature:integration\nbusiness-rule:pre-edit",
+    "Date": "2026-12-27",
+    "Business area": "Coding clients",
+    "Status": "Proposed for owner review",
+    "Rationale": "A person in a terminal was never told that their commit left the guide behind. Holding every commit would make people skip the check, and a new fingerprint without a comparison would claim a review that never happened. The coding agent uses the person’s own account, so it runs only after a clear yes.",
+    "Release": "1.10"
+  },
+  "editable": [
+    "Title",
+    "Description",
+    "Related records"
+  ],
+  "title_field": "Title",
+  "summary_field": "Description",
+  "version": 1,
+  "history": []
+}

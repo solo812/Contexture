@@ -6,7 +6,9 @@ import {join,resolve} from 'node:path';
 import {isDeepStrictEqual} from 'node:util';
 import {apply,digestOf,ineligible,read,save,sha,withLock} from './apply.mjs';
 import {localJson,usable} from './directory.mjs';
-import {git as repository,pendingMerge} from './merge.mjs';
+import {diagrams} from './diagrams.mjs';
+import {workingState} from './drift.mjs';
+import {git as repository,pendingMerge,rebuiltPath} from './merge.mjs';
 import {attempt,blobs,checkReason,diff,diskBytes,git,headOf,isAncestor,lost,mark,mergedAction,moves,names,ownerHeld,quoteStates,recordFile,seal} from './upkeep.mjs';
 
 const store=dir=>join(dir,'merges.json');
@@ -125,7 +127,7 @@ export function finished(root,manifest,dir,tips){
   const key=pairKey(...tips),merge=attempt(()=>read(store(dir)).merges.find(m=>m.key===key),null);
   if(!merge?.rows.length||unwritten(root,manifest,dir,{any:[key]}).some(row=>row.key===key))return ()=>false;
   const done=new Set(merge.rows.flatMap(row=>[row.guidePath,...row.sources]));
-  return path=>done.has(path)||/^contexture\/(?:products\/[^/]+|diagrams)\/[^/]+$/.test(path);
+  return path=>done.has(path)||rebuiltPath(path)||/^contexture\/products\/[^/]+\/[^/]+$/.test(path);
 }
 
 // Conflicted files with the object for each stage: base, ours, theirs.
@@ -173,14 +175,12 @@ export function combine(base,ours,theirs,name){
 function draft(root,files){
   const drafted=[],rules=[],rank=path=>!recordFile.test(path)?0:path.includes('/business-rules/')?2:1;
   for(const [path,stage] of [...files].sort(([a],[b])=>rank(a)-rank(b))){
-    if(!/^contexture\/(?:products|diagrams)\//.test(path)||!stage[2]||!stage[3])continue;
+    // Generated files are written again from the merged source, whatever each branch had.
+    if(!path.startsWith('contexture/products/')||!stage[2]||!stage[3])continue;
     const file=join(root,path),stat=lstatSync(file,{throwIfNoEntry:false});
     if(!stat?.isFile()||!conflicted(readFileSync(file,'utf8')))continue;
     const [base,ours,theirs]=[1,2,3].map(n=>stage[n]?git(root,'cat-file','blob',stage[n]):null);
-    if(!path.endsWith('.json')){
-      if(path.startsWith('contexture/diagrams/')){writeFileSync(file,ours);drafted.push(path)}
-      continue;
-    }
+    if(!path.endsWith('.json'))continue;
     const [b,o,t]=[base,ours,theirs].map(text=>text===null?undefined:parse(text));
     if(!o||!t)continue;
     writeFileSync(file,JSON.stringify(rank(path)===2?o:combine(b,o,t),null,2)+'\n');
@@ -193,13 +193,22 @@ function draft(root,files){
   return drafted;
 }
 const waiting=(root,files)=>[...files.keys()].filter(path=>{
+  if(rebuiltPath(path))return false;
   const file=join(root,path);
   return !lstatSync(file,{throwIfNoEntry:false})?.isFile()||conflicted(attempt(()=>readFileSync(file,'utf8'),''));
 });
 
+// Write every generated file again from the merged source and records. No branch's copy is kept.
+function rebuild(root,manifest){
+  const refreshed=manifest.products.filter(p=>attempt(()=>{apply({root,product:p,workingTree:true});return true},false));
+  const drawn=refreshed.length===manifest.products.length&&attempt(()=>{diagrams(root,manifest,workingState(root,manifest,manifest.products,{full:true}).snapshots);return true},false);
+  return {refreshed,drawn};
+}
+const redo='Some generated files could not be written again. Run apply.mjs --root . --product PRODUCT --working-tree for each product, then agent.mjs diagrams.';
+
 // List what to read and write again, with every guide conflict already cleared.
 export function prepare(root,manifest,dir){
-  return withLock(root,()=>{
+  const result=withLock(root,()=>{
     track(root,manifest,dir);
     const files=conflicts(root),drafted=draft(root,files),file=store(dir),prior=read(file);
     // The draft is no one's text either.
@@ -210,11 +219,16 @@ export function prepare(root,manifest,dir){
     return {total:rows.length,records:rows.slice(0,25).map(({product,id,guidePath,sources,left,right,texts})=>({product,id,guidePath,read:sources,
       ...(texts?{both_changed_the_text:true}:{}),branches:[left.slice(0,12),right.slice(0,12)],...(held.has(guidePath)?{owner_decides:true}:{})})),
       ...(left.length?{conflicts:left}:{}),...(drafted.length?{drafted}:{}),
-      next:(left.length?'Resolve the listed conflicts first and keep what both branches do. ':'')+
+      generated:[...files.keys()].filter(path=>rebuiltPath(path)||drafted.includes(path)&&!recordFile.test(path)).length,
+      next:(left.length?'Resolve the listed conflicts first and keep what both branches do. Then run merged again, which writes the generated files. ':'')+
         (rows.length?(drafted.length?'A draft only removes the conflict and is still wrong. ':'')+'Read the merged source of each record, write the record again to describe it, then run merged with --product, --id and --reason. '+
           'To see what a branch intended, run git show BRANCH:GUIDEPATH. ':'Nothing is left to write again. ')+
-        (files.size?'Stage the resolved files with git add before committing.':'Commit the updated records.')};
+        (files.size?'Stage the resolved files with git add, and the guide with git add -A contexture, before committing.':'Commit the updated records.')};
   },'merged');
+  const {generated,...rest}=result;
+  if(!generated||result.conflicts)return rest;
+  const {refreshed,drawn}=rebuild(root,manifest);
+  return {...rest,...(refreshed.length?{refreshed}:{}),...(drawn?{}:{note:redo})};
 }
 
 // Accept one record as written from the merged source.
@@ -252,9 +266,10 @@ export function rewritten(root,manifest,dir,{product,id,reason},covered){
   },'merged');
   // The merged index is rebuilt once, when its last record is done.
   if(!result.remaining&&!covered&&!waiting(root,conflicts(root)).length){
-    result.refreshed=manifest.products.filter(p=>attempt(()=>{apply({root,product:p,workingTree:true});return true},false));
-    if(result.refreshed.length)result.next='The guide index was rebuilt too. Stage contexture/products with the record and commit them together.';
-    if(result.refreshed.length<manifest.products.length)result.note='An index could not be rebuilt. Run apply.mjs --root . --product PRODUCT --working-tree for each product not listed.';
+    const {refreshed,drawn}=rebuild(root,manifest);
+    result.refreshed=refreshed;
+    if(refreshed.length)result.next='The generated guide files were rebuilt too. Stage the contexture folder with the record and commit them together.';
+    if(!drawn)result.note=redo;
   }
   return result;
 }

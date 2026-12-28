@@ -10,21 +10,68 @@ import {appleCodex,installPlugins} from '../tools/rebuild.mjs';
 import {organize} from '../plugins/contexture/skills/contexture-maintain/scripts/organization.mjs';
 import {save as saveLink} from '../plugins/contexture/skills/contexture-maintain/scripts/apply.mjs';
 import {regenerateFields} from '../plugins/contexture/skills/document-product/scripts/regenerate.mjs';
-import {locked,snapshot,restoreSnapshot} from '../migrations/recovery.mjs';
-import {compare,migrate,read,save,version} from '../migrations/engine.mjs';
+import {forget,locked,snapshot,restoreSnapshot} from '../migrations/recovery.mjs';
+import {compare,migrate,read,save,stepFiles,version} from '../migrations/engine.mjs';
+import {removeOlderReleases} from '../migrations/versions.mjs';
+import {ignoreText} from '../migrations/transforms/share-conversion-errors.mjs';
+import {errorFolder} from '../plugins/contexture/skills/contexture-maintain/scripts/conversion.mjs';
+import {eraseOldPasscodes} from '../plugins/contexture/skills/contexture-maintain/scripts/old-passcodes.mjs';
 
 const docker=args=>execFileSync('docker',args,{encoding:'utf8'}).trim();
 const guide='contexture-developer-guide.md';
 // Run while the service is stopped, inside the migration snapshot and install lock.
 // Never dispatch during a preview, a software build or an integration-only reload.
 // Matching a version the team already migrated to never rewrites the shared guide.
+// The release a guide started with, from the first manifest Git knows. A shallow clone may know
+// only a later one. Then fewer old tasks come back, never too many.
+export function guideOrigin(root){
+  const git=(...args)=>execFileSync('git',['-C',root,...args],{encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim();
+  try{
+    const first=git('log','--diff-filter=A','--format=%H','--reverse','--','contexture/manifest.json').split('\n')[0];
+    if(!first)return;
+    const {format,schemaVersion='0.14'}=JSON.parse(git('show',first+':contexture/manifest.json'));
+    version(schemaVersion);
+    return format==='contexture/1'?schemaVersion:undefined;
+  }catch{return}
+}
 function migrateHost(root,options,authored=true){
-  if(!authored)return migrate(options);
-  return migrate({...options,onOrganize:(dir,product)=>organize(dir,product,saveLink),onRegenerate:work=>{
+  if(!authored)return migrate({...options,authored:false});
+  const result=migrate({...options,onOrganize:(dir,product)=>organize(dir,product,saveLink),onRegenerate:work=>{
     const report=regenerateFields(root,work,appleCodex);
     console.log('Guide regeneration',report);
     return report;
   }});
+  reportProblems(root,result);
+  return result;
+}
+function reportProblems(root,{target,problems,builds,rebuilt}){
+  for(const [product,n] of Object.entries(rebuilt))console.log('The upgrade tasks of '+product+' were missing. Put back '+n.toLocaleString('en-US')+' that are still open.');
+  if(problems.length){
+    const folder='contexture/'+target+'/'+errorFolder+'/';
+    console.log('Could not convert '+problems.length+(problems.length===1?' guide item. It is':' guide items. They are')+' unchanged and listed in '+folder+'. Your agent offers to work through '+(problems.length===1?'it':'them')+' at its next session.');
+    if(spawnSync('git',['check-ignore','-q',folder+problems[0].id+'.json'],{cwd:root}).status===0)
+      console.warn('Git ignores '+folder+', so teammates will not see it. In the .gitignore that names the release folders, use these two lines instead:\n'+
+        '/contexture/[0-9]*.[0-9]*/*\n!/contexture/[0-9]*.[0-9]*/'+errorFolder+'/');
+  }
+  for(const path of builds.kept)console.warn('Kept contexture/'+path+'. It holds files Contexture did not make. Review and remove it.');
+}
+// The new release works, so the older downloads are no longer the way back. A folder that
+// cannot be removed is said and never undoes a working upgrade.
+function clearReleases(data,target){
+  try{
+    const {removed,kept}=removeOlderReleases(data,target);
+    if(removed.length)console.log('Removed older release files: '+removed.map(v=>'contexture/'+v).join(', '));
+    for(const path of kept)console.warn('Kept contexture/'+path+'. It holds files Contexture did not make. Review and remove it.');
+  }catch(error){console.warn('Older release files could not be removed: '+error.message)}
+}
+// The register is gone from the checkout. Until the new release worked, the snapshot still
+// needed its copy. Neither that nor the copies of the old plugin outlive the upgrade.
+function clearPasscodes(config,base,target){
+  if(compare(target,'1.10')<0)return;
+  try{
+    forget(base,'approvers.json');
+    eraseOldPasscodes(config);
+  }catch(error){console.warn('Old approval passcode files could not be removed: '+error.message)}
 }
 async function available(port){
   return new Promise((ok,fail)=>{
@@ -148,7 +195,7 @@ export async function deployRelease({root,bundle,command,active,receipt,team}){
   if(active&&prior.worktree!=='local-'+plan.key)throw Error('Wrong checkout for this deployment');
   checkState(plan);
   if(command==='migrate'){
-    const preview=migrate({data,state:plan.state,worktree:'local-'+plan.key,repo,target,localVersion:active,plan:true});
+    const preview=migrate({data,state:plan.state,worktree:'local-'+plan.key,repo,target,localVersion:active,origin:guideOrigin(root),plan:true});
     console.log(JSON.stringify(preview,null,2));
     return;
   }
@@ -169,16 +216,18 @@ export async function deployRelease({root,bundle,command,active,receipt,team}){
   const base=join(plan.config,'recovery',plan.key);
   return locked(base,async()=>{
     const backup=join(base,String(Date.now()));
-    const options={data,state:plan.state,worktree,repo,target,backup,localVersion:active};
+    const options={data,state:plan.state,worktree,repo,target,backup,localVersion:active,origin:guideOrigin(root)};
     const preview=migrate({...options,plan:true});
     if(!active&&preview.from!==target&&compare(preview.from,target)>0)throw Error('Use the newer release to migrate this handbook down first');
     if(active&&preview.from!==active&&preview.from!==target)throw Error('Installed version and handbook disagree');
     if(existsSync(join(root,guide))&&!readFileSync(join(root,guide),'utf8').startsWith('<!-- Contexture developer guide'))
       throw Error('Unrelated guide at host root');
-    if(existsSync(dir)){
-      if(!lstatSync(dir).isDirectory()||read(join(dir,'manifest.json')).version!==target)
-        throw Error('Unexpected deployment directory');
-    }else cpSync(bundle,dir,{recursive:true,mode:constants.COPYFILE_FICLONE});
+    // A clone can bring the conversion errors of this release before its files.
+    const names=!existsSync(dir)?[]:lstatSync(dir).isDirectory()?readdirSync(dir):null;
+    const shipped=!!names?.includes('manifest.json');
+    if(!names||(shipped?read(join(dir,'manifest.json')).version!==target:names.some(n=>n!==errorFolder)))
+      throw Error('Unexpected deployment directory');
+    if(!shipped)cpSync(bundle,dir,{recursive:true,mode:constants.COPYFILE_FICLONE});
     mkdirSync(plan.state,{recursive:true,mode:0o700});
     const env={...process.env,CONTEXTURE_WORKTREE:worktree,CONTEXTURE_PORT:String(plan.port),
       CONTEXTURE_UID:String(process.getuid()),CONTEXTURE_GID:String(process.getgid()),CONTEXTURE_STATE_DIR:plan.state};
@@ -204,7 +253,7 @@ export async function deployRelease({root,bundle,command,active,receipt,team}){
       if(team?.version!==target||team.application!==name)
         save(settings,{hosting:'docker',port:plan.port,...team,application:name,version:target});
       const ignore=join(data,'.gitignore');
-      if(!existsSync(ignore)&&spawnSync('git',['check-ignore','-q','contexture/'+target+'/manifest.json'],{cwd:root}).status!==0)writeFileSync(ignore,'# Local Contexture releases\n/[0-9]*.[0-9]*/\n',{flag:'wx'});
+      if(!existsSync(ignore)&&spawnSync('git',['check-ignore','-q','contexture/'+target+'/manifest.json'],{cwd:root}).status!==0)writeFileSync(ignore,ignoreText,{flag:'wx'});
       if(team?.version!==target||!existsSync(join(root,guide)))replace(join(bundle,guide),join(root,guide));
       remember(plan,'docker');
       const portFile=join(plan.config,'ports',plan.key);
@@ -215,6 +264,10 @@ export async function deployRelease({root,bundle,command,active,receipt,team}){
       if(chosen.mode!=='docker')save(choice,{...chosen,repo:result.repo,mode:'docker'});
       save(receipt,{application:name,project,version:target,port:plan.port,previous:active,worktree});
       console.log(project+' ready at '+url);
+      if(!down){
+        clearReleases(data,target);
+        clearPasscodes(plan.config,base,target);
+      }
     }catch(error){
       if(result){
         compose(dir,'stop');
@@ -234,13 +287,17 @@ if(process.argv[1]&&pathToFileURL(resolve(process.argv[1])).href===import.meta.u
   const plan=placement(root);
   checkState(plan);
   const base=join(plan.config,'recovery',plan.key);
-  const options={data,repo:process.env.CONTEXTURE_NAME,state:plan.state,worktree:'local-'+plan.key,target};
+  const options={data,repo:process.env.CONTEXTURE_NAME,state:plan.state,worktree:'local-'+plan.key,target,origin:guideOrigin(root)};
   if(action==='plan'){
     console.log(JSON.stringify(migrate({...options,plan:true}),null,2));
   }else{
     await checkStopped(plan);
     const backup=join(base,String(Date.now()));
     const result=await locked(base,()=>migrateHost(root,{...options,backup}));
+    if(compare(result.from,target)<=0){
+      clearReleases(data,target);
+      clearPasscodes(plan.config,base,target);
+    }
     console.log({from:result.from,target,steps:result.steps.map(s=>s.to),backup});
   }
 }
@@ -295,7 +352,7 @@ export async function operate({root,receipt,command,arg}){
     let undo;
     try{
       const manifest=command==='restore'?read(join(source,'snapshot.json')):read(join(data,'manifest.json'));
-      undo=snapshot(options,manifest);
+      undo=snapshot({...options,names:[...stepFiles(),active+'/'+errorFolder]},manifest);
       console.log('Backup '+options.backup);
       if(command==='restore'){
         restoreSnapshot({...options,backup:source});

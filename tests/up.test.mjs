@@ -22,7 +22,8 @@ function computer(t){
   const bin=join(home,'bin'),pids=join(home,'pids'),served=join(home,'releases');
   mkdirSync(bin);mkdirSync(pids);
   const script=(name,body)=>writeFileSync(join(bin,name),'#!'+process.execPath+'\n'+body,{mode:0o755});
-  for(const tool of ['git','tar'])symlinkSync(which(tool),join(bin,tool));
+  // GNU tar runs gzip as a separate program; BSD tar has it built in.
+  for(const tool of ['git','tar','gzip'])symlinkSync(which(tool),join(bin,tool));
   symlinkSync(process.execPath,join(bin,'node'));
   const publish=(version,bundle)=>{
     const dir=join(served,version);

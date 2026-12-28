@@ -12,7 +12,7 @@ import {leftovers,settleOne} from './change.mjs';
 import {guideRecords,localJson} from './directory.mjs';
 import {savedFingerprint,workingState} from './drift.mjs';
 import {honest} from './signatures.mjs';
-import {attempt,blobs,busy,diskBytes,env as clean,headOf,holder,label,noted,ownerHeld,plain,quotes,record as parse,run} from './upkeep.mjs';
+import {attempt,blobs,busy,diskBytes,env as clean,headOf,holder,noted,ownerHeld,plain,quotes,record as parse,run} from './upkeep.mjs';
 
 const setting='CONTEXTURE_COMMIT_RECORDS',choices=['ask','warn','hold','off'];
 const say=text=>console.error(text);
@@ -256,6 +256,7 @@ function settle(root,manifest,dir,row,answer){
 async function reword(root,{manifest},dir,rows,{name,command,args}){
   say('Contexture: '+name+' is comparing '+many(rows.length)+' with the code. This can take a few minutes. Press Ctrl-C to stop without a commit.');
   const child=spawn(command,args,{cwd:root,env:clean,stdio:['pipe','pipe','pipe']}),open=new Map(rows.map(r=>[r.product+' '+r.id,r])),done=[];
+  const products=new Set(rows.map(r=>r.product)).size;
   let last='';
   child.stderr.on('data',data=>last=(last+data).slice(-2000));
   child.stdin.on('error',()=>{});child.stdin.end(request(root,rows));
@@ -266,15 +267,30 @@ async function reword(root,{manifest},dir,rows,{name,command,args}){
     try{
       settle(root,manifest,dir,row,answer);
       open.delete(key);done.push(row.guidePath);
-      say('  '+done.length+' of '+rows.length+' · '+row.product+' '+label(row.id)+(typeof answer.text==='string'?' reworded':' checked, its wording still holds'));
-    }catch(error){row.problem=String(error.message).split('\n')[0].slice(0,300);say('  not updated · '+row.product+' '+label(row.id)+' · '+row.problem)}
+      say('  '+done.length+' of '+rows.length+' · '+named(row,products)+(typeof answer.text==='string'?': reworded':': checked, the wording still matches the code'));
+    }catch(error){row.problem=String(error.message).split('\n')[0].slice(0,300);say('  not updated · '+named(row,products)+' · '+row.problem)}
   }
   const problem=await ended;
   if(problem)say('Contexture: '+name+' stopped early ('+problem+'). '+JSON.stringify(last.trim().split('\n').at(-1)?.slice(0,300)??''));
   return done;
 }
 
-const list=(rows,room=12)=>rows.slice(0,room).map(r=>'  '+r.product+' '+label(r.id)+' · '+[...new Set([...r.stale,...r.lost.map(q=>q.path)])].slice(0,2).map(p=>JSON.stringify(p)).join(', ')).join('\n')+(rows.length>room?'\n  and '+(rows.length-room)+' more':'');
+// A record by what a person knows it as: its kind, its Rule ID or key, and its title,
+// for example "Business rule TOUR-03 - Exactly 24 hours is enough".
+const named=(r,products)=>{
+  const record=r.record??{},kind=String(record.kind??r.id.split(':')[0]).replace(/-/g,' ');
+  const code=String(record.fields?.['Rule ID']??'').trim()||String(record.key??r.id.split(':').slice(1).join(':'));
+  const title=String(record.title??'').replace(/\s+/g,' ').trim().slice(0,120);
+  return kind[0].toUpperCase()+kind.slice(1)+' '+code+(title&&title!==code?' - '+title:'')+(products>1?' ('+r.product+')':'');
+};
+const changedBy=r=>[...new Set([...r.stale,...r.lost.map(q=>q.path)])];
+// The changed file is named once when every record comes from the same one.
+const list=(rows,room=12)=>{
+  const products=new Set(rows.map(r=>r.product)).size,files=[...new Set(rows.flatMap(changedBy))];
+  const one=files.length===1;
+  const lines=rows.slice(0,room).map(r=>'  '+named(r,products)+(one?'':' · '+changedBy(r).slice(0,2).map(p=>JSON.stringify(p)).join(', ')));
+  return (one?'  Changed file: '+files[0]+'\n':'')+lines.join('\n')+(rows.length>room?'\n  and '+(rows.length-room)+' more':'');
+};
 const later='Ask your coding agent to settle them, or run node "'+script+'" settle.';
 // Decide about the records that announce() found. Returns the reason to stop, or ''.
 export async function finish(root,state,dir){
@@ -330,7 +346,8 @@ async function question(root,state,dir,tty,{open,again,saved,rows}){
     if(!left.length)break;
     // An update describes the files on disk. Half a file in the commit would be something else.
     const can=left.filter(r=>!r.blocked.length),agent=client(),half=[...new Set(left.flatMap(r=>r.blocked))];
-    say((left.length===1?'This record needs':'These '+left.length+' records need')+' rewording:\n'+list(left));
+    say((left.length===1?'This guide record is out of date. It describes code you changed, so its wording may need updating:':
+      'These '+left.length+' guide records are out of date. They describe code you changed, so their wording may need updating:')+'\n'+list(left));
     if(half.length)say('Only part of '+half.slice(0,3).map(p=>JSON.stringify(p)).join(', ')+(half.length>3?' and '+(half.length-3)+' more files':'')+' is staged, so the records about '+(half.length===1?'it':'them')+' cannot be updated in this commit.');
     if(can.length&&!agent)say('No coding agent was found to update them. Install claude or codex, or set CONTEXTURE_RECORD_AGENT to a command.');
     const update=can.length&&agent;

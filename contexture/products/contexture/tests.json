@@ -17,11 +17,11 @@
   },
   {
     "path": "tests/change-review.test.mjs",
-    "digest": "63c7556fba00b343b2b76b1e6a2103488578676b4c41450878fa2a7614033bff"
+    "digest": "214aa6384ebc9128f54cedc94e960f21db2427053f75dbb10adf3d59a7bc6269"
   },
   {
     "path": "tests/change.test.mjs",
-    "digest": "8d6d8655a50739dd4b2ad89cc57452dec1342ae77affa1e81388db5f57616fc7"
+    "digest": "7cca1a49f9925d5fc098a00ae876f8aeb715b14ae288b6a11f9e0c68a02ed97c"
   },
   {
     "path": "tests/codemap.test.mjs",
@@ -33,7 +33,7 @@
   },
   {
     "path": "tests/commit-records.test.mjs",
-    "digest": "3fb4c3e3d53ebe1e883c5d7bbd90f26ca577e5d1edfbadb0862af142f4069651"
+    "digest": "27cb7497dc2537eb3b5c14105787028ee5f03d2bbc796e33249d35450788e419"
   },
   {
     "path": "tests/consumer-journey.test.mjs",

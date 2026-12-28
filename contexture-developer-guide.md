@@ -889,7 +889,16 @@ The line comes before any slower work and looks only at the staged files and the
 
 **Refreshed automatically.** Only two things need no judgment. A quote that moved to other lines gets its new line numbers. A file that changed nothing but its line endings gets its new fingerprint, with that reason in the record’s `history`. The source index is rebuilt when the commit explains every difference in it. These join the same commit. Any other change to cited code needs a reason from someone who compared it, so a fingerprint is never replaced on its own. A protected or locked rule is counted and left for its owner. A record you corrected but did not stage is named, and you are asked whether to add it.
 
-**Records that need rewording.** In a terminal the check lists them and asks:
+**Records that need rewording.** In a terminal the check lists each record by its kind, its Rule ID or key, and its title. When they all come from one changed file, it names that file once. With records from more than one product, each line also names its product.
+
+```text
+These 2 guide records are out of date. They describe code you changed, so their wording may need updating:
+  Changed file: apps/node/api/tours.mjs
+  Business rule TOUR-02 - Too little notice
+  Business rule TOUR-06 - First available tour
+```
+
+A protected rule changed without a decision is named the same way, for example `Business rule TOUR-01 - Minimum notice (node)`. Then the check asks:
 
 | Answer | Result |
 | --- | --- |

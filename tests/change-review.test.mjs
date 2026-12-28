@@ -142,7 +142,7 @@ test('a hand edit after an in-session approval is a new question, before any com
   edit(refund,'export const needsManager = total => total > 50;\n');event('Stop');
   assert.doesNotMatch(event('UserPromptSubmit',{prompt:'Next'}).systemMessage??'',/protected rule/);
   write(refund,broken);
-  assert.match(event('UserPromptSubmit',{prompt:'Next'}).systemMessage,/business-rule:refund.*changed again after its approval/);
+  assert.match(event('UserPromptSubmit',{prompt:'Next'}).systemMessage,/Business rule SHOP-REFUND - Refund approval \(shop\) · "src\/refund\.js", changed again after its approval/);
   event('Stop');
   const next=start('git','commit','-qam','x'),second=await page(2);
   assert.equal((await notice(second)).rules.length,1);

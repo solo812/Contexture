@@ -36,7 +36,8 @@ function covered(root,commits){
 }
 const describe=(root,commit,rows)=>rows.map(({id,file,files,commit:at})=>{
   const record=attempt(()=>JSON.parse(blobs(root,commit,[file]).get(file)),null);
-  return {product:ruleFile.exec(file)?.[1],id,file,files,...(record?{title:record.title,says:String(record.summary??'')}:{}),...(at?{commit:at.slice(0,12)}:{})};
+  const code=String(record?.fields?.['Rule ID']??'').trim();
+  return {product:ruleFile.exec(file)?.[1],id,file,files,...(record?{title:record.title,says:String(record.summary??'')}:{}),...(code?{code}:{}),...(at?{commit:at.slice(0,12)}:{})};
 });
 
 // Protected files the working tree changed without a decision.
@@ -100,7 +101,8 @@ export function later(root,dir,{writes=[],agent=false,only}={}){
 }
 export const broken=(root,dir)=>[...uncommitted(root),...later(root,dir),...committed(root,dir)];
 
-const one=({id,files,says,commit,later})=>id+' · '+files.slice(0,3).map(f=>JSON.stringify(f)).join(', ')+(files.length>3?' and '+(files.length-3)+' more':'')+
+// "Business rule TOUR-01 - Minimum notice (node) · …", the way a person knows the rule.
+const one=({id,code,title,product,files,says,commit,later})=>'Business rule '+(code||id.replace(/^business-rule:/,''))+(title?' - '+String(title).replace(/\s+/g,' ').trim().slice(0,120):'')+(product?' ('+product+')':'')+' · '+files.slice(0,3).map(f=>JSON.stringify(f)).join(', ')+(files.length>3?' and '+(files.length-3)+' more':'')+
   (commit?' in commit '+commit:later?', changed again after its approval':', not committed yet')+(says?' · the rule says '+JSON.stringify(says.slice(0,240)):'');
 export const forPerson=rows=>'Contexture: a protected rule was changed without its owner’s decision.\n'+rows.slice(0,8).map(one).join('\n');
 export const forAgent=rows=>'Protected files were changed outside an agent without the owner’s decision. Tell the user this first, in plain words: what the rule says, what the code does now and who is affected. '+

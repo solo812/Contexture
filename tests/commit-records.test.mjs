@@ -37,7 +37,8 @@ test('without a terminal the commit says what is out of date, goes through and g
   const {status,text}=s.commit();
   assert.equal(status,0,text);
   assert.match(text.split('\n')[0],/^Contexture: 2 guide records describe code in this commit and are now out of date\. 2 need rewording\.$/);
-  assert.match(text,/shop operation:label · "src\/ship\.js"/);
+  // Each record by its kind, key and title, and the changed file once.
+  assert.match(text,/\n  Changed file: src\/ship\.js\n  Operation (ship - Ship|label - Label)\n  Operation (ship - Ship|label - Label)\n/);
   assert.match(text,/The commit goes ahead without them\. .* settle\./);
   for(const id of ['operation:ship','operation:label'])assert.equal(s.saved(id).evidence[0].sha256,sha(before));
   // The regenerated index is mechanical, so it joins the commit.
@@ -148,7 +149,7 @@ test('update now runs the agent on the listed records only, shows each one and a
   const {status,text,unasked}=s.terminal([['>','u'],['Commit now with 2 updated records? [y/n]','y']],undefined,s.agent(settleAll));
   assert.equal(status,0,text);
   assert.deepEqual(unasked,[]);
-  assert.match(text,/1 of 2 · shop operation:label reworded[^]*2 of 2 · shop operation:ship reworded/);
+  assert.match(text,/1 of 2 · Operation label - Label: reworded[^]*2 of 2 · Operation ship - Ship: reworded/);
   assert.match(text,/added 2 updated records and the source index to this commit/);
   const {summary,evidence,history}=s.saved('operation:ship');
   assert.equal(summary,'A drone takes the order.');
@@ -174,7 +175,7 @@ test('an answer without a usable reason, for another record or from a failing ag
   const body="console.log(JSON.stringify({product:'shop',id:'operation:ship',reason:'ok',text:'Short reason.'}));console.log(JSON.stringify({product:'shop',id:'operation:pack',reason:'Nobody asked for this one.',text:'Changed.'}));console.error('No credit left');process.exitCode=3;";
   const {status,text}=s.terminal([['>','u'],['>','c']],undefined,s.agent(body));
   assert.equal(status,0,text);
-  assert.match(text,/not updated · shop operation:ship · Give --reason/);
+  assert.match(text,/not updated · Operation ship - Ship · Give --reason/);
   assert.match(text,/stopped early \(exit 3\)\. "No credit left"/);
   assert.deepEqual(s.now('operation:pack'),pack);
   assert.equal(s.saved('operation:ship').evidence[0].sha256,sha(before));

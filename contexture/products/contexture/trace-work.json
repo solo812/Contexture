@@ -286,7 +286,7 @@
         "plugins/contexture/skills/contexture-maintain/scripts/named.mjs",
         "plugins/contexture/skills/contexture-maintain/scripts/old-passcodes.mjs"
       ],
-      "fingerprint": "c1c8b8fdf2e31d028c08d32bf1d6d15034d0f7799a84a86ac35041bc9f988a48",
+      "fingerprint": "d71c78b2cf2fb954b3e1a5aa5bc2c8e435daf5504c18150d49e68d60f78e0df4",
       "state": "review",
       "history": []
     },
@@ -320,7 +320,7 @@
         "plugins/contexture/skills/contexture-maintain/scripts/test-explanations.mjs",
         "plugins/contexture/skills/contexture-maintain/scripts/theme.css"
       ],
-      "fingerprint": "a9217a021b0cf6dd72dd0fde0312ce468887cd169a931b84ed03f3163bdfa7ef",
+      "fingerprint": "aed82528f633eb4e811309062e2bd61180cef6564b42a9b8d6e00dbdda6ae641",
       "state": "review",
       "history": []
     },
@@ -499,7 +499,7 @@
         "tests/fixtures/inspector-0.14.1/contexture-blade.js",
         "tests/fixtures/inspector/index.html"
       ],
-      "fingerprint": "96a71c6f5b366bba3482dfec014bc840253c7e1c86fe467aecd84167306a038d",
+      "fingerprint": "f43924f37378d3a86ff91e103a922a23d355afd4168c883bb131dfc1d3dadc34",
       "state": "review",
       "history": []
     },

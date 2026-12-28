@@ -12,18 +12,18 @@ test('a protected rule broken by hand is reported whether or not it was committe
   event('SessionStart');
   write(refund,broken);
   const first=event('SessionStart',{session_id:'two'});
-  assert.match(first.systemMessage,/protected rule was changed without its owner’s decision.*\n.*business-rule:refund.*src\/refund\.js.*not committed yet.*Refunds over \$50 need a manager/);
+  assert.match(first.systemMessage,/protected rule was changed without its owner’s decision\.\nBusiness rule SHOP-REFUND - Refund approval \(shop\) · "src\/refund\.js", not committed yet · the rule says "Refunds over \$50 need a manager\."/);
   assert.match(first.hookSpecificOutput.additionalContext,/^Protected files were changed outside an agent.*Tell the user this first/);
   assert.match(first.hookSpecificOutput.additionalContext,/offer once to stop such a commit next time/);
   // An agent does not save it for them.
   assert.match(commit(),/would save a change to a protected rule/);
   assert.equal(git('commit','-qam','By hand').status,0);
   const later=event('UserPromptSubmit',{session_id:'three',prompt:'Add gift cards.'});
-  assert.match(later.systemMessage,/business-rule:refund.*in commit [a-f0-9]{12}/);
+  assert.match(later.systemMessage,/Business rule SHOP-REFUND - Refund approval.*in commit [a-f0-9]{12}/);
   // Said once in a session, and again in the next.
   assert.equal(event('UserPromptSubmit',{session_id:'three',prompt:'Go on.'}).systemMessage,undefined);
   write(mail,'// Rule: SHOP-MAIL\nexport const send = to => [to];\n');git('commit','-qam','Something else');
-  assert.match(event('SessionStart',{session_id:'four'}).systemMessage,/business-rule:refund/);
+  assert.match(event('SessionStart',{session_id:'four'}).systemMessage,/Business rule SHOP-REFUND/);
   write(refund,'export const needsManager = amount => amount > 50;\n');git('commit','-qam','Put back');
   assert.doesNotMatch(event('SessionStart',{session_id:'five'}).systemMessage??'',/protected rule/);
 });
@@ -50,7 +50,7 @@ test('setup adds the Git check, and a commit waits for a decision that only a pe
   const other=git('commit','-qm','Fee',fee);
   assert.equal(other.status,0);assert.match(other.stderr,/“Fee” still says 100\. The code no longer does/);
   assert.equal(git('commit','--no-verify','-qam','Anyway').status,0);
-  assert.match(event('SessionStart',{session_id:'two'}).systemMessage,/business-rule:refund/);
+  assert.match(event('SessionStart',{session_id:'two'}).systemMessage,/Business rule SHOP-REFUND/);
   // A no is remembered when setup runs again.
   assert.equal(agent('commits','off').commits,'off');assert(!existsSync(hook));
   agent('enable');assert(!existsSync(hook));

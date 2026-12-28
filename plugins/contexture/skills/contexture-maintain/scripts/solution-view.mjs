@@ -3,7 +3,7 @@
 const levels=['System overview','Workflow','Sequence','Execution','Interfaces'];
 const words=s=>s.replace(/([a-z])([A-Z])/g,'$1 $2').replace(/[_-]+/g,' ');
 const source=n=>n.path+':'+n.line;
-const modes={call:'Calls',await:'Awaits',publish:'Publishes',delivery:'May deliver',spawn:'Starts',return:'Returns',join:'Joins',retry:'Retries'};
+const modes={render:'Shows',call:'Calls',await:'Awaits',publish:'Publishes',delivery:'May deliver',spawn:'Starts',return:'Returns',join:'Joins',retry:'Retries'};
 const edgeLabel=e=>(e.parallel?'Parallel · ':'')+(e.conditional&&e.mode!=='delivery'?'If taken · ':'')+modes[e.mode];
 const oneWay=e=>['spawn','publish','delivery'].includes(e.mode);
 const el=(tag,cls,...content)=>{

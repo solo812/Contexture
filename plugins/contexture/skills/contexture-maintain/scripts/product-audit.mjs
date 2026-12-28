@@ -8,6 +8,7 @@ import {localJson,mappedPaths} from './directory.mjs';
 import {analyze,conflicts,readTeam} from './ontology.mjs';
 import {checkAssertions} from './merge.mjs';
 import {authoredRecords,mergeRecords,ruleIdOf} from './reference.mjs';
+import {load as loadReference} from './reference-parts.mjs';
 import {pathsOf} from './signatures.mjs';
 import {expireClaims} from './trace.mjs';
 import {placement} from '../../setup/scripts/hosting.mjs';
@@ -191,7 +192,7 @@ function inspect(root,manifest,product,previous){
   const records=mergeRecords(root,reference,mine);
   const byId=unique(records,r=>r.id);
   const savedIndex=load('index');
-  if(savedIndex?.fingerprint!==digestOf(layers))issue('stale-index',{file:'index.json'});
+  if(!savedIndex||savedIndex.fingerprint!==undefined&&savedIndex.fingerprint!==digestOf(layers))issue('stale-index',{file:'index.json'});
   for(const [layer,rows] of Object.entries(layers)){
     const old=load(layer);
     if(same(old,rows))continue;
@@ -203,7 +204,7 @@ function inspect(root,manifest,product,previous){
     }
     for(const path of before.keys())issue('removed-file',{path});
   }
-  if(!same(load('reference'),reference))issue('stale-index',{file:'reference.json'});
+  if(!same(loadReference(dir),reference))issue('stale-index',{file:'reference.json'});
   for(const {id,source} of reference.drift)issue('rule-wording-drift',{id,source});
   for(const message of warnings)issue('scanner-warning',{message});
   for(const id of reference.coverage.undocumented)issue('undocumented-feature',{id});
@@ -369,7 +370,7 @@ function inspect(root,manifest,product,previous){
   // The final reconciliation covers things the parser cannot infer, including
   // missing entry points, exclusions, indirect consumers and live authorities.
   const catalog=load('catalog');
-  const fingerprint=digestOf([scope,layers,skipped,providers,authored,reference,work,inspector,migration,catalog,usage,savedIndex?.rule_locks,...(team.length?[team]:[])]);
+  const fingerprint=digestOf([scope,layers,skipped,providers,authored,reference,work,inspector,migration,catalog,usage,...(team.length?[team]:[])]);
   add({id:'scope',kind:'scope',area:'Whole product',workbook:!!manifest.agent?.workbooks?.[product],
     catalog:!!catalog},fingerprint);
   unique(checks,c=>c.id);

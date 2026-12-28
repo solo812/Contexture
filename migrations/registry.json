@@ -251,5 +251,41 @@
       },
       "inspector": "preserve"
     }
+  },
+  {
+    "from": "1.9",
+    "to": "1.10",
+    "up": {
+      "products": {
+        "rename": {},
+        "analyze": [],
+        "transforms": [
+          "share-conversion-errors",
+          "erase-passcodes",
+          "remove-old-locks",
+          "split-generated-files"
+        ]
+      },
+      "private": {
+        "rename": {}
+      },
+      "inspector": "preserve"
+    },
+    "down": {
+      "products": {
+        "rename": {},
+        "analyze": [],
+        "transforms": [
+          "share-conversion-errors",
+          "erase-passcodes",
+          "remove-old-locks",
+          "split-generated-files"
+        ]
+      },
+      "private": {
+        "rename": {}
+      },
+      "inspector": "preserve"
+    }
   }
 ]

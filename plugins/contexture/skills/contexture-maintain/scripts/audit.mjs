@@ -1,16 +1,18 @@
-// Portable release check. Use a trusted copy of this file and signatures.mjs in CI.
-// Every approval must carry the signature of an approver known at the previous
-// commit. Enforce independent merge approval too.
+// Portable release check. Lists every change to a locked rule or its files, with the
+// approval recorded in the rule, if any. A locked rule is one whose record says
+// "Locked": "yes". A missing approval is a warning for the pull request's reviewer:
+// the command exits 0 unless --strict is given. A history entry is text anyone who can
+// commit could write, so this shows that a decision is recorded, not who made it.
 import {execFileSync} from 'node:child_process';
 import {isDeepStrictEqual,parseArgs} from 'node:util';
 import {createHash} from 'node:crypto';
 import {pathToFileURL} from 'node:url';
-import {approved,approvers,approversPath,digest,extended,honest,pathsOf,ruleLocked} from './signatures.mjs';
+import {digest,honest,lockOnly,pathsOf,ruleLocked} from './signatures.mjs';
 
 const env={...process.env,...honest};
 
-// Replay the signed events on the old record. Nothing else may have changed.
-export function review(old,next,code,signer){
+// Replay the recorded decisions on the old record. Nothing else may have changed.
+export function review(old,next,code){
   const events=next?.history?.slice(0,next.history.length-(old.history?.length??0));
   if(!events?.length||!isDeepStrictEqual(next.history.slice(events.length),old.history)||
     code&&!events.some(e=>e.field!=='Protected paths'))return false;
@@ -18,7 +20,7 @@ export function review(old,next,code,signer){
   for(const event of events.slice().reverse()){
     const {actor,at,field,previous,value,fingerprint,action,review_revision,base_digest}=event;
     if(action!=='approved'||!actor?.trim()||!Number.isFinite(Date.parse(at))||!event.reason?.trim()||
-      !event.implications?.trim()||!approved(signer.approvers,signer,event)||!Number.isInteger(review_revision)||review_revision<1||
+      !event.implications?.trim()||!Number.isInteger(review_revision)||review_revision<1||
       !/^[a-f0-9]{64}$/.test(fingerprint)||base_digest!==digest(cursor)||
       (cursor.fields[field]??'')!==previous||typeof value!=='string')return false;
     cursor.fields[field]=value;
@@ -60,28 +62,18 @@ function evaluate(git,root,from,to,cache){
     .map(row=>row.split('\t')).filter(([,p])=>/^contexture\/products\/[\w-]+\/business-rules\/[\w-]+\.json$/.test(p));
   const current=new Set(files(to).map(([,p])=>p));
   const findings=[];
-  const known=json(from,approversPath),register=json(to,approversPath);
-  const repo=(json(from,'contexture/manifest.json')??json(to,'contexture/manifest.json'))?.repo;
-  // The first register has no earlier one to vouch for it. Report it once.
-  if(register&&!known)findings.push({file:approversPath,id:'approvers',edits:[],recorded:true,added:approvers(register).map(a=>a.name)});
-  else if(known&&changed.has(approversPath))findings.push({file:approversPath,id:'approvers',edits:[],recorded:extended(repo,known,register)});
-  const indexes=new Map();
-  function locks(revision,product){
-    const path='contexture/products/'+product+'/index.json';
-    const key=revision+':'+path;
-    if(!indexes.has(key))indexes.set(key,json(revision,path)?.rule_locks??{});
-    return indexes.get(key);
-  }
   for(const [meta,file] of files(from)){
     const oid=meta.split(' ')[2];
     if(!cache.has(oid))cache.set(oid,JSON.parse(git('cat-file','blob',oid)));
     const old=cache.get(oid);
-    const product=file.split('/')[2];
-    const prior=locks(from,product)[old.id];
-    if(!ruleLocked(old,prior))continue;
-    const currentLock=locks(to,product)[old.id];
-    if((prior && !currentLock) || !ruleLocked(old,currentLock)){
-      findings.push({file,id:old.id,edits:[],recorded:false,reason:'A lock from the trusted version was removed.'});
+    if(!ruleLocked(old))continue;
+    const unlocked=current.has(file)&&changed.has(file)?JSON.parse(git('cat-file','blob',to+':'+file)):null;
+    // A person unlocked the rule in this commit. Work in the same commit counts as theirs.
+    if(unlocked&&!ruleLocked(unlocked)){
+      const entry=(unlocked.history??[]).find(e=>e?.field==='Locked');
+      findings.push({file,id:old.id,edits:pathsOf(old).filter(p=>changed.has(p)),recorded:true,unlocked:true,
+        reviewer:entry?.email??entry?.actor??'the owner',...(entry?.at?{at:entry.at}:{}),
+        note:'Unlocked'+(lockOnly(old,unlocked)?'':' and changed')+' in this commit.'+(entry?.reason?' Reason: '+entry.reason:'')});
       continue;
     }
     const paths=pathsOf(old);
@@ -94,18 +86,26 @@ function evaluate(git,root,from,to,cache){
       const blob=ref=>createHash('sha256').update(execFileSync('git',['-C',root,'cat-file','blob',ref+':'+e.path],{env})).digest('hex');
       if(prior.sha256===blob(from)&&e.sha256===blob(to))e.sha256=prior.sha256;
     }
-    const signer={approvers:approvers(known??register),repo,product:file.split('/')[2],id:old.id};
-    const recorded=review(old,next,edits.length>0,signer);
-    const reason=recorded?null:!(next?.history?.length>(old.history?.length??0))?'No approval was recorded.':!signer.approvers.length?'No approver is recorded in this commit. Commit contexture/approvers.json. It holds public keys only.':
-      'The approval is not signed by a known approver, or the rule changed after it.';
-    findings.push({file,id:old.id,edits,recorded,...(reason?{reason}:{}),...(recorded?{reviewer:next.history[0].actor,at:next.history[0].at}:{})});
+    if(!review(old,next,edits.length>0)){
+      const reason=next?.history?.length>(old.history?.length??0)?'The recorded approval does not match this change, or the rule changed after it.':'No approval was recorded.';
+      findings.push({file,id:old.id,edits,recorded:false,reason});
+      continue;
+    }
+    // Entries from before 1.10 name a person without an email.
+    const {actor,at,email,identity}=next.history[0];
+    const author=git('log','-1','--format=%ae',to).trim();
+    findings.push({file,id:old.id,edits,recorded:true,reviewer:actor,...(email?{email}:{}),...(identity?{identity}:{}),at,
+      ...(email&&author&&email.toLowerCase()!==author.toLowerCase()?{note:'Decided by '+email+'. The commit was written by '+author+'.'}:{})});
   }
   return findings;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
-  const {values:{root,base,head}}=parseArgs({options:{root:{type:'string',default:'.'},base:{type:'string'},head:{type:'string'}}});
+  const {values:{root,base,head,strict}}=parseArgs({options:{root:{type:'string',default:'.'},base:{type:'string'},head:{type:'string'},strict:{type:'boolean',default:false}}});
   if(!base)throw Error('Supply --base COMMIT and optionally --head COMMIT');
   const result=audit(root,base,head);
   console.log(JSON.stringify(result,null,2));
-  if(!result.ok)process.exitCode=2;
+  const open=result.findings.filter(f=>!f.recorded);
+  if(open.length)console.error('Warning: '+open.length+' change'+(open.length===1?'':'s')+' to locked rules without an approval: '+
+    [...new Set(open.map(f=>f.id))].join(', ')+'. Review them in the pull request.');
+  if(!result.ok&&strict)process.exitCode=2;
 }

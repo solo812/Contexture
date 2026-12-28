@@ -1,6 +1,7 @@
 mod atlas;
-mod approvers;
+mod changes;
 mod protection;
+mod reviewer;
 mod rule_lock;
 mod documentation;
 mod usage;
@@ -128,6 +129,7 @@ pub async fn serve(bind: SocketAddr) -> Result<()> {
     let agents = Router::new()
         .route(&format!("{workspace}/context/protection"), get(protection::list).post(protection::propose))
         .route(&format!("{workspace}/context/feedback"), get(feedback::list).post(feedback::write))
+        .route(&format!("{workspace}/context/changes"), get(changes::list).post(changes::open))
         .route(
             &format!("{workspace}/context/proposals"),
             get(context_proposals).post(propose_context),
@@ -147,7 +149,7 @@ pub async fn serve(bind: SocketAddr) -> Result<()> {
         .route(&format!("{workspace}/context/documentation-override"), get(documentation::status).post(documentation::change))
         .route(&format!("{workspace}/context/rule-lock"), post(rule_lock::change))
         .route(&format!("{workspace}/context/protection/decide"), post(protection::decide))
-        .route(&format!("{workspace}/context/protection/approver"), post(approvers::enrol))
+        .route(&format!("{workspace}/context/changes/answer"), post(changes::answer))
         .route(&format!("{workspace}/context/publication"),get(publication_policy).post(approve_publication))
         .route(workspace, post(attach))
         .route(&format!("{workspace}/context/decide"), post(decide_context))

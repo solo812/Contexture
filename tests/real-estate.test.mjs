@@ -1,15 +1,16 @@
 // Real Git fixture, two HTTP stacks and the compiled local Contexture server. No model or Docker dependency.
 import test from 'node:test';
 import assert from 'node:assert/strict';
-import {execFileSync,spawn} from 'node:child_process';
+import {execFileSync,spawn,spawnSync} from 'node:child_process';
 import {once} from 'node:events';
-import {mkdtempSync,rmSync,readFileSync} from 'node:fs';
+import {cpSync,mkdirSync,mkdtempSync,rmSync,readFileSync,writeFileSync} from 'node:fs';
 import {createServer} from 'node:net';
 import {tmpdir} from 'node:os';
 import {join,resolve} from 'node:path';
 import {setTimeout as sleep} from 'node:timers/promises';
 import {prepare,environment,agentPath} from '../examples/real-estate/scripts/prepare.mjs';
 import {verify} from '../examples/real-estate/scripts/verify.mjs';
+import {labIssue} from '../examples/real-estate/scripts/lab.mjs';
 
 const binary=resolve(process.env.CONTEXTURE_TEST_BIN||'target/debug/contexture');
 
@@ -23,6 +24,35 @@ async function freePorts(){
   await Promise.all(sockets.map(({socket})=>new Promise(done=>socket.close(done))));
   return ports;
 }
+
+test('a lab from another version stops every way to resume it, with both versions and the next step',async t=>{
+  const sandbox=mkdtempSync(join(tmpdir(),'oceanside-realty version '));
+  t.after(()=>rmSync(sandbox,{recursive:true,force:true}));
+  const lab=join(sandbox,'lab'),{version}=JSON.parse(readFileSync('manifest.json')),old=/prepared with Contexture 1\.4 and the software is now /;
+  const stamp=value=>writeFileSync(join(lab,'lab.json'),JSON.stringify({host:lab,ports:{},version:value}));
+  mkdirSync(lab);stamp(version);
+  assert.equal(labIssue(lab),'');
+  assert.throws(()=>prepare(lab),/already exists/);
+  stamp('1.4');
+  assert.ok(labIssue(lab).includes('now '+version+'. '));
+  assert.throws(()=>prepare(lab),old);
+  await assert.rejects(verify(lab),old);
+  assert.match(labIssue(join(sandbox,'none')),/No sample lab is prepared/);
+  writeFileSync(join(lab,'lab.json'),'{');
+  assert.match(labIssue(lab),/an unknown version/);
+  // Compose runs the file alone, before the service starts.
+  const copy=join(sandbox,'repo'),at=join(copy,'examples/real-estate');
+  mkdirSync(join(at,'scripts'),{recursive:true});mkdirSync(join(at,'.lab'));
+  cpSync('manifest.json',join(copy,'manifest.json'));
+  cpSync('examples/real-estate/scripts/lab.mjs',join(at,'scripts/lab.mjs'));
+  const run=()=>spawnSync(process.execPath,[join(at,'scripts/lab.mjs')],{encoding:'utf8'});
+  writeFileSync(join(at,'.lab/lab.json'),JSON.stringify({version:'1.4'}));
+  assert.deepEqual([run().status,old.test(run().stderr)],[1,true]);
+  writeFileSync(join(at,'.lab/lab.json'),JSON.stringify({version}));
+  assert.equal(run().status,0);
+  const compose=readFileSync('examples/real-estate/compose.yaml','utf8');
+  assert.match(compose,/api:\n    depends_on:\n      lab:\n        condition: service_completed_successfully/);
+});
 
 test('Oceanside Realty · both implementations agree with the live portal, inspector, agent and protected rules',{timeout:60000},async t=>{
   const sandbox=mkdtempSync(join(tmpdir(),'oceanside-realty demo '));

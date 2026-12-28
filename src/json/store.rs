@@ -1,6 +1,8 @@
 //! Single local writer. Tracked records and private review state never share a directory.
 #[path = "details.rs"]
 pub mod details;
+#[path = "generated.rs"]
+mod generated;
 use crate::{
     catalog::{CatalogEdge, Publish},
     model::{Decision, Inventory, Refresh, Review, Scope, Submission, hash, validate_scope_key},
@@ -31,7 +33,8 @@ pub enum StoreError {
 }
 use StoreError::*;
 fn invalid(err: anyhow::Error) -> StoreError {
-    Invalid(err.to_string())
+    // With its cause, for example "read …: No such file or directory".
+    Invalid(format!("{err:#}"))
 }
 pub fn now() -> String {
     jiff::Timestamp::now().to_string()
@@ -54,10 +57,13 @@ pub struct Store {
     state: PathBuf,
     worktree: String,
     lock: Arc<Mutex<()>>,
-    references: Arc<Mutex<BTreeMap<PathBuf, (std::time::SystemTime, u64, Arc<Reference>)>>>,
+    references: Arc<Mutex<BTreeMap<PathBuf, (Stamp, Arc<Reference>)>>>,
 }
 
-/// The refresh's generated `reference.json`, parsed once per file change.
+/// The summary's modified time and size, and the modified time of the folder with its parts.
+type Stamp = (std::time::SystemTime, u64, Option<std::time::SystemTime>);
+
+/// The refresh's generated reference, parsed once per change.
 /// Its records are merged at read time and never written back.
 #[derive(Default)]
 pub struct Reference {
@@ -139,10 +145,24 @@ struct Manifest {
 }
 
 pub(crate) fn read(path: &Path) -> Result<Value> {
-    if !fs::symlink_metadata(path)?.is_file() {
-        return Err(Invalid("expected regular file".into()));
-    }
-    let bytes = crate::workspace::read_bounded(path, 64 * 1024 * 1024).map_err(invalid)?;
+    // Another program, such as Git's commit check, replaces a file by renaming a new
+    // copy over it. A shared folder in Docker on a Mac can show the name as missing
+    // for a moment, so look again before calling it an error.
+    let mut attempt = 0;
+    let bytes = loop {
+        if !fs::symlink_metadata(path)?.is_file() {
+            return Err(Invalid("expected regular file".into()));
+        }
+        match crate::workspace::read_bounded(path, 64 * 1024 * 1024) {
+            Ok(bytes) => break bytes,
+            Err(error) if attempt < 20 && error.root_cause().downcast_ref::<std::io::Error>()
+                .is_some_and(|e| e.kind() == std::io::ErrorKind::NotFound) => {
+                attempt += 1;
+                std::thread::sleep(std::time::Duration::from_millis(25));
+            }
+            Err(error) => return Err(invalid(error)),
+        }
+    };
     Ok(serde_json::from_slice(&bytes)?)
 }
 fn directory(path: &Path) -> Result<()> {
@@ -161,12 +181,15 @@ pub(crate) fn ensure_dir(path: &Path) -> Result<()> {
 }
 pub(crate) fn replace(path: &Path, value: &Value) -> Result<()> {
     let parent = path.parent().unwrap();
-    let mut file = tempfile::NamedTempFile::new_in(parent)?;
-    serde_json::to_writer_pretty(&mut file, value)?;
-    file.write_all(b"\n")?;
-    if file.as_file().metadata()?.len() > 64 * 1024 * 1024 {
+    // Built in memory and written in one go. Written piece by piece, a large file
+    // takes thousands of small writes, which is slow on a shared folder in Docker.
+    let mut bytes = serde_json::to_vec_pretty(value)?;
+    bytes.push(b'\n');
+    if bytes.len() > 64 * 1024 * 1024 {
         return Err(Invalid("JSON write exceeds the storage limit".into()));
     }
+    let mut file = tempfile::NamedTempFile::new_in(parent)?;
+    file.write_all(&bytes)?;
     file.as_file().sync_all()?;
     file.persist(path).map_err(|e| e.error)?;
     File::open(parent)?.sync_all()?;
@@ -193,6 +216,8 @@ pub struct Data {
     pub suppress_triggers: bool,
     pub records: BTreeMap<String, Value>,
     pub meta: Value,
+    /// Index values worked out from the source lists. They are never written back.
+    derived: BTreeMap<&'static str, Value>,
     pub review_base: Value,
     pub private: Value,
     archive: PathBuf,
@@ -203,16 +228,15 @@ pub struct Data {
     pub reference: Option<Arc<Reference>>,
     overlays: BTreeMap<String, Overlay>,
 }
-// A pre-toggle file mapping was an explicit protection. Preserve it only
-// until the owner makes a choice. Never infer a lock from a past proposal.
-fn rule_locked(meta: &Value, rule: &Value) -> bool {
-    if rule["kind"] != "business-rule" {
+// A rule is locked when its own record says "Locked": "yes". Without that field,
+// a rule that names protected files is locked. Keep in step with `ruleLocked` in
+// plugins/contexture/skills/contexture-maintain/scripts/signatures.mjs.
+pub(crate) fn rule_locked(rule: &Value) -> bool {
+    if rule["kind"] != "business-rule" || rule["generated"] == true {
         return false;
     }
-    let id = rule["id"].as_str().unwrap_or_default();
-    match meta["rule_locks"].get(id) {
-        Some(lock) => lock["history"].as_array().and_then(|rows| rows.last())
-            .and_then(|row| row["locked"].as_bool()).unwrap_or(true) || !lock["digest"].is_null(),
+    match rule["fields"]["Locked"].as_str().map(str::trim).filter(|v| !v.is_empty()) {
+        Some(value) => ["yes", "true", "locked"].iter().any(|word| value.eq_ignore_ascii_case(word)),
         None => crate::library::protected(rule),
     }
 }
@@ -324,9 +348,9 @@ impl Data {
         Ok(saved)
     }
     pub(crate) fn rule_locked(&self, rule: &Value) -> bool {
-        rule_locked(&self.meta, rule)
+        rule_locked(rule)
     }
-    // Only project citations for readers. Writes, signatures and protection reviews
+    // Only project citations for readers. Writes, history and protection reviews
     // must always operate on the author's actual fields.
     pub(crate) fn rule_citation(&self, record: &Value, field: &str) -> Option<&str> {
         if record["kind"] != "business-rule" || record["generated"] == true
@@ -362,14 +386,13 @@ impl Data {
     pub fn handbook(&self) -> Value {
         let mut book = json!({"source":self.meta["source"],"revision":self.meta["revision"],
             "inventory":self.status.fingerprint,"records":self.records.values().collect::<Vec<_>>()});
-        // Expose lock state only on the returned copy. The rule and its signed
+        // Expose lock state only on the returned copy. The rule and its recorded
         // history must remain byte-for-byte independent of the editing lock.
         for record in book["records"].as_array_mut().unwrap() {
             if record["kind"] == "business-rule" {
                 record.as_object_mut().unwrap().remove("beforeCommit");
                 let id = record["id"].as_str().unwrap_or_default();
                 let link = &self.review_base["links"][id];
-                let lock = &self.meta["rule_locks"][id];
                 if link["url"].is_string() && self.review_base["fingerprint"] == self.meta["fingerprint"]
                     && self.file_form(id, record).ok().flatten().is_some_and(|r|
                         link["fields"] == hash(serde_json::to_vec(&r["fields"]).unwrap()))
@@ -378,7 +401,12 @@ impl Data {
                 }
                 record.as_object_mut().unwrap().remove("ruleLock");
                 if record["generated"] != true {
-                    let history = lock["history"].as_array().cloned().unwrap_or_default();
+                    // Oldest first, as the portal shows it.
+                    let history = record["history"].as_array().into_iter().flatten().rev()
+                        .filter(|entry| entry["field"] == "Locked")
+                        .map(|entry| json!({"at":entry["at"],"locked":rule_locked(&json!({
+                            "kind":"business-rule","fields":{"Locked":entry["value"]}})),"by":entry["email"]}))
+                        .collect::<Vec<_>>();
                     record["ruleLock"] = json!({"locked":self.rule_locked(record),"history":history});
                     for field in ["Implemented in", "Tests"] {
                         if let Some(value) = self.rule_citation(record, field) {
@@ -420,7 +448,11 @@ impl Data {
             }
             out.insert(record_path(id)?, v);
         }
-        out.insert("index.json".into(), self.meta.clone());
+        let mut index = self.meta.clone();
+        if let Some(object) = index.as_object_mut() {
+            object.retain(|name, value| self.derived.get(name.as_str()) != Some(value));
+        }
+        out.insert("index.json".into(), index);
         out.insert("catalog.json".into(), self.catalog.clone());
         out.insert("private.json".into(), self.private.clone());
         Ok(out)
@@ -490,14 +522,6 @@ impl Store {
             })
             .collect()
     }
-    /// Public approval keys, tracked beside the guide and shared by its products.
-    pub(crate) fn approvers(&self) -> Result<Option<Value>> {
-        let path = self.data.join("approvers.json");
-        if !path.try_exists()? {
-            return Ok(None);
-        }
-        read(&path).map(Some)
-    }
     /// Team constraints, tracked beside the guide and shared by its products.
     pub(crate) fn team_ontology(&self) -> Result<Vec<crate::ontology::Constraint>> {
         let path = self.data.join("ontology.json");
@@ -506,18 +530,8 @@ impl Store {
         }
         crate::ontology::team_constraints(&read(&path)?).map_err(Invalid)
     }
-    pub(crate) fn save_approvers(&self, value: &Value, expected: usize) -> Result<()> {
-        let _guard = self
-            .lock
-            .lock()
-            .map_err(|_| Conflict("restart service after an interrupted edit"))?;
-        let current = self.approvers()?.and_then(|v| v["approvers"].as_array().map(Vec::len)).unwrap_or(0);
-        if current != expected {
-            return Err(Conflict("the approvers changed, reload and try again"));
-        }
-        replace(&self.data.join("approvers.json"), value)
-    }
     pub fn with<T>(&self, scope: &Scope, action: impl FnOnce(&mut Data) -> Result<T>) -> Result<T> {
+        let started = std::time::Instant::now();
         let _guard = self
             .lock
             .lock()
@@ -554,21 +568,20 @@ impl Store {
                 other => break other?,
             }
         };
+        let loaded = started.elapsed();
         let before = data.files()?;
         let result = action(&mut data)?;
+        let acted = started.elapsed();
         let after = data.files()?;
         // An owner can edit an unlocked rule directly. A locked change must
-        // come through the signed decision transaction, including in Studio.
-        for (path, row) in before.iter().chain(after.iter()) {
-            if before.get(path) == after.get(path) || !rule_locked(&before["index.json"],row) {
+        // come through a recorded decision, including in Studio.
+        for (path, row) in before.iter() {
+            if after.get(path) == Some(row) || !rule_locked(row) {
                 continue;
             }
             let id = row["id"].as_str().unwrap_or_default();
             if data.protected_change.as_deref() != Some(id) {
                 return Err(Conflict("Open the locked rule to review changes."));
-            }
-            if !data.meta["rule_locks"][id]["digest"].is_null() {
-                data.meta["rule_locks"][id]["digest"] = json!(hash(serde_json::to_vec(&after[path])?));
             }
         }
         // Only owner-authorized library actions can mutate a rule. A receipt in
@@ -603,6 +616,12 @@ impl Store {
         if wake {
             crate::tasks::wake();
         }
+        // Say where a slow request spent its time, so it can be found and fixed.
+        let total = started.elapsed();
+        if total.as_millis() >= 500 {
+            eprintln!("Slow request for {}: waited and loaded {} ms, worked {} ms, saved {} ms",
+                scope.product, loaded.as_millis(), (acted - loaded).as_millis(), (total - acted).as_millis());
+        }
         Ok(result)
     }
 
@@ -617,6 +636,18 @@ impl Store {
             return Err(Missing("run the diagram hook in the checkout"));
         }
         directory(&dir)?;
+        // Saved in parts since 1.10. An earlier guide holds one finished graph per product.
+        let index = dir.join("index.json");
+        if index.try_exists()? {
+            let saved = read(&index)?;
+            let roots = &read(&self.data.join("manifest.json"))?["roots"][&scope.product];
+            if saved["format"] != "contexture-diagrams/2" || saved["repo"] != scope.repo.as_str()
+                || !roots.is_array() || &saved["roots"][&scope.product] != roots
+            {
+                return Err(Conflict("diagram scope changed, run the hook again"));
+            }
+            return generated::diagrams(&dir, &scope.repo, &scope.product, roots);
+        }
         let path = dir.join(format!("product-{}.json", scope.product));
         if !path.try_exists()? {
             return Err(Missing("diagrams have not been generated"));
@@ -715,13 +746,21 @@ fn apply(dir: &Path, private: &Path, writes: Value) -> Result<()> {
 }
 
 fn load(store: &Store, dir: &Path, private: &Path, scope: &Scope) -> Result<Data> {
-    let meta = read(&dir.join("index.json"))?;
+    // A refresh leaves this mark while it replaces files one at a time.
+    let refreshing = || fs::symlink_metadata(dir.join(".refreshing")).and_then(|m| m.modified())
+        .is_ok_and(|at| at.elapsed().is_ok_and(|age| age.as_secs() < 60));
+    if refreshing() {
+        return Err(Conflict(REFRESHING));
+    }
+    let mut meta = read(&dir.join("index.json"))?;
+    let mut newest = std::time::SystemTime::UNIX_EPOCH;
     let mut files = vec![];
     let mut layers = BTreeMap::new();
     // Match the stable layer order in apply.mjs and refuse a partial refresh.
     let mut encoded = Vec::new();
     for layer in ["frontend", "backend", "tests", "documentation"] {
         let path = dir.join(format!("{layer}.json"));
+        newest = newest.max(fs::symlink_metadata(&path)?.modified()?);
         let rows: Vec<crate::model::Entry> = serde_json::from_value(read(&path)?)?;
         for entry in &rows {
             layers.insert(entry.path.clone(), layer.to_owned());
@@ -729,10 +768,20 @@ fn load(store: &Store, dir: &Path, private: &Path, scope: &Scope) -> Result<Data
         encoded.push(format!("\"{layer}\":{}", serde_json::to_string(&rows)?));
         files.extend(rows);
     }
+    let actual = hash(format!("{{{}}}", encoded.join(",")));
+    let mut derived = BTreeMap::new();
     if let Some(expected) = meta["fingerprint"].as_str() {
-        let actual = hash(format!("{{{}}}", encoded.join(",")));
         if actual != expected {
             return Err(Conflict(REFRESHING));
+        }
+    } else if meta.is_object() && meta["revision"].is_null() {
+        // A digest and a time in a shared file would conflict in every merge, so a refresh of
+        // the working tree leaves them out.
+        derived.insert("revision", json!(format!("Working tree {actual}")));
+        derived.insert("fingerprint", json!(actual));
+        derived.insert("indexed_at", json!(jiff::Timestamp::try_from(newest).map(|t| t.to_string()).unwrap_or_default()));
+        for (name, value) in &derived {
+            meta[*name] = value.clone();
         }
     }
     files.sort_by(|a, b| a.path.cmp(&b.path));
@@ -781,6 +830,9 @@ fn load(store: &Store, dir: &Path, private: &Path, scope: &Scope) -> Result<Data
         }
     }
     let reference = store.reference(dir, scope)?;
+    if refreshing() {
+        return Err(Conflict(REFRESHING));
+    }
     let overlays = reference.as_deref().map(|r| merge(&mut records, r)).unwrap_or_default();
     let status = Status {
         scope: scope.clone(),
@@ -803,6 +855,7 @@ fn load(store: &Store, dir: &Path, private: &Path, scope: &Scope) -> Result<Data
         records,
         review_base: optional(private.join("review-base.json"))?,
         meta,
+        derived,
         archive: private.join("captures"),
         private: optional(private.join("private.json"))?,
         catalog: optional(dir.join("catalog.json"))?,
@@ -817,17 +870,18 @@ fn load(store: &Store, dir: &Path, private: &Path, scope: &Scope) -> Result<Data
 pub const REFRESHING: &str = "A Contexture refresh is in progress. Try again in a moment.";
 
 impl Store {
-    // Parse reference.json once per change. The modified time and size are read
-    // on every request, so a refresh is seen at once.
+    // Parse the reference once per change. The modified times and size are read on every
+    // request, so a refresh is seen at once. Replacing a part also changes its folder.
     fn reference(&self, dir: &Path, scope: &Scope) -> Result<Option<Arc<Reference>>> {
         let path = dir.join("reference.json");
         let Ok(meta) = fs::symlink_metadata(&path) else {
             return Ok(None);
         };
-        let stamp = (meta.modified()?, meta.len());
+        let parts = self.data.join("reference").join(&scope.product);
+        let stamp = (meta.modified()?, meta.len(), fs::symlink_metadata(&parts).and_then(|m| m.modified()).ok());
         let mut cache = self.references.lock().map_err(|_| Conflict("restart the service"))?;
-        if let Some((modified, len, parsed)) = cache.get(&path)
-            && (*modified, *len) == stamp
+        if let Some((known, parsed)) = cache.get(&path)
+            && *known == stamp
         {
             return Ok(Some(parsed.clone()));
         }
@@ -837,14 +891,14 @@ impl Store {
                 scope.product
             ))
         };
-        let value = match read(&path) {
+        let value = match read(&path).and_then(|head| generated::reference(head, &parts)) {
             Ok(value) => value,
             // A half-written file during a refresh.
             Err(Serialization(_)) => return Err(Conflict(REFRESHING)),
             Err(error) => return Err(problem(error.to_string())),
         };
         let parsed = Arc::new(parse_reference(value, scope).map_err(problem)?);
-        cache.insert(path, (stamp.0, stamp.1, parsed.clone()));
+        cache.insert(path, (stamp, parsed.clone()));
         Ok(Some(parsed))
     }
 }

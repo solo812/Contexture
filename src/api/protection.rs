@@ -1,6 +1,6 @@
 //! One evolving change per business rule. The proposal, decision and permitted
 //! code scope share a revision, persisted under the store's existing journal.
-use super::{ApiError, ApiResult, App, Role, approvers, validated};
+use super::{ApiError, ApiResult, App, Role, reviewer::Person, validated};
 use crate::{
     library,
     model::{Scope, hash},
@@ -38,6 +38,8 @@ pub(super) struct Draft {
     value: String,
     reason: String,
     implications: String,
+    #[serde(default)]
+    review_by: Option<Person>,
 }
 
 #[derive(Deserialize)]
@@ -47,9 +49,16 @@ pub(super) struct Decision {
     revision: usize,
     fingerprint: String,
     accept: bool,
-    reviewer: String,
-    passcode: String,
+    email: String,
+    #[serde(default)]
+    name: Option<String>,
+    #[serde(default)]
+    confirm: String,
+    #[serde(default)]
     note: String,
+    // When the person opened the review, in UTC, as their page saw it.
+    #[serde(default)]
+    opened_at: Option<String>,
 }
 
 fn text(v: &Value) -> &str {
@@ -61,6 +70,20 @@ fn tidy(s: &str) -> &str {
 }
 fn lines(s: &str) -> Vec<&str> {
     s.split('\n').map(tidy).filter(|s| !s.is_empty()).collect()
+}
+
+/// The sentence a person types to overwrite a locked rule. It names the rule, so
+/// an approval cannot be given to the wrong one by a stray click.
+/// Keep in step with `typedPhrase` in web/src/protection.tsx.
+fn phrase(record: &Value) -> String {
+    let id = text(&record["fields"]["Rule ID"]).trim();
+    let id = if id.is_empty() { text(&record["key"]) } else { id };
+    let id = if id.is_empty() { text(&record["id"]) } else { id };
+    format!("rule {id} protection overwritten")
+}
+// Case and spacing do not matter. The words do.
+fn plain(s: &str) -> String {
+    s.split_whitespace().collect::<Vec<_>>().join(" ").to_lowercase()
 }
 
 /// Files a protected rule covers. Every file that implements the rule is
@@ -173,23 +196,10 @@ fn settled(record: &Value) -> Value {
     out
 }
 
-// Bind a preview to the rule, its neighbors and its own files. Work elsewhere
-// in the product refreshes the index all day and must not cancel a review.
-fn snapshot(d: &Data, record: &Value, scope: &[&Value]) -> Result<String> {
-    let files = covered(record);
-    let sources = d
-        .inventory
-        .files
-        .iter()
-        .filter(|f| files.contains(&f.path))
-        .map(|f| (&f.path, &f.digest))
-        .collect::<BTreeMap<_, _>>();
-    Ok(hash(serde_json::to_vec(&(
-        &d.status.scope,
-        sources,
-        settled(record),
-        scope.iter().map(|r| settled(r)).collect::<Vec<_>>(),
-    ))?))
+// Bind a preview to the rule's own record. Code, linked rules and the rest of
+// the product change all day, and none of that cancels a review on its own.
+fn snapshot(record: &Value) -> Result<String> {
+    Ok(hash(serde_json::to_vec(&settled(record))?))
 }
 
 fn check_visibility(value: &Value, hidden: &BTreeSet<String>) -> Result<()> {
@@ -205,7 +215,6 @@ pub(super) async fn list(
     Path(scope): Path<Scope>,
     Query(filter): Query<Filter>,
 ) -> ApiResult<Value> {
-    let approvers = approvers::names(&app)?;
     Ok(Json(app.pool.with(&validated(scope)?, |d| {
         let hidden = if role == Role::Owner { BTreeSet::new() } else { library::hidden_ids(d) };
         let history = &d.private["protections"];
@@ -218,7 +227,7 @@ pub(super) async fn list(
                 reviews.push(json!({"id":id,"title":rule["title"],"revision":r["revision"],"state":r["state"],"created_at":r["created_at"]}));
             }
             reviews.sort_by(|a,b|text(&b["created_at"]).cmp(text(&a["created_at"])));
-            return Ok(json!({"reviews":reviews,"approvers":approvers,"credential_required":credential_required(&app)}))
+            return Ok(json!({"reviews":reviews,"credential_required":credential_required(&app)}))
         };
         let record = rule(d, &id)?;
         check_visibility(record,&hidden)?;
@@ -227,12 +236,11 @@ pub(super) async fn list(
         for r in history[&id].as_array().into_iter().flatten().rev() {
             check_visibility(r, &hidden)?;
             let mut row = r.clone();
-            row["stale"] = json!(r["state"] == "pending" && r["snapshot"] != snapshot(d,record,
-                &related(d,record,text(&r["field"]),text(&r["after"])))?);
+            row["stale"] = json!(r["state"] == "pending" && r["snapshot"] != snapshot(record)?);
             revisions.push(row);
         }
         let result = json!({"id":id,"version":record["version"],"summary_field":record["summary_field"],
-            "paths":covered(record),"open":open_files(record),"approvers":approvers,"related":explain(&neighbors),"revisions":revisions,
+            "paths":covered(record),"open":open_files(record),"phrase":phrase(record),"related":explain(&neighbors),"revisions":revisions,
             "credential_required":credential_required(&app)});
         check_visibility(&result,&hidden)?;
         Ok(result)
@@ -339,6 +347,7 @@ pub(super) async fn propose(
             || input.implications.len()>6000 || input.value.len()>65536 || input.field.trim().is_empty() || input.field.len()>200 {
             return Err(Invalid("Include a reason and explain effects, risks and tests for the proposed change.".into()));
         }
+        if let Some(person) = &input.review_by {person.check()?}
         let next = prepare(d,record,&input.field,&input.value)?;
         let neighbors = related(d,record,&input.field,&input.value);
         let revision = rows.len()+1;
@@ -346,7 +355,8 @@ pub(super) async fn propose(
         let mut row = json!({"revision":revision,"state":"pending","author":if role==Role::Owner {"Owner"} else {"Agent"},
             "created_at":now(),"field":input.field,"before":text(&record["fields"][&input.field]),"after":input.value,
             "reason":input.reason,"implications":input.implications,"paths":paths,"open":open_files(&next),"related":explain(&neighbors),
-            "snapshot":snapshot(d,record,&neighbors)?,"base_digest":source_digest(d,record)?});
+            "snapshot":snapshot(record)?,"base_digest":source_digest(d,record)?});
+        if let Some(person) = &input.review_by {row["review_by"] = json!(person)}
         if role != Role::Owner {
             let hidden = library::hidden_ids(d);
             check_visibility(record,&hidden)?;
@@ -364,7 +374,8 @@ pub(super) async fn propose(
 }
 
 // A browser on the portal's own origin, or a supplied owner token. This blocks
-// other web pages. It does not identify a person: the passcode does that.
+// other web pages. It does not identify a person: the Git email and the typed
+// sentence record who decided.
 pub(super) fn portal_only(app: &App, headers: &HeaderMap) -> std::result::Result<(), ApiError> {
     if !headers.contains_key(header::AUTHORIZATION)
         && (credential_required(app)
@@ -388,10 +399,11 @@ pub(super) async fn decide(
 ) -> ApiResult<Value> {
     portal_only(&app, &headers)?;
     let scope = validated(scope)?;
-    if input.note.trim().is_empty() || input.note.len() > 2000 {
-        return Err(Invalid("Add a decision note.".into()).into());
+    let person = Person { email: input.email.trim().to_owned(), name: input.name.clone() };
+    person.check()?;
+    if input.note.len() > 2000 || (!input.accept && input.note.trim().is_empty()) {
+        return Err(Invalid("Add a note saying why you deny this change.".into()).into());
     }
-    let signing = approvers::unlock(&app, &input.reviewer, input.passcode).await?;
     let token = headers.contains_key(header::AUTHORIZATION);
     Ok(Json(app.pool.with(&scope, |d| {
         let id = &input.id;
@@ -401,50 +413,53 @@ pub(super) async fn decide(
         if row["state"]!="pending" || row["revision"]!=input.revision || row["fingerprint"]!=input.fingerprint {
             return Err(Conflict(STALE));
         }
+        let wanted = phrase(record);
+        if input.accept && plain(&input.confirm) != plain(&wanted) {
+            return Err(Invalid(format!("Type \"{wanted}\" to overwrite this locked protection.")));
+        }
         let at = jiff::Timestamp::now();
-        row["reviewer"] = json!(signing.name);
-        row["identity"] = json!(if token {"approval passcode and owner credential"} else {"approval passcode"});
-        row["key"] = json!(signing.key);
-        row["note"] = json!(input.note);
-        row["reviewed_at"] = json!(at.to_string());
+        // The page says when it was opened. Accept any earlier time, never a later one.
+        let opened = input.opened_at.as_deref().and_then(|t| t.parse::<jiff::Timestamp>().ok())
+            .filter(|t| *t <= at).unwrap_or(at);
+        let identity = if input.accept {"Git user email, typed confirmation"} else {"Git user email"};
+        row["reviewer"] = json!(person.called());
+        row["email"] = json!(person.email);
+        row["identity"] = json!(if token {format!("{identity} and owner credential")} else {identity.to_owned()});
+        // Keep the sentence as the person typed it, with spacing tidied.
+        if input.accept {row["confirmed"] = json!(input.confirm.split_whitespace().collect::<Vec<_>>().join(" "))}
+        row["note"] = json!(input.note.trim());
+        if !input.note.trim().is_empty() {row["description"] = json!(input.note.trim())}
+        row["reviewed_at"] = json!(opened.to_string());
+        row[if input.accept {"approved_at"} else {"denied_at"}] = json!(at.to_string());
         row["state"] = json!(if input.accept {"approved"} else {"denied"});
         if input.accept {
             let field = text(&row["field"]);
             let value = text(&row["after"]);
-            if row["snapshot"]!=snapshot(d,record,&related(d,record,field,value))? {return Err(Conflict(STALE))}
+            if row["snapshot"]!=snapshot(record)? {return Err(Conflict(STALE))}
             let mut next = prepare(d,record,field,value)?;
             d.archive()?;
             let mut history = record["history"].as_array().cloned().unwrap_or_default();
-            let mut event = json!({"actor":row["reviewer"],"at":row["reviewed_at"],"field":field,
-                "previous":row["before"],"value":value,"reason":format!("{} · {}",text(&row["reason"]),input.note),
+            let note = input.note.trim();
+            let reason = if note.is_empty() {text(&row["reason"]).to_owned()} else {format!("{} · {}",text(&row["reason"]),note)};
+            let mut event = json!({"actor":row["reviewer"],"email":row["email"],"at":row["approved_at"],
+                "reviewed_at":row["reviewed_at"],"approved_at":row["approved_at"],"field":field,
+                "previous":row["before"],"value":value,"reason":reason,
                 "action":"approved","review_revision":input.revision,"fingerprint":input.fingerprint,
-                "base_digest":row["base_digest"],"identity":row["identity"],"implications":row["implications"],"key":signing.key});
-            event["signature"] = json!(signing.sign("contexture-approval/1",
-                &json!({"repo":scope.repo,"product":scope.product,"id":id,"event":event}))?);
+                "base_digest":row["base_digest"],"identity":row["identity"],"confirmed":row["confirmed"],"implications":row["implications"]});
+            // Kept only when the person wrote one.
+            if let Some(text) = row.get("description").filter(|v| v.is_string()) {event["description"] = text.clone()}
             history.insert(0,event);
             next["history"] = Value::Array(history);
             next["version"] = json!(record["version"].as_i64().unwrap_or_default()+1);
-            let mut linked = BTreeMap::new();
-            // Linked rules stay part of the decision. Operations, features and tests
-            // describe the work, and updating them is how the work gets finished.
-            for r in related(d,&next,"","").into_iter().filter(|r|r["kind"]=="business-rule") {
-                if let Some(mut file) = d.file_form(text(&r["id"]),r)? {
-                    // Approval-only metadata must not create an endless cycle
-                    // between two otherwise unchanged, mutually linked rules.
-                    if let Some(object) = file.as_object_mut() {
-                        object.remove("history");
-                        object.remove("version");
-                    }
-                    linked.insert(text(&r["id"]),digest(&settled(&file))?);
-                }
-            }
+            // The approval lasts until the change is committed. A file missing from
+            // the index is reported, not refused: the person can still decide.
             let paths = covered(&next);
             let sources = d.inventory.files.iter().filter(|f|paths.contains(&f.path))
                 .map(|f|(&f.path,&f.digest)).collect::<BTreeMap<_,_>>();
-            if sources.len()!=paths.len() {return Err(Conflict("A protected or implementing file is missing from the index. Refresh the guide or correct the rule's file list."))}
-            row["expires_at"] = json!(at.as_second()+86400);
+            let missing = paths.iter().filter(|p|!sources.contains_key(p)).cloned().collect::<Vec<_>>();
+            if !missing.is_empty() {row["missing"] = json!(missing)}
+            row["paths"] = json!(paths);
             row["sources"] = json!(sources);
-            row["linked"] = json!(linked);
             let state = |r: &Value| -> Result<String> {
                 digest(&settled(&d.file_form(text(&r["id"]),r)?.ok_or(Conflict("choose a written rule"))?))
             };
@@ -453,10 +468,11 @@ pub(super) async fn decide(
             d.protected_change = Some(id.clone());
             d.records.insert(id.clone(), next);
         }
-        // Sign the whole receipt. An edited or invented state file grants nothing.
-        row["signature"] = json!(signing.sign("contexture-grant/1",
-            &json!({"repo":scope.repo,"worktree":scope.worktree,"product":scope.product,"id":id,"row":row}))?);
-        let result = json!({"id":id,"revision":input.revision,"state":row["state"]});
+        let mut result = json!({"id":id,"revision":input.revision,"state":row["state"]});
+        if let Some(missing) = row.get("missing") {
+            result["warning"] = json!(format!("These files are not in the index yet, so their current version was not recorded: {}. Refresh the guide if they should exist.",
+                missing.as_array().into_iter().flatten().filter_map(Value::as_str).collect::<Vec<_>>().join(", ")));
+        }
         d.private["protections"][id] = Value::Array(rows);
         Ok(result)
     })?))

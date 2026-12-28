@@ -18,6 +18,7 @@ import { useOntology } from './ontology-data';
 import { preferredTerm, screensOf, viaText } from './navigation';
 import { answered, Connections, RecordFindings, RuleAnswer, ScreenAnswer, TermsRow, TermUsage, TestTargets, VerificationSummary } from './record-answers';
 import { ProductMap } from './product-map';
+import { ChangeWarning, HandledChanges } from './change-warning';
 import { isProtected, ProtectionList, RuleLock, RuleReview, useApprovalQueue } from './protection';
 import { Feedback } from './feedback';
 import { ContextActions } from './context-actions';
@@ -1069,7 +1070,13 @@ function AgentMemory({index,route,navigate,scope,path,owner,reload,loading,error
   </div>;
 }
 
-export function Handbook({ data, route, navigate, scope, path, owner, scoped, agent = owner }: {
+export function Handbook(props: Parameters<typeof HandbookPages>[0]) {
+  const { data, route, navigate, path, owner, scoped } = props;
+  return <><HandbookPages {...props}/>
+    {route.change && owner && !scoped && !route.capture && <ChangeWarning key={route.change} path={path} changeKey={route.change} navigate={navigate} reload={data.reload}/>}</>;
+}
+
+function HandbookPages({ data, route, navigate, scope, path, owner, scoped, agent = owner }: {
   /** The session may prepare agent tasks. */
   agent?: boolean;
   data: ContextData;
@@ -1134,7 +1141,7 @@ export function Handbook({ data, route, navigate, scope, path, owner, scoped, ag
       <p>Open the live guide for a specific workspace with agent or owner access.</p>
     </Empty></div>;
     if (where.section==='feedback') return <div className="content hb"><Feedback path={path}/></div>;
-    if (where.section==='reviews') return <ProtectionList queue={data.approvals} navigate={navigate} product={product}/>;
+    if (where.section==='reviews') return <ProtectionList queue={data.approvals} navigate={navigate} product={product}><HandledChanges path={path}/></ProtectionList>;
     if (where.record?.kind!=='business-rule' || where.record.generated) return <div className="content"><Empty title="Rule unavailable">
       <p>Choose a written business rule in this workspace to review its protection.</p>
     </Empty></div>;

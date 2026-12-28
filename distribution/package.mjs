@@ -4,15 +4,17 @@ import {tmpdir} from 'node:os';
 import {pathToFileURL} from 'node:url';
 import {dirname,join,resolve} from 'node:path';
 import {pluginInfo,verifyMarketplaces} from '../tools/rebuild.mjs';
-import {read,compare,registry} from '../migrations/engine.mjs';
+import {read,compare,registry,validateSteps} from '../migrations/engine.mjs';
 
 import {profiles,synchronize} from './version.mjs';
+import {syncBridge} from './bridge.mjs';
 import {requireNewer} from './published.mjs';
 
 export function validateRelease(){
   const {v}=synchronize();
+  syncBridge();
   const m=read('manifest.json');
-  if(registry.at(-1)?.to!==v)throw Error('Expected migration profile for '+v);
+  validateSteps(v);
   requireNewer(v,'Git tag',execFileSync('git',['tag','--list'],{encoding:'utf8'}).split('\n'));
   const base=process.env.BASE_SHA;
   if(base){
@@ -50,13 +52,6 @@ export function stageBundle(stage,{guide,info,v}=validateRelease()){
     'tools/rebuild.mjs','tools/hosting.mjs','distribution/manage.mjs',...info.list.map(f=>'plugins/contexture/'+f)]){
     mkdirSync(dirname(join(dir,file)),{recursive:true});
     copyFileSync(file,join(dir,file));
-  }
-  const bridge=readFileSync('distribution/mcp.cjs','utf8');
-  for(const name of ['.mcp.json','gemini-extension.json']){
-    const path=join(dir,'plugins/contexture',name);
-    const manifest=read(path);
-    manifest.mcpServers.contexture={command:'node',args:['-e',bridge]};
-    writeFileSync(path,JSON.stringify(manifest,null,2)+'\n');
   }
   cpSync('migrations',join(dir,'migrations'),{recursive:true});
   writeFileSync(join(dir,'compose.yaml'),readFileSync('distribution/compose.yaml','utf8').replaceAll(':VERSION',':'+v));

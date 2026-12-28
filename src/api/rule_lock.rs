@@ -2,7 +2,7 @@
 use super::{ApiError, ApiResult, App, validated};
 use crate::{
     library,
-    model::{Scope, hash},
+    model::Scope,
     store::{StoreError::Conflict, now},
 };
 use axum::{
@@ -18,7 +18,10 @@ use serde_json::{Value, json};
 pub(super) struct Toggle {
     id: String,
     version: i64,
-    sequence: usize,
+    // Sent by portals before 1.10. The rule's version is enough now.
+    #[serde(default)]
+    #[allow(dead_code)]
+    sequence: Option<usize>,
     locked: bool,
 }
 
@@ -35,40 +38,36 @@ pub(super) async fn change(
         return Err(ApiError(StatusCode::FORBIDDEN, "owner_required", "Open the rule in the local portal.".into()));
     }
     Ok(Json(app.pool.with(&validated(scope)?, |d| {
-        let id = &input.id;
-        let rule = d.record(id)?;
+        let id = input.id.clone();
+        let rule = d.record(&id)?;
         library::generated_rule(rule)?;
         if rule["kind"] != "business-rule" || rule["generated"] == true {
             return Err(Conflict("Choose a written business rule."));
         }
-        if d.meta.get("rule_locks").is_some_and(|locks| !locks.is_object()) {
-            return Err(Conflict("Check the rule lock history before continuing."));
-        }
-        let prior = &d.meta["rule_locks"][id];
-        let mut history = prior["history"].as_array().cloned().unwrap_or_default();
-        if rule["version"] != input.version || history.len() != input.sequence
-            || input.locked == d.rule_locked(rule)
-        {
+        if rule["version"] != input.version || input.locked == d.rule_locked(rule) {
             return Err(Conflict("The rule changed. Reload it before changing its lock."));
         }
-        let digest = if input.locked {
-            Some(hash(serde_json::to_vec(&d.file_form(id, rule)?.ok_or(Conflict("Choose a written rule."))?)?))
-        } else {
-            None
-        };
-        history.push(json!({"at":now(),"locked":input.locked}));
+        // The lock is a field of the rule, with a line in its history like any edit.
+        let mut next = rule.clone();
+        let previous = next["fields"]["Locked"].as_str().unwrap_or_default().to_owned();
+        let value = if input.locked { "yes" } else { "no" };
+        next["fields"]["Locked"] = json!(value);
+        next["version"] = json!(input.version + 1);
+        let mut history = next["history"].as_array().cloned().unwrap_or_default();
+        history.insert(0, json!({"field":"Locked","previous":previous,"value":value,
+            "reason":if input.locked {"Locked in Contexture."} else {"Unlocked in Contexture."},
+            "actor":"Local owner","at":now()}));
+        next["history"] = json!(history);
         d.archive()?;
-        let lock = json!({"digest":digest,"history":history});
-        d.meta["rule_locks"][id] = lock.clone();
-        // Keep evidence of the owner's explicit choice outside the checkout.
-        // A hand-edited index alone cannot establish an authorized unlock.
-        d.private["rule_locks"][id] = lock;
+        d.records.insert(id.clone(), next);
+        d.protected_change = Some(id.clone());
+        // A review that was waiting for this rule is closed.
         if let Some(latest) = d.private.get_mut("protections")
-            .and_then(|rows| rows.get_mut(id)).and_then(Value::as_array_mut)
+            .and_then(|rows| rows.get_mut(&id)).and_then(Value::as_array_mut)
             .and_then(|rows| rows.last_mut()).filter(|row| row["state"] == "pending")
         {
             latest["state"] = json!("superseded");
         }
-        Ok(json!({"locked":input.locked}))
+        Ok(json!({"locked":input.locked,"version":input.version + 1}))
     })?))
 }

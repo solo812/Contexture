@@ -24,21 +24,25 @@ For agent support, install and sign in to Codex, Claude Code or Gemini CLI befor
 
 ## 2. Install Contexture
 
-**Latest stable release** — run this for a new app. If your team already committed a version in `contexture/config.json`, this command uses it automatically.
+Run one command. It asks nothing and is safe to repeat.
 
 ```bash
-npx @solo812/contexture install
+npx @solo812/contexture up
 ```
 
-**Specific release** — use this instead to pin a version. Replace `x.x` with a [published release tag](https://github.com/solo812/Contexture/releases).
+A project that already has `contexture/config.json` gets the version its team chose. A new project gets the current release and uses the folder name as the application name. Set `CONTEXTURE_NAME` first to choose another name. The first download can take a few minutes.
+
+Look for **Contexture is running at http://127.0.0.1:4780** and open the address printed in your terminal. If the port or Docker project name is taken, Contexture picks a free one. Docker restarts Contexture after a reboot unless you stop it.
+
+The same command connects Claude Code, Codex and Gemini CLI. The first run on a computer also turns on the guide checks if the project uses them. Start a new session in your coding agent afterward. In Codex, review the Contexture hooks once in `/hooks`.
+
+**Specific release** — use this instead for a new app to pin a version. Replace `x.x` with a [published release tag](https://github.com/solo812/Contexture/releases).
 
 ```bash
 npx @solo812/contexture install x.x
 ```
 
-When prompted, enter your application name or press Return to use the folder name. Entering `helloworld` groups both services under `helloworld-contexture` in Docker. The installer places the release in `contexture/<version>/`. The first download can take a few minutes.
-
-Look for a line like **helloworld-contexture ready at http://127.0.0.1:4780**. Open the address printed in your terminal. Contexture picks another port if 4780 is busy. Anyone who can reach the portal has owner access, so keep it on a trusted single-user machine.
+This form asks for an application name. Entering `helloworld` groups both services under `helloworld-contexture` in Docker. The release goes in `contexture/<version>/`, which Git ignores. Anyone who can reach the portal has owner access, so keep it on a trusted single-user machine.
 
 ## 3. Verify the installation
 
@@ -49,7 +53,7 @@ npx @solo812/contexture doctor
 
 Check that `installed` matches `required` and both `api` and `atlas` are running. The last line should say **Atlas, API, handbook and private schema checks passed**.
 
-If the services are stopped, run `npx @solo812/contexture start` and repeat the checks. If the versions differ, rerun `install` without a version to match your team.
+If the services are stopped or the versions differ, run `npx @solo812/contexture up` and repeat the checks.
 
 If you use Claude Code, Codex or Gemini CLI, [check the MCP connection](../mcp/README.md#check-the-connection) before your first task. This verifies the agent can reach the right guide even while it’s empty. You can also [connect another local MCP client](../mcp/README.md#connect-another-local-mcp-client).
 
@@ -83,10 +87,10 @@ Review new files separately because `git diff` omits untracked files. Anyone wit
 
 | Path | What to do |
 | --- | --- |
-| `contexture/config.json` | Share the application name and release pin. |
+| `contexture/config.json` | Share the application name, release pin, preferred port and whether to host the service. |
 | `contexture/manifest.json` and `contexture/products/` | Review and commit the handbook together. |
 | `contexture/.gitignore` | Keep the rule excluding downloaded `contexture/<version>/` folders. |
 
-Teammates can now run the unversioned install command in step 2. For a second checkout, [choose a separate Docker project](../operations.md#run-another-checkout).
+When a teammate who already has the Contexture plugin opens the project, their coding agent asks once whether to set it up. On a computer without the plugin, run `npx @solo812/contexture up`. A second checkout works the same way and [gets its own Docker project and port](../operations.md#run-another-checkout).
 
 [Start, stop or update Contexture](../operations.md) · [Developer guide](../../contexture-developer-guide.md) · [Get help](../community.md)

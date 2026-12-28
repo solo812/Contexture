@@ -1,5 +1,5 @@
 name: Contexture deployment audit
-description: Check signed rule history, source inventories and authored outcomes before deployment
+description: Check recorded rule decisions, source inventories and authored outcomes before deployment
 inputs:
   base:
     description: Full SHA of an independently reviewed first-parent baseline

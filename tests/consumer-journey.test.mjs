@@ -13,7 +13,7 @@ import {dirname, join, resolve} from 'node:path';
 import {setTimeout as delay} from 'node:timers/promises';
 import {agentPath, environment, prepare} from '../examples/real-estate/scripts/prepare.mjs';
 import {audit} from '../plugins/contexture/skills/contexture-maintain/scripts/audit.mjs';
-import {confirmDecision} from './fixtures/decision.mjs';
+import {decideInPage} from './fixtures/decision.mjs';
 
 const id='business-rule:tour-01';
 const source='apps/node/api/tours.mjs';
@@ -221,16 +221,8 @@ test('Oceanside Realty buyer, stakeholder, coding agent and synthetic reviewer c
       reason:'Buyers need more options for same-day visits.',implications:'Staff will have less time to prepare. Allow visits with exactly 12 hours of notice and keep existing appointments.'});
     const click=name=>page.getByRole('button',{name,exact:true}).click();
     const decide=async allow=>{
-      await click(allow?'Approve change':'Deny change');
-      if(await page.getByLabel('Your name').count()){
-        await page.getByLabel('Your name').fill('Synthetic Oceanside Realty reviewer');
-        await page.getByLabel('New approval passcode').fill('synthetic oceanside realty phrase');
-        await page.getByLabel('Repeat passcode').fill('synthetic oceanside realty phrase');
-      }else await page.getByLabel('Approval passcode').fill('synthetic oceanside realty phrase');
-      await page.getByLabel('Decision note').fill(allow?'Retains both boundary tests.':'Keep the 24-hour minimum.');
-      await page.getByLabel('Owner token').fill(owner);
-      await confirmDecision(page,allow);
-      await page.getByText((allow?'Approved':'Denied')+' by Synthetic Oceanside Realty reviewer').first().waitFor();
+      await decideInPage(page,allow,{email:'reviewer@example.invalid',note:allow?'Retains both boundary tests.':'Keep the 24-hour minimum.',owner});
+      await page.getByText((allow?'Approved':'Denied')+' by reviewer@example.invalid').first().waitFor();
     };
     assert.equal(propose(original.summary.replaceAll('24','12'),0).portal,link);
     const mapLink=link.slice(0,link.indexOf('&section='))+'&section=map';
@@ -280,15 +272,15 @@ test('Oceanside Realty buyer, stakeholder, coding agent and synthetic reviewer c
     assert.deepEqual(revisions.map(r=>r.state),['approved','denied','superseded']);
     assert.equal(readRule().summary,wording);
     const latest=readRule().history[0];
-    assert.equal(latest.actor,'Synthetic Oceanside Realty reviewer');
+    assert.equal(latest.actor,'reviewer@example.invalid','Without a Git name the decision is recorded under the typed email');
     assert(Number.isFinite(Date.parse(latest.at)));
     assert.equal(latest.review_revision,3);
     await page.getByRole('link',{name:'Contexture home'}).click();
     await page.getByRole('heading',{name:'Choose a product'}).waitFor();
     assert.equal(page.url(),new URL('/',link).href);
     assert.equal(await page.locator('.product-choice').count(),2);
-    assert.equal(hook('codex'),null);
-    assert.equal(hook('claude'),null);
+    assert.equal(hook('codex')?.hookSpecificOutput.permissionDecision,undefined);
+    assert.equal(hook('claude')?.hookSpecificOutput.permissionDecision,undefined);
     assert.match(reviewLink('claude','apps/python/tours.py'),/product=python/);
     assert.equal(reviewLink('codex','contexture/products/node/business-rules/tour-01.json'),link);
 
@@ -296,9 +288,9 @@ test('Oceanside Realty buyer, stakeholder, coding agent and synthetic reviewer c
     const related=join(host,'contexture/products/node/operations/tour.json');
     const prior=readFileSync(related);
     writeFileSync(related,JSON.stringify({...json(related),summary:'Changed booking flow.'}));
-    assert.equal(hook('codex'),null);
+    assert.equal(hook('codex')?.hookSpecificOutput.permissionDecision,undefined);
     writeFileSync(related,prior);
-    assert.equal(hook('codex'),null);
+    assert.equal(hook('codex')?.hookSpecificOutput.permissionDecision,undefined);
     const path=join(host,source);
     const current=readFileSync(path,'utf8');
     const message='Give at least 24 hours of notice. Exactly 24 hours qualifies.';
@@ -323,7 +315,7 @@ test('Oceanside Realty buyer, stakeholder, coding agent and synthetic reviewer c
     assert.equal(readRule().evidence[0].sha256,plan.after);
     const report=script('apply','--root',host,'--product','node','--working-tree');
     assert.deepEqual(report.review,[]);
-    git('add','--',source,'contexture/products/node','contexture/approvers.json');
+    git('add','--',source,'contexture/products/node');
     const check=script('handbook','check','--root',host);
     assert.equal(check.blocked,false,JSON.stringify(check));
     git('commit','-qm','Simulate the reviewed message change');

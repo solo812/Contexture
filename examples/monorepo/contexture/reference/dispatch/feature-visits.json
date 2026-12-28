@@ -1,0 +1,4 @@
+[{"format":"contexture-reference-part/1","product":"dispatch","part":"feature-visits"}
+,{"id":"feature:visits",
+"kind":"feature","key":"visits","title":"Visits","summary":"Not documented yet.","source":"Source map","row":0,"links":[],"fields":{"Title":"Visits","Description":"Not documented yet.","Documentation status":"Undocumented","frontend":"apps/dispatch/Features/Visits/ui/index.html","backend":"apps/dispatch/Features/Visits/api/save.mjs\napps/dispatch/Features/Visits/api/worker.mjs","tests":"apps/dispatch/Features/Visits/tests/placement.mjs\napps/dispatch/Features/Visits/tests/save.test.mjs\napps/dispatch/Features/Visits/tests/worker.test.mjs","documentation":""},"editable":["Title","Description"],"title_field":"Title","summary_field":"Description","version":1,"history":[],"generated":true}
+]

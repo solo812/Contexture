@@ -13,6 +13,8 @@ From the active host run Node with the absolute installed [audit helper](scripts
 
 Read every product's roots, counts and findings. Compare the manifest to the actual entry points, source and documentation directories, including shared code. Identify excluded, ignored, unsupported, oversized and inaccessible inputs without opening secrets. Check for missing products, diagrams, jobs, handlers, routes, controls, API clients, tests, rule pages and disconnected docs. Inspect descriptions that still look plausible after code changed. Check the registered worktree against live sources when available. Follow [workbook evidence](../contexture/references/workbook-evidence.md) for each linked specification. Recheck external sources on every audit. Report unavailable or conflicting authorities as gaps.
 
+Run `node "$AGENT" gaps` for the source files that no record describes, with `AGENT` set to the installed `skills/contexture-maintain/scripts/agent.mjs`. Report its three counts for each product, the pinned files that nobody reviewed and the `functions` list. In a read-only audit stop there. With authority to repair, start one background subagent on `gaps --batch 10` as described in [maintenance](../contexture-maintain/SKILL.md#describe-the-source-that-has-no-record) while you work on the checklist. Zero open files says nothing about whether the descriptions are right, so the checks below still apply.
+
 ## Work the full checklist
 
 - Start with used but undocumented behavior, contradictory rules, missing links, stale assertions and changed files. Group the rest by area, including Shared and Unassigned. Inspect every `checks` row beyond the preview. Read a shared implementation once, then verify each product's callers, intent and exceptions separately.

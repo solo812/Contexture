@@ -15,7 +15,7 @@ docker compose --env-file .lab/compose.env up --build --wait
 node scripts/verify.mjs
 ```
 
-Preparation creates one isolated Git fixture with a synthetic baseline commit in `.lab/host`. It registers both products, builds both inspectors and checks a second refresh for drift. It refuses to overwrite an existing lab. Run the last two commands alone to resume. No global client settings, Git hooks, model calls, credentials or live listings are needed.
+Preparation creates one isolated Git fixture with a synthetic baseline commit in `.lab/host`. It registers both products, builds both inspectors and checks a second refresh for drift. It refuses to overwrite an existing lab. Run the last two commands alone to resume. After a Contexture upgrade they stop and name both versions, because a lab keeps the version it was prepared with. Run `docker compose --env-file .lab/compose.env down`, move `.lab` aside and prepare a new one. No global client settings, Git hooks, model calls, credentials or live listings are needed.
 
 | Open | Try |
 | --- | --- |
@@ -64,7 +64,7 @@ On a fresh lab, use this [sample proposal](notice-proposal.json) to ask the show
 node scripts/agent.mjs protect node --input "$PWD/notice-proposal.json"
 ```
 
-Open the returned link. Your first approval asks you to choose a passcode, which signs every later decision in this lab. This creates a pending proposal for the Node product only. Try **Revise proposal** to retain the original history and change the threshold. The fixed sample file is deliberately rejected after the first submission. For another submission, read the current version and latest revision with the protection command, then use an updated copy. A decision does not change application code. Restart the relevant app service after editing backend code in `.lab/host`. Rebuilding an image does not recopy the fixture.
+Open the returned link. To approve, type the sentence the page shows. The decision is recorded under your Git email. This creates a pending proposal for the Node product only. Try **Revise proposal** to retain the original history and change the threshold. The fixed sample file is deliberately rejected after the first submission. For another submission, read the current version and latest revision with the protection command, then use an updated copy. A decision does not change application code. Restart the relevant app service after editing backend code in `.lab/host`. Rebuilding an image does not recopy the fixture.
 
 ## What verification covers
 

@@ -5,6 +5,7 @@ import {createHash} from 'node:crypto';
 import {existsSync,mkdirSync,mkdtempSync,readFileSync,realpathSync,rmSync,writeFileSync} from 'node:fs';
 import {tmpdir} from 'node:os';
 import {dirname,join,resolve} from 'node:path';
+import {load} from '../plugins/contexture/skills/contexture-maintain/scripts/reference-parts.mjs';
 
 const skills=resolve('plugins/contexture/skills');
 
@@ -54,7 +55,7 @@ test('a miss is re-scanned in the next session, closes when found and is otherwi
   const left=list().missed;
   assert.deepEqual(left.map(item=>[item.kind,item.shape,item.tried]),[['action','/built/at/runtime',true],['thin','description,rules',false]]);
   assert.match(left[0].summary,/Server action: \/built\/at\/runtime on \/orders \(3 visits, not found in the source\)/);
-  const reference=JSON.parse(readFileSync(join(root,'contexture/products/shop/reference.json')));
+  const reference=load(join(root,'contexture/products/shop'));
   assert(reference.surface.actions.some(action=>action.route==='/orders/:id/print'));
   assert(!JSON.stringify(reference).includes('built/at/runtime'),'use never writes a record');
 

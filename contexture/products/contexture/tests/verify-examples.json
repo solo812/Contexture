@@ -3,7 +3,7 @@
   "kind": "test",
   "key": "verify-examples",
   "title": "Verify consumer verification",
-  "summary": "The application tests leave the fixture Git tree clean.",
+  "summary": "The application tests leave the fixture Git tree clean. A lab prepared by another version is refused before anything resumes it.",
   "source": "Repository",
   "row": 0,
   "links": [
@@ -12,16 +12,16 @@
   ],
   "fields": {
     "Title": "Verify consumer verification",
-    "Description": "The application tests leave the fixture Git tree clean.",
+    "Description": "The application tests leave the fixture Git tree clean. A lab prepared by another version is refused before anything resumes it.",
     "Related records": "feature:examples\nbusiness-rule:synthetic",
     "Business area": "Consumer verification",
-    "Implemented in": "examples/real-estate/scripts/prepare.mjs",
+    "Implemented in": "examples/real-estate/scripts/prepare.mjs\nexamples/real-estate/scripts/lab.mjs",
     "Tests": "tests/real-estate.test.mjs",
     "Verification": "node --test tests/real-estate.test.mjs",
     "Execution": "See the verification report for observed runs.",
     "Given": "The verifier checks both synthetic market implementations.",
     "When": "The test compares the disposable checkout with its baseline.",
-    "Criteria": "[{\"key\":\"examples\",\"rule\":\"business-rule:synthetic\",\"setup\":\"The verifier checks both synthetic market implementations.\",\"level\":\"Integration\",\"then\":\"The application tests leave the fixture Git tree clean.\",\"path\":\"tests/real-estate.test.mjs\",\"line\":78,\"end\":78,\"assertion\":\"assert.deepEqual(execFileSync('git',['status','--porcelain'],{cwd:host,env,encoding:'utf8'}),'');\"}]"
+    "Criteria": "[{\"key\":\"examples\",\"rule\":\"business-rule:synthetic\",\"setup\":\"The verifier checks both synthetic market implementations.\",\"level\":\"Integration\",\"then\":\"The application tests leave the fixture Git tree clean.\",\"path\":\"tests/real-estate.test.mjs\",\"line\":108,\"end\":108,\"assertion\":\"assert.deepEqual(execFileSync('git',['status','--porcelain'],{cwd:host,env,encoding:'utf8'}),'');\"},{\"key\":\"lab-version\",\"rule\":\"business-rule:synthetic\",\"setup\":\"A lab was prepared by an older version.\",\"level\":\"Integration\",\"then\":\"Verification stops with both versions and the next step.\",\"path\":\"tests/real-estate.test.mjs\",\"line\":39,\"end\":39,\"assertion\":\"await assert.rejects(verify(lab),old);\"}]"
   },
   "editable": [
     "Title",

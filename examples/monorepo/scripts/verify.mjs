@@ -9,6 +9,10 @@ for (const role of ['reader', 'reporter']) {
     headers: { Authorization: 'Bearer ' + credential(role) },
     redirect: 'error',
   });
+  if (response.status === 409)
+    throw Error(
+      'The sample service does not accept the version of its saved guide. Run docker compose logs prepare for both versions and the next step.'
+    );
   assert.equal(response.status, 200);
   const directory = await response.json();
   assert.equal(directory.role, role);

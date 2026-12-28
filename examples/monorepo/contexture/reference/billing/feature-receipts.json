@@ -1,0 +1,4 @@
+[{"format":"contexture-reference-part/1","product":"billing","part":"feature-receipts"}
+,{"id":"feature:receipts",
+"kind":"feature","key":"receipts","title":"Receipts","summary":"Not documented yet.","source":"Source map","row":0,"links":[],"fields":{"Title":"Receipts","Description":"Not documented yet.","Documentation status":"Undocumented","frontend":"apps/billing/Features/Receipts/ui/index.html","backend":"apps/billing/Features/Receipts/api/send.mjs","tests":"apps/billing/Features/Receipts/tests/send.test.mjs","documentation":""},"editable":["Title","Description"],"title_field":"Title","summary_field":"Description","version":1,"history":[],"generated":true}
+]

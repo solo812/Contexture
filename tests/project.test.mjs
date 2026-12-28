@@ -59,7 +59,7 @@ test('each language has a README, a runnable guide and reciprocal language links
         // The README may show the one-line quick start; full commands stay in the setup guide.
         assert.doesNotMatch(body, /docker compose up|npx @solo812\/contexture install x\.x/);
       } else {
-        assert.match(body, /npx @solo812\/contexture install\n/);
+        assert.match(body, /npx @solo812\/contexture up\n/);
         assert.match(body, /npx @solo812\/contexture install x\.x\n/);
         assert.match(body, /npx @solo812\/contexture doctor/);
         assert.doesNotMatch(body, /assets\/screenshots|docker compose up --build/);

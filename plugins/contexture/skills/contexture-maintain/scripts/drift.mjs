@@ -13,7 +13,13 @@ import {honest} from './signatures.mjs';
 
 const layers=['frontend','backend','tests','documentation'];
 const folder=product=>'contexture/products/'+product+'/';
-export const savedFingerprint=(root,product)=>localJson(root,folder(product)+'index.json')?.fingerprint;
+// The digest of the last generated source lists. A refresh of the working tree does not save it.
+export function savedFingerprint(root,product){
+  const index=localJson(root,folder(product)+'index.json');
+  if(!index||index.fingerprint!==undefined)return index?.fingerprint;
+  const saved=Object.fromEntries(layers.map(layer=>[layer,localJson(root,folder(product)+layer+'.json')]));
+  return layers.every(layer=>Array.isArray(saved[layer]))?digestOf(saved):undefined;
+}
 
 function stamp(file){
   const s=lstatSync(file,{bigint:true,throwIfNoEntry:false});

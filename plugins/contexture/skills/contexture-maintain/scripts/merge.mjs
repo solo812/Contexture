@@ -16,7 +16,21 @@ export function git(root,allowUnborn=false) {
   let head=null;
   try{head=text('rev-parse','--verify','--quiet','HEAD')}
   catch(error){if(!allowUnborn||error.status!==1)throw error}
-  return {head,text,blob:(rev,path)=>run('cat-file','blob',rev+':'+path)};
+  // Many files in one process. A path that is not in this version has no entry.
+  const blobs=(rev,paths)=>{
+    const out=execFileSync('git',['-C',root,'cat-file','--batch'],{env:{...process.env,...honest},input:paths.map(p=>rev+':'+p+'\n').join(''),
+      stdio:['pipe','pipe','pipe'],maxBuffer:512*1024*1024}),found=new Map();
+    let at=0;
+    for(const path of paths){
+      const end=out.indexOf(10,at),size=/ blob (\d+)$/.exec(out.toString('utf8',at,end))?.[1];
+      at=end+1;
+      if(size===undefined)continue;
+      found.set(path,out.toString('utf8',at,at+Number(size)));
+      at+=Number(size)+1;
+    }
+    return found;
+  };
+  return {head,text,blobs,blob:(rev,path)=>run('cat-file','blob',rev+':'+path)};
 }
 
 export function pendingMerge(repo){
@@ -24,6 +38,10 @@ export function pendingMerge(repo){
   try{return readFileSync(file,'utf8').trim().split('\n')}
   catch(error){if(error.code==='ENOENT')return [];throw error}
 }
+
+// Everything in these folders is rebuilt from the source and the written records. A check
+// compares it with a fresh build, so nobody has to weigh one branch against the other.
+export const rebuiltPath=path=>/^contexture\/(?:diagrams|reference)\//.test(path);
 
 export function mergeScope(repo,{against,merge}={}){
   const commit=ref=>repo.text('rev-parse','--verify','--end-of-options',ref+'^{commit}');
@@ -58,15 +76,16 @@ export function mergeScope(repo,{against,merge}={}){
     return files;
   };
   const [left,right]=parents.map(changes);
-  const paths=[],sources=[];
+  const paths=[],sources=[],rebuilt=[];
   for(const path of [...left.keys()].sort()){
     const a=left.get(path),b=right.get(path);
     if(!b||a.mode===b.mode&&a.oid===b.oid)continue;
-    if(path.startsWith('contexture/')&&path.endsWith('.json'))paths.push(path);
+    if(rebuiltPath(path))rebuilt.push(path);
+    else if(path.startsWith('contexture/')&&path.endsWith('.json'))paths.push(path);
     else if(sourceCandidate(path)&&a.oid!==a.prior&&b.oid!==b.prior&&a.oid!==b.oid)
       sources.push({path,original:a.prior,left:a.oid,right:b.oid});
   }
-  return {base,parents,revision,paths,sources,read:(ref,path)=>{
+  return {base,parents,revision,paths,sources,rebuilt,read:(ref,path)=>{
     const oid=ref===base?left.get(path).prior:ref===parents[0]?left.get(path).oid:right.get(path).oid;
     return /^0+$/.test(oid)?null:JSON.parse(repo.blob(ref,path));
   }};
@@ -171,8 +190,8 @@ function sourceReviews(scope,{contexts,staged,stale,reviewed},tracked,snapshot,a
 export function reviewMerge(repo,scope,index,options){
   const {staged,stale,after,reviewed}=options;
   const {base,parents,revision,paths,read}=scope;
-  const regenerate=[],records=[],assertions=new Set();
-  if(!paths.length&&!scope.sources.length)return {base,parents,revision,regenerate,records,sources:[]};
+  const regenerate=[...scope.rebuilt],records=[],assertions=new Set();
+  if(!paths.length&&!scope.sources.length&&!regenerate.length)return {base,parents,revision,regenerate,records,sources:[]};
   const tracked=new Map(index.split('\0').filter(Boolean).map(row=>{
     const tab=row.indexOf('\t');
     return [row.slice(tab+1),row.slice(0,tab).split(' ')[1]];

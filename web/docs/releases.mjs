@@ -36,13 +36,15 @@ export function documentationOnly(base,dir=process.cwd()){
   // for Markdown, and its inventory for the shared theme and guide tests.
   const guide='contexture/products/contexture/';
   const outputs=new Set();
+  let parts;
   if(changed.includes('web/src/theme.css'))outputs.add(guide+'frontend.json');
   if(changed.some(path=>isDoc(path)&&path.startsWith('tests/')))outputs.add(guide+'tests.json');
   if(outputs.size){
     outputs.add(guide+'reference.json');
+    parts='contexture/reference/contexture/';
     const index=guide+'index.json';
     if(changed.includes(index)){
-      // The index also holds rule locks, which are not generated fingerprints.
+      // Anything in the index besides its generated fingerprint is a real change.
       const metadata=ref=>{
         const {fingerprint,indexed_at,revision,...rest}=JSON.parse(git('show',ref+':'+index));
         return rest;
@@ -52,7 +54,7 @@ export function documentationOnly(base,dir=process.cwd()){
     }
   }
   if(outputs.size||changed.some(path=>isDoc(path)&&path.endsWith('.md')))outputs.add(guide+'trace-work.json');
-  return changed.every(path=>isDoc(path)||outputs.has(path));
+  return changed.every(path=>isDoc(path)||outputs.has(path)||parts&&path.startsWith(parts));
 }
 
 if(process.argv[1]&&resolve(process.argv[1])===fileURLToPath(import.meta.url)){

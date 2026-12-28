@@ -1,6 +1,19 @@
 name: contexture-oceanside-realty
 services:
+  # Stops here with one sentence when the lab was prepared by another version.
+  lab:
+    image: node:22-bookworm-slim
+    network_mode: none
+    read_only: true
+    volumes:
+      - ./scripts/lab.mjs:/repo/examples/real-estate/scripts/lab.mjs:ro
+      - ./.lab/lab.json:/repo/examples/real-estate/.lab/lab.json:ro
+      - ../../manifest.json:/repo/manifest.json:ro
+    command: ["node", "/repo/examples/real-estate/scripts/lab.mjs"]
   api:
+    depends_on:
+      lab:
+        condition: service_completed_successfully
     build:
       context: ../..
       dockerfile: docker/Dockerfile

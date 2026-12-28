@@ -2,6 +2,8 @@
 // Keep call sites even when a target cannot be determined. Never follow an
 // arbitrary overload or turn an event publication into a worker invocation.
 import {basename,extname,posix} from 'node:path';
+import {group} from './solution-files.mjs';
+export {buildGraph,importsOf,stem} from './solution-files.mjs';
 
 const supported=/\.(?:[cm]?[jt]sx?|cs|java|kt|go|rs|py|php|rb|vue|svelte|razor|cshtml)$/i;
 const testFile=/(^|\/)(tests?|specs?|e2e|__tests__)(\/|\.)|\.(spec|test)\.|tests?\.(cs|java|kt)$|(^|\/)test_[^/]+\.py$|_test\.(py|go)$/i;
@@ -13,13 +15,7 @@ const send=/^(?:publish|emit|dispatch|enqueue|sendMessage|sendToQueue|produce)(?
 const listen=/^(?:subscribe|consume|on|addEventListener|process|registerHandler)(?:Async)?$/i;
 const storage=/^(?:SaveChanges|ExecuteSql|Query|ExecuteReader|ExecuteNonQuery|Commit|insertOne|findOne|updateOne|deleteOne|ToList|FirstOrDefault|ExecuteUpdate)(?:Async)?$/i;
 const http=/^(?:get|post|put|delete|patch|fetch|request|getFromJson|postAsJson|send)(?:Async)?$/i;
-const language=path=>/\.[cm]?[jt]sx?$|\.(vue|svelte)$/i.test(path)?'js':extname(path);
 const verbs=/^(?:Map|Http)?(Get|Post|Put|Delete|Patch|Head|Options)(?:Mapping)?$/i;
-const group=(file,name)=>/controller|endpoint|routes?\b/i.test(file+' '+name)?'API':
-  /worker|consumer|listener|job|scheduler|processor/i.test(file+name)?'Worker':
-  /repository|dbcontext|storage|database|store\b/i.test(file+name)?'Data access':
-  /\.(?:tsx|jsx|vue|svelte|cshtml|razor)$/i.test(file)||/\b(?:ui|frontend|client|views?|screens?)\//i.test(file)?'Interface':'Application';
-
 // Retain only literal route shapes and short event identifiers. Discard other
 // strings, including URI credentials, query parameters and interpolations.
 function literal(value){
@@ -53,6 +49,7 @@ function tokens(source,python){
 export function analyzeSource(path,source){
   const test=testFile.test(path),file=basename(path,extname(path));
   if(!supported.test(path))return {path,test,unsupported:true,functions:[],bindings:[]};
+  const markup=/\.(?:[jt]sx|mdx|vue|svelte|astro)$/i.test(path);
   const python=/\.(py|rb)$/i.test(path),ts=/\.[mc]?[jt]sx?$/i.test(path);
   const t=tokens(source,python),v=i=>t[i]?.v;
   const functions=[],bindings=[],declared=new Set(),classes=[];
@@ -128,6 +125,10 @@ export function analyzeSource(path,source){
     while(groups.length&&groups.at(-1).end<=i)groups.pop();
     const fn=scopes.at(-1)||top,name=v(i);
     if(!identifier.test(name)||ignore.has(name)||declared.has(i))continue;
+    // <Cart .../> uses a component. After a name, "<" opens a type argument instead.
+    if(markup&&/^[A-Z]/.test(name)&&v(i-1)==='<'&&(!identifier.test(v(i-2)||'')||['return','default','case'].includes(v(i-2)))&&![')',']'].includes(v(i-2))){
+      fn.calls.push({name,line:t[i].line,mode:'render'});continue;
+    }
     let open=i+1;
     if(v(open)==='<'){
       let next=open+1;
@@ -206,103 +207,13 @@ export function analyzeSource(path,source){
     fn.calls.push(call);
   }
   if(top.calls.length||!functions.length)functions.unshift(top);
-  for(const f of functions){delete f.start;delete f.end}
+  for(const f of functions){if(f.end!==undefined)f.last=(t[f.end]??t.at(-1)).line;delete f.start;delete f.end}
   const rules=[...new Set([...source.matchAll(/\bRule:\s*([A-Z][A-Z0-9_-]{1,79})\b/g)].map(m=>m[1]))];
   const imports=[];
   const module=ts&&/^\s*(?:import|export)\s/m.test(source);
-  if(ts)for(const match of source.matchAll(/(?:\bfrom\s*|\brequire\s*\(\s*|\bimport\s*\(\s*)['"](\.\.?\/[\w./-]+)['"]/g)){
-    imports.push(posix.join(posix.dirname(path),match[1]).replace(/\.[cm]?[jt]sx?$/,''));
+  if(ts)for(const match of source.matchAll(/(?:\bfrom\s*|\brequire\s*\(\s*|\bimport\s*\(\s*)['"]((?:\.\.?|[@~])\/[\w./-]+)['"]/g)){
+    // A folder alias such as @/ is matched by the end of the path.
+    imports.push((match[1][0]==='.'?posix.join(posix.dirname(path),match[1]):'*'+match[1].slice(1)).replace(/\.[cm]?[jt]sx?$/,''));
   }
   return {path,test,functions,bindings,rules,imports,module};
-}
-
-function add(map,key,value){
-  if(!key)return;
-  if(!map.has(key))map.set(key,[]);
-  map.get(key).push(value);
-}
-const normalize=x=>x?.replace(/^_+|^I(?=[A-Z])/g,'').toLowerCase();
-export function buildGraph(files,scope){
-  const nodes=[],defs=new Map(),routes=new Map(),listeners=new Map(),interfaces=[],resources=new Map();
-  const gaps=[],tests=[];
-  function node(value){
-    const item={id:nodes.length,...value,edges:[]};
-    nodes.push(item);return item;
-  }
-  function bind(n,b){
-    if(b.route){add(routes,b.route,n);n.route??=b.route;n.kind='API'}
-    if(b.topic){add(listeners,b.topic,n);n.topic??=b.topic;if(n.kind!=='Interface')n.kind='Worker'}
-    interfaces.push({route:b.route||b.topic,path:b.path,line:b.line,target:n.id});
-  }
-  for(const f of files){
-    if(f.unsupported){gaps.push({path:f.path,reason:'No call parser'});continue}
-    if(f.test){tests.push(f);continue}
-    for(const {calls,...fn} of f.functions){
-      const n=node({...fn,path:f.path,products:f.products,rules:f.rules});
-      add(defs,fn.name,n);
-      if(fn.route||fn.topic)bind(n,n);
-    }
-  }
-  const imports=new Map(files.map(f=>[f.path,new Set(f.imports)]));
-  const modules=new Set(files.filter(f=>f.module).map(f=>f.path));
-  function resolve(call,path){
-    const list=(defs.get(call.name)||[]).filter(n=>language(n.path)===language(path));
-    if(language(path)==='js'){
-      const local=list.filter(n=>n.path===path);
-      if(local.length&&!call.receiver)return local;
-      const imported=list.filter(n=>imports.get(path).has(n.path.replace(/\.[cm]?[jt]sx?$/,'').replace(/\/index$/,'')));
-      if(imported.length)return imported;
-      if(modules.has(path)){
-        if(call.receiver)return list.filter(n=>normalize(n.owner)===normalize(call.receiver));
-        return local;
-      }
-    }
-    if(call.member&&['map','filter','push','get','set','join','find','test','read','write','add','split','slice','replace','then','includes','sort','forEach','at','isFile','matches'].includes(call.name))
-      return list.filter(n=>normalize(n.owner)===normalize(call.receiver));
-    if(list.length<2)return list;
-    const owned=call.receiver&&list.filter(n=>normalize(n.owner)===normalize(call.receiver));
-    if(owned?.length)return owned;
-    const local=list.filter(n=>n.path===path);
-    return local.length&&!call.receiver?local:list;
-  }
-  for(const f of files)if(!f.test)for(const b of f.bindings){
-    const targets=b.module?(defs.get(b.handler)||[]).filter(n=>n.path.endsWith('/'+b.module+'.rs')||n.path.endsWith('/'+b.module+'/mod.rs')):resolve({name:b.handler},f.path);
-    if(targets.length===1)bind(targets[0],{...b,path:f.path});
-    else gaps.push({path:f.path,line:b.line,reason:'Check handler '+b.handler});
-  }
-  const resource=(kind,name,f,call)=>{
-    const key=JSON.stringify([kind,name,call.topic?'':f.path]);
-    if(!resources.has(key))resources.set(key,node({kind,name,owner:name,path:f.path,products:f.products,line:call.line,resource:true}));
-    return resources.get(key);
-  };
-  let cursor=0;
-  for(const f of files)if(!f.test)for(const fn of f.functions){
-    const from=nodes[cursor++];
-    for(const call of fn.calls){
-      const {receiver,topic,route,line,name}=call;
-      const edge={line,name,mode:call.mode,parallel:call.parallel,conditional:call.conditional};
-      if(call.mode==='publish'){
-        const q=resource('Queue',topic||receiver||name,f,call);
-        edge.to=q.id;
-        if(!q.edges.length)for(const dest of listeners.get(topic)||[]){
-          q.edges.push({name:dest.name,line:dest.line,to:dest.id,mode:'delivery',conditional:true});
-        }
-        if(!q.edges.length)q.unresolved='No matching literal subscription';
-      }else{
-        const matches=route?(routes.get(route)||[]):call.kind?[]:resolve(call,f.path);
-        if(matches.length===1)edge.to=matches[0].id;
-        else if(matches.length>1)edge.unresolved=matches.length+' possible targets';
-        else if(call.kind){
-          edge.to=resource(call.kind,call.host||route||receiver||name,f,call).id;
-        }else edge.unresolved='Unresolved call';
-      }
-      from.edges.push(edge);
-    }
-  }
-  for(const f of tests)for(const fn of f.functions)for(const call of fn.calls){
-    const matches=resolve(call,f.path);
-    if(matches.length===1)(matches[0].tests??=[]).push({path:f.path,line:call.line});
-  }
-  interfaces.sort((a,b)=>Number(!a.route.includes(' '))-Number(!b.route.includes(' ')));
-  return {format:'contexture-diagrams/1',...scope,files:files.length,gaps,interfaces,nodes};
 }

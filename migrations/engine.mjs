@@ -1,5 +1,10 @@
 import {hash,read,save,snapshot,scopeDirectory} from './recovery.mjs';
+import {checkRelease,checkTransform,transforms,workspace} from './transforms.mjs';
+import {active,fieldsFor,folderTask,missingTasks,recordsOf,rewriteTask,titleAsked} from './tasks.mjs';
+import {olderVersions,removeOlderBuilds} from './versions.mjs';
+import {errorFolder,errorId,openErrors,saveErrors} from '../plugins/contexture/skills/contexture-maintain/scripts/conversion.mjs';
 export {hash,read,save};
+import {isDeepStrictEqual} from 'node:util';
 import {existsSync,readFileSync,readdirSync,cpSync,rmSync,lstatSync} from 'node:fs';
 import {join,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -51,6 +56,17 @@ export function route(from,to,entries=registry){
   return path;
 }
 
+// Run by the release check. The declared route must also be complete in both directions.
+export function validateSteps(version,entries=registry,available=transforms){
+  const [first]=entries;
+  if(!first||entries.at(-1).to!==version)throw Error('Release '+version+' has no entry in migrations/registry.json');
+  if(route(first.from,version,entries).length!==entries.length||route(version,first.from,entries).length!==entries.length)
+    throw Error('Some entries in migrations/registry.json are never reached');
+  checkRelease(entries,{compare,available});
+}
+// Files outside products/ and inspector/ that a step may write, so a snapshot can hold them.
+export const stepFiles=(available=transforms)=>[...new Set([...available.values()].flatMap(step=>step.writes??[]))];
+
 // Never follow a link while snapshotting or transforming application data.
 function check(path){
   const stat=lstatSync(path,{throwIfNoEntry:false});
@@ -69,35 +85,62 @@ function validate(record,name){
       throw Error('Invalid '+key+' in '+name);
   }
 }
-function transform(file,profile,archive){
-
-  const record=read(file);
-  let changed=false;
+// Work everything out before the first write, so a record that fails stays exactly as it was.
+function transform(file,profile,archive,{available=transforms,up,at}={}){
+  const before=read(file),effects=[];
+  let record=structuredClone(before);
   for(const [old,key] of Object.entries(profile.rename)){
     if(!Object.hasOwn(record,old))continue;
     if(key in record)throw Error('Mapping collision in '+file);
     record[key]=record[old];
     delete record[old];
-    changed=true;
   }
   for(const field of profile.archive||[]){
     if(!Object.hasOwn(record,field))continue;
-    const saved=join(archive,hash(field)+'.json');
+    const saved=join(archive,hash(field)+'.json'),value=record[field];
     if(existsSync(saved))throw Error('Unresolved archived field '+field);
-    save(saved,record[field]);
+    effects.push(()=>save(saved,value));
     delete record[field];
-    changed=true;
   }
   for(const field of profile.restore||[]){
     const saved=join(archive,hash(field)+'.json');
     if(!existsSync(saved))continue;
     if(field in record)throw Error('Restore collision for '+field);
     record[field]=read(saved);
-    rmSync(saved);
-    changed=true;
+    effects.push(()=>rmSync(saved));
   }
-  if(changed)save(file,record);
+  for(const id of at?profile.transforms??[]:[]){
+    const step=available.get(id),change=step[up?'up':'down']?.record;
+    if(!change)continue;
+    const old=()=>step.outdated.record({...at,record:structuredClone(record)});
+    // A record already in the wanted format is left alone, which makes a repeat safe.
+    if(!!old()!==up)continue;
+    const next=change({...at,record:structuredClone(record)});
+    validate(next,at.name);
+    if(next.id!==record.id)throw Error('The upgrade step '+id+' changed the record ID');
+    if((next.history?.length??0)<(record.history?.length??0))throw Error('The upgrade step '+id+' dropped history');
+    record=next;
+    // Going back, a record the step never touched is in neither format, so only up can be proved.
+    if(up&&old())throw Error('It is still in the old format after the step '+id);
+  }
+  if(at)validate(record,at.name);
+  if(!isDeepStrictEqual(record,before))save(file,record);
+  for(const effect of effects)effect();
   return record;
+}
+// The private file of one product on this computer. It never reaches the shared error folder,
+// so a step that fails here undoes the whole upgrade.
+function transformPrivate(file,step,available){
+  const up=compare(step.from,step.to)<0;
+  for(const id of step.products.transforms??[]){
+    const rule=checkTransform(id,available.get(id)),change=rule[up?'up':'down']?.private;
+    if(!change)continue;
+    const value=read(file),old=rule.outdated.private({value:structuredClone(value)});
+    if(!!old!==up)continue;
+    const next=change({value:structuredClone(value)});
+    if(up&&rule.outdated.private({value:structuredClone(next)}))throw Error('Private state is still in the old format after the step '+id);
+    if(!isDeepStrictEqual(next,value))save(file,next);
+  }
 }
 const files=[...assets,'package.json'];
 const generated=['contexture-blade.js','contexture-map.json','contexture.css','contexture-inspect.svg'];
@@ -160,50 +203,35 @@ function checkIndexes(dir){
     if(!Array.isArray(read(join(dir,layer+'.json'))))throw Error('Invalid '+layer+' index');
 }
 
-// Queue new drafts, never erase the live record or its protections. A source page
-// may be represented only in the derived reference, or shadowed by a written rule.
-function regeneration(dir,product,steps,retry){
+// Queue new drafts, never erase the live record or its protections.
+function regeneration(dir,product,steps,retry,unreadable,rebuilt){
   if(!steps.some(step=>step.products.dropAndRegenerate?.length||step.products.businessTitles))return [];
   const queue=join(dir,'migration-tasks.json');
   if(retry&&!existsSync(queue))return [];
-  const records=new Map(),ruleIds=new Set();
-  for(const folder of readdirSync(dir,{withFileTypes:true}).filter(d=>d.isDirectory())){
-    for(const file of readdirSync(join(dir,folder.name)).filter(f=>f.endsWith('.json'))){
-      const r=read(join(dir,folder.name,file));
-      validate(r,file);
-      records.set(r.id,r);
-      const code=r.fields['Rule ID'];
-      if(r.id.startsWith('business-rule:')&&typeof code==='string'&&code.trim())ruleIds.add(code.trim().toUpperCase());
-    }
-  }
-  const reference=join(dir,'reference.json');
-  if(existsSync(reference))for(const r of read(reference).records??[]){
-    if(records.has(r.id)||r.kind==='business-rule'&&ruleIds.has(String(r.fields?.['Rule ID']??'').trim().toUpperCase()))continue;
-    records.set(r.id,r);
-  }
-  const seen=new Map((existsSync(queue)?read(queue):[]).map(t=>[t.id,t]));
+  const {records,whole}=recordsOf(dir,validate);
+  if(!whole)unreadable.add(product);
+  const seen=new Map([...existsSync(queue)?read(queue):[],...rebuilt].map(t=>[t.id,t]));
   const tasks=[];
   for(const step of steps){
     for(const [entity,r] of records){
-      if(/^(retired|archived|deleted|draft)$/i.test(String(r.fields?.Lifecycle??'').trim()))continue;
-      const fields=[...new Set((step.products.dropAndRegenerate??[])
-        .filter(s=>entity.startsWith(s.kind+':')&&(!s.ids||s.ids.includes(entity))).flatMap(s=>s.fields))];
-      if(step.products.businessTitles&&needsBusinessTitle(r)&&
-        !tasks.some(t=>t.entity===entity&&t.fields.includes('Title')))fields.push('Title');
+      if(!active(r))continue;
+      const fields=fieldsFor(step.products,r);
+      // One open request for a title is enough, also when an earlier upgrade made it.
+      if(step.products.businessTitles&&needsBusinessTitle(r)&&!titleAsked([...tasks,...seen.values()],entity,step.to))fields.push('Title');
       if(!fields.length)continue;
-      const action='drop-and-regenerate';
-      const id=hash(JSON.stringify([product,entity,action,step.to]));
-      const prior=seen.get(id);
-      if(!prior&&!retry)tasks.push({id,action,entity,fields,version:step.to,status:'pending'});
-      // Reconstruct scope from trusted release selectors, never from a host task.
-      if(prior?.status==='pending'&&!prior.proposal&&prior.action===action&&prior.entity===entity&&
+      const task=rewriteTask(product,entity,fields,step.to),prior=seen.get(task.id);
+      if(!prior&&!retry)tasks.push(task);
+      // Reconstruct scope from trusted release selectors, never from a host task. A task that
+      // was only just put back waits for the next upgrade, so a rebuild never calls a model.
+      if(prior?.status==='pending'&&!prior.proposal&&!rebuilt.includes(prior)&&prior.action===task.action&&prior.entity===entity&&
          prior.version===step.to&&JSON.stringify(prior.fields)===JSON.stringify(fields))tasks.push(prior);
     }
   }
   return tasks.sort((a,b)=>a.id.localeCompare(b.id));
 }
 
-export function migrate({data,state,worktree,repo,target,backup,entries=registry,plan=false,localVersion,onRegenerate,onOrganize}){
+export function migrate({data,state,worktree,repo,target,backup,entries=registry,plan=false,localVersion,onRegenerate,onOrganize,
+  available=transforms,authored=true,origin}){
   if(lstatSync(data,{throwIfNoEntry:false})?.isSymbolicLink())throw Error('Unexpected handbook link');
   const manifest=join(data,'manifest.json'),fresh=!existsSync(manifest);
   if(fresh&&['tasks','products','inspector','deployment.json'].some(f=>existsSync(join(data,f))))
@@ -215,10 +243,15 @@ export function migrate({data,state,worktree,repo,target,backup,entries=registry
     throw Error('Unrecognized handbook format or scope');
   const legacy=!fresh&&!Object.hasOwn(m,'schemaVersion');
   const from=fresh?target:legacy?'0.14':m.schemaVersion;
-  const steps=route(from,target,entries);
+  const steps=route(from,target,entries),up=compare(from,target)<=0;
+  // Problems an earlier upgrade left behind start again from the format they are still in.
+  const open=authored&&!fresh?openErrors(data):[];
+  for(const step of [...steps,...open.flatMap(e=>e.from&&up&&compare(e.from,from)<0?route(e.from,from,entries):[])])
+    for(const id of step.products.transforms??[])checkTransform(id,available.get(id));
   const scopes=m.products.map(p=>scopeDirectory(state,m.repo,worktree,p));
   const privateSteps=[],legacyPrivateProducts=[];
-  const paths=[manifest,join(data,'products'),join(data,'inspector'),...scopes];
+  const extra=[...new Set([...stepFiles(available),...open.map(e=>e.at+'/'+errorFolder),target+'/'+errorFolder])];
+  const paths=[manifest,join(data,'products'),join(data,'inspector'),...extra.map(name=>join(data,name)),...scopes];
   for(const path of paths)check(path);
   for(const [i,dir] of scopes.entries()){
     const product=m.products[i];
@@ -242,66 +275,152 @@ export function migrate({data,state,worktree,repo,target,backup,entries=registry
     privateSteps.push(route(unmarked?'0.14':stored||from,target,entries));
   }
   const retry=!fresh&&!steps.length;
-  const profiles=retry?entries.filter(e=>e.to===target).map(e=>({to:e.to,products:e.up.products})):steps;
-  const regenerate=Object.fromEntries(m.products.map(p=>[p,regeneration(join(data,'products',p),p,profiles,retry)]));
-  const organize=steps.filter(step=>step.products.featureFolders).flatMap(step=>m.products.map(product=>({
-    id:hash(JSON.stringify([product,'organize-feature-folders',step.to])),entity:'product:'+product,
-    action:'organize-feature-folders',field:'Feature folders',version:step.to,status:'pending'
-  })));
+  const profiles=retry?entries.filter(e=>compare(e.to,target)<=0).map(e=>({to:e.to,products:e.up.products})):steps;
+  const unreadable=new Set();
+  // The oldest release this guide is known to have used. A guide that started later never
+  // passed the earlier steps, so it owes none of their tasks.
+  const first=[from,m.firstVersion,origin].filter(v=>v!==undefined).reduce((a,b)=>compare(a,b)<=0?a:b);
+  const passed=authored&&!fresh&&up?entries.filter(e=>compare(e.to,from)<=0&&compare(e.to,first)>0).map(e=>({to:e.to,products:e.up.products})):[];
+  const rebuilt=Object.fromEntries(m.products.map(p=>[p,missingTasks(join(data,'products',p),p,passed,validate)]));
+  const counts=Object.fromEntries(Object.entries(rebuilt).map(([p,tasks])=>[p,tasks.filter(t=>t.action!=='organize-feature-folders').length]).filter(([,n])=>n));
+  const regenerate=Object.fromEntries(m.products.map(p=>[p,regeneration(join(data,'products',p),p,profiles,retry,unreadable,rebuilt[p])]));
+  const organize=steps.filter(step=>step.products.featureFolders).flatMap(step=>m.products.map(product=>folderTask(product,step.to)));
   // A schema-neutral release can still change the widget. Only the target
   // bundle can supply it, including when Git already advanced the team guide.
   const sync=target+'.0'===pluginVersion()&&compare(from,target)<=0;
   const inspectors=sync?syncInspectors(data,m,{dry:true}):[];
-  if(plan)return {fresh,legacy,products:m.products,inspectors,legacyPrivateProducts,from,target,steps,privateSteps,regenerate,organize,
+  if(plan)return {fresh,legacy,products:m.products,inspectors,legacyPrivateProducts,from,target,steps,privateSteps,regenerate,organize,rebuilt:counts,
+    // What this upgrade clears once the new release works, and what earlier ones left open.
+    removes:up?olderVersions(data,target):[],openProblems:open.map(({id,file,reason})=>({id,file,reason})),
     preservedOnDowngrade:steps.flatMap(s=>[...(s.products.archive||[]),...(s.private.archive||[])])};
-  const restore=snapshot({data,state,worktree,backup},m);
+  const restore=snapshot({data,state,worktree,backup,names:extra},m);
   try{
     if(fresh){
       const dir=join(data,'products',repo);
       for(const name of ['frontend','backend','tests','documentation'])save(join(dir,name+'.json'),[]);
       save(join(dir,'index.json'),{revision:'unindexed',source:'Git'});
     }
+    const problems=new Map(),before=new Map(open.map(e=>[e.id,e])),queues=new Map();
+    const report=(file,step,{from,reason,todo,...row})=>{
+      const id=errorId(file,step.name);
+      if(!up)throw Error((file??step.name)+' '+reason);
+      problems.set(id,{id,...(file?{file}:{step:step.name}),...row,from,to:target,reason,todo,found:before.get(id)?.found??new Date().toISOString()});
+    };
+    const queueOf=product=>{
+      if(!queues.has(product)){
+        const file=join(data,'products',product,'migration-tasks.json');
+        try{queues.set(product,existsSync(file)?read(file):[])}
+        catch(error){throw Error('contexture/products/'+product+'/migration-tasks.json cannot be read. Restore it from Git, then upgrade again. '+error.message)}
+      }
+      return queues.get(product);
+    };
+    function advance({product,folder,name},step){
+      const path='contexture/products/'+product+'/'+folder+'/'+name,file=join(data,'products',product,folder,name);
+      if(problems.has(errorId(path)))return;
+      const tasks=queueOf(product);
+      let kept;
+      try{
+        kept=readFileSync(file);
+        const at={product,folder,name},archive=join(scopes[m.products.indexOf(product)],'archive',hash(folder+'/'+name));
+        try{validate(read(file),name)}
+        catch(error){unreadable.add(product);throw Error('It is not a readable guide record. '+error.message)}
+        const record=transform(file,step.products,archive,{available,up:compare(step.from,step.to)<0,at});
+        for(const field of step.products.analyze){
+          if(record[field]!=null&&record[field]!=='')continue;
+          const id=hash(JSON.stringify([product,record.id,field,step.to]));
+          if(!tasks.some(t=>t.id===id))tasks.push({id,entity:record.id,field,version:step.to,status:'pending'});
+        }
+      }catch(error){
+        // The live file stays, so its rules and protections stay too.
+        let payload;
+        try{payload=JSON.parse(kept)}catch{payload=String(kept??'')}
+        const record=typeof payload?.id==='string'?payload.id:undefined;
+        report(path,step,{product,...(record?{record}:{}),from:step.from,reason:error.message.replaceAll(data,'contexture'),
+          todo:'Correct '+path+' so that it is a valid record in the '+target+' format. The payload below is the file as the upgrade found it. Keep the ID, the wording, the decisions and the history. Then resolve this problem. The next upgrade also tries again.',
+          sha256:hash(kept??''),payload});
+      }
+    }
+    function whole(name,step){
+      const rule=available.get(name),change=rule[compare(step.from,step.to)<0?'up':'down']?.guide;
+      if(!change||problems.has(errorId(null,name)))return;
+      const todo='Read the reason, make the change it describes by hand and check the guide. '+rule.changes+' The next upgrade also tries again.';
+      try{
+        const work=workspace(data,{manifest:m,from:step.from,to:step.to,writes:rule.writes});
+        // A file the step already changed belongs to the team from then on.
+        if(compare(step.from,step.to)<0&&!rule.outdated.guide(work.guide).length)return;
+        change(work.guide);
+        const left=compare(step.from,step.to)<0?new Set(rule.outdated.guide(work.guide)):[];
+        for(const row of work.problems){
+          if(!row?.file||!row.reason)throw Error('The upgrade step '+name+' reported a problem without a file and a reason');
+          left.delete?.(row.file);
+          const bytes=existsSync(join(data,row.file))?readFileSync(join(data,row.file)):null;
+          report('contexture/'+row.file,{name},{from:step.from,reason:row.reason,todo:row.todo??todo,transform:name,
+            ...(bytes?{sha256:hash(bytes)}:{}),payload:row.payload??(bytes?String(bytes):null)});
+        }
+        if([...left].length)throw Error('Still in the old format after the step: '+[...left].slice(0,5).join(', '));
+        work.commit();
+      }catch(error){report(null,{name},{from:step.from,reason:error.message.replaceAll(data,'contexture'),todo,payload:null})}
+    }
+    const recordFiles=product=>{
+      const dir=join(data,'products',product);
+      return readdirSync(dir,{withFileTypes:true}).filter(d=>d.isDirectory()).flatMap(folder=>
+        readdirSync(join(dir,folder.name)).filter(f=>f.endsWith('.json')).map(name=>({product,folder:folder.name,name})));
+    };
+    for(const product of m.products)queueOf(product).push(...rebuilt[product]);
+    // First bring what an earlier upgrade could not convert up to where the guide is now.
+    const repeated=new Set();
+    if(up)for(const error of open){
+      if(error.damaged||compare(error.from,from)>=0){problems.set(error.id,error);continue}
+      const [,product,folder,name]=/^contexture\/products\/([^/]+)\/([^/]+)\/([^/]+\.json)$/.exec(error.file??'')??[];
+      for(const step of route(error.from,from,entries)){
+        const id=error.transform??error.step;
+        if(!id){if(m.products.includes(product)&&existsSync(join(data,'products',product,folder,name)))advance({product,folder,name},step)}
+        else if((step.products.transforms??[]).includes(id)&&!repeated.has(id)){repeated.add(id);whole(id,step)}
+      }
+    }
     for(const step of steps){
-      m.products.forEach((product,i)=>{
-        const dir=join(data,'products',product),priv=scopes[i];
-        checkIndexes(dir);
-        const queue=join(dir,'migration-tasks.json');
-        const tasks=existsSync(queue)?read(queue):[];
-        const known=new Set(tasks.map(t=>t.id));
+      for(const product of m.products){
+        checkIndexes(join(data,'products',product));
+        const tasks=queueOf(product),known=new Set(tasks.map(t=>t.id));
         tasks.push(...regenerate[product].filter(t=>t.version===step.to&&!known.has(t.id)));
         tasks.push(...organize.filter(t=>t.entity==='product:'+product&&t.version===step.to&&!known.has(t.id)));
-        for(const folder of readdirSync(dir,{withFileTypes:true}).filter(d=>d.isDirectory())){
-          for(const name of readdirSync(join(dir,folder.name)).filter(f=>f.endsWith('.json'))){
-            validate(read(join(dir,folder.name,name)),name);
-            const record=transform(join(dir,folder.name,name),step.products,
-              join(priv,'archive',hash(folder.name+'/'+name)));
-            validate(record,name);
-            for(const field of step.products.analyze){
-              if(record[field]!=null&&record[field]!=='')continue;
-              const id=hash(JSON.stringify([product,record.id,field,step.to]));
-              if(!tasks.some(t=>t.id===id))tasks.push({id,entity:record.id,field,version:step.to,status:'pending'});
-            }
-          }
-        }
-        if(tasks.length)save(queue,tasks);
-        const higher=compare(step.from,step.to)>0?step.from:step.to;
-        inspector(join(data,'inspector',product),product,step,join(priv,'inspector-history',higher));
-      });
+        for(const record of recordFiles(product))advance(record,step);
+      }
+      for(const id of step.products.transforms??[])whole(id,step);
+      const higher=compare(step.from,step.to)>0?step.from:step.to;
+      m.products.forEach((product,i)=>inspector(join(data,'inspector',product),product,step,join(scopes[i],'inspector-history',higher)));
     }
-    if(fresh||steps.length)save(manifest,{...m,schemaVersion:target});
+    // The same release again. A branch merged since can bring back a file in an older format.
+    for(const {from,to,up:{products}} of retry?entries.filter(e=>compare(e.to,target)<=0):[]){
+      const ids=products.transforms??[],step={from,to,products:{rename:{},analyze:[],transforms:ids}};
+      if(authored&&ids.some(id=>available.get(id)?.up?.record))
+        for(const product of m.products)for(const record of recordFiles(product))advance(record,step);
+      if(authored)for(const id of ids)whole(id,step);
+    }
+    for(const [product,tasks] of queues)if(tasks.length)save(join(data,'products',product,'migration-tasks.json'),tasks);
+    // Going back returns every file to the older format, so newer problems no longer apply.
+    if(!up)for(const error of open)if(error.damaged||compare(error.from,target)<0)problems.set(error.id,error);
+    if(authored&&(problems.size||open.length))saveErrors(data,target,[...problems.values()]);
+    if(fresh||steps.length)save(manifest,{...m,schemaVersion:target,firstVersion:first});
     const config=join(data,'config.json');
     const team=existsSync(config)?read(config):{application:m.repo};
     if(team.version!==target)save(config,{...team,version:target});
     scopes.forEach((dir,i)=>{
       const file=join(dir,'private.json');
-      for(const step of privateSteps[i])if(existsSync(file))transform(file,step.private,join(dir,'archive','private'));
+      for(const step of privateSteps[i])if(existsSync(file)){
+        transform(file,step.private,join(dir,'archive','private'));
+        transformPrivate(file,step,available);
+      }
       save(join(dir,'schema.json'),{version:target});
     });
     // Only consuming upgrades supply the plugin. Building release fixtures stays offline.
-    const regenerationReport=Object.values(regenerate).some(tasks=>tasks.length)
-      ?onRegenerate?.(regenerate):undefined;
-    if(onOrganize&&profiles.some(step=>step.products.featureFolders))
-      for(const product of m.products)onOrganize(join(data,'products',product),product);
+    // A product with an unreadable record waits. Its tasks stay open and the rest goes on.
+    const work=Object.fromEntries(Object.entries(regenerate).filter(([product])=>!unreadable.has(product)));
+    const regenerationReport=Object.values(work).some(tasks=>tasks.length)
+      ?onRegenerate?.(work):undefined;
+    const folders=profiles.some(step=>step.products.featureFolders&&(!retry||step.to===target));
+    if(onOrganize)
+      for(const product of m.products)if((folders||rebuilt[product].some(t=>t.action==='organize-feature-folders'))&&!unreadable.has(product))onOrganize(join(data,'products',product),product);
     if(inspectors.length){
       const history=product=>join(scopes[m.products.indexOf(product)],'inspector-history',target,'automatic');
       syncInspectors(data,m,{
@@ -319,7 +438,9 @@ export function migrate({data,state,worktree,repo,target,backup,entries=registry
         }
       });
     }
-    save(join(backup,'migration.json'),{from,target,steps,privateSteps,regenerationReport,completed:new Date().toISOString()});
-    return {fresh,from,target,steps,restore,repo:m.repo,regenerationReport,inspectors};
+    const builds=sync&&!fresh?removeOlderBuilds(data,target):{removed:[],kept:[]};
+    const unconverted=[...problems.values()].map(({id,file,step,reason})=>({id,file,step,reason}));
+    save(join(backup,'migration.json'),{from,target,steps,privateSteps,regenerationReport,problems:unconverted,builds,completed:new Date().toISOString()});
+    return {fresh,from,target,steps,restore,repo:m.repo,regenerationReport,inspectors,problems:unconverted,builds,rebuilt:counts};
   }catch(error){restore();throw error}
 }

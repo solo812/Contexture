@@ -7,6 +7,7 @@ import {dirname,join,resolve} from 'node:path';
 import {apply,withLock} from '../plugins/contexture/skills/contexture-maintain/scripts/apply.mjs';
 import {build,cite,guide,parseHtml,parseMarkdown,routeKey,routeMatches,rulePages,scanner,search} from '../plugins/contexture/skills/contexture-maintain/scripts/reference.mjs';
 import {changes,directory,governs} from '../plugins/contexture/skills/contexture-maintain/scripts/directory.mjs';
+import {load} from '../plugins/contexture/skills/contexture-maintain/scripts/reference-parts.mjs';
 import {drift} from '../plugins/contexture/skills/contexture-maintain/scripts/drift.mjs';
 
 const script=resolve('plugins/contexture/skills/contexture-maintain/scripts/apply.mjs');
@@ -128,7 +129,7 @@ function host(t) {
 test('a refresh writes one deterministic reference with real features, rule evidence and coverage', t => {
   const {root, write, read, git} = host(t);
   const report = apply({root, product: 'shop', workingTree: true});
-  const reference = read('contexture/products/shop/reference.json');
+  const reference = load(join(root, 'contexture/products/shop'));
   const byId = new Map(reference.records.map(r => [r.id, r]));
   assert.deepEqual(reference.pages.map(p => [p.path, p.feature, p.rules]), [['app/docs/rules/app-shared.md', 'feature:app-shared', 1],
     ['app/docs/rules/billing-pay.md', 'feature:billing-pay', 1], ['app/docs/rules/billing.html', 'feature:billing', 1]]);
@@ -149,15 +150,15 @@ test('a refresh writes one deterministic reference with real features, rule evid
   assert.equal(report.coverage.files.total, 9);
   // A second refresh changes nothing, and an ordinary edit leaves the reference alone.
   assert.equal(apply({root, product: 'shop', workingTree: true}).changed, 0);
-  const before = readFileSync(join(root, 'contexture/products/shop/reference.json'));
+  const before = load(join(root, 'contexture/products/shop'));
   write('app/Features/Shipping/Ship.cs', 'ship(); ship();');
   assert.ok(apply({root, product: 'shop', workingTree: true}).changed > 0);
-  assert.deepEqual(readFileSync(join(root, 'contexture/products/shop/reference.json')), before);
+  assert.deepEqual(load(join(root, 'contexture/products/shop')), before);
   // Committed and working-tree refreshes agree for the same content.
   git('add', 'app');
   git('commit', '-qm', 'edit');
   apply({root, product: 'shop'});
-  assert.deepEqual(readFileSync(join(root, 'contexture/products/shop/reference.json')), before);
+  assert.deepEqual(load(join(root, 'contexture/products/shop')), before);
 });
 
 test('old placeholders migrate, authored records win, and differing wording is reported', t => {
@@ -187,7 +188,7 @@ test('old placeholders migrate, authored records win, and differing wording is r
   const edited = read(dir + 'features/edited.json');
   assert.equal(edited.summary, 'Owner wording.');
   assert.deepEqual(edited.history, [{field: 'Description', actor: 'Owner'}]);
-  const reference = read(dir + 'reference.json');
+  const reference = load(join(root, dir));
   assert.ok(!reference.records.some(r => r.kind === 'business-rule' && /^BIL-(001|PAY-001)$/.test(r.fields['Rule ID'])));
   assert.deepEqual(reference.links, {'business-rule:invoice': ['feature:billing'], 'business-rule:pay': ['feature:billing-pay']});
   assert.deepEqual(reference.drift.map(d => [d.id, d.text]), [['business-rule:pay', 'A payment covers the whole invoice.']]);
@@ -217,8 +218,7 @@ test('apply.mjs --coverage reports plain words and fails only on malformed data'
   assert.match(result.stdout, /Rules: 3 on rule pages; 2 cited in code \(67%\), 1 cited in tests/);
   assert.match(result.stdout, /Largest undocumented features: app, shipping/);
   // A generated record may link to one a person wrote.
-  const file = join(root, 'contexture/products/shop/reference.json');
-  const value = JSON.parse(readFileSync(file, 'utf8'));
+  const value = load(join(root, 'contexture/products/shop'));
   value.records[0].links.push('operation:written');
   write('contexture/products/shop/reference.json', value);
   assert.equal(run('--coverage').status, 1);
@@ -354,7 +354,7 @@ test('written rules follow citations after a page is removed without changing th
   assert.equal(current().fields['Implemented in'],'app/Features/Billing/Invoices.cs');
   assert.equal(current().fields.Tests,'app/tests/BillingTests.cs · InvoicesOnce');
   assert.equal(current().fields['Canonical text'],'Bill just once.');
-  assert.ok(!read(dir+'reference.json').records.some(r=>r.id===rule.id));
+  assert.ok(!load(join(root,dir)).records.some(r=>r.id===rule.id));
   assert.equal(refresh().changed,0);
   git('add','app');
   const manifest=read('contexture/manifest.json');

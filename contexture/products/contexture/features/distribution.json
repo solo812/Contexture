@@ -3,7 +3,7 @@
   "kind": "feature",
   "key": "distribution",
   "title": "Installation and migrations",
-  "summary": "During an upgrade, regenerate selected guide fields automatically. Verify replacements before saving them and keep protected wording in place for owner review.",
+  "summary": "Set up and start any project with one command, using the version its team committed. Coding agents offer it once per computer. Upgrades are separate. They regenerate selected guide fields, verify replacements before saving and keep protected wording in place for owner review. An upgrade runs each release step in order, can rewrite guide files and removes the files of older versions. What it cannot convert is saved for the team with the reason, and the rest carries on. The step to 1.10 erases old approval passcodes and keeps past decisions. A deleted task list comes back with the unfinished work only. A person can accept existing wording in bulk, except for protected rules.",
   "source": "Repository",
   "row": 0,
   "links": [
@@ -12,11 +12,11 @@
   ],
   "fields": {
     "Title": "Installation and migrations",
-    "Description": "During an upgrade, regenerate selected guide fields automatically. Verify replacements before saving them and keep protected wording in place for owner review.",
+    "Description": "Set up and start any project with one command, using the version its team committed. Coding agents offer it once per computer. Upgrades are separate. They regenerate selected guide fields, verify replacements before saving and keep protected wording in place for owner review. An upgrade runs each release step in order, can rewrite guide files and removes the files of older versions. What it cannot convert is saved for the team with the reason, and the rest carries on. The step to 1.10 erases old approval passcodes and keeps past decisions. A deleted task list comes back with the unfinished work only. A person can accept existing wording in bulk, except for protected rules.",
     "Related records": "feature:delivery\nfeature:integration",
     "Business area": "Source organization",
-    "Implemented in": "migrations/engine.mjs\nmigrations/registry.json\nplugins/contexture/skills/document-product/scripts/document-product.mjs\ndistribution/manage.mjs\nplugins/contexture/skills/document-product/scripts/regenerate.mjs",
-    "Tests": "tests/release-tag.test.mjs\ntests/trace.test.mjs\ntests/legacy-cli.test.mjs"
+    "Implemented in": "migrations/engine.mjs\nmigrations/registry.json\nplugins/contexture/skills/document-product/scripts/document-product.mjs\ndistribution/manage.mjs\nplugins/contexture/skills/document-product/scripts/regenerate.mjs\ndistribution/cli/cli.mjs\nmigrations/transforms.mjs\nmigrations/versions.mjs\nmigrations/recovery.mjs\nmigrations/transforms/erase-passcodes.mjs\nmigrations/transforms/share-conversion-errors.mjs\nplugins/contexture/skills/contexture-maintain/scripts/conversion.mjs\nplugins/contexture/skills/contexture-maintain/scripts/old-passcodes.mjs\nmigrations/tasks.mjs",
+    "Tests": "tests/release-tag.test.mjs\ntests/trace.test.mjs\ntests/legacy-cli.test.mjs\ntests/up.test.mjs\ntests/upgrade.test.mjs"
   },
   "editable": [
     "Title",

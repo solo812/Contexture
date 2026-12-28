@@ -17,6 +17,7 @@ import { tmpdir } from 'node:os';
 import { join, resolve, dirname } from 'node:path';
 import { fileURLToPath, pathToFileURL } from 'node:url';
 import { products, shared } from './products.mjs';
+import { guideIssue } from './lab.mjs';
 const example = fileURLToPath(new URL('../', import.meta.url));
 const plugin = resolve(example, '../../plugins/contexture/skills');
 const { apply, entry } = await import(pathToFileURL(join(plugin, 'contexture-maintain/scripts/apply.mjs')));
@@ -286,6 +287,8 @@ if (process.argv[1] && import.meta.url === pathToFileURL(process.argv[1]).href) 
         const key = '/sample/keys/' + role;
         if (!existsSync(key)) writeFileSync(key, randomBytes(32).toString('hex'), { mode: 0o600, flag: 'wx' });
       }
+      const issue = guideIssue(data, join(example, 'contexture'));
+      if (issue) throw Error(issue);
       const folder = join(root, 'contexture');
       if (existsSync(join(data, 'manifest.json'))) cpSync(data, folder, { recursive: true });
       prepare(root, join(example, 'contexture'), pilot && !existsSync(join(data, 'manifest.json')));

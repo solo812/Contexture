@@ -1,0 +1,17 @@
+{
+  "format": "contexture-diagrams/2",
+  "repo": "contexture",
+  "products": [
+    "contexture"
+  ],
+  "roots": {
+    "contexture": [
+      "src",
+      "tests",
+      "web/src",
+      "tools",
+      "distribution",
+      "plugins/contexture/skills/contexture-maintain/scripts"
+    ]
+  }
+}

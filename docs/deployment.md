@@ -7,7 +7,7 @@ A consuming application can run the Contexture 1.4 audit in its own pipeline. Th
 - **Checker revision** is a reviewed commit of the Contexture software containing this script. Pin it outside the application checkout. Replace `CONTEXTURE_COMMIT` in the examples with its full SHA. For an installed plugin, keep the whole trusted plugin directory together.
 - **Application baseline** is a previously reviewed application commit with a current guide. Store its full SHA in a protected pipeline variable named `CONTEXTURE_BASE_SHA`. It must be an earlier first-parent ancestor of the candidate. Use the last approved deployment to cover every intervening change. Never derive it from the proposed patch or automatically select the previous commit.
 
-For the first baseline, have an owner review the included products, roots, rules, expected outcomes and public approver keys. Establish that baseline before using this check. Verify the pipeline definition independently and require its successful result before granting deployment credentials. Use full history and deploy only the artifact built from the checked SHA.
+For the first baseline, have an owner review the included products, roots, rules and expected outcomes. Establish that baseline before using this check. Verify the pipeline definition independently and require its successful result before granting deployment credentials. Use full history and deploy only the artifact built from the checked SHA.
 
 ## Run the shipped script
 
@@ -19,7 +19,7 @@ AUDIT="$CONTEXTURE_PLUGIN/skills/contexture-maintain/scripts/deployment.mjs"
 node "$AUDIT" --root . --base "$CONTEXTURE_BASE_SHA" --head "$(git rev-parse HEAD)"
 ```
 
-The result is one JSON object with the baseline (`from`), candidate (`to`), per-product counts, number of outcomes, whether a runner report was supplied, and blocking issues. No portal, owner passcode, Docker service or model is required. The audit uses Git objects and does not execute application code or change the guide.
+The result is one JSON object with the baseline (`from`), candidate (`to`), per-product counts, number of outcomes, whether a runner report was supplied, and blocking issues. The `decisions` list names who is recorded as deciding each protected change. No portal, Docker service or model is required. The audit uses Git objects and does not execute application code or change the guide.
 
 | Exit | Meaning | Deployment |
 | --- | --- | --- |
@@ -91,11 +91,11 @@ jobs:
 
 ## What gets checked
 
-Only locked rules require approval. When an unlocked rule carries an earlier file list, that list does not create a new approval requirement. Each product retains the locked record’s SHA-256 digest and lock history in `index.json`. The gate holds a mismatched record, deleted history, an unlock or a replacement lock on a rule locked in the trusted baseline. Review an intentional unlock independently before adopting a new baseline. Unlocking never removes signed file protections. The audit also checks signed changes to rules that were locked in each preceding commit. Local edits reverted before a commit leave no Git evidence.
+Only locked rules require approval. A rule is locked when its record says `"Locked": "yes"`, or when it has no `Locked` field and lists protected files. An unlock is a change to that field in the rule's own file, with a line in its history. The audit lists an unlock, and the work in the same commit, as the person's choice under `decisions`. A change to a locked rule without an approval is listed under `warnings` and does not hold the deployment. Review warnings in the pull request before adopting a new baseline. Local edits reverted before a commit leave nothing to check.
 
 Every product in `contexture/manifest.json` is checked together. The audit rebuilds eligible source inventories from the candidate in memory. It compares all four layers, the combined SHA-256, reference and trace data, canonical wording, evidence hashes, screen reviews and quoted assertions. It flags missing products, narrower roots, deleted rules, missing protected files and overlapping merge edits. A working tree with tracked edits or untracked eligible files fails the clean checkout check.
 
-For each first-parent transition it verifies locked rules and covered paths against signed history and the public keys trusted before that change. A first register introduced inside the range needs independent review. Later approvals cannot erase an earlier unsigned change. When two branches changed the same mapped source or authored record, follow [Merge review](merge-review.html) before accepting a new baseline.
+For each first-parent transition it verifies locked rules and covered paths against the decisions recorded in each rule’s history. A decision must match the exact change and start from the previous version of the rule. The audit reports the recorded email and adds a note when it differs from the author of the commit. The note never holds the deployment, and the audit does not prove who decided. Later approvals cannot erase an earlier change that had none; it stays listed as a warning. When two branches changed the same mapped source or authored record, follow [Merge review](merge-review.html) before accepting a new baseline.
 
 The audit compares each authored test criterion with its baseline using product, test ID and criterion key. It detects removed or changed expectations and mappings even after refreshing hashes. Moving an unchanged assertion is fine when its recorded range matches the new source. Generated test explanations supply no execution evidence.
 

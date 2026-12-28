@@ -9,6 +9,7 @@
     "Canonical text": "Require a fresh decision on the exact rule, impact and base before editing its mapped code. Revisions supersede pending proposals. A denial never unlocks a file.",
     "Next verification": "Review the implementation and run tests/json-workspace.test.mjs",
     "Protected paths": "src/api/protection.rs",
+    "Locked": "no",
     "Related records": "feature:protection\ntest:verify-protection",
     "Rule ID": "CTX-HUMAN-REVIEW",
     "Scope": "feature:protection",

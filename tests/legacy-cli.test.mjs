@@ -144,13 +144,25 @@ test('failed regeneration preserves rules and the next upgrade retries only auth
   assert.deepEqual(read(queue).find(t=>t.id===forged.id),forged);
 });
 
+test('repeating an upgrade across several releases retries what an earlier step left open',t=>{
+  const {queue,file,original,run}=regenerationFixture(t);
+  const failed=run('migrate',{CONTEXTURE_CLAUDE_BIN:'/usr/bin/false'},'1.8');
+  assert.equal(failed.status,0,failed.stderr);
+  assert.deepEqual(read(file('pay')),original);
+  assert.equal(read(queue).find(t=>t.entity===original.id).version,'1.6');
+  const again=run('migrate',{},'1.8');
+  assert.equal(again.status,0,again.stderr);
+  assert.equal(read(file('pay')).version,2);
+  assert.equal(read(queue).find(t=>t.entity===original.id).status,'completed');
+});
+
 test('packaged update regenerates before startup, and failed startup restores both rules and tasks',async t=>{
   const {root,work,file,queue,original,env,bin}=regenerationFixture(t);
   const {stageBundle}=await import('../distribution/package.mjs');
   const bundle=stageBundle(join(work,'release'));
   const receipt=join(work,'receipt.json'),worktree='local-'+hash(root).slice(0,24);
   save(receipt,{version:'1.5',application:'suite',project:'suite-contexture',worktree});
-  mkdirSync(join(root,'contexture/1.5'));
+  save(join(root,'contexture/1.5/manifest.json'),{version:'1.5',images:{api:'api'}});
   // Only fixture executables can be discovered. Do not register any real client.
   const tools=join(work,'tools');
   mkdirSync(tools);
@@ -173,9 +185,11 @@ test('packaged update regenerates before startup, and failed startup restores bo
   assert.deepEqual(read(file('pay')),original);
   assert(!existsSync(queue));
   assert.equal(read(receipt).version,'1.5');
+  assert(existsSync(join(root,'contexture/1.5')),'The old release stays until the new one works');
   const ok=deploy(false);
   assert.equal(ok.status,0,ok.stderr);
   assert.equal(read(receipt).version,read(join(bundle,'manifest.json')).version);
+  assert(!existsSync(join(root,'contexture/1.5')));
   assert.equal(read(file('pay')).version,2);
   assert.equal(read(queue).filter(t=>t.action==='drop-and-regenerate'&&t.status==='completed').length,1);
 });

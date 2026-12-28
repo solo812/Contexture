@@ -1,6 +1,6 @@
 // Generated product knowledge: rule pages, features, screens and their evidence, read
-// from what the host already has. The refresh writes reference.json; every reader merges
-// it with the records people wrote. apply.mjs imports this module,
+// from what the host already has. The refresh writes reference.json and the parts that
+// belong to it (see reference-parts.mjs); every reader merges it with the records people wrote. apply.mjs imports this module,
 // so it must not import apply.mjs.
 import {explainTests} from './test-explanations.mjs';
 import {createHash} from 'node:crypto';
@@ -8,8 +8,9 @@ import {lstatSync,readdirSync,readFileSync,realpathSync} from 'node:fs';
 import {basename,join} from 'node:path';
 import {pages,words} from './pages.mjs';
 import {templateKeys} from './pages/surface.mjs';
+import {format,load} from './reference-parts.mjs';
 
-export const format='contexture-reference/1';
+export {format};
 const layerNames=['frontend','backend','tests','documentation'];
 const order=(a,b)=>a<b?-1:a>b?1:0;
 const unique=list=>[...new Set(list)];
@@ -710,13 +711,10 @@ export function screensFor(root,layers,roots,scan){
 }
 
 export function readReference(dir,product){
-  const file=join(dir,'reference.json');
-  const stat=lstatSync(file,{throwIfNoEntry:false});
-  if(!stat)return null;
-  if(!stat.isFile()||realpathSync(file)!==file)throw Error('Unexpected link in Contexture data');
-  const value=JSON.parse(readFileSync(file));
+  const value=load(dir);
+  if(value===null)return null;
   if(value?.format!==format||value.product!==product||!Array.isArray(value.records)||typeof value.links!=='object'||!value.coverage)
-    throw Error('Malformed '+file+'. Refresh the product to rebuild it.');
+    throw Error('Malformed '+join(dir,'reference.json')+'. Refresh the product to rebuild it.');
   return value;
 }
 

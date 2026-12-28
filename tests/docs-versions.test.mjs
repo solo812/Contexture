@@ -105,7 +105,7 @@ test('one change classifier handles documentation, mixed edits and renames',asyn
     mkdirSync(join(dir,guide),{recursive:true});
     writeFileSync(join(dir,guide,'index.json'),JSON.stringify(fields));
   };
-  saveIndex({fingerprint:'a',rule_locks:{}});
+  saveIndex({fingerprint:'a'});
   const start=commit('src/main.rs','manifest.json');
   assert.equal(documentationOnly('',dir),false);
   assert.equal(documentationOnly(start,dir),false);
@@ -113,10 +113,11 @@ test('one change classifier handles documentation, mixed edits and renames',asyn
   assert.equal(documentationOnly(start,dir),true);
   const queue=commit(guide+'trace-work.json');
   assert.equal(documentationOnly(docs,dir),false);
-  saveIndex({fingerprint:'b',rule_locks:{}});
+  saveIndex({fingerprint:'b'});
   const theme=commit('web/src/theme.css',guide+'frontend.json',guide+'trace-work.json');
   assert.equal(documentationOnly(queue,dir),true);
-  saveIndex({fingerprint:'c',rule_locks:{rule:{locked:true}}});
+  // Anything in the index besides its fingerprint is not documentation.
+  saveIndex({fingerprint:'c',products:['other']});
   commit('tests/project.test.mjs',guide+'tests.json');
   assert.equal(documentationOnly(theme,dir),false);
   const mixed=commit('docs/get-started/README.md','src/main.rs');

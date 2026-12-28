@@ -7,8 +7,9 @@ import {homedir} from 'node:os';
 import {basename,dirname,join,relative,resolve,sep} from 'node:path';
 import {digestOf,read,save,sha,workspacePortal} from './apply.mjs';
 import {compare} from './audit.mjs';
-import {guard,keeps,pinOf,unauthorized,watched} from './protection.mjs';
-import {approversPath,honest} from './signatures.mjs';
+import {allow,inSettings,isNamed,namesRules,refusal,reword,rewordEdit} from './named.mjs';
+import {unauthorized,watched} from './protection.mjs';
+import {honest} from './signatures.mjs';
 
 const shells=new Set(['Bash','run_shell_command','PowerShell','exec_command']);
 const home=()=>join(resolve(process.env.XDG_CONFIG_HOME||join(homedir(),'.config')),'contexture');
@@ -88,7 +89,7 @@ function tracksGuide(root){
 function links(root,via,blocked){
   const {repo}=read(join(root,'contexture/manifest.json'));
   const rows=blocked.map(({product,id,state})=>{
-    const {portal}=workspacePortal(root,repo,product,id==='approvers'?{section:'reviews'}:{section:'business-rules',id,review:'1'});
+    const {portal}=workspacePortal(root,repo,product,{section:'business-rules',id,review:'1'});
     return product+' · '+id+' ('+state+') '+portal;
   });
   if(via&&!process.env.CONTEXTURE_PORT&&!existsSync(join(home(),'ports',sha(root).slice(0,24))))
@@ -96,6 +97,17 @@ function links(root,via,blocked){
   return rows;
 }
 const ask='Show these links to the user. Propose the exact change, reason and implications. Wait for their decision. Never decide for them.';
+// A person's way out of any lock, from their own terminal. An agent must not run it.
+const escape=/(?:^|[\s;&|(/'"])(?:contexture|cli\.mjs)(?:@[\w.^~-]+)?['"]?\s+(?:unlock|lock|checks)\b/;
+const personOnly='Only a person may unlock, lock or switch off Contexture checks. Ask the user to run that command in their own terminal, or propose the change for review.';
+// Who decides for the rules behind these paths. A run started with named rules
+// records its own decision. Otherwise the agent has to wait for a person.
+const launchedFor=(root,path)=>{const product=path.split('/')[2];
+  return isNamed(root,{product,id:'business-rule:'+path.split('/').at(-1).slice(0,-5)})};
+function hold(root,via,paths){
+  const {blocked,why}=allow(root,paths);
+  return blocked.length?['Protected rule. Human review required before this edit.',why??ask,...links(root,via,blocked)].join('\n'):null;
+}
 
 function edits(event){
   const input=event.tool_input??{};
@@ -143,13 +155,14 @@ export function before(event,verify){
   const files=edits(event);
   if(!files){
     const scope=governed(checkout(cwd),rows,verify);
-    const blocked=scope?guard(scope.root,null):[];
-    return blocked.length?deny(name,['Contexture could not read which files this edit changes. Use an edit with explicit paths.',ask,...links(scope.root,scope.via,blocked)].join('\n')):undefined;
+    const held=scope&&hold(scope.root,scope.via,null);
+    return held?deny(name,'Contexture could not read which files this edit changes. Use an edit with explicit paths.\n'+held):undefined;
   }
   const byRoot=new Map();
   for(const file of files){
     const lexical=resolve(cwd,file);
     for(const path of new Set([lexical,real(lexical)])){
+      if(inSettings(path,event.tool_input))return deny(name,refusal);
       if(inside(home(),path)||inside(real(home()),path))
         return deny(name,'This file holds Contexture’s own settings and approvals. Only a person may change it.');
       const scope=governed(checkout(path),rows,verify);
@@ -159,8 +172,11 @@ export function before(event,verify){
     }
   }
   for(const {root,via,paths} of byRoot.values()){
-    const blocked=guard(root,[...paths]);
-    if(blocked.length)return deny(name,['Protected rule. Human review required before this edit.',ask,...links(root,via,blocked)].join('\n'));
+    // A rule named at launch can take new wording through a direct edit of its record.
+    for(const path of paths)if(/^contexture\/products\/[a-z0-9-]+\/business-rules\/[A-Za-z0-9_-]+\.json$/.test(path)&&launchedFor(root,path))
+      return deny(name,rewordEdit(root,path,event.tool_input));
+    const held=hold(root,via,[...paths]);
+    if(held)return deny(name,held);
   }
 }
 
@@ -222,8 +238,7 @@ async function snapshot(event,list,turn){
       return {path,...seen,...(prior?{earlier:{data:prior.data,big:prior.big,mode:prior.mode,link:prior.link,slot:prior.slot}}:{})};
     }),
     registration:existsSync(registration(root))?readFileSync(registration(root),'utf8'):null}));
-  const pins=Object.fromEntries([...byRepo.keys()].map(common=>[common,{path:pinOf(common),data:state(pinOf(common)).data}]));
-  try{save(file,{at:Date.now(),turn,checkouts,repos,pins,reported:[]},read(file))}
+  try{save(file,{at:Date.now(),turn,checkouts,repos,reported:[]},read(file))}
   catch(error){throw Error('Contexture cannot save its file check in '+dirname(file)+' ('+(error.code??error.message)+'). Ask the user to free space or make that folder writable.')}
 }
 // Forget abandoned checks. Return the ones for commands that may still be running.
@@ -243,13 +258,16 @@ function prune(dir,own){
 }
 
 async function command(event,rows,cwd,verify){
+  if(namesRules(event.tool_input))return deny(event.hook_event_name,refusal);
   const text=event.tool_input?.command??event.tool_input?.cmd;
+  const flat=Array.isArray(text)?text.join(' '):text;
+  if(typeof flat==='string'&&escape.test(flat))return deny(event.hook_event_name,personOnly);
   if(readOnly(text))return;
   const list=await scopes(rows,cwd,verify);
   for(const {root,via,files} of list){
     const named=files.filter(path=>writes(text,[join(root,path),...(inside(root,cwd)?[path,relative(cwd,join(root,path))]:[])]));
-    const blocked=named.length?guard(root,named):[];
-    if(blocked.length)return deny(event.hook_event_name,['Protected rule. Human review required before this edit.',ask,...links(root,via,blocked)].join('\n'));
+    const held=named.length&&hold(root,via,named);
+    if(held)return deny(event.hook_event_name,held);
   }
   await snapshot(event,list,false);
 }
@@ -297,7 +315,7 @@ function undo(root,file,dir){
 // Find commits that are new anywhere in this repository: any branch or tag, a
 // detached worktree, with or without a parent. The list from before the command
 // decides what is new, so nothing the command writes can hide one.
-async function commits(common,list,old,pin,skip){
+async function commits(common,list,old,skip){
   const heads=async()=>(await Promise.all(list.map(({root})=>gitAll(root,['rev-parse','--verify','--quiet','HEAD']).catch(()=>'')))).map(h=>h.trim()).filter(Boolean);
   const oid=row=>row.split(' ')[0];
   const before=new Set([...old.map(oid),...list.map(c=>c.head).filter(Boolean)]);
@@ -314,12 +332,7 @@ async function commits(common,list,old,pin,skip){
     if(!base)return [];
     let why;
     try{
-      why=compare(root,base,id,cache).filter(f=>!f.recorded).map(f=>f.id+': '+(f.reason??'The approvers changed without a current approver’s signature.'));
-      if(pin&&git(root,['ls-tree','--name-only',id,'--',approversPath])){
-        const {repo}=JSON.parse(git(root,['cat-file','blob',id+':contexture/manifest.json']));
-        const then=JSON.parse(git(root,['cat-file','blob',id+':'+approversPath]));
-        if(!keeps(repo,pin,then)&&!keeps(repo,then,pin))why.push('approvers: This commit replaces the approvers this computer already knows. Their approvals will not be accepted.');
-      }
+      why=compare(root,base,id,cache).filter(f=>!f.recorded).map(f=>f.id+': '+(f.reason??'No approval was recorded.'));
     }catch{why=['This commit could not be checked.']}
     return why.length?[{id,text:id.slice(0,12)+' · '+[...new Set(why)].join(' ')}]:[];
   });
@@ -334,20 +347,16 @@ async function settle(event,turn){
   const notes=[],attempt=async(root,work)=>{
     try{await work()}catch(error){notes.push('Contexture could not check '+root+' ('+String(error.code??error.message).split('\n')[0]+'). Tell the user before going on.')}
   };
-  // Put Contexture's own records back first. The checks below rely on them.
-  for(const {path,data} of Object.values(saved.pins??{}))if(data&&!turn)await attempt(path,()=>{
-    const now=state(path).data,parse=d=>JSON.parse(Buffer.from(d,'base64'));
-    if(now===data)return;
-    if(now&&parse(now).approvers?.length>=parse(data).approvers.length)return;
-    mkdirSync(dirname(path),{recursive:true,mode:0o700});
-    writeFileSync(path,Buffer.from(data,'base64'),{mode:0o600});
-  });
   // An older copy counts only after that other command was checked. If it never
   // was, it may have been interrupted, and a person may have saved since.
   for(const {files} of saved.checkouts)for(const f of files)if(f.earlier&&existsSync(join(slots(),f.earlier.slot)))delete f.earlier;
   for(const {root,via,head,files,common,registration:setting} of saved.checkouts){
     if(setting)await attempt(root,()=>{
       if(!existsSync(root)||state(registration(root)).data===Buffer.from(setting).toString('base64'))return;
+      // A person switched the checks off from their own terminal while this ran.
+      // "contexture checks off" leaves this note. Their choice stands.
+      const off=statSync(registration(root)+'.off',{throwIfNoEntry:false});
+      if(off&&off.mtimeMs>=saved.at-1000)return;
       mkdirSync(registrations(),{recursive:true,mode:0o700});
       writeFileSync(registration(root),setting,{mode:0o600});
       notes.push('The command changed Contexture’s registration for '+root+'. It was restored. Only a person may turn protection off.');
@@ -362,11 +371,20 @@ async function settle(event,turn){
         notes.push(root+' is now on a version without a product guide, so no rules are protected there. Nothing was undone.');
         return;
       }
-      if(changed.some(f=>f.path===approversPath&&!f.before&&f.now.data))notes.push('An approval passcode was set up in '+root+' while this ran. If that was not you, delete contexture/approvers.json before approving anything.');
       // A command can also damage the guide that answers this question. Treat
       // every protected change as unapproved then.
       let bad;
-      try{bad=unauthorized(root,changed,now!==head)}catch{bad=changed}
+      try{bad=unauthorized(root,changed)}catch{bad=changed}
+      // A run started with named rules records its own decision for what it changed.
+      const failures=[];
+      bad=bad.filter(f=>{
+        try{
+          const ok=/\/business-rules\/[^/]+\.json$/.test(f.path)?f.before&&f.now.data&&
+            reword(root,f.path,JSON.parse(f.before),JSON.parse(bytesOf(f.now))):!allow(root,[f.path]).blocked.length;
+          return !ok;
+        }catch(error){failures.push(f.path+': '+String(error.message).split('\n')[0]);return true}
+      });
+      if(failures.length)notes.push('A decision for a rule named at launch could not be recorded. '+failures.join(' '));
       // Work a person stashed before this command, put back unchanged, is theirs. Report it only.
       const stash=(saved.repos[common]??[]).find(r=>r.endsWith(' refs/stash'))?.split(' ')[0];
       const own=stash?bad.filter(f=>{try{return execFileSync('git',['-C',root,'cat-file','blob',stash+':'+f.path],{env,stdio:'pipe'}).equals(readFileSync(join(root,f.path)))}catch{return false}}):[];
@@ -379,7 +397,7 @@ async function settle(event,turn){
         for(const f of bad)try{held.push(...undo(root,f,dir))}catch(error){failed.push(f.path+' ('+(error.code??error.message)+')')}
       }
       let review;
-      try{review=links(root,via,guard(root,bad.map(f=>f.path)))}
+      try{review=links(root,via,allow(root,bad.map(f=>f.path)).blocked)}
       catch{review=['The product guide in '+root+' cannot be read. Restore contexture/ before continuing.']}
       notes.push([report?'Protected files changed without an approval: ':'Contexture undid unapproved changes to protected files: ',
         bad.map(f=>f.path).join(', '),'.',
@@ -394,15 +412,14 @@ async function settle(event,turn){
   for(const common of Object.keys(saved.repos))for(const root of existsSync(common)?worktrees(common):[])
     if(!known.has(root)&&existsSync(join(root,'contexture/products')))await attempt(root,async()=>{
       const {files}=await watched(root,gitAll);
-      const bad=files.length?unauthorized(root,files.filter(p=>p!==approversPath).map(path=>({path,before:null})),true):[];
+      const bad=files.length?unauthorized(root,files.map(path=>({path,before:null}))):[];
       if(bad.length)notes.push('Protected files in '+root+', a checkout this command created or moved, changed without an approval: '+bad.map(f=>f.path).join(', ')+'. Nothing was undone. Restore them or tell the user.');
     });
   const reported=[];
   for(const [common,old] of Object.entries(saved.repos)){
     const list=saved.checkouts.filter(c=>c.common===common&&existsSync(c.root));
     if(list.length)await attempt(list[0].root,async()=>{
-      const pin=read(pinOf(common));
-      const rows=await commits(common,list,old,pin,saved.reported??[]);
+      const rows=await commits(common,list,old,saved.reported??[]);
       if(!rows.length)return;
       reported.push(...rows.map(r=>r.id));
       notes.push('These new commits change protected files without a recorded approval. Nothing was undone. If you made them, fix them before pushing. If they came from someone else, tell the user.\n'+rows.map(r=>r.text).join('\n'));

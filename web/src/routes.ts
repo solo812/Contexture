@@ -47,13 +47,15 @@ export interface Route {
   handbookFeature?: string;
   handbookOrder?: 'az' | 'operation' | 'feature';
   capture?:string;
+  /** A commit that waits for a person. */
+  change?:string;
   sourceSearch?:boolean;
   facets?: Record<string, string>;
 }
 
 /** Selection state that must not carry over between sections or workspaces. */
 export const clearedSelection: Partial<Route> = {
-  review:undefined, ruleHistory:undefined, feedback:undefined, criteria:undefined, sort:undefined, sourceSearch:undefined, node: undefined, query: undefined, filter: undefined, domain: undefined, tab: undefined, path: undefined,
+  change:undefined, review:undefined, ruleHistory:undefined, feedback:undefined, criteria:undefined, sort:undefined, sourceSearch:undefined, node: undefined, query: undefined, filter: undefined, domain: undefined, tab: undefined, path: undefined,
   handbookOperation: undefined, handbookFeature: undefined, handbookOrder: undefined,
   cursor: undefined, presentation: undefined, diagram: undefined,
   step: undefined, edge: undefined, caseRecord: undefined, section: undefined, id: undefined, only: undefined, part: undefined, facets: undefined,
@@ -117,6 +119,7 @@ function sessionRoute(): Route {
     handbookOrder: (['az','operation','feature'] as const).find(order => order === query.get('order')),
     sourceSearch:query.get('source')==='1',
     capture: query.get('capture') ?? undefined,
+    change: /^[a-f0-9]{24}$/.exec(query.get('change') ?? '')?.[0],
     only: query.get('only') ?? undefined,
     part: recordParts.find(part => part === query.get('part')),
     facets: Object.keys(facets).length ? facets : undefined,
@@ -160,6 +163,7 @@ export function routeHash(route: Route): string {
   if (route.handbookOrder) params.set('order', route.handbookOrder);
   if(route.sourceSearch)params.set('source','1');
   if (route.capture) params.set('capture',route.capture);
+  if (route.change) params.set('change',route.change);
   if (route.only) params.set('only', route.only);
   if (route.part) params.set('part', route.part);
   for (const [field, value] of Object.entries(route.facets ?? {})) params.append('f', field + '=' + value);

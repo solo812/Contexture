@@ -1,0 +1,4 @@
+[{"format":"contexture-reference-part/1","product":"contexture","part":"feature-distribution"}
+,{"id":"feature:distribution",
+"kind":"feature","key":"distribution","title":"Installation and migrations","summary":"Not documented yet.","source":"Source map","row":0,"links":[],"fields":{"Title":"Installation and migrations","Description":"Not documented yet.","Documentation status":"Undocumented","frontend":"distribution/await-npm.mjs\ndistribution/bridge.mjs\ndistribution/cli/cli.mjs\ndistribution/cli/locks.mjs\ndistribution/manage.mjs\ndistribution/mcp.cjs\ndistribution/package.mjs\ndistribution/published.mjs\ndistribution/version.mjs","backend":"","tests":"","documentation":""},"editable":["Title","Description"],"title_field":"Title","summary_field":"Description","version":1,"history":[],"generated":true}
+]

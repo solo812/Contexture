@@ -19,7 +19,7 @@ docker info --format '{{.ServerVersion}}'
 使用团队指定的版本。如果团队没有指定版本，则安装最新稳定版。
 
 ```bash
-npx @solo812/contexture install
+npx @solo812/contexture up
 ```
 
 如需指定版本，请将 `x.x` 替换为已发布的版本号，改用下面的命令。
@@ -28,7 +28,7 @@ npx @solo812/contexture install
 npx @solo812/contexture install x.x
 ```
 
-提示输入应用名称时，输入 `helloworld` 或项目名称。请在可信的个人专用电脑上打开终端显示的本地地址。
+使用 `install` 时，如提示输入应用名称，输入 `helloworld` 或项目名称。请在可信的个人专用电脑上打开终端显示的本地地址。
 
 ## 3. 验证安装
 

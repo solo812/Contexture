@@ -1,12 +1,13 @@
 // Materialize only in a new disposable lab. No script in the host is executed by the installer.
 import {execFileSync} from 'node:child_process';
-import {cpSync,existsSync,mkdirSync,readFileSync,realpathSync} from 'node:fs';
+import {cpSync,existsSync,mkdirSync,readFileSync,realpathSync,writeFileSync} from 'node:fs';
 import {join,resolve} from 'node:path';
 import {fileURLToPath,pathToFileURL} from 'node:url';
 import {apply,sha} from '../../../plugins/contexture/skills/contexture-maintain/scripts/apply.mjs';
 import {catalog,today} from './catalog.mjs';
 import {seed,routes,save} from './handbook.mjs';
 import {teamOntology} from './policies.mjs';
+import {labIssue} from './lab.mjs';
 
 export const example=realpathSync(fileURLToPath(new URL('..',import.meta.url)));
 const software=resolve(example,'../..');
@@ -46,13 +47,21 @@ function clients(lab,host,env){
     'Do not use live listings, personal information or credentials. The HTTP contracts in shared/tests run against the selected app only.\n';
   for(const file of ['AGENTS.md','CLAUDE.md'])save(join(host,file),manual);
   execFileSync(process.execPath,[agentPath,'enable'],{cwd:host,env});
+  // A real install registers its portal in the person's own settings. The lab keeps
+  // its settings apart, so Git's commit check gets them the way the agent hooks do.
+  const hook=join(host,'.git/hooks/pre-commit');
+  if(existsSync(hook)){
+    const text=readFileSync(hook,'utf8'),line='exec node "$script" commits check';
+    if(!text.includes(line))throw Error('The Contexture commit check changed. Update prepare.mjs.');
+    writeFileSync(hook,text.replace(line,'exec env '+['XDG_CONFIG_HOME','CONTEXTURE_STATE_DIR','CONTEXTURE_PORT'].map(key=>key+'='+quote(env[key])).join(' ')+' node "$script" commits check'));
+  }
 }
 
 export function prepare(output,ports={node:24980,python:24981,portal:24982}){
   if(settings.schemaVersion!==version)throw Error('The example schema is stale. Check distribution/version.mjs.');
   if(new Set(Object.values(ports)).size!==3 || ['node','python','portal'].some(k=>!Number.isInteger(ports[k])||ports[k]<1024||ports[k]>65535))
     throw Error('Choose three different local ports between 1024 and 65535.');
-  if(existsSync(output))throw Error('This lab already exists. To resume it, run Docker Compose. Move it aside before seeding a new one.');
+  if(existsSync(output))throw Error(labIssue(output)||'This lab already exists. To resume it, run Docker Compose. Move it aside before seeding a new one.');
   mkdirSync(output,{mode:0o700});
   const lab=realpathSync(output), host=join(lab,'host');
   mkdirSync(host);

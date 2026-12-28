@@ -48,7 +48,7 @@ test('adopt two flat products and inspector integrations without a deployment re
   assert.equal(existsSync(join(root,'backup-0')),false);
   assert.equal(existsSync(join(data,'config.json')),false);
   run();
-  assert.deepEqual(read(join(data,'manifest.json')),{...manifest,schemaVersion:'1.0'});
+  assert.deepEqual(read(join(data,'manifest.json')),{...manifest,schemaVersion:'1.0',firstVersion:'0.14'});
   assert.deepEqual(read(join(data,'config.json')),{application:'suite',version:'1.0'});
   assert.equal(readFileSync(compose,'utf8'),'services: {}\n');
   for(const product of manifest.products){

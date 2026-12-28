@@ -19,6 +19,7 @@
     "Scope": "feature:integration",
     "Status": "Proposed baseline",
     "Protected paths": "plugins/contexture/skills/contexture-maintain/scripts/preflight.mjs\nplugins/contexture/skills/contexture-maintain/scripts/protection.mjs",
+    "Locked": "no",
     "Next verification": "Review the implementation and run tests/agent-hooks.test.mjs"
   },
   "editable": [

@@ -8,7 +8,7 @@ import {isDeepStrictEqual} from 'node:util';
 import {diskBytes,read,save,sha,withLock} from '../../contexture-maintain/scripts/apply.mjs';
 import {guide,parsePage} from '../../contexture-maintain/scripts/reference.mjs';
 import {codedTitle} from '../../contexture-maintain/scripts/organization.mjs';
-import {ruleLocked} from '../../contexture-maintain/scripts/signatures.mjs';
+import {pathsOf,ruleLocked} from '../../contexture-maintain/scripts/signatures.mjs';
 import {guard} from '../../contexture-maintain/scripts/protection.mjs';
 import {vocabulary} from '../../contexture-maintain/scripts/ontology.mjs';
 
@@ -126,14 +126,14 @@ function pageRules(root,reference){
   return ids;
 }
 
-function reviewRequired(root,product,record,task,locks,authority,blocked){
+function reviewRequired(root,product,record,task,authority,blocked){
   if(!/^[a-z][a-z0-9-]*:[a-zA-Z0-9_-]+$/.test(record.id)||record.id!==record.kind+':'+record.key||
     record.guidePath!=='contexture/products/'+product+'/'+record.kind+'s/'+record.key+'.json')return true;
   if(record.generated||!record.guidePath||record.managed||blocked.has(record.guidePath)||
     !Array.isArray(record.editable)||!task.fields.every(f=>record.editable.includes(f)&&[record.title_field,record.summary_field].includes(f))||
     !Number.isInteger(record.version)||!Array.isArray(record.history)||record.history.some(row=>row.actor!=='Contexture')||
     /approved|accepted|reviewed/i.test(record.fields.Status??'')||record.fields['Canonical source'])return true;
-  if(record.kind==='business-rule'&&(ruleLocked(record,locks?.[record.id])||!authority||
+  if(record.kind==='business-rule'&&(ruleLocked(record)||pathsOf(record).length>0||!authority||
     authority.has(String(record.fields['Rule ID']??'').trim().toUpperCase())))return true;
   try{
     return record.evidence?.some(e=>{
@@ -182,14 +182,13 @@ export function regenerateFields(root,work,appleCodex){
         return;
       }
       const authority=pageRules(root,live.reference);
-      const locks=read(join(dir,'index.json'))?.rule_locks;
       const paths=ready.map(x=>x.record.guidePath).filter(Boolean);
       const blocked=new Set(guard(root,paths).flatMap(row=>row.paths));
       const next=structuredClone(queue);
       for(const {task,record,draft} of ready){
         const row=next.find(t=>t.id===task.id);
         if(!isDeepStrictEqual(row,task))throw Error('Regeneration task changed');
-        if(reviewRequired(root,product,record,task,locks,authority,blocked)){
+        if(reviewRequired(root,product,record,task,authority,blocked)){
           row.proposal={draft,recordVersion:record.version};
           report.review++;
         }else{

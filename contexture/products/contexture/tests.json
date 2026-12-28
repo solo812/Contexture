@@ -29,7 +29,7 @@
   },
   {
     "path": "tests/command-gate.test.mjs",
-    "digest": "03b0e2bd42aa0c42f327c6c3e2037efcf7afd820515c45bb180d5c6a9cdbf03a"
+    "digest": "49e0e664c4ccf2429ff0e6196fdf4f433b7ba3c5a0348261623af2456ca94fd5"
   },
   {
     "path": "tests/commit-records.test.mjs",
@@ -49,11 +49,11 @@
   },
   {
     "path": "tests/deployment.test.mjs",
-    "digest": "011a31af94ef74c3445caae916b88ccf2ca91b5e57624d81fd3d5b4ddff65e3f"
+    "digest": "a6765caf397ee0c16d0cb741a8be136d413219a5330f1cf20eae2a9d3951c979"
   },
   {
     "path": "tests/docs-versions.test.mjs",
-    "digest": "b8aad804bd2068fd4e1f985dce17abcc5ac5a241645be332b666401b21524d33"
+    "digest": "58bf0a492127bc9ec5f66e77dcde6144afeaca111645bbb8206ee194c207b91e"
   },
   {
     "path": "tests/documentation.test.mjs",
@@ -125,7 +125,7 @@
   },
   {
     "path": "tests/ignored.test.mjs",
-    "digest": "700b09313b012f94e50e348c1fafe4bfd0c4492772aa08f40d75628535c4eeb2"
+    "digest": "8d97f99979d2b63f3c1ee524c84dad54632dc03727f71bed0b3476a4e3bd31cd"
   },
   {
     "path": "tests/inspector.test.mjs",
@@ -133,7 +133,7 @@
   },
   {
     "path": "tests/json-workspace.test.mjs",
-    "digest": "e95b8bf167eaaffe5507ca35cfff85e5be1cfc2c43bc46da0b58619003be41aa"
+    "digest": "e9ea9a96f609f3dd134a2c755f72604a96d3522e2cd6ebe6b544ed3fbaa7f40c"
   },
   {
     "path": "tests/legacy-cli.test.mjs",
@@ -149,7 +149,7 @@
   },
   {
     "path": "tests/locks.test.mjs",
-    "digest": "e08e4d1cd02f42a94a8762bb6387ac1a2ba7c8895c3ba2bdb4c6b1bb69588fb2"
+    "digest": "af6d4c2b708a9e1c184d7a9a53b088eade1d43845065fcb6e65e0199949e8032"
   },
   {
     "path": "tests/maintenance.test.mjs",
@@ -216,10 +216,6 @@
     "digest": "2956c6571389fd3736c4c37cc93d394a4137e6c571ad5517af7a9b42003c0ff9"
   },
   {
-    "path": "tests/protections.test.mjs",
-    "digest": "4e1088ea24ac6fcedd61e7948aa9d5e5d21228b34c7f47f8201fee54744923fa"
-  },
-  {
     "path": "tests/reader_smoke.mjs",
     "digest": "f48140b78e5969954457b58d58b3b427e66f5a27873ed5224bb0d8fb8f328a9f"
   },
@@ -238,6 +234,10 @@
   {
     "path": "tests/release-tag.test.mjs",
     "digest": "afa6c931bb05a84763fda33b00bbf7cafdcb48f72055c87365338fc5d68e6d90"
+  },
+  {
+    "path": "tests/remove-old-locks.test.mjs",
+    "digest": "b20cb31ded57afea63d48f9779b606bbd1b4d12862fe385a5315bfe782f49a41"
   },
   {
     "path": "tests/search_smoke.mjs",
@@ -277,11 +277,11 @@
   },
   {
     "path": "tests/upgrade.test.mjs",
-    "digest": "d50bfcd8b61a3fe5783b455e5c523c574bec915f3f8237bbe21ba23fdb3ffe5f"
+    "digest": "262ab058371b53afe43c0051955445c13a855c16977726c718f2766636b41e89"
   },
   {
     "path": "tests/upkeep.test.mjs",
-    "digest": "64f11838c4ae1675827b99c343fcbfa5e069b2ded7ee1127946f195acd265b10"
+    "digest": "97469a67b357e5b816ed5d9b97ffce84adccb90344d4cd0f30ef7bad7b13e33a"
   },
   {
     "path": "tests/usage-loop.test.mjs",

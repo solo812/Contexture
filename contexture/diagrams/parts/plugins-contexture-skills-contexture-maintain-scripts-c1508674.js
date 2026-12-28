@@ -3,9 +3,9 @@
 contexture.push(
 [{"folder":"plugins/contexture/skills/contexture-maintain/scripts"}
 ,{"path":"plugins/contexture/skills/contexture-maintain/scripts/agent.mjs",
-"module":true,"imports":["plugins/contexture/skills/contexture-maintain/scripts/apply","plugins/contexture/skills/contexture-maintain/scripts/directory","plugins/contexture/skills/setup/scripts/hosting","plugins/contexture/skills/contexture-maintain/scripts/release","plugins/contexture/skills/contexture-maintain/scripts/usage","plugins/contexture/skills/contexture-maintain/scripts/health","plugins/contexture/skills/contexture-maintain/scripts/reference","plugins/contexture/skills/contexture-maintain/scripts/reference-parts","plugins/contexture/skills/contexture-maintain/scripts/brief","plugins/contexture/skills/contexture-maintain/scripts/legacy","plugins/contexture/skills/contexture-maintain/scripts/diagrams","plugins/contexture/skills/contexture-maintain/scripts/signatures","plugins/contexture/skills/contexture-maintain/scripts/preflight","plugins/contexture/skills/contexture-maintain/scripts/merge","plugins/contexture/skills/contexture-maintain/scripts/drift","plugins/contexture/skills/contexture-maintain/scripts/commands","plugins/contexture/skills/contexture-maintain/scripts/change","plugins/contexture/skills/contexture-maintain/scripts/outside","plugins/contexture/skills/contexture-maintain/scripts/protection","plugins/contexture/skills/contexture-maintain/scripts/conversion","plugins/contexture/skills/contexture-maintain/scripts/old-passcodes","plugins/contexture/skills/contexture-maintain/scripts/gaps","plugins/contexture/skills/contexture-maintain/scripts/ignored","plugins/contexture/skills/contexture-maintain/scripts/approve","plugins/contexture/skills/contexture-maintain/scripts/protection-list","plugins/contexture/skills/contexture-maintain/scripts/protections","plugins/contexture/skills/contexture-maintain/scripts/suggestions","plugins/contexture/skills/contexture-maintain/scripts/upkeep","plugins/contexture/skills/contexture-maintain/scripts/commit-records","plugins/contexture/skills/contexture-maintain/scripts/versions","plugins/contexture/skills/contexture-maintain/scripts/merged","plugins/contexture/skills/contexture-maintain/scripts/named","plugins/contexture/skills/contexture-maintain/scripts/todo"],"functions":[
-["agent",1,"39fileURLToPath 55registration 1baseline read 1ensure 2digest 1read digest 33.filter .join 7.join 168Date.now git 281Set 18String .split .slice 594*main 1?console.log JSON.stringify 2console.log JSON.stringify deny 1String .split .slice 1.includes console.log JSON.stringify message.split 3message.startsWith 6.includes context 1console.log JSON.stringify 2console.error"]
-,["ensure",41,"?Error"]
+"module":true,"imports":["plugins/contexture/skills/contexture-maintain/scripts/apply","plugins/contexture/skills/contexture-maintain/scripts/directory","plugins/contexture/skills/setup/scripts/hosting","plugins/contexture/skills/contexture-maintain/scripts/release","plugins/contexture/skills/contexture-maintain/scripts/usage","plugins/contexture/skills/contexture-maintain/scripts/health","plugins/contexture/skills/contexture-maintain/scripts/reference","plugins/contexture/skills/contexture-maintain/scripts/reference-parts","plugins/contexture/skills/contexture-maintain/scripts/brief","plugins/contexture/skills/contexture-maintain/scripts/legacy","plugins/contexture/skills/contexture-maintain/scripts/diagrams","plugins/contexture/skills/contexture-maintain/scripts/signatures","plugins/contexture/skills/contexture-maintain/scripts/preflight","plugins/contexture/skills/contexture-maintain/scripts/merge","plugins/contexture/skills/contexture-maintain/scripts/drift","plugins/contexture/skills/contexture-maintain/scripts/commands","plugins/contexture/skills/contexture-maintain/scripts/change","plugins/contexture/skills/contexture-maintain/scripts/outside","plugins/contexture/skills/contexture-maintain/scripts/protection","plugins/contexture/skills/contexture-maintain/scripts/conversion","plugins/contexture/skills/contexture-maintain/scripts/old-passcodes","plugins/contexture/skills/contexture-maintain/scripts/gaps","plugins/contexture/skills/contexture-maintain/scripts/ignored","plugins/contexture/skills/contexture-maintain/scripts/approve","plugins/contexture/skills/contexture-maintain/scripts/upkeep","plugins/contexture/skills/contexture-maintain/scripts/commit-records","plugins/contexture/skills/contexture-maintain/scripts/versions","plugins/contexture/skills/contexture-maintain/scripts/merged","plugins/contexture/skills/contexture-maintain/scripts/named","plugins/contexture/skills/contexture-maintain/scripts/todo"],"functions":[
+["agent",1,"36fileURLToPath 55registration 1baseline read 1ensure 2digest 1read digest 33.filter .join 7.join 168Date.now git 281Set 18String .split .slice 584*main 1?console.log JSON.stringify 2console.log JSON.stringify deny 1String .split .slice 1.includes console.log JSON.stringify message.split 3message.startsWith 6.includes context 1console.log JSON.stringify 2console.error"]
+,["ensure",38,"?Error"]
 ,["settings",1,"2ensure key.test Array.isArray 2ensure key.test Array.isArray 1.every .test 2ensure .test 1ensure .every .test 2ensure products.includes 1Object.entries 1ensure triggers.every .test 1.test 2digestOf digest 1digest"]
 ,["baseline",21,"14revisions 3JSON.parse execFileSync 2settings 6save registration"]
 ,["revisions",6,"3execFileSync 2commits.split .test"]
@@ -51,24 +51,24 @@ contexture.push(
 ,["noteApproved",10,"1later"]
 ,["hides",4,"2editHides files.map relative join realpathSync existing dirname basename .split .join resolve process.cwd"]
 ,["hiddenNow",5,"ignored"]
-,["keepBefore",1,"1?shellTools.has 2editedFiles checkouts Set files.map excludeOf existing dirname 1found.flatMap hides 1?deny editText 1found.map directEdit files.map relative join realpathSync existing dirname basename .split .join .find 1?deny 2arrive noteEdits 1saidIn Set 1files.map relative join realpathSync existing dirname basename .split .join .filter path.startsWith path.startsWith 1?noteApproved 1rulesFor 2save found.map 1rules.push found.map 4context rules.join 2commandOf checkouts 3Set all.map digestOf String 1.checkouts visited .filter seen.has 3squashed 1save journalSize picking Date.now hiddenNow .map squashes read 4?tracking track 1?arrive noteCommand 1noteApproved 3named 1noteCommand 3Map folders.map checkoutOf 2git.filter roots.get 1?git.some 1committing .uncommitted .later 1denied.push 1commitHides 1denied.push 1commitCheck 1?denied.push 1merges own.filter settled.has 1denied.push 1workingState 1beforeCommit start .filter settled.has 1unreviewed source 1omitted anyOpen commitNote 1denied.push 4noteCommand 1rmSync 1existing resolve process.cwd 1deny denied.map 1here.startsWith 1forAgent 1?commitText 2freshReview .filter .join 1here.startsWith mergeReport 1listed 1here.startsWith 1freshReview 1.join"]
-,["squashed",27,"squashed.filter checkoutOf .map"]
-,["keepAfter",54,"1?shellTools.has 1commandOf digestOf String 1visited checkouts Set Set checkouts all.map 1all.filter folders.has .named noteCommand 1Map all.map read Math.min marks.values .map 4marks.get known.includes justMade Date.now 2?rmSync 1noteApproved 1hiddenNow .filter ignored.includes 1reports.push commandText 2afterCommit start 1?arrive 1track 2merges own.filter fresh.includes 1.conflicts .keys .some path.startsWith 1mergeReport askOwner .filter .join 1?reports.push 3listed 1reports.push 4systemMessage.replace 1reports.join"]
+,["keepBefore",1,"1?shellTools.has 2editedFiles checkouts Set files.map excludeOf existing dirname 1found.flatMap hides 1?deny editText 2arrive noteEdits 1saidIn Set 1files.map relative join realpathSync existing dirname basename .split .join .filter path.startsWith path.startsWith 1?noteApproved 1rulesFor 2save found.map 1rules.push found.map 4context rules.join 2commandOf checkouts 3Set all.map digestOf String 1.checkouts visited .filter seen.has 3squashed 1save journalSize picking Date.now hiddenNow .map squashes read 4?tracking track 1?arrive noteCommand 1noteApproved 3named 1noteCommand 3Map folders.map checkoutOf 2git.filter roots.get 1?git.some 1committing .uncommitted .later 1denied.push 1commitHides 1denied.push 1merges own.filter settled.has 1denied.push 1workingState 1beforeCommit start .filter settled.has 1unreviewed source 1omitted anyOpen commitNote 1denied.push 4noteCommand 1rmSync 1existing resolve process.cwd 1deny denied.map 1here.startsWith 1forAgent 1?commitText 1freshReview .filter .join 1here.startsWith mergeReport 1listed 1here.startsWith 1freshReview 1.join"]
+,["squashed",25,"squashed.filter checkoutOf .map"]
+,["keepAfter",51,"1?shellTools.has 1commandOf digestOf String 1visited checkouts Set Set checkouts all.map 1all.filter folders.has .named noteCommand 1Map all.map read Math.min marks.values .map 4marks.get known.includes justMade Date.now 2?rmSync 1noteApproved 1hiddenNow .filter ignored.includes 1reports.push commandText 2afterCommit start 1?arrive 1track 2merges own.filter fresh.includes 1.conflicts .keys .some path.startsWith 1mergeReport askOwner .filter .join 1?reports.push 3listed 1reports.push 4systemMessage.replace 1reports.join"]
 ,["verify",38,"1localJson 1ensure 1settings"]
 ,["workspace",7,"1realpathSync execFileSync .trimEnd localJson 1ensure"]
 ,["check",3,"1holder 1ensure 1settings"]
-,["main",6,"2*.run argv.slice 1protections argv.slice 3argv.slice 1?written.includes argv.at arg.startsWith .test argv.push argv.pop 1argv.push 2parseArgs 7JSON.parse readFileSync 3?console.error 1process.exit 6*before 3planned.replace 2.startsWith 5keepBefore 3commandOf 4.includes 1*after 2keepAfter 5.filter .join 4*startTurn 1*guideHook 1elsewhere 2?read ?join ?privateDir digestOf String 1*guideHook 2?context 6*endTurn 1?everyCheckout 2*everyCheckout 2.filter .join 4guideHook"]
-,["elsewhere",81,"1digestOf String existing resolve process.cwd 1visited .filter here.startsWith nested .filter 1existsSync join privateDir"]
+,["main",6,"2*.run argv.slice 3argv.slice 1?written.includes argv.at arg.startsWith .test argv.push argv.pop 1argv.push 2parseArgs 7JSON.parse readFileSync 3?console.error 1process.exit 6*before 3planned.replace 2.startsWith 5keepBefore 3commandOf 4.includes 1*after 2keepAfter 5.filter .join 4*startTurn 1*guideHook 1elsewhere 2?read ?join ?privateDir digestOf String 1*guideHook 2?context 6*endTurn 1?everyCheckout 2*everyCheckout 2.filter .join 4guideHook"]
+,["elsewhere",80,"1digestOf String existing resolve process.cwd 1visited .filter here.startsWith nested .filter 1existsSync join privateDir"]
 ,["everyCheckout",6,"1existing resolve process.cwd 1elsewhere 1guideHook 3results.push *guideHook 2Date.now 2?Date.now left.push 2*guideHook 2?results.push 1?results.push 2results.push left.join 1results.map .filter .join 1results.some 2results.some"]
 ,["nested",24,"1realpathSync execFileSync .trimEnd"]
 ,["setupOffer",5,"3pluginVersion *localInstall 1firstOffer 1.installOffer"]
-,["checkCommit",9,"3Set direct 3direct 2guard .filter 1?stop Set held.flatMap .join 2commitHides 1?stop personText 1commitCheck unattended files.has direct execFileSync 1?stop 1privateDir 1.uncommitted .again 1unattended contradicted 3console.error forPerson 1?stop 1*decide 1?stop 2.uncommitted .again 1?stop forPerson 3companions .filter saved.filter needed.includes loose 2.test 1?stop needed.join 1console.error kept.join 4execFileSync 1console.error .join"]
+,["checkCommit",9,"3Set direct 3direct 2guard .filter 1?stop Set held.flatMap .join 2commitHides 1?stop personText 1privateDir 1.uncommitted .again 1unattended contradicted 3console.error forPerson 1?stop 1*decide 1?stop 2.uncommitted .again 1?stop forPerson 3companions .filter saved.filter needed.includes loose 2.test 1?stop needed.join 1console.error kept.join 4execFileSync 1console.error .join"]
 ,["direct",2,"execFileSync .split .filter"]
 ,["stop",1,"console.error"]
-,["again",12,"later"]
+,["again",10,"later"]
 ,["loose",13,"files.has direct"]
-,["guideHook",12,"3realpathSync execFileSync process.cwd .trimEnd 1?Error 1doctor 4*announce openSummary 1*checkCommit 1*finish privateDir 1?console.error 4holder declined hookState setHook 1ensure .includes 1setHook hookState 4checkGaps 4registration holder 4localJson 2*setupOffer 3.map rows.filter .join 1.context 3?Error 1?hookState setHook 1?existsSync ?unlinkSync 1?existsSync unlinkSync 8localJson 2settings 3.context 2localJson 1ensure 1settings 2mkdirSync dirname 2save read 1?existsSync unlinkSync 2declined hookState setHook 4ensure 3?ensure 1save digest read 4.includes 2privateDir 1plan 1readInput 2ensure 1ask 2reviewed packet 1?settleAll Array.isArray 1Number 1ensure Number.isSafeInteger 1outstanding workingState .filter kinds.some 1owedList 2.includes 2gaps 1pin setAside readInput 2diagrams workingState 8reportIgnored hook 1.includes 3workingState 2diagrams 6.filter .join 3guideDrift serviceRecord 2.filter .join 4offerLock 2*setupOffer 2*checkService 2eraseOldPasscodes 1?conversionNotice 1.filter .join 2.filter .join 6guidanceNotice 2.filter .join 5Number 1ensure Number.isSafeInteger 3ensure .test 1ensure products.includes 1privateDir 1readdirSync .filter name.startsWith .test 1ensure 1read join 1impact .slice 1must.map leads.map 2Map rows.map place Set open.keys 3open.get ?results.push 1order.slice .some open.has 4ensure products.includes 1products.filter 1outstanding workingState 1rows.slice 4privateDir 1ensure prepare 2ensure products.includes 1rewritten 2ensure .includes 2lookupAll 2ensure products.includes 1.includes 2workspacePortal 2URL 1ensure 1ensure 1ensure 1ensure 1searchParams.set 1searchParams.set 5resolve 1lstatSync 1ensure stat.isFile 1JSON.stringify read 2*@fetch AbortSignal.timeout 1*response.json 1ensure 4.workspacePortal 4ensure 1ensure unwritten privateDir .some 2settleOne privateDir 5defer 3missed 1items.slice .map line 3ensure guideKinds.includes 2?ensure guidanceNotice 2ensure Object.hasOwn Object.keys .join 1Set .filter 3directory 1governs lookup 2query.toLowerCase .split .filter 1inventory .filter 1terms.some path.toLowerCase .includes .map 1supplements.slice 3*serviceHint"]
-,["lookupAll",255,"3directory 1results.push .lookup results.map 2results.sort 1results.slice .map"]
+,["guideHook",12,"3realpathSync execFileSync process.cwd .trimEnd 1?Error 1doctor 4*announce openSummary 1*checkCommit 1*finish privateDir 1?console.error 4holder declined hookState setHook 1ensure .includes 1setHook hookState 4checkGaps 4registration holder 4localJson 2*setupOffer 3.map rows.filter .join 1.context 3?Error 1?hookState setHook 1?existsSync ?unlinkSync 1?existsSync unlinkSync 8localJson 2settings 3.context 2localJson 1ensure 1settings 2mkdirSync dirname 2save read 1?existsSync unlinkSync 2declined hookState setHook 4ensure 3?ensure 1save digest read 4.includes 2privateDir 1plan 1readInput 2ensure 1ask 2reviewed packet 1?settleAll Array.isArray 1Number 1ensure Number.isSafeInteger 1outstanding workingState .filter kinds.some 1owedList 2.includes 2gaps 1pin setAside readInput 2diagrams workingState 8reportIgnored hook 1.includes 3workingState 2diagrams 6.filter .join 3guideDrift serviceRecord 2.filter .join 4*setupOffer 2*checkService 2eraseOldPasscodes 1?conversionNotice 1.filter .join 2.filter .join 6guidanceNotice 2.filter .join 5Number 1ensure Number.isSafeInteger 3ensure .test 1ensure products.includes 1privateDir 1readdirSync .filter name.startsWith .test 1ensure 1read join 1impact .slice 1must.map leads.map 2Map rows.map place Set open.keys 3open.get ?results.push 1order.slice .some open.has 4ensure products.includes 1products.filter 1outstanding workingState 1rows.slice 4privateDir 1ensure prepare 2ensure products.includes 1rewritten 2ensure .includes 2lookupAll 2ensure products.includes 1.includes 2workspacePortal 2URL 1ensure 1ensure 1ensure 1ensure 1searchParams.set 1searchParams.set 5resolve 1lstatSync 1ensure stat.isFile 1JSON.stringify read 2*@fetch AbortSignal.timeout 1*response.json 1ensure 4.workspacePortal 4ensure 1ensure unwritten privateDir .some 2settleOne privateDir 5defer 3missed 1items.slice .map line 3ensure guideKinds.includes 2?ensure guidanceNotice 2ensure Object.hasOwn Object.keys .join 1Set .filter 3directory 1governs lookup 2query.toLowerCase .split .filter 1inventory .filter 1terms.some path.toLowerCase .includes .map 1supplements.slice 3*serviceHint"]
+,["lookupAll",253,"3directory 1results.push .lookup results.map 2results.sort 1results.slice .map"]
 ,["serviceHint",12,"1setupStatus 2workspacePortal 1URL 1*?@fetch AbortSignal.timeout .then 1*localInstall *pluginVersion 3hostStartup"]
 ]}
 ,{"path":"plugins/contexture/skills/contexture-maintain/scripts/apply.mjs",
@@ -142,18 +142,16 @@ contexture.push(
 ]}
 ,{"path":"plugins/contexture/skills/contexture-maintain/scripts/audit.mjs",
 "module":true,"imports":["plugins/contexture/skills/contexture-maintain/scripts/signatures"],"functions":[
-["audit",1,"62Map 59pathToFileURL 1parseArgs 1?Error 1audit 1console.log JSON.stringify"]
-,["review",13,"1.slice 1isDeepStrictEqual history.slice 1events.some 1structuredClone 1events.slice .reverse 2.trim Number.isFinite Date.parse .trim 1.trim Number.isInteger 1.test digest 5value.split .map v.trim .filter 1history.unshift 3isDeepStrictEqual"]
-,["unlockedBy",23,"2?Array.isArray Array.isArray 1isDeepStrictEqual all.slice 1all.some Number.isFinite Date.parse 1all.at all.at"]
-,["audit",8,"3commit commit 2git .trim .split .filter 1commit 1Error 1Map 3evaluate findings.push 3findings.every"]
+["audit",1,"53Map 48pathToFileURL 1parseArgs 1?Error 1audit 1console.log JSON.stringify 1findings.filter 1console.error 1Set open.map .join"]
+,["review",14,"1.slice 1isDeepStrictEqual history.slice 1events.some 1structuredClone 1events.slice .reverse 2.trim Number.isFinite Date.parse .trim 1.trim Number.isInteger 1.test digest 5value.split .map v.trim .filter 1history.unshift 3isDeepStrictEqual"]
+,["audit",21,"3commit commit 2git .trim .split .filter 1commit 1Error 1Map 3evaluate findings.push 3findings.every"]
 ,["git",1,"execFileSync"]
 ,["commit",1,"git .trim"]
 ,["compare",16,"1evaluate execFileSync"]
-,["evaluate",4,"2Set git .split .filter 2.map row.split .filter .test 1Set files .map 2Map 7files 1meta.split 1?cache.has cache.set JSON.parse git 1cache.get 1file.split 1locks 1?ruleLocked 1locks 1ruleLocked 1unlockedBy 2?findings.push pathsOf .filter changed.has 4findings.push 3pathsOf 1paths.filter changed.has 1changed.has 1current.has JSON.parse git 1evidence.entries 2edits.includes 2blob blob 2?review 2findings.push 5git .trim 1findings.push 1email.toLowerCase author.toLowerCase"]
+,["evaluate",4,"2Set git .split .filter 2.map row.split .filter .test 1Set files .map 2files 1meta.split 1?cache.has cache.set JSON.parse git 1cache.get 1?ruleLocked 1current.has changed.has JSON.parse git 2?ruleLocked 1.find 1findings.push pathsOf .filter changed.has 2lockOnly 3pathsOf 1paths.filter changed.has 1changed.has 1current.has JSON.parse git 1evidence.entries 2edits.includes 2blob blob 2?review 2findings.push 5git .trim 1findings.push 1email.toLowerCase author.toLowerCase"]
 ,["json",1,"git .trim JSON.parse git"]
 ,["files",2,"git .split"]
-,["locks",5,"3?indexes.has indexes.set json 1indexes.get"]
-,["blob",31,"createHash .update execFileSync .digest"]
+,["blob",25,"createHash .update execFileSync .digest"]
 ]}
 ,{"path":"plugins/contexture/skills/contexture-maintain/scripts/brief.mjs",
 "module":true,"imports":["plugins/contexture/skills/contexture-maintain/scripts/reference","plugins/contexture/skills/contexture-maintain/scripts/organization"],"functions":[
@@ -320,13 +318,13 @@ contexture.push(
 ,["conversionNotice",3,"3openErrors join 2Set errors.map .join 1user.push plural 1agent.push plural reason.replace 4openTasks 2Set tasks.filter .map 1back.join plural tasks.filter 1tasks.filter products.map tasks.filter .filter .map n.toLocaleString .join 1user.push plural plural 1agent.push plural 3?user.push String .split .slice 1agent.push 2user.join agent.join"]
 ,["resolveError",26,"1join openErrors .find 1?Error 1?Error 2disk resolve 1Error 2?sha Error 2JSON.parse ?Error 1Error 2.some 1Error 2?Error 1rmSync join 1prune 1openErrors"]
 ,["completeTasks",23,"3queueOf read 1openTasks .filter 2Map guide records.map Map 2records.get 1open.push 1?gone done.set 1open.push 1done.set 1open.push 2?save tasks.map done.has done.get 1closed.push .map 2Error 1Error"]
-,["acceptWording",25,"1?products.includes .test Error 1?Error 1queueOf read read join 1Map guide records.map Set 6openTasks .filter entity.startsWith 1records.get 2gone 1held 1fields.some .trim 1?skipped.push taken.add 2?save tasks.map taken.has 1openTasks"]
+,["acceptWording",25,"1?products.includes .test Error 1?Error 1queueOf read 1Map guide records.map Set 6openTasks .filter entity.startsWith 1records.get 2gone 1held 1fields.some .trim 1?skipped.push taken.add 2?save tasks.map taken.has 1openTasks"]
 ,["held",5,"3ruleLocked pathsOf"]
 ,["main",17,"1parseArgs 1realpathSync execFileSync .trimEnd 1localJson 1Error 1openErrors join .map 1withLock resolveError 1withLock completeTasks 3.some Error 2execFileSync .trim 1?withLock acceptWording 3openTasks .filter Number 1?Number.isSafeInteger Error 1rows.slice 2Error"]
 ]}
 ,{"path":"plugins/contexture/skills/contexture-maintain/scripts/deployment.mjs",
 "module":true,"imports":["plugins/contexture/skills/contexture-maintain/scripts/audit","plugins/contexture/skills/contexture-maintain/scripts/apply","plugins/contexture/skills/contexture-maintain/scripts/handbook","plugins/contexture/skills/contexture-maintain/scripts/merge","plugins/contexture/skills/contexture-maintain/scripts/signatures","plugins/contexture/skills/setup/scripts/workflows"],"functions":[
-["deployment",1,"190realpathSync fileURLToPath 2parseArgs 1deployment 1print 3?print"]
+["deployment",1,"186realpathSync fileURLToPath 2parseArgs 1deployment 1print 2console.error 1warnings.map commit.slice .join .join .replaceAll 3?print"]
 ,["text",14,"value.trim"]
 ,["ensure",1,"?Error"]
 ,["scope",2,""]
@@ -337,8 +335,8 @@ contexture.push(
 ,["verifyProduct",19,"1scope 1.filter file.startsWith .map 1sources 1generate 1Object.values .flat 1Map files.map 3Object.entries 2check isDeepStrictEqual load 2load 1check digestOf 1check isDeepStrictEqual savedReference 1issues.push 1load 1check isDeepStrictEqual buildWork 1records.get 2?tree.has reviewPages load 1issues.push 7?ruleLocked 2pathsOf ?tree.has issues.push 4?inventory.has inventory.get 1issues.push 4checkAssertions 1issues.push"]
 ,["load",7,"tree.has read"]
 ,["check",1,"?issues.push"]
-,["deployment",39,"1realpathSync 1git 1ensure full.test 1ensure 1ensure repo.text 1audit 1ensure 2configAt configAt 1recordsAt recordsAt 1issues.push 2?products.includes .some 1.some old.startsWith 1issues.push 5?issues.push 1decisions.push 2Set 1repo.text .split .filter 1row.slice row.indexOf 1.test tree.add 1?file.startsWith issues.push 2products.map verifyProduct 2scope 1products.includes read 1issues.push .checkRuleLocks tree.has read 2outcomes 1?products.some issues.push 2after.has issues.push 2outcomes 1expected.get 1?isDeepStrictEqual 1issues.push 2expected.values 1?issues.push 2checkReport 4products.flatMap 1repo.text .split .filter 1mergeScope 1paths.filter .test 1sourceOverlaps paths.push 1issues.push 2?repo.text 1repo.text .split .some p.startsWith sourceCandidate 1issues.push 1ensure repo.text"]
-,["print",67,"console.log JSON.stringify .replaceAll"]
+,["deployment",39,"1realpathSync 1git 1ensure full.test 1ensure 1ensure repo.text 1audit 1ensure 2configAt configAt 1recordsAt recordsAt 1issues.push 2?products.includes .some 1.some old.startsWith 1issues.push 6?warnings.push 1decisions.push 2Set 1repo.text .split .filter 1row.slice row.indexOf 1.test tree.add 1?file.startsWith issues.push 2products.map verifyProduct 1outcomes 1?products.some issues.push 2after.has issues.push 2outcomes 1expected.get 1?isDeepStrictEqual 1issues.push 2expected.values 1?issues.push 2checkReport 4products.flatMap 1repo.text .split .filter 1mergeScope 1paths.filter .test 1sourceOverlaps paths.push 1issues.push 2?repo.text 1repo.text .split .some p.startsWith sourceCandidate 1issues.push 1ensure repo.text"]
+,["print",63,"console.log JSON.stringify .replaceAll"]
 ]}
 ,{"path":"plugins/contexture/skills/contexture-maintain/scripts/diagrams.mjs",
 "module":true,"imports":["plugins/contexture/skills/contexture-maintain/scripts/apply","plugins/contexture/skills/contexture-maintain/scripts/directory","plugins/contexture/skills/contexture-maintain/scripts/saved-rows","plugins/contexture/skills/contexture-maintain/scripts/solution-files","plugins/contexture/skills/contexture-maintain/scripts/solution-graph"],"functions":[
@@ -478,7 +476,7 @@ contexture.push(
 ]}
 ,{"path":"plugins/contexture/skills/contexture-maintain/scripts/handbook.mjs",
 "module":true,"imports":["plugins/contexture/skills/contexture-maintain/scripts/apply","plugins/contexture/skills/contexture-maintain/scripts/protection","plugins/contexture/skills/contexture-maintain/scripts/signatures","plugins/contexture/skills/contexture-maintain/scripts/merge","plugins/contexture/skills/contexture-maintain/scripts/audit","plugins/contexture/skills/contexture-maintain/scripts/drift","plugins/contexture/skills/contexture-maintain/scripts/ontology","plugins/contexture/skills/contexture-maintain/scripts/reference","plugins/contexture/skills/contexture-maintain/scripts/reference-parts","plugins/contexture/skills/contexture-maintain/scripts/solution-files","plugins/contexture/skills/contexture-maintain/scripts/organization","plugins/contexture/skills/setup/scripts/workflows"],"functions":[
-["handbook",1,"332existsSync pathToFileURL realpathSync 2parseArgs 2Object.fromEntries .map 1requireValue .includes 1requireValue 1requireValue 1requireValue 1scan parse readFileSync 1check drift history 1console.log JSON.stringify 3?console.error"]
+["handbook",1,"303existsSync pathToFileURL realpathSync 2parseArgs 2Object.fromEntries .map 1requireValue .includes 1requireValue 1requireValue 1requireValue 1scan parse readFileSync 1check drift history 1console.log JSON.stringify 3?console.error"]
 ,["digest",20,"createHash .update .digest"]
 ,["requireValue",4,"1?Error"]
 ,["sourcePath",3,"1requireValue path.split .every 1.test 1i.test 1cs i.test"]
@@ -488,12 +486,11 @@ contexture.push(
 ,["savedReference",3,"loadSaved repo.blobs"]
 ,["snapshot",1,"1repo.text 1.split .filter 2Map 2requireValue names.includes 1read 1requireValue Array.isArray 1products.every slug.test Set 3Map products.map Set savedReference .map 4path.startsWith 1.test 1?products.some path.startsWith partsFolder .test 2read 1requireValue read isDeepStrictEqual 1isDeepStrictEqual 5read 1requireValue products.includes 1read isDeepStrictEqual 3teamConstraints read 1read 3?products.includes requireValue read 2?products.includes read 2?products.includes 1requireValue read 4?products.includes 1recordPath.exec 1requireValue products.includes 2read 2kind.slice 1requireValue 1.trim Array.isArray links.every 1link.split 1generated.get .has names.includes 2requireValue .trim 1records.set 3requireValue 1validateFeature 1requireValue .trim 1slug.test names.includes 2records.set"]
 ,["read",3,"parse repo.blob"]
-,["checkRuleLocks",70,"3requireValue Array.isArray 1Array.isArray 1Set Object.keys Object.keys 2records.get id.slice 2.test Array.isArray 1history.some Number.isFinite Date.parse 1history.at .test 1isDeepStrictEqual history.slice 1issues.push 2recordDigest 1issues.push"]
-,["changedRecord",25,"1?isDeepStrictEqual 1isDeepStrictEqual evidence.map 1evidence.every digest repo.blob"]
-,["needsDecision",5,"2?ruleLocked ruleLocked 2requireValue Array.isArray 2of .slice .reverse 1isDeepStrictEqual 2?isDeepStrictEqual"]
-,["check",14,"1realpathSync 1git 1mergeScope 1Set repo.text .split .filter 1.map row.slice row.indexOf 2repo.text 1Object.values parse repo.blob .flat 1.sourceOverlaps .map 4repo.text 1snapshot snapshot 2parse repo.blob 1Map Map Map 1repo.text .split Set 1Set repo.text .split 1Set repo.text .split 3requireValue Array.isArray roots.every .test 1source 3.filter path.startsWith .map 1generate 1?.localeCompare 1featureLinks mergeRecords stagedRecords.map 5?edited.has tracked.has isDeepStrictEqual parse repo.blob stale.push 2?tracked.has path.startsWith path.endsWith 1path.slice .split expected.has path.slice stale.push 2contexts.set 2repo.text parse repo.blob 1tracked.has parse repo.blob 1checkRuleLocks 1stale.push 2?paths.includes digest JSON.stringify 1stale.push 2?tracked.has 5savedReference 1.some p.startsWith partsFolder isDeepStrictEqual 1isDeepStrictEqual source source 1?stale.push 3?tracked.has 1parse repo.blob 1buildWork 1after.get 1?isDeepStrictEqual stale.push 1?repo.text 1stale.push 2Object.values .flat .sort Buffer.compare 2?maps.has 1reviewPages parse repo.blob 1stale.push 3staged.set Map files.map 1digest JSON.stringify 1privateReviews 1reviews.set 2Object.entries 2?tracked.has isDeepStrictEqual parse repo.blob stale.push 6path.replace 1reviews.get 1?ruleLocked ?before.get ruleLocked after.get 1stale.push 2stagedProtection realpathSync 1reviewMerge 4compare 1findings.filter 2?path.includes findings.some 1scope.read 1repo.text parse repo.blob 1?changedRecord needsDecision reviews.get path.split 2confirmations.push digest JSON.stringify 4Set before.keys after.keys 1before.get after.get 1path.split 3staged.get .get 1sourcePath digest repo.blob 1stale.push 2?changedRecord 1?path.includes features.push 1?path.includes approved.has 1?needsDecision reviews.get 2confirmations.push digest JSON.stringify 2requireValue repo.text repo.text 4records.some sources.some"]
-,["source",53,"1records.filter tracked.has"]
-,["history",81,"1requireValue slug.test slug.test 2git 3text 2commits.split .filter .reverse 1row.split 1text .split .filter 1names.filter recordPath.test .map parse blob .filter .includes 1names.includes parse blob 1versions.at 1?isDeepStrictEqual versions.push 2versions.reverse"]
+,["changedRecord",69,"1?isDeepStrictEqual 1isDeepStrictEqual evidence.map 1evidence.every digest repo.blob"]
+,["needsDecision",5,"2?ruleLocked ruleLocked lockOnly 2requireValue Array.isArray 2of .slice .reverse 1isDeepStrictEqual 2?isDeepStrictEqual"]
+,["check",14,"1realpathSync 1git 1mergeScope 1Set repo.text .split .filter 1.map row.slice row.indexOf 2repo.text 1Object.values parse repo.blob .flat 1.sourceOverlaps .map 4repo.text 1snapshot snapshot 2parse repo.blob 1Map Map Map 1repo.text .split Set 1Set repo.text .split 1Set repo.text .split 3requireValue Array.isArray roots.every .test 1source 3.filter path.startsWith .map 1generate 1?.localeCompare 1featureLinks mergeRecords stagedRecords.map 5?edited.has tracked.has isDeepStrictEqual parse repo.blob stale.push 2?tracked.has path.startsWith path.endsWith 1path.slice .split expected.has path.slice stale.push 2contexts.set 2tracked.has parse repo.blob 2stale.push 2?paths.includes digest JSON.stringify 1stale.push 2?tracked.has 5savedReference 1.some p.startsWith partsFolder isDeepStrictEqual 1isDeepStrictEqual source source 1?stale.push 3?tracked.has 1parse repo.blob 1buildWork 1after.get 1?isDeepStrictEqual stale.push 1?repo.text 1stale.push 2Object.values .flat .sort Buffer.compare 2?maps.has 1reviewPages parse repo.blob 1stale.push 3staged.set Map files.map 1digest JSON.stringify 1privateReviews 1reviews.set 1Object.entries 2?tracked.has isDeepStrictEqual parse repo.blob stale.push 6path.replace 1?ruleLocked ?before.get ruleLocked after.get 1stale.push 2stagedProtection realpathSync 1reviewMerge 4compare 1findings.filter 2?path.includes findings.some 1scope.read 1repo.text parse repo.blob 1?changedRecord needsDecision reviews.get path.split 2confirmations.push digest JSON.stringify 4Set before.keys after.keys 1before.get after.get 1path.split 3staged.get .get 1sourcePath digest repo.blob 1stale.push 2?changedRecord 1?path.includes features.push 1?path.includes approved.has 1?needsDecision reviews.get 2confirmations.push digest JSON.stringify 2requireValue repo.text repo.text 4records.some sources.some"]
+,["source",52,"1records.filter tracked.has"]
+,["history",79,"1requireValue slug.test slug.test 2git 3text 2commits.split .filter .reverse 1row.split 1text .split .filter 1names.filter recordPath.test .map parse blob .filter .includes 1names.includes parse blob 1versions.at 1?isDeepStrictEqual versions.push 2versions.reverse"]
 ]}
 ,{"path":"plugins/contexture/skills/contexture-maintain/scripts/health.mjs",
 "module":true,"imports":["plugins/contexture/skills/contexture-maintain/scripts/versions"],"functions":[
@@ -508,7 +505,7 @@ contexture.push(
 ]}
 ,{"path":"plugins/contexture/skills/contexture-maintain/scripts/ignored.mjs",
 "module":true,"imports":["plugins/contexture/skills/contexture-maintain/scripts/commands","plugins/contexture/skills/contexture-maintain/scripts/directory","plugins/contexture/skills/contexture-maintain/scripts/upkeep"],"functions":[
-["ignored",1,"18business_protections 2Set"]
+["ignored",1,"20Set"]
 ,["kindOf",19,"generated.test authored.test"]
 ,["guideFiles",3,"1attempt localJson 1Array.isArray 2Set 1products.flatMap .map 1.list .list .filter .test .flatMap list .list .list .list .list .map .filter attempt lstatSync join .filter protectedKinds.has kindOf"]
 ,["list",3,"attempt readdirSync join .map name.split .join"]
@@ -610,8 +607,8 @@ contexture.push(
 ,["rewritten",25,"1checkReason 1withLock 1track 1rebasing attempt read store merges.map 1unwritten .filter 1Error 1join attempt localJson 1?usable Error 1?ownerHeld Error 1waiting conflicts .filter .some 1?Error 1?rows.some .includes said 1Error 3?ineligible lstatSync join Error 1attempt diskBytes 1sha 2quoteStates .filter 1?Error 1Number.isInteger 2Set rows.flatMap .flatMap 1.blobs .values .map parse .filter .map tip.slice .join 1save evidence.map 1Date .toISOString 1Set rows.map 1unwritten ownerHeld 1rest.filter held.has rest.filter held.has .map 3waiting conflicts 1rebuild"]
 ]}
 ,{"path":"plugins/contexture/skills/contexture-maintain/scripts/named.mjs",
-"module":true,"imports":["plugins/contexture/skills/contexture-maintain/scripts/apply","plugins/contexture/skills/contexture-maintain/scripts/commands","plugins/contexture/skills/contexture-maintain/scripts/protection","plugins/contexture/skills/contexture-maintain/scripts/signatures"],"bindings":[{"step":247,"topic":"SIGINT","handler":"pass"},{"step":0,"topic":"SIGTERM","handler":"pass"}],"functions":[
-["named",1,"18Object.fromEntries Object.entries .filter k.startsWith GIT_CONFIG_ .test 35read join Set 1list 1.exec 1products.filter existsSync join fileOf 1problems.push 1problems.push found.map .join 1named.add 23Set 111CONTEXTURE_ALLOW_ 1Set"]
+"module":true,"imports":["plugins/contexture/skills/contexture-maintain/scripts/apply","plugins/contexture/skills/contexture-maintain/scripts/commands","plugins/contexture/skills/contexture-maintain/scripts/protection","plugins/contexture/skills/contexture-maintain/scripts/signatures"],"bindings":[{"step":244,"topic":"SIGINT","handler":"pass"},{"step":0,"topic":"SIGTERM","handler":"pass"}],"functions":[
+["named",1,"18Object.fromEntries Object.entries .filter k.startsWith GIT_CONFIG_ .test 35read join Set 1list 1.exec 1products.filter existsSync join fileOf 1problems.push 1problems.push found.map .join 1named.add 23Set 108CONTEXTURE_ALLOW_ 1Set"]
 ,["git",19,"execFileSync"]
 ,["fileOf",2,"id.slice"]
 ,["lines",1,"String .split .map v.trim .filter"]
@@ -625,8 +622,8 @@ contexture.push(
 ,["isNamed",23,"1launched named.has"]
 ,["settled",11,"Array.isArray evidence.map"]
 ,["privateFile",1,"1sha .slice join join homedir 1read join join 1join sha"]
-,["record",11,"1read join join fileOf read 1gitPerson 1?Error 1?Error 2value.trim kept.has .includes 1Error 1Date now.toISOString 2digest pathsOf 1privateFile read structuredClone 1?rows.at rows.at 2lines .filter .map p.slice .trim 1digest 1digest 1structuredClone 10sha git 2?Object.assign 1digest settled digest settled 1save 2join read 1?save digest 1save"]
-,["pause",38,"Atomics.wait Int32Array SharedArrayBuffer"]
+,["record",11,"1read join join fileOf read 1gitPerson 1?Error 1?Error 2value.trim kept.has .includes 1Error 1Date now.toISOString 2digest pathsOf 1privateFile read structuredClone 1?rows.at rows.at 2lines .filter .map p.slice .trim 1digest 1digest 1structuredClone 10sha git 2?Object.assign 1digest settled digest settled 1save 1save"]
+,["pause",35,"Atomics.wait Int32Array SharedArrayBuffer"]
 ,["inTurn",2,"1dirname privateFile read join 1mkdirSync 1withLock 1message.startsWith pause"]
 ,["allow",11,"1guard 1launched 2?blocked.some blocked.filter .join 1line .slice 4inTurn 1?guard .some record 2guard"]
 ,["waiting",3,"named.has"]
@@ -636,7 +633,7 @@ contexture.push(
 ,["names",16,"1?interpreter.test sets.test 1i.test 1parse 3.test ?sets.test 1words.slice String .split .at 1?reads.has 1?rest.some sets.test rest.some i.test 1?rest.some .test rest.slice .some .startsWith 1rest.findIndex .test 1.test names 1names rest.filter .join"]
 ,["namesRules",18,"2Array.isArray raw.map String .replaceAll .join 1names"]
 ,["inSettings",6,".test CONTEXTURE_ALLOW_ .test JSON.stringify"]
-,["run",4,"1argv.indexOf argv.slice 1?Error 2Error 1parseArgs argv.slice 1.flatMap line 3realpathSync git process.cwd .toString .trim ?Error 1rules.join 2row.split 1read join fileOf read join 1?pathsOf ruleLocked problems.push 2?Error problems.join 1Error 1?gitPerson Error 2&command &rules.join 3Promise 1child.once fail Error 1child.once done"]
+,["run",4,"1argv.indexOf argv.slice 1?Error 2Error 1parseArgs argv.slice 1.flatMap line 3realpathSync git process.cwd .toString .trim ?Error 1rules.join 2row.split 1read join fileOf 1?ruleLocked problems.push 2?Error problems.join 1Error 1?gitPerson Error 2&command &rules.join 3Promise 1child.once fail Error 1child.once done"]
 ,["pass",21,"child.kill"]
 ]}
 ,{"path":"plugins/contexture/skills/contexture-maintain/scripts/old-passcodes.mjs",
@@ -688,16 +685,18 @@ contexture.push(
 ]}
 ,{"path":"plugins/contexture/skills/contexture-maintain/scripts/outside.mjs",
 "module":true,"imports":["plugins/contexture/skills/contexture-maintain/scripts/apply","plugins/contexture/skills/contexture-maintain/scripts/preflight","plugins/contexture/skills/contexture-maintain/scripts/audit","plugins/contexture/skills/contexture-maintain/scripts/protection","plugins/contexture/skills/contexture-maintain/scripts/signatures","plugins/contexture/skills/contexture-maintain/scripts/upkeep"],"functions":[
-["outside",1,"13join dirname fileURLToPath 21attempt JSON.parse blobs .get 1ruleFile.exec String at.slice 67JSON.stringify says.slice 3rows.slice .map .join"]
+["outside",1,"13join dirname fileURLToPath 24attempt JSON.parse blobs .get 1ruleFile.exec String at.slice 65JSON.stringify says.slice 3rows.slice .map .join"]
 ,["store",15,"join"]
-,["covered",3,"1Map 7names 1all.filter ruleFile.test all.filter .test 1Map .blobs .map path.split attempt JSON.parse 1blobs attempt collect JSON.parse locks.get path.split"]
+,["idOf",5,"rule.split .at .slice"]
+,["fileOf",1,"String .replace"]
+,["covered",1,"1Map 7names 1all.filter ruleFile.test 1blobs attempt collect JSON.parse"]
 ,["collect",2,"1?ruleLocked 1attempt pathsOf 1files.get files.set Set .get .add"]
-,["describe",13,"rows.map"]
-,["uncommitted",6,"1headOf 2covered 1diff .filter files.has only.has 2blobs 1unauthorized changed.map old.get .map 1Map 1files.get byRule.get byRule.set .get .push 2Set attempt guard .map 1Map .filter ruleFile.test .flatMap .map 1describe .filter waiting.has paths.some ruleFile.test .map place.get"]
-,["committed",19,"1store headOf 2attempt read 1save 1?attempt git keep 3isAncestor attempt git .trim 1Map covered 1diff .filter files.has 1describe unconfirmed compare .map 1attempt git .trim 1keep"]
+,["describe",12,"rows.map"]
+,["uncommitted",6,"1headOf 2covered 1diff .filter files.has only.has 2blobs 1unauthorized changed.map old.get .map 1Map 1files.get byRule.get byRule.set .get .push 2Set attempt guard .map 1describe .filter waiting.has paths.some ruleFile.test .map idOf"]
+,["committed",18,"1store headOf 2attempt read 1save 1?attempt git keep 3isAncestor attempt git .trim 1Map covered 1diff .filter files.has 1describe compare .filter .map 1attempt git .trim 1keep"]
 ,["keep",4,"attempt mkdirSync"]
-,["later",15,"1join headOf 2covered attempt read 1Set diff .filter files.has ruleFile.test 1Set writes.filter files.has ruleFile.test 1Object.keys 1Map .filter ruleFile.test .flatMap .map 1Map 2Set attempt guard .flatMap Map 3?waiting.has 1files.get .map .sort .at attempt sha readFileSync join 2writes.includes 1only.has files.get found.get found.set .get .push 2?JSON.stringify JSON.stringify attempt mkdirSync save attempt read 1describe .map place.get .map"]
-,["at",9,"approved.get approved.set attempt JSON.parse readFileSync join place.get history.find .get"]
+,["later",15,"1join headOf 2covered attempt read 1Set diff .filter files.has ruleFile.test 1Set writes.filter files.has ruleFile.test 1Object.keys 1Map 2Set attempt guard .flatMap Map 3?waiting.has 1files.get .map .sort .at attempt sha readFileSync join 2writes.includes 1only.has files.get found.get found.set .get .push 2?JSON.stringify JSON.stringify attempt mkdirSync save attempt read 1describe .map idOf .map"]
+,["at",8,"approved.get approved.set attempt JSON.parse readFileSync join history.find .get"]
 ,["broken",13,".uncommitted .later .committed"]
 ,["one",2,"files.slice .map JSON.stringify .join"]
 ,["forPerson",2,"rows.slice .map .join"]
@@ -774,7 +773,7 @@ contexture.push(
 ,["busy",1,"1gitDir 1.some existsSync join"]
 ,["undo",6,"8path.split 2join parts.slice entry 2?stat.isDirectory aside 2join 1?entry ?aside 2join mkdtempSync join basename 1writeFileSync bytesOf 1held.push 3mkdirSync dirname 1symlinkSync 2join dirname basename 1writeFileSync bytesOf 1chmodSync 1renameSync"]
 ,["aside",2,"1join mkdtempSync join basename 1renameSync 1cpSync rmSync 1held.push"]
-,["commits",34,"1.map h.trim .filter 2Set old.map list.map .filter 1Set *refs *.map *heads .filter before.has 2Set list.flatMap files.map 1*gitAll 1.map .join .split .filter 1Map found.slice .filter skip.includes 1Map git .split .map l.split .map 1check.flatMap 1parents.get 1list.find 4unconfirmed compare .map 2id.slice Set .join 2rows.push"]
+,["commits",34,"1.map h.trim .filter 2Set old.map list.map .filter 1Set *refs *.map *heads .filter before.has 2Set list.flatMap files.map 1*gitAll 1.map .join .split .filter 1Map found.slice .filter skip.includes 1Map git .split .map l.split .map 1check.flatMap 1parents.get 1list.find 4compare .filter .map 2id.slice Set .join 2rows.push"]
 ,["heads",1,"*list.map#1 gitAll#1"]
 ,["oid",1,"row.split"]
 ,["settle",23,"1slot 1read 1rmSync 6?existsSync join slots 2*?attempt 1?existsSync state registration .toString 3statSync registration 2mkdirSync registrations 1writeFileSync registration 1notes.push 2?existsSync notes.push 1*?existsSync *attempt 1files.map state join .filter same same 1.map bytesOf 2*gitAll .then h.trim 1existsSync join tracksGuide 1notes.push 6unauthorized 3bad.filter 2.test 1reword JSON.parse JSON.parse bytesOf allow 2?failures.push String .split 2notes.push failures.join 2.find r.endsWith .split 1bad.filter execFileSync .equals readFileSync join 1notes.push own.map .join 1bad.filter own.includes 2busy join gitDir 2?mkdirSync 1held.push .undo ?failed.push 3links allow bad.map 2notes.push 1bad.map .join 1held.join 1.join 1failed.join 5Set checkouts.map 1Object.keys existsSync worktrees 1?known.has *existsSync join *attempt 1*watched 1unauthorized files.map 1notes.push bad.map .join 3Object.entries 1checkouts.filter existsSync 1*?attempt 1*commits 2reported.push rows.map 1notes.push rows.map .join 5slot read 1?save 2?rmSync 1notes.join"]
@@ -805,94 +804,35 @@ contexture.push(
 ,["policy",14,"1placement 2localJson sha 2ensure 1Array.isArray history.every text 2history.at"]
 ,["auditProduct",12,"1realpathSync execFileSync .trimEnd 1localJson 2ensure slug Array.isArray 1Set keys.every slug validRoots 2sha .slice 1ensure 1Array.isArray products.every keys.includes 1Array.isArray Array.isArray 2unique .filter 1keys.map 1inspect prior.get 3.find products.some 2Object.fromEntries keys.map 1authoredRecords join records.map 3conflicts"]
 ]}
-,{"path":"plugins/contexture/skills/contexture-maintain/scripts/protection-list.mjs",
-"module":true,"imports":["plugins/contexture/skills/contexture-maintain/scripts/apply","plugins/contexture/skills/contexture-maintain/scripts/approve","plugins/contexture/skills/contexture-maintain/scripts/directory","plugins/contexture/skills/contexture-maintain/scripts/protection","plugins/contexture/skills/contexture-maintain/scripts/protections","plugins/contexture/skills/contexture-maintain/scripts/suggestions"],"functions":[
-["ownerAgreed",15,"1?weaker 2unauthorized 2.some since 1.at 1since 2attempt JSON.parse saved 1isDeepStrictEqual isDeepStrictEqual privateReviews"]
-,["saved",2,"attempt git saved"]
-,["since",2,"Date.parse Date.parse"]
-,["weakened",9,"1committed localJson 2Map parse .map keyOf 2entries.flatMap 1after.get keyOf weaker 2ruleData 1rules.get keyOf 1ownerAgreed"]
-,["link",13,"workspacePortal"]
-,["refusal",2,"1localJson 1list.map why.join link 1list.some .join"]
-,["directEdit",7,"2?paths.some p.toLowerCase attempt load join"]
-,["commitCheck",9,"1?files.has 1attempt readFileSync join 2weakened .filter 2open.map why.join link localJson .join 1refusal"]
-,["resolveId",11,"1String .trim rules.values .filter code.toUpperCase text.toUpperCase 1Error 2.test Error JSON.stringify"]
-,["run",7,"1parseArgs 1?Error JSON.stringify 1open join 3suggest 1enabled 1answer 2.includes Error 1products.includes Error 2load ruleData .filter 1rules.values .filter entries.some keyOf keyOf 1entries.map 1rules.get keyOf 1weaker 1.differences gone.map 2enabled 1withLock 1backfill 2?Error 1Error 1load blank ruleData resolveId entries.find rules.get 1Error 1Error 4paths paths 4note.replace .trim now person 1check Error 1.includes lstatSync join .isFile Error 2weaker 1ownerAgreed 1?unattended browse link 1Error refusal unattended 2entries.filter 1entries.push comments.set comments.get 1store 1differences"]
-,["paths",31,"Set"]
-]}
 ,{"path":"plugins/contexture/skills/contexture-maintain/scripts/protection.mjs",
 "module":true,"imports":["plugins/contexture/skills/contexture-maintain/scripts/apply","plugins/contexture/skills/contexture-maintain/scripts/signatures"],"functions":[
-["protection",1,"10Object.fromEntries Object.entries .filter k.startsWith 193load"]
+["protection",1,"10Object.fromEntries Object.entries .filter k.startsWith 163load"]
 ,["worktreeOf",13,"sha .slice"]
 ,["privateReviews",2,"1worktreeOf 1join join homedir 1join worktree.slice 1read join 2read join sha"]
 ,["settled",12,"1?Array.isArray 1evidence.map"]
 ,["permitted",8,"1.at 2digest settled isDeepStrictEqual settled settled 2?Array.isArray isDeepStrictEqual pathsOf 4digest settled 2rows.slice .reverse"]
-,["lockState",24,"2isDeepStrictEqual 1ruleLocked 1ruleLocked 1Set pathsOf pathsOf"]
-,["evaluate",9,"1Set 2.map 2Set before.keys after.keys 5before.get after.get 1lockState locks 5protectedPaths.filter 1isDeepStrictEqual hit 4history 1.at 1permitted 1approved.add 3blocked.push"]
+,["lockState",24,"1ruleLocked ruleLocked lockOnly 1Set pathsOf pathsOf"]
+,["evaluate",6,"1Set 2.map 2Set before.keys after.keys 5before.get after.get 1lockState 3isDeepStrictEqual 1protectedPaths.filter 2ruleLocked lockOnly 1isDeepStrictEqual hit 4history 1.at 1permitted 1approved.add 3blocked.push"]
 ,["fold",2,".includes p.normalize .toLowerCase"]
 ,["hit",2,"paths.has .some fold fold .startsWith"]
-,["unlockedHere",33,"2read join file.split 1isDeepStrictEqual privateReviews"]
-,["unconfirmed",6,"findings.filter unlockedHere .map"]
-,["stagedProtection",2,"1Set repo.text .split 1evaluate reviews.get 1reviews.get"]
-,["baseline",7,"4git .toString .trim 2Map 2git .toString .split 1.map item.split .filter ruleFile.test 2git rules.map meta.split .join 3blobs.indexOf 1Number blobs.toString .split 1before.set JSON.parse blobs.toString 9blob sha"]
+,["stagedProtection",31,"1Set repo.text .split 1evaluate reviews.get"]
+,["baseline",6,"4git .toString .trim 2Map 2git .toString .split 1.map item.split .filter ruleFile.test 2git rules.map meta.split .join 3blobs.indexOf 1Number blobs.toString .split 1before.set JSON.parse blobs.toString 9blob sha"]
 ,["git",1,"execFileSync"]
 ,["blob",20,"1?git 1git"]
 ,["diskRecords",9,"2Map 1list join 2?lstatSync ?join .isDirectory 1list join .filter n.endsWith 3read join 1kind.slice name.slice records.set"]
 ,["list",16,"1realpathSync readdirSync"]
-,["locksOf",6,"1Map 2?known.has known.get 3blob JSON.parse 1?read join 1privateReviews 1known.set"]
-,["remember",15,"1mkdirSync dirname 1save ?existsSync"]
-,["load",5,"1realpathSync 1read join 1.every .test Error 1baseline 1Map products.flatMap .diskRecords 1locksOf"]
+,["remember",5,"1mkdirSync dirname 1save ?existsSync"]
+,["load",5,"1realpathSync 1read join 1.every .test Error 1baseline 1Map products.flatMap .diskRecords"]
 ,["guard",11,"3Map 1evaluate Set 2?privateByProduct.has privateByProduct.set privateReviews 1privateByProduct.get"]
 ,["trees",15,"join join homedir"]
-,["watched",1,"1*git 1.join .split 1.map .test 1Set 5join trees 1read 1?Array.isArray 1baseline Map 4.filter pathsOf ids .includes .flatMap .pathsOf 1remember read 2files.add 2list join 1locked 1diskRecords collect"]
-,["locked",6,"Object.keys read join index"]
-,["collect",1,"pathsOf ids.includes files.add"]
-,["ids",6,"path.split ?heads.has 1heads.set Object.keys JSON.parse base.blob 1?heads.set heads.get"]
+,["watched",1,"1*git 1.join .split 1.map .test 1Set 4join trees 1read 1?Array.isArray 1.baseline .filter ruleLocked .flatMap .pathsOf 1remember read 2files.add 2list join 1diskRecords collect"]
+,["collect",6,"?ruleLocked .pathsOf files.add"]
 ,["sameContent",18,"1?tracked.equals 1.exec tracked.toString 1sha 1?tracked.includes bytes.includes 2plain plain"]
 ,["plain",5,"b.toString .replaceAll"]
 ,["pause",4,"Atomics.wait Int32Array SharedArrayBuffer"]
-,["unauthorized",2,"1load 2changed.filter 1fresh state.blob 2?sameContent 1?guard 5JSON.parse 2?isDeepStrictEqual ?settled JSON.parse settled 8?receipt pause 1receipt"]
+,["unauthorized",4,"1load 2changed.filter 1fresh state.blob 2?sameContent 3ruleFile.test 1JSON.parse JSON.parse 1?ruleLocked lockOnly 2?guard 5JSON.parse 2?isDeepStrictEqual ?settled JSON.parse settled 8?receipt pause 1receipt"]
 ,["fresh",2,"readFileSync join"]
-,["receipt",16,"1privateReviews .at 1digest settled"]
-]}
-,{"path":"plugins/contexture/skills/contexture-maintain/scripts/protections.mjs",
-"module":true,"imports":["plugins/contexture/skills/contexture-maintain/scripts/apply","plugins/contexture/skills/contexture-maintain/scripts/signatures"],"functions":[
-["protections",1,"12join dirname fileURLToPath 6Object.fromEntries Object.entries .filter k.startsWith 158join 66join"]
-,["attempt",17,"work"]
-,["git",2,"execFileSync"]
-,["quote",30,"plainScalar.test ambiguous.test JSON.stringify"]
-,["scalar",1,"2attempt JSON.parse 1fail 2fail 1?.test fail 1?plainScalar.test fail"]
-,["ordinary",11,".test path.split .every"]
-,["parse",4,"1text.replace .split 13.exec line.slice .trimEnd 1.test fail 2fail 1comments.push 2?line.trimEnd fail .test 1comments.map .join 4fail 3fail 1.exec 2finish 2field 2?fail 2scalar 1.includes fail JSON.stringify 1.push 2fail 1field 15?fail 1?fail 1finish 3Map entries.map 1entries.map"]
-,["fail",4,"Error"]
-,["finish",1,"2fail 2check fail 1?entries.some isDeepStrictEqual shape.key shape.key fail 1entries.push"]
-,["field",39,"1comments.push 1.exec 1?fail 2?fields.includes fail fields.join 1?Object.hasOwn fail 1?lists.includes 1fail 2?fail 1scalar"]
-,["check",22,"2.test fail 1.test fail 1?levels.includes fail 1fail 1fail 1?ordinary fail JSON.stringify 1?files.some open.includes fail 1origins.includes fail origins.map .join"]
-,["order",11,""]
-,["format",1,"1.sort shape.key .map order shape.key .find 1entries.flatMap .get .map 1fields.filter .flatMap 2lists.includes quote .sort .map quote 2body.join .map .join"]
-,["fileOf",9,"join"]
-,["load",1,"1fileOf lstatSync 2?stat.isFile Error 1readFileSync 1.parse"]
-,["blank",7,"Map"]
-,["store",2,"1fileOf format existsSync readFileSync 1parse 2Error 1randomUUID 1writeFileSync renameSync rmSync"]
-,["rows",12,"String .split .map row.trim .filter"]
-,["onDisk",1,"lstatSync join .isDirectory readdirSync join read join"]
-,["ruleData",1,"rulesOf onDisk"]
-,["rulesOf",2,"1Map 2attempt guide.read 1attempt guide.list .filter n.endsWith .sort 1attempt guide.read 1name.slice 1rows ruleLocked named.filter 1found.set String .trim 1named.filter .map p.slice .trim 1rows .map row.split .trim attempt pathsOf"]
-,["keyOf",15,""]
-,["weaker",2,"3files.filter files.includes left_open.filter left_open.includes 1levels.indexOf levels.indexOf gone.join open.join"]
-,["same",6,"isDeepStrictEqual .sort .sort"]
-,["word",2,".test text.replaceAll"]
-,["asRecorded",1,"word files.map word .join left_open.map word .join"]
-,["differences",3,"3rules.get keyOf 1?add 1add 2same files.join files.join 1same left_open.join left_open.join 1?add parts.join asRecorded 2out.push"]
-,["add",3,"out.push"]
-,["decided",13,"1Map rules.filter .map 1attempt git 1text.split .slice 1part.split .filter head.split 1?found.has found.set"]
-,["time",9,"Date Number.isNaN at.toISOString .replace"]
-,["now",1,"time Date.now"]
-,["person",1,"attempt git .trim"]
-,["committed",1,"attempt parse git"]
-,["bare",2,""]
-,["backfill",5,"1attempt read join 1?Array.isArray 3load 1ruleData Set entries.map rules.values .filter known.has keyOf 1Set committed entries.map Set missing.filter before.has keyOf missing.filter before.has keyOf 1blank 1entries.filter rules.get keyOf 1decided undated.map rules.get keyOf 5origin rules.get keyOf 1entries.push .bare .origin 1store fresh.map differences"]
-,["origin",11,"1when.get .at 1time time now person"]
-,["createList",10,"2?guide.exists guide.write format .rulesOf .values .filter .map"]
+,["receipt",22,"1privateReviews .at 1digest settled"]
 ]}
 ,{"path":"plugins/contexture/skills/contexture-maintain/scripts/reference-parts.mjs",
 "module":true,"imports":["plugins/contexture/skills/contexture-maintain/scripts/saved-rows"],"functions":[
@@ -987,14 +927,16 @@ contexture.push(
 ]}
 ,{"path":"plugins/contexture/skills/contexture-maintain/scripts/signatures.mjs",
 "module":true,"functions":[
-["signatures",1,"8Object.keys .sort Buffer.compare 1.map JSON.stringify stable .join JSON.stringify 8p.split .at .replace .includes"]
-,["stable",7,"Array.isArray value.map .join"]
+["signatures",1,"9Object.keys .sort Buffer.compare 1.map JSON.stringify stable .join JSON.stringify 8p.split .at .replace .includes"]
+,["stable",8,"Array.isArray value.map .join"]
 ,["digest",3,"createHash .update stable .digest"]
 ,["tidy",4,"v.replace"]
 ,["list",1,"value.split .map .filter"]
 ,["isFile",1,"p.startsWith p.includes p.split .every"]
-,["ruleLocked",5,"2pathsOf 1Array.isArray history.at"]
-,["pathsOf",9,"2Error 1list Set rows.filter .map tidy p.slice 1rows.filter 2list .map tidy row.split .filter 1Set .filter open.has"]
+,["ruleLocked",6,"3value.trim i.test value.trim 1pathsOf"]
+,["lockOnly",9,"1ruleLocked ruleLocked 5isDeepStrictEqual bare bare"]
+,["bare",2,"2.filter"]
+,["pathsOf",10,"2Error 1list Set rows.filter .map tidy p.slice 1rows.filter 2list .map tidy row.split .filter 1Set .filter open.has"]
 ]}
 ,{"path":"plugins/contexture/skills/contexture-maintain/scripts/solution-files.mjs",
 "module":true,"functions":[
@@ -1071,43 +1013,6 @@ contexture.push(
 ,["oninput",8,"find"]
 ,["ontoggle",15,"details.append el"]
 ]}
-,{"path":"plugins/contexture/skills/contexture-maintain/scripts/suggestions.mjs",
-"module":true,"imports":["plugins/contexture/skills/contexture-maintain/scripts/apply","plugins/contexture/skills/contexture-maintain/scripts/drift","plugins/contexture/skills/contexture-maintain/scripts/protections","plugins/contexture/skills/contexture-maintain/scripts/solution-graph"],"functions":[
-["suggestions",1,"13join fileURLToPath URL 11set 1set 1set 1RegExp .join 1b 2set 3bare 2source.replace 2i.test 4set 43inspect 1?language.test elsewhere.test hint.test working.test machine.test source.slice 1attempt analyzeSource 2functions.filter bare .split source.split 2Set 2Math.max Math.min skip.add 2?skip.has own.push 1own.join 1hint.test 1Set count .map Set Set Set 1words ?money.has m.add ?measure.has g.add ?technical.has t.add 1w$ .filter reserved.has 1w count b 1count b Add 1count .filter .test i.test 1compared.map compared.filter words .some money.has measure.has 1count .map 1count 1Set 1ids.filter words .some money.has measure.has count RegExp id.replace .map words .join 3Math.min Math.min Math.min Math.min Math.min Math.min Math.min 1Math.min Math.min words .some technical.has 2raw.slice Math.max .join 1out.push basename extname Math.round describe own.join .slice versionOf 1Set count .map .toUpperCase 71.join"]
-,["attempt",14,"work"]
-,["git",1,"execFileSync"]
-,["set",1,"Set text.split"]
-,["words",13,"name.replace .replace .split .filter .map w.toLowerCase"]
-,["blankOut",5,"text.replace i.test"]
-,["count",5,"text.matchAll"]
-,["list",3,"items.join items.slice .join items.at"]
-,["inputsOf",1,"1head.indexOf 3?.includes ?.includes 1head.slice .split .map 1part.split 1left.at 1.filter i.test .map words .join .filter"]
-,["describe",10,"1words 1verbs.has subject.slice 1?subject.every verbs.has words 1subject.filter .join Set 1Set .inputsOf .filter text.split .every named.has .slice 1list limits.slice 1list 1list 1list"]
-,["versionOf",14,"1Array .fill 1Math.max 1sha parts.slice .join 1Math.min h.readUInt16BE 2sha parts.join .slice low.map .toString .padStart .join"]
-,["similar",8,"1String .split String .split 3?m.slice m.slice n.slice"]
-,["cacheFile",47,"join git .trim"]
-,["scan",1,"1cacheFile attempt lstatSync .isFile JSON.parse readFileSync 1performance.now Map 1Object.entries ?places.has language.test elsewhere.test places.set 15Set 1visit 1places.keys visit 1?Object.keys Object.keys attempt 1randomUUID 1writeFileSync JSON.stringify renameSync rmSync 2found.sort"]
-,["visit",5,"1places.get 1Object.hasOwn 1digest.slice 1Object.hasOwn 2?performance.now wanted.has 1attempt diskBytes 1inspect bytes.toString 3row.slice found.push"]
-,["idOf",22,"digestOf code.split .slice"]
-,["candidates",4,"1join .ruleData .values load load 1Set rules.flatMap entries.flatMap 1found.filter settled.has declined.some code.split code.split similar .flatMap 1rules.filter cites.includes code.toUpperCase 1?cited.some 1rules.filter implementing.includes 2idOf"]
-,["cut",11,"text.slice"]
-,["question",1,"cut"]
-,["suggest",1,"1products.includes Error 1workingState candidates scan .filter rows.slice 1shown.map question"]
-,["memory",8,"1join resolve git .trim 1mkdirSync 1join 1attempt read"]
-,["nobody",7,".test"]
-,["askText",3,"question"]
-,["raise",5,"3memory digestOf .slice Date.now 1attempt git .trim recent structuredClone 3?nobody .includes remember 2Set .names .names 2scan Set 2found.filter found.filter mineOnly.has 1candidates .filter Object.values .some similar 1remember 2Object.assign 1remember 1askText"]
-,["recent",3,"Object.fromEntries Object.entries .filter"]
-,["remember",3,"save"]
-,["names",2,"attempt git .split .filter"]
-,["drafts",15,"1ruleData attempt load join .filter rules.has 1owed.slice .map .join"]
-,["offer",6,"3raise 2nobody drafts .filter .join"]
-,["slug",10,"words name.split .at .filter .join .slice"]
-,["answer",1,"1.test Error 1.includes Error 1?nobody ?Error 1withLock 1memory join person 2current 1?Error 1?Error 3load blank 1now 1entries.push store settle 4backfill 1?Error 1load ruleData 1slug 1taken 1entries.find 1now Set 1entries.filter entries.push comments.set comments.get 1store settle 1differences rules.has 1workspacePortal 2key.slice"]
-,["current",6,"candidates scan workingState .find"]
-,["settle",4,"save Date.now"]
-,["taken",10,"rules.has entries.some"]
-]}
 ,{"path":"plugins/contexture/skills/contexture-maintain/scripts/test-explanations.mjs",
 "module":true,"functions":[
 ["test-explanations",1,"68cases 2i.test 1code.matchAll 2source.slice 1close .indexOf 1list.push 2i.test 1code.matchAll 1RegExp 2next.exec 1list.push .test code.slice Math.max 3i.test b 1i.test 1i.test 1i.test b 1code.matchAll 1code.indexOf 1close 2.endsWith close 1.exec code.slice 4?.includes 1?.includes 5list.push b .test 8Set 3.split 115Set .split 37fluentChecks 2body.matchAll 1subject 4.exec body.slice 2close 2.replace name.toLowerCase params 1words label 1result.push label bare.has several words 1b .exec body.slice 8assertions 2b assert_ 1body.matchAll 2params 3.replace .replace .toLowerCase 3body.slice close 1.exec 3.toLowerCase 1params 1.startsWith .test 5.test constraint 2label 1?result.push observation label 2?result.push .fluentChecks 1body.matchAll 1.replace .replace 1result.push label 2result.sort 4explainTests 1i.test 1i.test 1masked 1cases 1Map 1code.matchAll 6list.entries 1name.trim .replace .slice 1seen.get 1seen.set 2Math.min 1outcomes code.slice source.slice 1assertions .map line 1label title.replace 1body.matchAll 1.slice 1.test label 1.test 1label label 9result.push hash JSON.stringify 1line line 1.join line 1checks.map .join"]
@@ -1152,7 +1057,7 @@ contexture.push(
 ]}
 ,{"path":"plugins/contexture/skills/contexture-maintain/scripts/upkeep.mjs",
 "module":true,"imports":["plugins/contexture/skills/contexture-maintain/scripts/apply","plugins/contexture/skills/contexture-maintain/scripts/commands","plugins/contexture/skills/contexture-maintain/scripts/directory","plugins/contexture/skills/contexture-maintain/scripts/merge","plugins/contexture/skills/contexture-maintain/scripts/preflight","plugins/contexture/skills/contexture-maintain/scripts/protection","plugins/contexture/skills/contexture-maintain/scripts/signatures"],"functions":[
-["upkeep",1,"14Object.fromEntries Object.entries .filter k.startsWith 5RegExp guideKinds.join 57Map 24.find String .trim 1history.includes mark 5Map Map 132.filter existsSync 13attempt existsSync resolve git .trim commitAt 20commit 156usable 108Date .toISOString 47Object.keys"]
+["upkeep",1,"14Object.fromEntries Object.entries .filter k.startsWith 5RegExp guideKinds.join 57Map 24.find String .trim 1history.includes mark 5Map Map 129.filter existsSync 13attempt existsSync resolve git .trim commitAt 20commit 156usable 108Date .toISOString 47Object.keys"]
 ,["run",15,"execFileSync"]
 ,["git",1,"run"]
 ,["names",1,"git .split .filter"]
@@ -1179,8 +1084,8 @@ contexture.push(
 ,["owed",23,"1reader Map Map 1guideRecords 1then fresh 2Map .map seal 1Set 3?changed.has 1touched.add 1current 2add changed.get 1?checked.push 4explaining now.get 1?add 2reason.toLowerCase .replace .trim 1?given.get given.set .get add 2now.keys .some Object.hasOwn 1Object.keys ?now.has current explained add 2quoteStates Set .quotes .map .filter changed.has 1?lost .includes add"]
 ,["add",4,"rows.push changed.has"]
 ,["broken",28,""]
-,["ownerHeld",3,"1Set 1Set guard Set rows.map .flatMap Map 1?String ?.startsWith 1?locks.has locks.set localJson 1locks.get 1ruleLocked held.add"]
-,["split",11,"1ownerHeld rows.filter 1waiting.has claimed .push"]
+,["ownerHeld",3,"1Set 1Set guard Set rows.map .flatMap 2?String ?.startsWith attempt ruleLocked localJson held.add"]
+,["split",8,"1ownerHeld rows.filter 1waiting.has claimed .push"]
 ,["log",8,"join"]
 ,["append",1,"appendFileSync log rows.map JSON.stringify .join"]
 ,["noteCommand",1,"append digestOf Date.now"]

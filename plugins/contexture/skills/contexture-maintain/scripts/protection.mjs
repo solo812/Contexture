@@ -6,7 +6,7 @@ import {homedir} from 'node:os';
 import {dirname,join} from 'node:path';
 import {isDeepStrictEqual} from 'node:util';
 import {read,save,sha} from './apply.mjs';
-import {digest,honest,pathsOf,ruleLocked} from './signatures.mjs';
+import {digest,honest,lockOnly,pathsOf,ruleLocked} from './signatures.mjs';
 
 const env={...Object.fromEntries(Object.entries(process.env).filter(([k])=>!k.startsWith('GIT_'))),...honest};
 const field='Protected paths';
@@ -53,20 +53,17 @@ function permitted(rows,old,rule,editingCode){
   return false;
 }
 
-// Whether a rule needs a person's decision, and which files that covers.
-// The owner's lock decides. An index edited by hand can add a lock but cannot
-// remove one: an unlock counts once the owner's own choice matches it, or once
-// it is committed. A rule without a lock entry is locked when it lists files.
-export function lockState(old,rule,{prior,now,choice}={}){
-  const id=(rule??old)?.id;
-  const lock=now?.[id],chosen=lock!==undefined&&isDeepStrictEqual(lock,choice?.[id]);
-  const nowLocked=ruleLocked(rule??old,lock);
-  const wasLocked=ruleLocked(old,prior?.[id])&&!chosen;
+// Whether a rule needs a person's decision, and which files that covers. The rule's
+// own record says whether it is locked. A change that only unlocks it is the
+// person's choice and counts at once; any other change to a locked rule still needs
+// a decision.
+export function lockState(old,rule){
+  const nowLocked=ruleLocked(rule??old),wasLocked=ruleLocked(old)&&!lockOnly(old,rule);
   const paths=[...new Set([...(wasLocked?pathsOf(old):[]),...(nowLocked?pathsOf(rule??old):[])])];
   return {locked:nowLocked||wasLocked,paths};
 }
 
-function evaluate(before,after,paths,history,locks,staged){
+function evaluate(before,after,paths,history,staged){
   const blocked=[],approved=new Set();
   const fold=p=>!staged&&['darwin','win32'].includes(process.platform)?p.normalize('NFC').toLowerCase():p;
   const targets=paths===null?null:[...paths].map(fold);
@@ -77,13 +74,14 @@ function evaluate(before,after,paths,history,locks,staged){
     if(!match)continue;
     const [,product,key]=match,id='business-rule:'+key;
     const old=before.get(file),rule=after.get(file);
-    const {locked,paths:protectedPaths}=lockState(old,rule,locks(product));
+    const {locked,paths:protectedPaths}=lockState(old,rule);
     if(!locked)continue;
-    // A locked rule that lists no files still guards its own record here. The
-    // staged check covers that case through the rule lock digest.
-    if(staged&&!protectedPaths.length)continue;
+    // A locked rule that lists no files still guards its own record.
+    if(staged&&!protectedPaths.length&&isDeepStrictEqual(old,rule))continue;
     const affected=paths===null?protectedPaths:protectedPaths.filter(hit);
-    const changed=staged?!isDeepStrictEqual(old,rule):hit(file);
+    // Locking a rule adds protection, so the lock itself needs no decision.
+    const locking=!!old&&!ruleLocked(old)&&lockOnly(old,rule);
+    const changed=staged?!locking&&!isDeepStrictEqual(old,rule):hit(file);
     if(!affected.length&&!changed)continue;
     // Newly imported rules without source edits use the existing baseline check.
     if(staged&&!old&&!affected.length)continue;
@@ -100,21 +98,9 @@ function evaluate(before,after,paths,history,locks,staged){
   return {blocked,approved};
 }
 
-// On a computer where it can be checked, an unlock found in a commit counts only
-// if the owner's own choice beside the checkout matches it. A build has no such
-// choice and relies on the review of the pull request.
-export function unlockedHere(root,finding){
-  if(!finding.recorded||!finding.unlock)return finding.recorded;
-  const repo=read(join(root,'contexture/manifest.json'))?.repo,product=finding.file.split('/')[2];
-  return isDeepStrictEqual(privateReviews(root,repo,product).rule_locks?.[finding.id],finding.unlock);
-}
-const notHere='This unlock was not made by the owner on this computer. Only a person can unlock a rule, with contexture unlock in their own terminal or in Contexture.';
-export const unconfirmed=(root,findings)=>findings.filter(f=>!unlockedHere(root,f)).map(f=>f.recorded?{...f,recorded:false,reason:notHere}:f);
-
 export function stagedProtection(repo,before,after,reviews){
   const paths=new Set(repo.text('diff','--cached','--no-renames','--name-only','-z',repo.head,'--').split('\0'));
-  return evaluate(before,after,paths,p=>reviews.get(p)?.protections,
-    p=>{const r=reviews.get(p);return {prior:r?.priorLocks,now:r?.locks,choice:r?.choices}},true);
+  return evaluate(before,after,paths,p=>reviews.get(p)?.protections,true);
 }
 
 // One Git batch even for hundreds of rules. Skip all other file bodies.
@@ -168,22 +154,6 @@ function list(dir){
   try{return realpathSync(dir)===dir?readdirSync(dir):[]}catch{return []}
 }
 
-// Lock entries from the last commit and from the working copy, plus the owner's
-// own choices kept by the local service. An unreadable index falls back to HEAD.
-function locksOf(root,repo,blob){
-  const known=new Map();
-  return product=>{
-    if(known.has(product))return known.get(product);
-    const index='contexture/products/'+product+'/index.json';
-    let prior={},now;
-    try{const bytes=blob(index);prior=bytes?JSON.parse(bytes).rule_locks??{}:{}}catch{/* No usable lock list in HEAD. */}
-    try{now=read(join(root,index))?.rule_locks}catch{/* Conflict markers or a partial write. */}
-    const value={prior,now:now??prior,choice:privateReviews(root,repo,product).rule_locks??{}};
-    known.set(product,value);
-    return value;
-  };
-}
-
 // Another hook may store the same answer first.
 function remember(file,value,prior){
   mkdirSync(dirname(file),{recursive:true,mode:0o700});
@@ -196,20 +166,20 @@ function load(root){
   if(!config?.products?.every(p=>/^[a-z0-9-]+$/.test(p)))throw Error('Invalid product scope');
   const base=baseline(root);
   const after=new Map(config.products.flatMap(p=>[...diskRecords(root,p,true)]));
-  return {root,config,...base,after,locks:locksOf(root,config.repo,base.blob)};
+  return {root,config,...base,after};
 }
 
 // Callers pass normalized Git paths, or null when a command's targets cannot
 // be determined. A direct write to a rule must always go through the portal.
 export function guard(root,paths,state=load(root)){
-  const {config,before,after,locks}=state;
+  const {config,before,after}=state;
   root=state.root;
   const privateByProduct=new Map();
   const {blocked}=evaluate(before,after,paths===null?null:new Set(paths),
     p=>{
       if(!privateByProduct.has(p))privateByProduct.set(p,privateReviews(root,config.repo,p).protections);
       return privateByProduct.get(p);
-    },locks,false);
+    },false);
   return blocked;
 }
 
@@ -222,26 +192,19 @@ export async function watched(root,git){
     ['HEAD','HEAD:contexture/products'].join('\n')+'\n')).split('\n')
     .map(row=>/^[a-f0-9]{40,64}$/.test(row)?row:null);
   const files=new Set();
-  // A rule with a lock entry is watched even when it lists no files.
-  const locked=(product,index)=>{try{return Object.keys(read(join(root,index(product)))?.rule_locks??{})}catch{return []}};
-  const collect=(path,record,ids)=>{const paths=pathsOf(record);if(paths.length||ids.includes(record?.id))for(const p of [path,...paths])files.add(p)};
+  // A locked rule is watched with its own record, even when it lists no files.
+  const collect=(path,record)=>{if(ruleLocked(record))for(const p of [path,...pathsOf(record)])files.add(p)};
   if(tree){
-    const cache=join(trees(),tree+'-locks.json');
+    const cache=join(trees(),tree+'-locked.json');
     let known=read(cache);
     if(!Array.isArray(known)){
-      const base=baseline(root),heads=new Map();
-      const ids=path=>{const product=path.split('/')[2];if(!heads.has(product)){
-        try{heads.set(product,Object.keys(JSON.parse(base.blob('contexture/products/'+product+'/index.json')??'{}').rule_locks??{}))}
-        catch{heads.set(product,[])}}return heads.get(product)};
-      known=[...base.before].filter(([path,r])=>pathsOf(r).length||ids(path).includes(r?.id)).flatMap(([path,r])=>[path,...pathsOf(r)]);
+      known=[...baseline(root).before].filter(([,r])=>ruleLocked(r)).flatMap(([path,r])=>[path,...pathsOf(r)]);
       remember(cache,known,read(cache));
     }
     for(const path of known)files.add(path);
   }
-  for(const product of list(join(root,'contexture/products'))){
-    const ids=locked(product,p=>'contexture/products/'+p+'/index.json');
-    for(const [path,record] of diskRecords(root,product,true))collect(path,record,ids);
-  }
+  for(const product of list(join(root,'contexture/products')))
+    for(const [path,record] of diskRecords(root,product,true))collect(path,record);
   return {head,files:[...files]};
 }
 
@@ -259,13 +222,21 @@ function sameContent(tracked,bytes){
 
 const pause=ms=>Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,ms);
 
-export function unauthorized(root,changed){
+// agent is false for a person's own edits, seen by the commit check. Their unlock
+// counts at once.
+export function unauthorized(root,changed,agent=true){
   const state=load(root);
   const fresh=path=>{try{return readFileSync(join(state.root,path))}catch{return null}};
   return changed.filter(({path,before})=>{
     const bytes=fresh(path),tracked=state.blob(path);
     // Returning to the tracked version, or switching branches.
     if(bytes?tracked&&sameContent(tracked,bytes):!tracked)return false;
+    // Only a person unlocks a rule, in Contexture or with contexture unlock. An agent's
+    // command that flips the field is not that choice.
+    if(agent&&before&&bytes&&ruleFile.test(path))try{
+      const prior=JSON.parse(before),next=JSON.parse(bytes);
+      if(ruleLocked(prior)&&lockOnly(prior,next))return true;
+    }catch{/* Not JSON on one side: the checks below decide. */}
     if(!guard(root,[path],state).length)return false;
     const match=path.match(ruleFile);
     if(!match)return true;

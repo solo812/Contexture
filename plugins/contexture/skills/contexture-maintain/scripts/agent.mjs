@@ -29,9 +29,6 @@ import {eraseOldPasscodes} from './old-passcodes.mjs';
 import {anyOpen,check as checkGaps,commitNote,gaps,omitted,openSummary,pin,sessionNote,setAside,stopNote} from './gaps.mjs';
 import {commandText,commitHides,commitText,editHides,editText,excludeOf,foundAgent,foundUser,ignored,personText} from './ignored.mjs';
 import {ask,contradicted,decide,unattended} from './approve.mjs';
-import {commitCheck,directEdit,run as protections} from './protection-list.mjs';
-import {protectionsPath} from './protections.mjs';
-import {offer as offerLock} from './suggestions.mjs';
 import {afterCommit,beforeCommit,cacheDir,committing,forget,holder,journalSize,label,lines as listed,mergedHere,noteCommand,noteEdits,noteEnd,outstanding,ownerHeld,picking,review,rewound,justMade,startingPoint,visit,visited} from './upkeep.mjs';
 import {announce,finish} from './commit-records.mjs';
 import {guideDrift,serviceRecord} from './versions.mjs';
@@ -622,8 +619,6 @@ function keepBefore(event){
     const files=editedFiles(event),rules=[],found=checkouts(new Set(files.map(file=>excludeOf(file)??existing(dirname(file)))),event).all;
     const hidden=found.flatMap(at=>hides(at,event,files));
     if(hidden.length)return deny(event.hook_event_name,editText(hidden));
-    const listed=found.map(at=>directEdit(at.root,files.map(file=>relative(at.root,join(realpathSync(existing(dirname(file))),basename(file))).split(sep).join('/')))).find(Boolean);
-    if(listed)return deny(event.hook_event_name,listed);
     for(const at of found){
       try{arrive(at,event)}finally{noteEdits(at.dir,at.key,at.root,files)}
       const {file,prior}=saidIn(at.dir,at.key),told=new Set(prior?.rules);
@@ -667,8 +662,6 @@ function keepBefore(event){
       if(hand.length){denied.push({at,hand});continue}
       const hidden=commitHides(at.root,files,{command:{git}});
       if(hidden.length){denied.push({at,hidden});continue}
-      const weak=commitCheck(at.root,files);
-      if(weak){denied.push({at,weak});continue}
       const both=merges(at.root,at.manifest,at.key,{pendingOnly:true}).own.filter(row=>!command.settled.has(row.id));
       if(both.length){denied.push({at,rows:both,merge:true});continue}
       const {snapshots}=workingState(at.root,at.manifest,at.manifest.products);
@@ -682,11 +675,10 @@ function keepBefore(event){
       for(const at of [...all,...others])noteCommand(at.dir,at.key,event,true);
       for(const at of watched)rmSync(at.marker,{force:true});
       const here=existing(resolve(event.cwd||process.cwd()));
-      return deny(event.hook_event_name,denied.map(({at,rows,merge,open,hand,hidden,loose,weak})=>{
+      return deny(event.hook_event_name,denied.map(({at,rows,merge,open,hand,hidden,loose})=>{
         const where=here===at.root||here.startsWith(at.root+'/')?'':'In '+at.root+': ';
         if(hand)return where+'This commit would save a change to a protected rule. '+forAgent(hand);
         if(hidden)return where+commitText(hidden);
-        if(weak)return where+weak;
         if(!rows.length)return where+[loose,open?freshReview(open):''].filter(Boolean).join('\n');
         if(merge)return 'This commit would save a merge before its guide records describe the merged code.'+(here===at.root||here.startsWith(at.root+'/')?'':' Work in '+at.root+'.')+' '+mergeReport(rows);
         const {total,text,more}=listed(rows);
@@ -754,7 +746,6 @@ function workspace(){
 async function main(){
   // An unattended run names the protected rules it may change at launch.
   if(process.argv[2]==='run'){process.exitCode=await (await import('./named.mjs')).run(process.argv.slice(3));return}
-  if(process.argv[2]==='protections')return protections(process.argv.slice(3),workspace);
   // A handoff often starts with a list: --next-action "- Refresh the data".
   const written=['--title','--summary','--next-action','--verification','--query','--reason'],argv=[];
   for(const arg of process.argv.slice(2)){
@@ -889,8 +880,6 @@ async function checkCommit(root){
   }
   const hidden=commitHides(root,files,{env:process.env});
   if(hidden.length)return stop(personText(hidden));
-  const weak=commitCheck(root,files,{byPerson:!unattended(),text:files.has(protectionsPath)?direct('ls-files','-z','--',protectionsPath).length?execFileSync('git',['-C',root,'cat-file','blob',':'+protectionsPath],{encoding:'utf8',stdio:'pipe'}):null:undefined});
-  if(weak)return stop(weak);
   const dir=privateDir(root,true),again=()=>later(root,dir,{only:files});
   let rows=[...uncommitted(root,files),...again()];
   const person=!unattended(),ordinary=person?contradicted(root,dir,files):[];
@@ -1043,8 +1032,6 @@ async function guideHook(action,values,event){
       result.systemMessage=[result.systemMessage,drift].filter(Boolean).join('\n');
       result.hookSpecificOutput.additionalContext+='\n'+drift+' Tell the user once and change nothing without their answer.';
     }
-    // One question about unlocked business logic, only when nothing else needs attention.
-    try{result=offerLock(root,manifest,event,result,snapshot,{continuation})}catch{/* A suggestion never stops work. */}
     if(hookName==='SessionStart'&&!covered){
       const offer=await setupOffer(root,event);
       // A stopped or outdated service explains any failed workspace check.

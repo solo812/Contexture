@@ -393,7 +393,8 @@ test('a person can accept the existing wording in bulk, except for protected rul
   const {data,root,run,file,node}=host(t,'1.5'),list=file('shop/migration-tasks.json');
   finished(file);
   save(file('shop/business-rules/named.json'),entry('business-rule','named','Named files','Named files need care.',[],{'Rule ID':'X-n','Protected paths':'src/a.js'}));
-  // An owner can lock a rule that names no files, and unlock one that does.
+  // Old locks are removed by the 1.10 step: the rule that names no files is free again.
+  // One that names files stays with its owner, even if it was unlocked.
   save(file('shop/index.json'),{revision:'unindexed',rule_locks:{'business-rule:apart':{digest:'a'.repeat(64),history:[{at:'2026-01-01',locked:true}]},'business-rule:named':{digest:null,history:[{at:'2026-01-01',locked:false}]}}});
   run();
   const words=tree(join(data,'products/shop/business-rules')),total=openTasks(root,read(join(data,'manifest.json'))).length;
@@ -406,9 +407,10 @@ test('a person can accept the existing wording in bulk, except for protected rul
     assert.match(spawnSync(process.execPath,[helper,'accept','--product','shop','--kind','business-rule'],{cwd:root,env:{...process.env,[name]:join(root,'x')},encoding:'utf8'}).stderr,/hook cannot accept/);
   assert.equal(openTasks(root,read(join(data,'manifest.json'))).length,total,'A refusal changes nothing');
   const done=JSON.parse(accept('--product','shop','--kind','business-rule').stdout);
-  assert.deepEqual(done.skipped.map(s=>s.entity).sort(),['business-rule:apart','business-rule:named']);
+  assert.deepEqual(done.skipped.map(s=>s.entity).sort(),['business-rule:named']);
   assert(done.skipped.every(s=>/protected/.test(s.why)));
-  assert.deepEqual([done.accepted,done.open,done.by],[total-2,2,'ana@example.com']);
+  assert.equal(read(file('shop/index.json')).rule_locks,undefined);
+  assert.deepEqual([done.accepted,done.open,done.by],[total-1,1,'ana@example.com']);
   assert.deepEqual(tree(join(data,'products/shop/business-rules')),words,'No record changes');
   const row=read(list).find(t=>t.entity==='business-rule:refund');
   assert.deepEqual([row.status,row.accepted.by,row.accepted.bulk],['completed','ana@example.com',true]);

@@ -116,9 +116,6 @@ function record(root,{product,id},change,reason){
   Object.assign(row,{reviewer:actor,email:person.email,identity,note:reason,reviewed_at:at,sources,
     prior_digest:digest(settled(rule)),accepted_digest:digest(settled(next))});
   save(file,next,disk);
-  // An owner's lock follows the record it covers.
-  const index=join(root,'contexture/products/'+product+'/index.json'),meta=read(index),lock=meta?.rule_locks?.[id];
-  if(lock?.digest)save(index,{...meta,rule_locks:{...meta.rule_locks,[id]:{...lock,digest:digest(next)}}},meta);
   save(store,{...state,protections:{...state?.protections,[id]:[...rows,row]}},state);
 }
 
@@ -235,8 +232,8 @@ export async function run(argv,vars=process.env){
     const {named,problems}=match(root,rules.join(','));
     for(const row of named){
       const [product,id]=row.split(' ');
-      const rule=read(join(root,fileOf(product,id))),lock=read(join(root,'contexture/products/'+product+'/index.json'))?.rule_locks?.[id];
-      if(!pathsOf(rule).length&&!ruleLocked(rule,lock))problems.push(id+' is not protected, so it does not need to be named.');
+      const rule=read(join(root,fileOf(product,id)));
+      if(!ruleLocked(rule))problems.push(id+' is not protected, so it does not need to be named.');
     }
     if(problems.length)throw Error(problems.join('\n'));
     if(!reason||reason.length>2000)throw Error('Add --reason with up to 2000 characters. It is kept in the history of each rule that changes.');

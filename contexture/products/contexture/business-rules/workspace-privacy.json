@@ -19,6 +19,7 @@
     "Scope": "feature:requests",
     "Status": "Proposed baseline",
     "Protected paths": "src/api/feedback.rs",
+    "Locked": "no",
     "Next verification": "Review the implementation and run tests/feedback.test.mjs"
   },
   "editable": [

@@ -231,7 +231,9 @@ Open **Business rules** and select a written rule in a live workspace. The entir
 
 **Only locked rules require approval.** Choose **Edit rule** to save an unlocked rule directly as the owner. This uses the existing owner-only `POST /context/edit` with the record ID, version, field, value and reason. An agent can suggest a correction without acquiring owner access. An unlocked change still needs valid wording, correct references, current evidence and a recheck if the same file changed on both branches.
 
-A written rule with an older protected file list and no recorded choice starts locked. The first owner choice takes precedence. A lock requires review of changes to the rule and its protected files. Approve or deny without unlocking. **Unlock** closes pending requests without accepting them. Following an old review link opens **No approval needed**. Locking again requires a fresh request. A second locked rule can still govern a shared file. The deployment audit flags changes to a trusted lock policy independently of ordinary changes to unlocked rules.
+**The lock lives in the rule.** A rule is locked when its record says `"Locked": "yes"` and unlocked when it says `"no"`. Without that field, a rule that lists files under `Protected paths` is locked. **Lock** and **Unlock** change the field and add a line to the rule's history, like any edit, so the pull request shows the change in the rule's own file. Nothing about a lock is kept anywhere else. The general field editor cannot change `Locked`.
+
+A lock requires review of changes to the rule and its protected files. Approve or deny without unlocking. **Unlock** takes effect at once for agents and for the commit check, and closes pending requests without accepting them. Following an old review link opens **No approval needed**. Locking again requires a fresh request. A second locked rule can still govern a shared file. An agent cannot unlock a rule: an edit or command that changes only the `Locked` field of a locked rule is treated as an unapproved change.
 
 ### Decide a protected change
 
@@ -281,17 +283,17 @@ A successful submission returns the scoped portal link, revision and fingerprint
 
 | Route | Contract |
 | --- | --- |
-| `POST /rule-lock` | Local owner from the same origin or an authenticated owner. Send `id`, current rule `version`, `sequence` equal to the length of `ruleLock.history` (initially zero) and boolean `locked`. The service returns `locked` and journals a digest and dated events in the product’s tracked `index.json` under `rule_locks`. A 409 means reload and check the latest state. This endpoint cannot approve anything. |
+| `POST /rule-lock` | Local owner from the same origin or an authenticated owner. Send `id`, current rule `version` and boolean `locked`. The service sets the rule's `Locked` field to `yes` or `no`, adds a history entry and returns `locked` and the new `version`. A 409 means reload and check the latest state. This endpoint cannot approve anything. |
 | `GET /protection` | Latest review per rule with activity. Add `?id=business-rule%3Atour-01` for version, paths, linked records and newest-first revisions. |
 | `POST /protection` | Owner or agent submits the JSON above, optionally with `review_by`, an object with the Git `email` and `name` of the person who will decide. Send `Protected paths` as the field to request a new mapping. |
-| `POST /protection/decide` | The human review form sends id, revision, fingerprint, `email`, optional `name`, `confirm`, note and boolean accept. To accept, `confirm` holds the `phrase` that `GET /protection?id=` returns. There is no agent decision command. |
+| `POST /protection/decide` | The human review form sends id, revision, fingerprint, `email`, optional `name`, `confirm`, `note` (the description), `opened_at` and boolean accept. To accept, `confirm` holds the `phrase` that `GET /protection?id=` returns. `opened_at` is when the page was opened; a later time than now is ignored. There is no agent decision command. |
 | `GET /changes` | Changes that wait or waited for a person, newest first, up to 200. Add `?key=` for one. Each rule says whether it is protected and holds its `answer`. |
 | `POST /changes` | The Git check or an agent opens a review. Send `key`, `from` (`commit` or `agent`), `rules`, `code` and optionally `also` for other products in the same change and `reviewer` with the Git `email` and `name`. It cannot carry an answer. |
 | `POST /changes/answer` | The portal sends `key`, rule `id`, `name`, `note` and boolean `accept` for an ordinary rule. A protected rule returns 409 and needs `POST /protection/decide`. |
 | `GET /feedback` | Owner or agent reads threads in this workspace. Filter by `record` or `id`. Reader, reporter and customer access does not include this queue. |
 | `POST /feedback` | Create or append a message with a unique request key. Reuse a key only to retry the same payload. Version conflicts require reading the intervening replies. |
 
-**Identity and storage.** A decision comes from the portal's own page. With `CONTEXTURE_OWNER_TOKEN` configured it needs that credential as well. The recorded email says who Git was set up for. It does not prove who was at the keyboard. Use a distinct agent credential for automated work. The server records time, revision, before and after, reviewer, email, typed sentence, reason and implications for accepted decisions in rule history. Drafts, denials, receipts and discussions live in the selected private state directory under the hash of the workspace route, in `private.json`. The service and checker must use the same `CONTEXTURE_STATE_DIR` or registered hosting state. Back up private state separately from Git. A different checkout cannot reuse another checkout's receipt. The API assumes a trusted workstation. Keep it on loopback.
+**Identity and storage.** A decision comes from the portal's own page. With `CONTEXTURE_OWNER_TOKEN` configured it needs that credential as well. The recorded email says who Git was set up for. It does not prove who was at the keyboard. Use a distinct agent credential for automated work. The server records, in rule history, the reviewer, their Git email, `reviewed_at` (when they opened the review, UTC), `approved_at` (when they approved, UTC), their `description` if they wrote one, the revision, before and after, the typed sentence, reason and implications. A denial keeps `reviewed_at`, `denied_at` and the description in private state. Drafts, denials, receipts and discussions live in the selected private state directory under the hash of the workspace route, in `private.json`. The service and checker must use the same `CONTEXTURE_STATE_DIR` or registered hosting state. Back up private state separately from Git. A different checkout cannot reuse another checkout's receipt. The API assumes a trusted workstation. Keep it on loopback.
 
 ### Get out of any lock
 
@@ -308,7 +310,7 @@ A person can always leave a lock from their own terminal. No passcode, service, 
 
 Each change prints what happened and how to undo it. A wrong target prints a clear message and exits with 1. The commands that change something refuse to run inside a coding agent or CI. `contexture locks` only reads, so an agent may run it.
 
-An unlock adds `{at, locked, by, reason}` to the rule's history in `contexture/products/PRODUCT/index.json` and saves the same choice in this computer's private state. The agent check accepts an uncommitted unlock only when both agree. On a computer with the owner's private state, a committed unlock that does not match it is reported after an agent command. A review that was waiting is closed. Commit the index with the work. The release check then lists the unlock under `decisions` with the person's Git email and lets it pass. Deleting a lock or rewriting its history still fails. Commit work done while a rule was unlocked before locking it again.
+`lock` and `unlock` set the rule's `Locked` field and add `{field: "Locked", previous, value, reason, actor, email, at}` to the start of its history, in `contexture/products/PRODUCT/business-rules/KEY.json`. A review that was waiting is closed. Commit the rule file with the work. The release check lists an unlock under `decisions` with the person's Git email. Work in the same commit as the unlock counts as theirs. Commit work done while a rule was unlocked before locking it again.
 
 `checks on` needs the Contexture files. If they are missing, run `contexture up` first. Verify with `node --test tests/locks.test.mjs tests/deployment.test.mjs`.
 
@@ -362,11 +364,11 @@ node "$SCRIPTS/handbook.mjs" check --root .
 node "$SCRIPTS/audit.mjs" --root . --base "$BASE_SHA" --head HEAD
 ```
 
-Use the evidence step only after inspecting the affected assertions and source. Confirmation updates existing `evidence[].sha256` values for that file and adds the required `--reason` to each record's `history`. It leaves quoted snippets, line numbers, wording and execution evidence alone. Review those independently. The staged check reports stale indexes, ordinary confirmations and protected rules lacking a valid local grant. The portable audit checks each first-parent transition, including later edits after an approved commit. It reconstructs the changed rule from review events and the previous rule digest. Exit 0 indicates no outstanding mapped issue, 2 indicates a hold and 1 indicates malformed or missing input. Run from the checkout root. Supply a base on the first-parent chain.
+Use the evidence step only after inspecting the affected assertions and source. Confirmation updates existing `evidence[].sha256` values for that file and adds the required `--reason` to each record's `history`. It leaves quoted snippets, line numbers, wording and execution evidence alone. Review those independently. The staged check reports stale indexes, ordinary confirmations and protected rules lacking a valid local grant. The portable audit checks each first-parent transition, including later edits after an approved commit. It reconstructs the changed rule from review events and the previous rule digest. A change to a locked rule without an approval is printed as a warning and listed with `recorded: false`; the command still exits 0, so the pull request's reviewer decides. Add `--strict` to exit 2 instead. Exit 1 indicates malformed or missing input. Run from the checkout root. Supply a base on the first-parent chain.
 
-For each protected change the audit checks that the same commit range holds a decision for exactly that change of the rule, made from the previous version of the record. It reports the recorded name and email. When the email differs from the author of the commit, it adds a `note`, which never fails the audit. It does not prove who decided. A decision is text in the rule's file, so someone who can commit could write one by hand. Look at the rule's history in the pull request when that matters. `--base` sets what is trusted, so use a commit you already reviewed. In CI copy `audit.mjs` and `signatures.mjs` together from a trusted revision.
+A rule counts as locked when the previous commit's record says so. If a commit sets the rule's `Locked` field to `no`, that unlock and the work in the same commit are listed as the person's choice. For each other protected change the audit checks that the same commit range holds a decision for exactly that change of the rule, made from the previous version of the record. It reports the recorded name and email. When the email differs from the author of the commit, it adds a `note`, which never fails the audit. It does not prove who decided. A decision is text in the rule's file, so someone who can commit could write one by hand. Look at the rule's history in the pull request when that matters. `--base` sets what is trusted, so use a commit you already reviewed. In CI copy `audit.mjs` and `signatures.mjs` together from a trusted revision.
 
-Local checks have limits. A disabled plugin, an external editor, an unsupported client, an MCP tool that writes files, or a program that deliberately removes Contexture's hooks or snapshots can escape them. So can a writer nobody listed under **Implemented in**. Moving a registered repository ends its protection until a person enables Contexture at the new path. The audit still fails for a covered file changed without a recorded decision. Run it on a protected branch from a trusted revision and require independent human review. Never treat a green check as authorization to deploy.
+Local checks have limits. A disabled plugin, an external editor, an unsupported client, an MCP tool that writes files, or a program that deliberately removes Contexture's hooks or snapshots can escape them. So can a writer nobody listed under **Implemented in**. Moving a registered repository ends its protection until a person enables Contexture at the new path. The audit still lists a covered file changed without a recorded decision, as a warning, or as a failure with `--strict`. Run it on a protected branch from a trusted revision and require independent human review. Never treat a green check as authorization to deploy.
 
 ### Require a repository audit before deployment
 
@@ -377,7 +379,7 @@ SCRIPTS="$(dirname "$AGENT")"
 node "$SCRIPTS/deployment.mjs" --root . --base "$CONTEXTURE_BASE_SHA" --head "$(git rev-parse HEAD)"
 ```
 
-The checker reads all registered products, checks that each protected change has a recorded decision, recomputes source indexes, checks recorded evidence and compares each authored outcome with its baseline. It flags overlapping merge edits. Its JSON reports the checked SHA, counts, issues and, under `decisions`, who is recorded as deciding each protected change. Exit 0 passes the mapped checks. Exit 2 holds the deployment. Exit 1 means invalid input or an incomplete check. Require success and deploy only an artifact built from that revision. Review omitted roots and excluded files separately.
+The checker reads all registered products, checks that each protected change has a recorded decision, recomputes source indexes, checks recorded evidence and compares each authored outcome with its baseline. It flags overlapping merge edits. Its JSON reports the checked SHA, counts, issues, under `decisions` who is recorded as deciding each protected change, and under `warnings` each change to a locked rule without an approval. Warnings never hold a deployment. Exit 0 passes the mapped checks. Exit 2 holds the deployment. Exit 1 means invalid input or an incomplete check. Require success and deploy only an artifact built from that revision. Review omitted roots and excluded files separately.
 
 To enforce observed results, provide `--results` with a trusted absolute JSON path outside the candidate. Use format `contexture-outcomes/1`, `revision` equal to the full candidate SHA and a `results` list of `product`, `test`, `criterion` and `status` objects. Each authored criterion needs one `passed` result. Authenticate the report independently. Without it, the audit makes no runtime claim. Keep the pipeline, baseline, checker and runner under separate controls. Restore unauthorized changes and correct stale documentation in development. Never auto-approve or automatically advance the baseline.
 
@@ -659,7 +661,7 @@ export default {
 | `private` | `private.json` of each product on this computer | `{value}`. Return the new value. |
 
 - `outdated` says whether the old format is still there. It returns true or false for `record` and `private`, and a list of paths for `guide`. The engine runs `up` only when it finds the old format, and checks afterwards that it is gone. This makes a repeat safe and lets a team edit a file that a step created.
-- `writes` names every file or folder a `guide` part changes outside `products` and `inspector`, for example `writes:['business_protections.yaml']`. The recovery snapshot covers those names.
+- `writes` names every file or folder a `guide` part changes outside `products` and `inspector`, for example `writes:['approvers.json']`. The recovery snapshot covers those names.
 - A `guide` part writes nothing until it has finished, so a failure leaves no half-changed files.
 - Throw an error with a plain reason for anything that cannot be converted. It becomes a conversion error and the other files continue. Use `guide.problem({file,reason,todo})` to report one file and carry on.
 - `down` must exist for each part. For something that is erased for good, return the value unchanged and say so in a comment.
@@ -1129,105 +1131,6 @@ To verify, edit a mapped file outside an agent session and run both commands. Re
 Fast checks can miss a change when every metadata field stays identical. Use `--full` for an independent read. Set `CONTEXTURE_FULL_SCAN=1` in the client environment to do this on prompts and impact checks too. A scan observes the saved state at read time. It cannot identify the editor, see unsaved buffers or reconstruct an edit reverted between scans.
 
 The working tree includes tracked files and eligible non-ignored new files. Each product supports up to 20,000 eligible paths. The scanner skips files over 512 KiB, binary content with null bytes, links and excluded paths such as generated, hidden, vendor and credential-like files. Inspect the extension and path filters in `apply.mjs` before assuming coverage. Use the staged check for delivery.
-
-### List the protected rules in one file
-
-`contexture/business_protections.yaml` lists every protected business rule of every product. Commit it with the guide. A person can read it, edit it by rule ID and copy an entry to protect another rule.
-
-```yaml
-version: 1
-protections:
-  # Finance reviews this every January
-  - id: business-rule:refund
-    product: bookings
-    protection: wording and code
-    files:
-      - src/refunds.js
-    left_open:
-      - src/refund-email.js
-    note: Refunds over $50 need a manager
-    added: 2026-12-19T04:39:33Z
-    added_by: owner@example.com
-    source: backfilled
-  - id: business-rule:retention
-    product: bookings
-    protection: wording
-    files: []
-    left_open: []
-    added: 2026-12-20T09:15:00Z
-    added_by: owner@example.com
-    source: added by hand
-```
-
-| Field | Meaning |
-| --- | --- |
-| `id`, `product` | The rule. Required. |
-| `protection` | `wording` covers the text of the rule. `wording and code` also covers `files` and every file under **Implemented in**. Required. |
-| `files` | Whole files that are covered, like the plain lines of **Protected paths**. |
-| `left_open` | Files that implement the rule and stay open on purpose, like its `!` lines. |
-| `note` | Optional text of your own. |
-| `added`, `added_by`, `source` | When, by whom (Git email) and how it got there: `backfilled`, `added by hand` or `accepted suggestion`. |
-
-The file uses a small part of YAML: one value per line, two spaces before an entry and four before its fields. Put each comment on its own line. Anything else is refused with a message that names the line, so a typing mistake cannot remove a protection unnoticed. Contexture sorts entries by product and rule ID and keeps comments with their entry.
-
-**The file describes protection. It does not enforce it yet.** The rule records and [locks](#lock-the-wording-against-accidental-edits) are what the checks read. An entry without a matching lock stops nobody. `list` shows `"enforced": false` for it and says what is missing. Reading the file in the checks and managing it in the portal are planned.
-
-From an enabled checkout:
-
-```sh
-node "$AGENT" protections list --product bookings
-node "$AGENT" protections add --product bookings --id business-rule:refund --file src/refunds.js
-node "$AGENT" protections change --product bookings --id BOOK-REFUND --file src/refunds.js --file src/limits.js
-node "$AGENT" protections remove --product bookings --id business-rule:refund
-node "$AGENT" protections backfill
-```
-
-`--id` takes the record ID or the rule's own code. Give `--protection wording` for the text alone, `--open FILE` for a file that stays open and `--note` for a comment. `change` replaces the files with the ones you name. Use `--open none` to clear the open files.
-
-**Weakening an entry needs the owner's decision first.** Anyone may add an entry or cover more. `remove`, a shorter list of files, a new open file or a step down to `wording` is refused with the review link of that rule until the owner has unlocked the rule or had the change of its protected files approved. An agent cannot edit the file directly. A commit that carries a weaker list is stopped, for an agent and for a person with the [Git check](#handle-a-sensitive-change) on. A person may take out an entry that has no rule record.
-
-**Backfill.** `backfill` creates the file if it is missing and adds every protected rule it does not list. Dates and emails come from Git history, so two computers write the same file. It never removes an entry. It reports each difference and leaves the choice to you:
-
-| `kind` | What it means |
-| --- | --- |
-| `no rule record` | The file names a rule that nobody has written yet. |
-| `not enforced` | The rule exists and is not locked. |
-| `differs` | The file and the rule record cover different files. |
-| `removed` | Someone took out the entry of a rule that is still protected. It is not put back. |
-
-A file that cannot be read is left alone and the message names the line. Running `backfill` during every refresh is planned.
-
-**Upgrade to 1.10.** The upgrade creates the file from the locks a project already has. The same upgrade deletes `contexture/approvers.json` and every approval passcode, so afterwards this file is where to see what a project has locked. A file that already exists is left alone. The new entries have no date or author until the next `backfill`. A downgrade to 1.9 removes the file. The rules stay locked in their records.
-
-After a merge conflict keep the entries of both branches, remove the markers and run `protections list`.
-
-**Check it.** Run `node --test tests/protections.test.mjs`.
-
-### Suggest business logic to lock
-
-Contexture notices calculations that nobody has locked and lets the coding agent ask about one of them. No model is involved. It reads C#, JavaScript, TypeScript and Python and looks for money, rates, taxes, fees, limits, fixed numbers in comparisons, rounding, date arithmetic and tables of values. It skips tests, examples, migrations, generated code, files over 400 KB, and files that a protected rule covers or leaves open.
-
-| When | What happens |
-| --- | --- |
-| A turn ends | The agent asks about the strongest match in the files changed in this checkout. This waits until nothing else holds the turn. |
-| A session starts | The agent asks about older code, only for a strong match and only after the user's first request is done. Each start spends up to 0.3 seconds on files it has not read yet, so a large project is covered over several sessions. |
-
-The agent uses the question tool of its client: `AskUserQuestion` in Claude Code, `request_user_input` in Codex where it is available, or a plain question in chat. It asks one question at a time, at most two in a session and ten minutes apart. The same code is never asked about twice, even without an answer. Nothing is asked in CI, in a run without a person, in a helper agent or when `CONTEXTURE_UNATTENDED` is set.
-
-```sh
-node "$AGENT" protections suggest --product bookings
-node "$AGENT" protections answer --id lock-1a2b3c4d5e --answer yes
-node "$AGENT" protections answer --id lock-1a2b3c4d5e --answer no
-```
-
-`suggest` lists what it found, best first, and asks nobody. Add `--all` for more than 20.
-
-- **Yes** adds an entry to `contexture/business_protections.yaml` with the person's Git email, the time and `accepted suggestion`. If a rule already describes the code, its entry is used. Otherwise the agent drafts a rule record for the owner to word, and each session start repeats that until it exists. Nothing stops an edit until the owner has locked the rule in the portal.
-- **No** adds the date and time, product, file, function, rule ID if there is one, code version, Git email and `declined` to `contexture/business_protections_declined.yaml`. Commit it too, so teammates are not asked again. It is a separate file so that a no never conflicts with a change to the protected rules.
-
-After a no, Contexture asks again only if the code changed substantially. It compares samples of the code, so a new number is not enough. Renaming several things in a very short function can be. Delete the entry to be asked again.
-
-**Limits.** The check counts signs. It does not understand the code, so it can miss a rule and can suggest something harmless. A lock covers a whole file. Questions already asked are remembered in the Git folder of this computer. Only a yes or no reaches teammates.
 
 ### Save a suggestion for later
 

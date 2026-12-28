@@ -19,6 +19,7 @@
     "Scope": "feature:delivery",
     "Status": "Proposed baseline",
     "Protected paths": "distribution/version.mjs",
+    "Locked": "no",
     "Next verification": "Review the implementation and run tests/version.test.mjs"
   },
   "editable": [

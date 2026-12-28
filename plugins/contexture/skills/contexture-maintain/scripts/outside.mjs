@@ -7,7 +7,7 @@ import {fileURLToPath} from 'node:url';
 import {read,save,sha} from './apply.mjs';
 import {registration} from './preflight.mjs';
 import {compare} from './audit.mjs';
-import {guard,unauthorized,unconfirmed} from './protection.mjs';
+import {guard,unauthorized} from './protection.mjs';
 import {pathsOf,ruleLocked} from './signatures.mjs';
 import {attempt,blobs,diff,git,headOf,isAncestor,names} from './upkeep.mjs';
 
@@ -15,19 +15,22 @@ const agent=join(dirname(fileURLToPath(import.meta.url)),'agent.mjs');
 const ruleFile=/^contexture\/products\/([a-z0-9-]+)\/business-rules\/[A-Za-z0-9_-]+\.json$/;
 const store=dir=>join(dir,'protected.json');
 
-// The files protected in one commit. A rule the owner unlocked covers nothing.
+// The files protected in one commit, each with the rule files that protect it. Two
+// products can use the same rule ID, so a rule is known by its file. A rule that is
+// not locked covers nothing.
+const idOf=rule=>'business-rule:'+rule.split('/').at(-1).slice(0,-5);
+const fileOf=({product,id})=>'contexture/products/'+product+'/business-rules/'+String(id).replace(/^business-rule:/,'')+'.json';
 function covered(root,commits){
   const files=new Map();
-  const collect=(path,record,locks)=>{
-    if(!ruleLocked(record,locks?.[record.id]))return;
+  const collect=(path,record)=>{
+    if(!ruleLocked(record))return;
     const paths=attempt(()=>pathsOf(record),[]);
-    if(paths.length)for(const file of [path,...paths])(files.get(file)??files.set(file,new Set()).get(file)).add(record.id);
+    if(paths.length)for(const file of [path,...paths])(files.get(file)??files.set(file,new Set()).get(file)).add(path);
   };
   for(const commit of commits){
     const all=names(root,'ls-tree','-r','--name-only','-z',commit,'--','contexture/products');
-    const rules=all.filter(p=>ruleFile.test(p)),indexes=all.filter(p=>/^contexture\/products\/[a-z0-9-]+\/index\.json$/.test(p));
-    const locks=new Map([...blobs(root,commit,indexes)].map(([path,bytes])=>[path.split('/')[2],attempt(()=>JSON.parse(bytes).rule_locks??{},{})]));
-    for(const [path,bytes] of blobs(root,commit,rules))attempt(()=>collect(path,JSON.parse(bytes),locks.get(path.split('/')[2])));
+    const rules=all.filter(p=>ruleFile.test(p));
+    for(const [path,bytes] of blobs(root,commit,rules))attempt(()=>collect(path,JSON.parse(bytes)));
   }
   return files;
 }
@@ -46,11 +49,10 @@ export function uncommitted(root,only){
   const old=blobs(root,head,changed);
   const bad=unauthorized(root,changed.map(path=>({path,before:old.get(path)??null})),false).map(f=>f.path);
   const byRule=new Map();
-  for(const path of bad)for(const id of files.get(path))(byRule.get(id)??byRule.set(id,[]).get(id)).push(path);
+  for(const path of bad)for(const rule of files.get(path))(byRule.get(rule)??byRule.set(rule,[]).get(rule)).push(path);
   // Another rule that shares the file may already have its decision.
-  const waiting=new Set(attempt(()=>guard(root,bad),[]).map(row=>row.id));
-  const place=new Map([...files].filter(([path])=>ruleFile.test(path)).flatMap(([path,ids])=>[...ids].map(id=>[id,path])));
-  return describe(root,head,[...byRule].filter(([id,paths])=>waiting.has(id)||paths.some(p=>ruleFile.test(p))).map(([id,files])=>({id,files,file:place.get(id)??''})));
+  const waiting=new Set(attempt(()=>guard(root,bad),[]).map(fileOf));
+  return describe(root,head,[...byRule].filter(([rule,paths])=>waiting.has(rule)||paths.some(p=>ruleFile.test(p))).map(([rule,files])=>({id:idOf(rule),files,file:rule})));
 }
 
 // Commits since the last look that changed protected files without a recorded
@@ -67,7 +69,7 @@ export function committed(root,dir){
   const from=isAncestor(root,base,head)?base:attempt(()=>git(root,'merge-base',base,head).trim(),head);
   const files=from===head?new Map():covered(root,[from]);
   const touched=files.size?diff(root,from,head).filter(path=>files.has(path)):[];
-  const open=!touched.length?[]:describe(root,from,unconfirmed(root,compare(root,from,head)).map(f=>({id:f.id,file:f.file,files:f.edits?.length?f.edits:[f.file],
+  const open=!touched.length?[]:describe(root,from,compare(root,from,head).filter(f=>!f.recorded).map(f=>({id:f.id,file:f.file,files:f.edits?.length?f.edits:[f.file],
     commit:attempt(()=>git(root,'log','-n','1','--format=%H',from+'..'+head,'--',...(f.edits?.length?f.edits:[f.file])).trim(),'')})));
   keep(open.length?{base:from,head,open}:{base:head});
   return open;
@@ -82,9 +84,8 @@ export function later(root,dir,{writes=[],agent=false,only}={}){
   const changed=new Set(diff(root,'HEAD').filter(path=>files.has(path)&&!ruleFile.test(path)));
   const paths=new Set([...changed,...writes.filter(path=>files.has(path)&&!ruleFile.test(path))]);
   if(!paths.size&&!Object.keys(prior).length)return [];
-  const place=new Map([...files].filter(([path])=>ruleFile.test(path)).flatMap(([path,ids])=>[...ids].map(id=>[id,path])));
   const approved=new Map();
-  const at=id=>approved.get(id)??approved.set(id,attempt(()=>JSON.parse(readFileSync(join(root,place.get(id)))).history.find(h=>h.action==='approved')?.at,'')??'').get(id);
+  const at=rule=>approved.get(rule)??approved.set(rule,attempt(()=>JSON.parse(readFileSync(join(root,rule))).history.find(h=>h.action==='approved')?.at,'')??'').get(rule);
   const waiting=new Set(paths.size?attempt(()=>guard(root,[...paths]),[]).flatMap(row=>row.paths):[]),next={},found=new Map();
   for(const path of paths){
     // Without an approval the ordinary check speaks for this file.
@@ -92,10 +93,10 @@ export function later(root,dir,{writes=[],agent=false,only}={}){
     const given=[...files.get(path)].map(at).sort().at(-1),now=attempt(()=>sha(readFileSync(join(root,path))),''),old=prior[path];
     const same=old?.at===given,mark=same&&(old.later||!old.open&&!agent&&old.sha!==now);
     next[path]={at:given,sha:mark?old.sha:now,...(mark?{later:true}:{}),...(writes.includes(path)&&!mark?{open:true}:{})};
-    if(mark&&(!only||only.has(path)))for(const id of files.get(path))(found.get(id)??found.set(id,[]).get(id)).push(path);
+    if(mark&&(!only||only.has(path)))for(const rule of files.get(path))(found.get(rule)??found.set(rule,[]).get(rule)).push(path);
   }
   if(JSON.stringify(next)!==JSON.stringify(prior))attempt(()=>{mkdirSync(dir,{recursive:true,mode:0o700});save(file,next,attempt(()=>read(file),null))},0);
-  return describe(root,head,[...found].map(([id,files])=>({id,files,file:place.get(id)??''}))).map(row=>({...row,later:true}));
+  return describe(root,head,[...found].map(([rule,files])=>({id:idOf(rule),files,file:rule}))).map(row=>({...row,later:true}));
 }
 export const broken=(root,dir)=>[...uncommitted(root),...later(root,dir),...committed(root,dir)];
 

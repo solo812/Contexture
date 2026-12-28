@@ -8,7 +8,7 @@ import {basename,dirname,join,relative,resolve,sep} from 'node:path';
 import {digestOf,read,save,sha,workspacePortal} from './apply.mjs';
 import {compare} from './audit.mjs';
 import {allow,inSettings,isNamed,namesRules,refusal,reword,rewordEdit} from './named.mjs';
-import {unauthorized,unconfirmed,watched} from './protection.mjs';
+import {unauthorized,watched} from './protection.mjs';
 import {honest} from './signatures.mjs';
 
 const shells=new Set(['Bash','run_shell_command','PowerShell','exec_command']);
@@ -332,7 +332,7 @@ async function commits(common,list,old,skip){
     if(!base)return [];
     let why;
     try{
-      why=unconfirmed(root,compare(root,base,id,cache)).map(f=>f.id+': '+(f.reason??'No approval was recorded.'));
+      why=compare(root,base,id,cache).filter(f=>!f.recorded).map(f=>f.id+': '+(f.reason??'No approval was recorded.'));
     }catch{why=['This commit could not be checked.']}
     return why.length?[{id,text:id.slice(0,12)+' · '+[...new Set(why)].join(' ')}]:[];
   });

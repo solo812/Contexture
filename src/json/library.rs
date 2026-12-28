@@ -268,6 +268,9 @@ pub async fn capture(pool: &Store, scope: Scope, digest: String, owner: bool) ->
 pub async fn edit(pool: &Store, scope: Scope, input: Edit) -> Result<Value> {
     pool.with(&scope, |d| {
         generated_rule(d.record(&input.id)?)?;
+        if input.field == "Locked" {
+            return Err(Invalid("use Lock or Unlock on the rule".into()));
+        }
         if d.rule_locked(d.record(&input.id)?) || input.field == "Protected paths" {
             return Err(Conflict("Open the locked rule to review changes."));
         }

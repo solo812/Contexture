@@ -5,7 +5,7 @@ import {pathToFileURL} from 'node:url';
 
 import {buildWork,generate,snapshot as source} from './apply.mjs';
 import {privateReviews,stagedProtection} from './protection.mjs';
-import {digest as recordDigest,ruleLocked} from './signatures.mjs';
+import {lockOnly,ruleLocked} from './signatures.mjs';
 // Checkouts from before 1.10 can still hold the old approval register. It is ignored.
 const approversPath='contexture/approvers.json';
 import {git,mergeScope,reviewMerge,sourceOverlaps} from './merge.mjs';
@@ -131,32 +131,6 @@ export function snapshot(repo,rev) {
   return records;
 }
 
-// The lightweight editing lock is distinct from a signed file grant. Check
-// the complete authored record, including any attempt to replace its digest.
-export function checkRuleLocks(product,prior,next,records){
-  const old=prior?.rule_locks??{},locks=next?.rule_locks??{};
-  const issues=[];
-  requireValue(locks && typeof locks==='object' && !Array.isArray(locks) &&
-    old && typeof old==='object' && !Array.isArray(old),'Invalid rule locks.');
-  for(const id of new Set([...Object.keys(old),...Object.keys(locks)])){
-    const lock=locks[id],previous=old[id];
-    const record=records.get('contexture/products/'+product+'/business-rules/'+id.slice(14)+'.json');
-    const history=lock?.history;
-    if(!/^business-rule:[A-Za-z0-9_-]+$/.test(id)||!Array.isArray(history)||!history.length||
-      history.some((e,i)=>typeof e?.locked!=='boolean'||(i && e.locked===history[i-1].locked)||!Number.isFinite(Date.parse(e.at)))||
-      (history.at(-1).locked?!/^[a-f0-9]{64}$/.test(lock.digest):lock.digest!==null)||
-      (previous&&!isDeepStrictEqual(previous.history,history.slice(0,previous.history.length)))){
-      issues.push({code:'invalid-rule-lock',product,id});continue;
-    }
-    if(lock.digest && (!record||record.id!==id||recordDigest(record)!==lock.digest))
-      issues.push({code:'locked-rule-changed',product,id});
-    // The history above only grows, so any new entry after a lock starts with an
-    // unlock the owner recorded. The first-parent audit reports it, and checks
-    // every edit made while the rule was locked.
-  }
-  return issues;
-}
-
 // A reviewed evidence SHA refresh leaves the business decision intact.
 function changedRecord(repo,base,old,next){
   if(isDeepStrictEqual(old,next))return false;
@@ -164,8 +138,8 @@ function changedRecord(repo,base,old,next){
     ({...e,sha256:old.evidence[i]?.sha256}))}) && old.evidence.every(e=>e.sha256===digest(repo.blob(base,e.path))));
 }
 function needsDecision(old,next,review){
-  const id=(next??old)?.id;
-  if(!ruleLocked(old,review?.priorLocks?.[id]) && !ruleLocked(next,review?.locks?.[id]))return false;
+  // Locking or unlocking is a person's choice, not a change to the rule.
+  if(!ruleLocked(old)&&!ruleLocked(next)||lockOnly(old,next))return false;
   const stored=review?.decisions?.[next?.id];
   requireValue(stored===undefined||Array.isArray(stored),'Invalid rule decision list');
   let cursor=next;
@@ -219,10 +193,9 @@ export function check(root,options={}) {
     }
     if(scope?.sources.length)contexts.set(product,{roots,authored:stagedRecords,reference:built.reference});
     const indexPath=dir+'index.json';
-    const previous=repo.text('ls-tree','--name-only',repo.head,'--',indexPath)?parse(repo.blob(repo.head,indexPath)):null;
     const candidate=tracked.has(indexPath)?parse(repo.blob('',indexPath)):null;
-    for(const issue of checkRuleLocks(product,previous,candidate,after))
-      stale.push({path:indexPath,reason:issue.code,id:issue.id});
+    // Lock entries moved into each rule's own Locked field in 1.10.
+    if(candidate?.rule_locks!==undefined)stale.push({path:indexPath,reason:'old rule locks: run the 1.10 upgrade'});
     const saved=candidate?.fingerprint;
     if(scope?.paths.includes(indexPath)&&saved!==undefined&&saved!==digest(JSON.stringify(layers)))
       stale.push({path:indexPath,reason:'merged inventory fingerprint changed'});
@@ -255,9 +228,8 @@ export function check(root,options={}) {
     }
     staged.set(product,new Map(files.map(f=>[f.path,f.digest])));
     const inventoryDigest=digest(JSON.stringify({files}));
-    const {decisions,protections,rule_locks:choices}=privateReviews(root,config.repo,product);
-    reviews.set(product,{decisions,protections,inventoryDigest,choices,
-      priorLocks:previous?.rule_locks,locks:candidate?.rule_locks});
+    const {decisions,protections}=privateReviews(root,config.repo,product);
+    reviews.set(product,{decisions,protections,inventoryDigest});
     for(const [key,files] of Object.entries(layers)){
       const path='contexture/products/'+product+'/'+key+'.json';
       if(!tracked.has(path)||!isDeepStrictEqual(files,parse(repo.blob('',path))))stale.push({path,reason:'inventory changed'});
@@ -266,9 +238,8 @@ export function check(root,options={}) {
   for(const path of edited){
     const match=path.match(/^contexture\/products\/([a-z0-9-]+)\/business-rules\/([\w-]+)_extended\.html$/);
     if(!match)continue;
-    const file=path.replace(/_extended\.html$/,'.json'),id='business-rule:'+match[2];
-    const review=reviews.get(match[1]);
-    if(ruleLocked(before.get(file),review?.priorLocks?.[id])||ruleLocked(after.get(file),review?.locks?.[id]))
+    const file=path.replace(/_extended\.html$/,'.json');
+    if(ruleLocked(before.get(file))||ruleLocked(after.get(file)))
       stale.push({path,reason:'locked rule details cannot be changed'});
   }
   const protection=stagedProtection(repo,before,after,reviews,{root:realpathSync(root),name:config.repo,product:config.products[0]});

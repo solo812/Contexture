@@ -308,9 +308,8 @@ test('a worktree with a different scope says it is off and holds nobody',t=>{
 test('a protected or locked rule is listed for its owner and the agent cannot confirm it',t=>{
   const {record,git,prompt,edit,stop,agent,read,write,correct}=project(t);
   record('business-rule:refunds',[pay],{fields:{'Rule ID':'REFUND-1','Canonical text':'Refund in full.','Protected paths':'app/Refund.cs'}});
-  record('business-rule:limit',[pay],{fields:{'Rule ID':'LIMIT-1','Canonical text':'One limit.'}});
-  const index='contexture/products/shop/index.json';
-  write(index,{...read(index),rule_locks:{'business-rule:limit':{digest:'a'.repeat(64),history:[{locked:true,at:'2026-01-01T00:00:00Z'}]}}});
+  // Locked by its owner, although it lists no files.
+  record('business-rule:limit',[pay],{fields:{'Rule ID':'LIMIT-1','Canonical text':'One limit.',Locked:'yes'}});
   git('add','.');git('commit','-qm','Rules');
   prompt();
   edit(pay,changed);

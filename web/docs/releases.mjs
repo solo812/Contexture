@@ -44,7 +44,7 @@ export function documentationOnly(base,dir=process.cwd()){
     parts='contexture/reference/contexture/';
     const index=guide+'index.json';
     if(changed.includes(index)){
-      // The index also holds rule locks, which are not generated fingerprints.
+      // Anything in the index besides its generated fingerprint is a real change.
       const metadata=ref=>{
         const {fingerprint,indexed_at,revision,...rest}=JSON.parse(git('show',ref+':'+index));
         return rest;

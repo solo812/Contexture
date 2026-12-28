@@ -58,32 +58,38 @@ function fixture(t,{installed=false}={}){
   const ok=(...args)=>{const result=run(args);assert.equal(result.status,0,result.err);return result.out};
   const store=product=>join(state,sha('/api/v1/workspaces/demo/local-'+sha(root).slice(0,24)+'/'+product),'private.json');
   const secret=product=>JSON.parse(readFileSync(store(product),'utf8'));
-  const locks=product=>read('contexture/products/'+product+'/index.json').rule_locks;
+  // The lock is a field of the rule, with its changes in the rule's history.
+  const lockOf=(product,key)=>read(file(product,key)).fields.Locked;
+  const lockHistory=(product,key)=>read(file(product,key)).history.filter(e=>e.field==='Locked');
   const settings=join(dir,'settings/contexture/agents'),registration=join(settings,sha(JSON.stringify(root))+'.json');
-  return {dir,root,env,write,read,git,denied,run,ok,store,secret,locks,registration};
+  return {dir,root,env,write,read,git,denied,run,ok,store,secret,lockOf,lockHistory,registration};
 }
 
 test('the copies in the command agree with the plugin',()=>{
   const records=[{fields:{}},{fields:{'Protected paths':' a.js\r\n!b.js\nc/d.ts','Implemented in':'b.js\ne.js · Caller\nhttps://x.y/z\n../up.js\nfolder'}},
-    {b:1,a:[{é:'ü',z:null}],fields:{'Protected paths':'!a.js','Implemented in':'a.js'}}];
+    {b:1,a:[{é:'ü',z:null}],fields:{'Protected paths':'!a.js','Implemented in':'a.js'}},
+    {fields:{'Protected paths':'a.js',Locked:'no'}},{fields:{Locked:' Yes '}},{fields:{Locked:'TRUE'}},{fields:{Locked:''}},
+    {kind:'business-rule',generated:true,fields:{Locked:'yes'}},{kind:'feature',fields:{Locked:'yes'}},{fields:{'Protected paths':'a.js',Locked:'maybe'}}];
   for(const record of records){
-    assert.equal(copy.digest(record),original.digest(record));
     assert.deepEqual(copy.pathsOf(record),original.pathsOf(record));
+    assert.equal(copy.ruleLocked(record),original.ruleLocked(record),JSON.stringify(record));
   }
 });
 
 test('a rule is unlocked by its id, key or Rule ID, and can be locked again',t=>{
-  const {denied,ok,locks,secret,read,write,git,root,env}=fixture(t);
+  const {denied,ok,lockOf,lockHistory,read,write,git,root,env}=fixture(t);
   assert(denied(caller));
   assert.equal(ok('unlock','business-rule:refund','--reason','Locked by mistake.'),
     'Unlocked business-rule:refund (SHOP-REFUND). Agents can now edit src/refund.js, src/checkout.js without a review. Undo: contexture lock business-rule:refund\n'+
-    'Commit contexture/products/shop/index.json with your work so the pull request shows this.');
+    'Commit contexture/products/shop/business-rules/refund.json with your work so the pull request shows this.');
   assert.equal(denied(caller),false);
   assert.equal(denied(file('shop','refund')),false,'its own text is free too');
   assert(denied(refund),'another locked rule still covers this file');
-  const [entry]=locks('shop')['business-rule:refund'].history;
-  assert.deepEqual({...entry,at:null},{at:null,locked:false,by:'pat@example.invalid',reason:'Locked by mistake.'});
-  assert.deepEqual(secret('shop').rule_locks,locks('shop'));
+  const [entry]=read(file('shop','refund')).history;
+  assert.deepEqual({...entry,at:null},{field:'Locked',previous:'',value:'no',reason:'Locked by mistake.',actor:'pat@example.invalid',email:'pat@example.invalid',at:null});
+  assert(Number.isFinite(Date.parse(entry.at)));
+  assert.equal(read(file('shop','refund')).version,2);
+  assert.deepEqual(Object.keys(read(file('shop','refund')).fields),['Rule ID','Protected paths','Locked','Implemented in'],'the field sits beside the files it locks');
   assert.equal(ok('unlock','refund'),'business-rule:refund (SHOP-REFUND) is already unlocked.');
   // The commit check accepts it, together with a change to a file it covered.
   write(caller,'export const ok=2;');
@@ -92,11 +98,11 @@ test('a rule is unlocked by its id, key or Rule ID, and can be locked again',t=>
   assert.equal(JSON.parse(execFileSync(process.execPath,[handbook,'check','--root',root],{cwd:root,env,encoding:'utf8',stdio:'pipe'})).blocked,false);
   assert.match(ok('lock','shop-refund'),/^Locked business-rule:refund \(SHOP-REFUND\)\. Agents now need a review before they edit src\/refund\.js, src\/checkout\.js\. Undo: contexture unlock business-rule:refund\n/);
   assert(denied(caller));
-  assert.equal(locks('shop')['business-rule:refund'].digest,original.digest(read(file('shop','refund'))));
+  assert.equal(lockOf('shop','refund'),'yes');
   assert.equal(ok('lock','refund'),'business-rule:refund (SHOP-REFUND) is already locked.');
   assert.match(ok('unlock','Shop-Refund'),/^Unlocked/);
   assert.equal(denied(caller),false);
-  assert.deepEqual(locks('shop')['business-rule:refund'].history.map(e=>e.locked),[false,true,false]);
+  assert.deepEqual(lockHistory('shop','refund').map(e=>e.value),['no','yes','no']);
   // A rule that covers no files can be locked and unlocked as well.
   assert.match(ok('lock','open'),/before they edit the text of this rule\./);
   assert(denied(file('shop','open')));
@@ -130,8 +136,7 @@ test('--all frees every product, and locks lists what is locked',t=>{
   const before=read('contexture/products/shop/index.json');
   assert.equal(ok('unlock','--all').match(/^Unlocked /gm).length,3);
   for(const path of [refund,caller,tax,ship])assert.equal(denied(path),false,path);
-  const {rule_locks,...rest}=read('contexture/products/shop/index.json');
-  assert.deepEqual(rest,before,'nothing else in the index changed');
+  assert.deepEqual(read('contexture/products/shop/index.json'),before,'the index is not touched');
   assert.equal(ok('unlock','--all'),'Nothing to unlock. No rule is locked.');
   assert.match(ok('locks'),/^No rule is locked\.\n[^]*unlocked  business-rule:ship/);
 });
@@ -191,63 +196,65 @@ test('a running agent command does not put the checks back',t=>{
 });
 
 test('a committed unlock passes the release check as the owner’s choice',t=>{
-  const {root,env,git,ok,write,store,secret}=fixture(t);
+  const {root,git,ok,write,read}=fixture(t);
   const base=git('rev-parse','HEAD');
   ok('unlock','tax','--reason','Ours to change.');
   write(tax,'export const ok=2;');
+  // The person's commit check lets the unlock and the work through together.
   git('commit','-qam','unlock');
   const result=audit(root,base);
   assert.equal(result.ok,true);
-  const [{at,commit,unlock,...finding}]=result.findings;
-  assert.deepEqual(finding,{file:file('shop','tax'),id:'business-rule:tax',edits:[tax],recorded:true,reviewer:'pat@example.invalid',
-    note:'Unlocked from the command line. Reason: Ours to change.'});
-  // The committed lock entry, so a computer with the owner's own choice can compare the two.
-  assert.equal(unlock.digest,null);
-  assert.equal(unlock.history.at(-1).locked,false);
-  // On this computer the unlock matches the owner's choice. Written by hand, it would not.
-  const here=()=>JSON.parse(execFileSync(process.execPath,['--input-type=module','-e',
-    'import {unconfirmed} from '+JSON.stringify(new URL('../plugins/contexture/skills/contexture-maintain/scripts/protection.mjs',import.meta.url).href)+
-    ';process.stdout.write(JSON.stringify(unconfirmed(process.argv[1],JSON.parse(process.argv[2]))))',root,JSON.stringify(result.findings)],{env,encoding:'utf8'}));
-  assert.deepEqual(here(),[]);
-  writeFileSync(store('shop'),JSON.stringify({...secret('shop'),rule_locks:{}}));
-  const [held]=here();
-  assert.equal(held.recorded,false);
-  assert.match(held.reason,/not made by the owner on this computer/);
+  const [{at,commit,...finding}]=result.findings;
+  assert.deepEqual(finding,{file:file('shop','tax'),id:'business-rule:tax',edits:[tax],recorded:true,unlocked:true,
+    reviewer:'pat@example.invalid',note:'Unlocked in this commit. Reason: Ours to change.'});
+  assert.equal(at,read(file('shop','tax')).history[0].at);
+  // A change while it is unlocked needs nothing more.
+  write(tax,'export const ok=3;');
+  git('commit','-qam','more');
+  assert.equal(audit(root,base).ok,true);
 });
 
-test('odd situations: lost private file, damaged index, deleted rule, waiting review',t=>{
-  const {denied,run,ok,store,secret,write,locks,git}=fixture(t);
+test('odd situations: damaged rule, deleted rule, waiting review, an agent that flips the field',t=>{
+  const {denied,run,ok,store,secret,write,read,git,lockHistory,root,env}=fixture(t);
   // A review that was waiting is closed.
-  ok('unlock','ship');ok('lock','ship');
-  const value=secret('depot');
-  writeFileSync(store('depot'),JSON.stringify({...value,keep:1,protections:{'business-rule:ship':[{state:'approved'},{state:'pending'}]}}));
+  mkdirSync(dirname(store('depot')),{recursive:true});
+  writeFileSync(store('depot'),JSON.stringify({keep:1,protections:{'business-rule:ship':[{state:'approved'},{state:'pending'}]}}));
   ok('unlock','ship');
   assert.deepEqual(secret('depot').protections['business-rule:ship'].map(r=>r.state),['approved','superseded']);
   assert.equal(secret('depot').keep,1);
-  // The guide says unlocked, but this computer lost its own record of it.
-  ok('unlock','tax');rmSync(store('shop'));
-  assert(denied(tax));
-  assert.match(ok('unlock','tax'),/^Unlocked/);
-  assert.equal(denied(tax),false);
-  assert.equal(locks('shop')['business-rule:tax'].history.length,1,'the same unlock is not written twice');
-  writeFileSync(store('shop'),'half a fi');
-  assert.match(ok('unlock','tax'),/could not be read\. It was moved to /);
-  assert.equal(denied(tax),false);
-  assert.deepEqual(readdirSync(dirname(store('shop'))).filter(n=>n.endsWith('.tmp')),[]);
-  // A deleted rule still counts in the last commit.
+  assert.equal(ok('unlock','ship'),'business-rule:ship is already unlocked.');
+  assert.equal(lockHistory('depot','ship').length,1,'the same unlock is not written twice');
+  assert.deepEqual(readdirSync(join(root,'contexture/products/depot/business-rules')).filter(n=>n.endsWith('.tmp')),[]);
+  // Without a private file there is nothing to close.
+  ok('unlock','tax');
+  assert(!existsSync(store('shop')));
+  // A deleted rule still counts in the last commit, and says how to put it back.
   git('rm','-q',file('shop','refund'));
   assert(denied(caller));
+  const gone=run(['unlock','refund']);
+  assert.equal(gone.status,1);
+  assert.match(gone.err,/was deleted\. Put it back with "git restore --source=HEAD --staged --worktree -- contexture\/products\/shop\/business-rules\/refund\.json" and run this again, or run "contexture checks off"/);
+  git('restore','--source=HEAD','--staged','--worktree','--',file('shop','refund'));
   ok('unlock','refund');
   assert.equal(denied(caller),false);
-  assert.match(run(['lock','refund']).err,/is missing or cannot be read, so it cannot be locked/);
-  write('contexture/products/shop/index.json','<<<<<<< ours');
+  ok('lock','refund');
+  write(file('shop','refund'),'<<<<<<< ours');
   const stuck=run(['unlock','refund']);
   assert.equal(stuck.status,1);
-  assert.match(stuck.err,/merge conflict markers\. Fix that file and run this again, or run "contexture checks off"/);
+  assert.match(stuck.err,/cannot be read\. It may hold merge conflict markers\. Fix that file and run this again, or run "contexture checks off"/);
+  // An agent that writes "Locked": "no" itself has not unlocked anything.
+  git('checkout','-q','--',file('shop','refund'));
+  const rule=read(file('shop','refund'));
+  const command=name=>execFileSync(process.execPath,[agent,'hook'],{cwd:root,env,encoding:'utf8',stdio:'pipe',
+    input:JSON.stringify({hook_event_name:name,session_id:'s',cwd:root,tool_name:'Bash',tool_use_id:'flip',tool_input:{command:'node flip.js'}})});
+  command('PreToolUse');
+  write(file('shop','refund'),{...rule,fields:{...rule.fields,Locked:'no'}});
+  assert.match(command('PostToolUse'),/refund/);
 });
 
 test('a wrong target says so and changes nothing',t=>{
-  const {dir,run,write,locks}=fixture(t);
+  const {dir,run,write,read}=fixture(t);
+  const rules=read(file('shop','tax'));
   const fails=(args,pattern,options)=>{const result=run(args,options);assert.equal(result.status,1,args.join(' '));assert.match(result.err,pattern)};
   fails(['unlock','nothing'],/^There is no rule called nothing, and no rule covers a file with that name\. Run "contexture locks"/);
   fails(['unlock','src/free.js'],/no rule covers a file with that name/);
@@ -257,9 +264,23 @@ test('a wrong target says so and changes nothing',t=>{
   fails(['unlock','tax','--product','nope'],/^There is no product nope here\. Choose from shop, depot\./);
   fails(['checks','maybe'],/^Use "contexture checks off" or "contexture checks on"\./);
   fails(['unlock','tax'],/^Run this inside your application’s Git repository\./,{cwd:dir});
-  assert.equal(locks('shop'),undefined);
+  assert.deepEqual(read(file('shop','tax')),rules,'nothing was written');
   // Two products can use one name.
   write(file('depot','tax'),{id:'business-rule:tax',key:'tax',kind:'business-rule',title:'t',fields:{'Protected paths':ship}});
   fails(['unlock','tax'],/^More than one rule is called tax\. Use one of these:\n  business-rule:tax --product shop\n  business-rule:tax --product depot$/);
   assert.match(run(['unlock','tax','--product','depot']).out,/Undo: contexture lock business-rule:tax --product depot\n/);
+});
+
+test('two products with the same rule ID are told apart at a commit',t=>{
+  const {root,git,write}=fixture(t);
+  const same=(product,path)=>write(file(product,'same'),{id:'business-rule:same',key:'same',kind:'business-rule',title:'Same',summary:'Text.',
+    links:[],evidence:[],history:[],version:1,fields:{'Protected paths':path}});
+  same('shop','src/free.js');same('depot','lib/free.js');
+  git('add','.');git('commit','-qm','same rule ID in both products');
+  write('lib/free.js','export const ok=2;');
+  const found=JSON.parse(execFileSync(process.execPath,['--input-type=module','-e',
+    'import {uncommitted} from '+JSON.stringify(new URL('../plugins/contexture/skills/contexture-maintain/scripts/outside.mjs',import.meta.url).href)+
+    ';process.stdout.write(JSON.stringify(uncommitted(process.argv[1])))',root],{encoding:'utf8',env:{...process.env,CONTEXTURE_PORT:''}}));
+  assert.deepEqual(found.map(({product,id,file:at,files})=>({product,id,file:at,files})),
+    [{product:'depot',id:'business-rule:same',file:file('depot','same'),files:['lib/free.js']}]);
 });

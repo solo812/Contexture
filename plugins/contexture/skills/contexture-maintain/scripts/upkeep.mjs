@@ -165,12 +165,9 @@ const broken=(product,guidePath)=>({product,id:guidePath,guidePath,kind:'unreada
 // A protected or locked rule waits for its owner. The agent cannot settle it alone.
 export function ownerHeld(root,rows){
   if(!rows.length)return new Set();
-  const held=new Set(guard(root,[...new Set(rows.map(r=>r.guidePath))]).flatMap(b=>b.paths??[])),locks=new Map();
-  for(const {product,id,guidePath} of rows)if(String(id).startsWith('business-rule:')){
-    if(!locks.has(product))locks.set(product,localJson(root,'contexture/products/'+product+'/index.json')?.rule_locks??{});
-    const lock=locks.get(product)[id];
-    if(lock!==undefined&&ruleLocked({},lock))held.add(guidePath);
-  }
+  const held=new Set(guard(root,[...new Set(rows.map(r=>r.guidePath))]).flatMap(b=>b.paths??[]));
+  // A rule that cannot be read, such as one with conflict markers, is judged by guard from its last commit.
+  for(const {id,guidePath} of rows)if(String(id).startsWith('business-rule:')&&attempt(()=>ruleLocked(localJson(root,guidePath)),false))held.add(guidePath);
   return held;
 }
 // Judge each row by what caused it: the changed source, or else the changed record.

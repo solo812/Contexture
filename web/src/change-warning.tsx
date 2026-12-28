@@ -32,6 +32,8 @@ export function ChangeWarning({ path, changeKey, navigate, reload }: {path: stri
   const [attempt, setAttempt] = useState(0);
   const [at, setAt] = useState(0);
   const [note, setNote] = useState('');
+  // When this rule was put in front of the person, kept with the decision as the review time (UTC).
+  const [openedAt, setOpenedAt] = useState(() => new Date().toISOString());
   const [busy, setBusy] = useState(false);
   const [problem, setProblem] = useState('');
   const [typed, setTyped] = useState('');
@@ -70,7 +72,7 @@ export function ChangeWarning({ path, changeKey, navigate, reload }: {path: stri
     const timer = window.setTimeout(() => setAttempt(v => v + 1), 1500);
     return () => window.clearTimeout(timer);
   }, [stale, items]);
-  useEffect(() => { setNote(''); setTyped(''); setProblem(''); heading.current?.focus({preventScroll: true}); }, [at, !items]);
+  useEffect(() => { setNote(''); setTyped(''); setProblem(''); setOpenedAt(new Date().toISOString()); heading.current?.focus({preventScroll: true}); }, [at, !items]);
 
   const total = items?.length ?? 0, left = items?.filter(item => item.state === 'waiting').length ?? 0;
   const refused = items?.filter(item => item.state === 'refused').length ?? 0, done = total > 0 && !left;
@@ -94,7 +96,7 @@ export function ChangeWarning({ path, changeKey, navigate, reload }: {path: stri
         const form = token.current;
         if (form && !form.reportValidity()) return;
         await getJson(item.endpoint + '/protection/decide', {
-          body: {id: rule.id, revision: latest!.revision, fingerprint: latest!.fingerprint, accept, email: person.email, name: person.name ?? null, confirm: accept ? typed : '', note: note.trim()},
+          body: {id: rule.id, revision: latest!.revision, fingerprint: latest!.fingerprint, accept, email: person.email, name: person.name ?? null, confirm: accept ? typed : '', note: note.trim(), opened_at: openedAt},
           receiptCredential: form ? String(new FormData(form).get('credential') ?? '').trim() : undefined,
         });
       } else {
@@ -154,7 +156,7 @@ export function ChangeWarning({ path, changeKey, navigate, reload }: {path: stri
           {' '}<button type="button" className="text-button" onClick={() => setAt(first)}>Go to {items[first]!.rule.title}</button></p> :
           latest?.stale ? <p role="status">Preparing the current version of this review…</p> : <>
             {rule.protected && <PhraseField phrase={subject!.phrase} value={typed} change={setTyped}/>}
-            <label className="field">{rule.protected ? 'Note (needed only when you deny)' : 'Note (optional)'}<textarea value={note} rows={2} maxLength={rule.protected ? 2000 : 600} onChange={e => setNote(e.target.value)}/></label>
+            <label className="field">{rule.protected ? 'Description (optional when you approve, needed when you deny)' : 'Note (optional)'}<textarea value={note} rows={2} maxLength={rule.protected ? 2000 : 600} onChange={e => setNote(e.target.value)}/></label>
             <ReviewerLine reviewer={reviewer}/>
           </>)}
         {credential && left > 0 && <form ref={token} className="cw-sign" hidden={!rule.protected || item.state !== 'waiting' || blocked || latest?.stale} onSubmit={e => e.preventDefault()}>

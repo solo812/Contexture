@@ -160,8 +160,8 @@ contexture.push(
 "module":true,"imports":["web/src/api","web/src/components","web/src/protection","web/src/routes"],"functions":[
 ["line",18,"text.replace .trim"]
 ,["stateOf",2,""]
-,["ChangeWarning",9,"2useState 1useState 1useState 1useState 1useState 1useState 1useState 1useReviewer 2useRef 1useRef 1useEffect 1AbortController 4encodeURIComponent 2?Error 1rules.map#1 1*getJson#1 encodeURIComponent#1 1decodeURIComponent#1 workspace.split#1 .pop#1 stateOf#1 4*read 1.map#2 read#2 path.slice#2 path.lastIndexOf#2 encodeURIComponent#2 2.flatMap 1setItems setError 2setAt rows.keys .map .find 1?setError errorText 1controller.abort 2.some 2useEffect 2&setAttempt 1window.clearTimeout 2useEffect setNote setTyped setProblem .focus 2.filter 1.filter 4.findIndex 2.some 27code.filter files.includes 3<Dialog 2<CircleCheck <AlertTriangle 7<Failure setAttempt 6items.map 2setAt 1<Icon 8<Compare 2missing.map .join 1files.map 8code 1used_by.map 4setAt 2<PhraseField 1setNote 1<ReviewerLine 2e.preventDefault 1<OwnerToken 3<Failure 2answer <Check 1answer <X 5setAt <ChevronLeft 1setAt"]
-,["close",54,"reload navigate"]
+,["ChangeWarning",9,"2useState 1useState 1useState 1useState 2useState Date .toISOString 1useState 1useState 1useState 1useReviewer 2useRef 1useRef 1useEffect 1AbortController 4encodeURIComponent 2?Error 1rules.map#1 1*getJson#1 encodeURIComponent#1 1decodeURIComponent#1 workspace.split#1 .pop#1 stateOf#1 4*read 1.map#2 read#2 path.slice#2 path.lastIndexOf#2 encodeURIComponent#2 2.flatMap 1setItems setError 2setAt rows.keys .map .find 1?setError errorText 1controller.abort 2.some 2useEffect 2&setAttempt 1window.clearTimeout 2useEffect setNote setTyped setProblem setOpenedAt Date .toISOString .focus 2.filter 1.filter 4.findIndex 2.some 27code.filter files.includes 3<Dialog 2<CircleCheck <AlertTriangle 7<Failure setAttempt 6items.map 2setAt 1<Icon 8<Compare 2missing.map .join 1files.map 8code 1used_by.map 4setAt 2<PhraseField 1setNote 1<ReviewerLine 2e.preventDefault 1<OwnerToken 3<Failure 2answer <Check 1answer <X 5setAt <ChevronLeft 1setAt"]
+,["close",56,"reload navigate"]
 ,["answer",2,"2setBusy setProblem 3?isEmail setProblem 2?typedPhrase setProblem instruction 1?line setProblem 2form.reportValidity 1*getJson 1note.trim 1String FormData .get .trim 3*getJson called .slice line 2reviewer.keep 1setNote 1setAttempt 1?setProblem ?errorText setAttempt 1setBusy"]
 ,["HandledChanges",95,"2useEffect 1AbortController 1.then setChanges 1controller.abort 2Set 1.flatMap rules.flatMap 2seen.has 1seen.add 6rows.slice .map 1Date .toLocaleString"]
 ]}
@@ -585,7 +585,7 @@ contexture.push(
 ,["select",1,"1navigate"]
 ]}
 ,{"path":"web/src/protection.tsx",
-"module":true,"imports":["web/src/api","web/src/components","web/src/context-model","web/src/routes"],"bindings":[{"step":105,"topic":"focus","handler":"load"},{"step":297,"topic":"focus","handler":"check"}],"functions":[
+"module":true,"imports":["web/src/api","web/src/components","web/src/context-model","web/src/routes"],"bindings":[{"step":105,"topic":"focus","handler":"load"},{"step":299,"topic":"focus","handler":"check"}],"functions":[
 ["pathLines",11,"value.split .map path.trim .filter"]
 ,["isProtected",1,"2.trim"]
 ,["date",25,"1Date 1Number.isNaN date.valueOf date.toLocaleString"]
@@ -613,8 +613,8 @@ contexture.push(
 ,["toggle",1,"1rows.filter 1rest.some 1change implementing.has .join"]
 ,["Draft",17,"7.filter .includes 1Set 1fields.has 1useState 2useState 1useState 1useState 1useState 1pathLines .join 17setField 1.map 2<FileChoices setValues 3editable.includes setValues 4.includes 1<Compare 2setReason 1setImplications 2<Failure"]
 ,["save",18,"1e.preventDefault 1setBusy 1setError 5saved 1?setError ?errorText 1setBusy"]
-,["Decision",39,"3useState 1useState 1useState 1useState 1useReviewer 17e.preventDefault decide 1<PhraseField 1setNote 2<ReviewerLine 1<OwnerToken 3<Failure 2<Check 1decide <X"]
-,["decide",8,"1?typedPhrase setError instruction 1note.trim setError 1?form.reportValidity 2setBusy setError 2*getJson 1note.trim 1String FormData .get .trim 2reviewer.keep 1saved 1?setError ?errorText 1setBusy"]
+,["Decision",39,"3useState 1useState 1useState 1useState 2useState Date .toISOString 1useReviewer 17e.preventDefault decide 1<PhraseField 1setNote 1review 1<ReviewerLine 1<OwnerToken 3<Failure 2<Check 1decide <X"]
+,["decide",10,"1?typedPhrase setError instruction 1note.trim setError 1?form.reportValidity 2setBusy setError 2*getJson 1note.trim 1String FormData .get .trim 2reviewer.keep 1saved 1?setError ?errorText 1setBusy"]
 ,["RuleReview",33,"5useState 1useState 1useState 1useState 1useState 1isProtected 1useState 1useState 2useEffect 1AbortController 1setProblem 1getJson encodeURIComponent 1.then setData 1setProblem errorText 1controller.abort 2useEffect setEditing setSelected setMessage 5useEffect 2AbortController 11controller.abort window.removeEventListener 2isProtected 7isProtected 1revisions.find 4setEditing 1<Pencil 3.map 1.filter .map 1.sort at.localeCompare 3go 1.map 1go 1go 1go 1go 5go 6update <RefreshCw 2<Failure 7events.map date 1revisions.map setSelected 1<Status date 7go 1<Draft setEditing 2<Status 1date 2<Preview withKinds 3<Decision 6go"]
 ,["withKinds",25,"rows.map byId.get"]
 ,["check",5,"2*getJson encodeURIComponent 4setChanged 1setProblem errorText"]

@@ -143,12 +143,12 @@ export function completeTasks(root,manifest,id){
 export function acceptWording(root,manifest,{product,kind},{by,at=new Date().toISOString()}){
   if(!manifest.products.includes(product)||!/^[a-z][a-z0-9-]*$/.test(kind??''))throw Error('Name one product and one kind, for example accept --product '+manifest.products[0]+' --kind business-rule.');
   if(!by)throw Error('Git has no user.email here, so nobody can be named for this decision. Set it, then try again.');
-  const file=queueOf(root,product),tasks=read(file)??[],locks=read(join(root,'contexture/products',product,'index.json'))?.rule_locks;
+  const file=queueOf(root,product),tasks=read(file)??[];
   const records=new Map(guide(root,product).records.map(r=>[r.id,r])),taken=new Set(),skipped=[];
   const held=record=>{
     if(record.kind!=='business-rule')return false;
     // Protection that cannot be read counts as protection.
-    try{return ruleLocked(record,locks?.[record.id])||pathsOf(record).length>0}catch{return true}
+    try{return ruleLocked(record)||pathsOf(record).length>0}catch{return true}
   };
   for(const task of openTasks(root,{...manifest,products:[product]}).filter(t=>t.entity.startsWith(kind+':'))){
     const record=records.get(task.entity);

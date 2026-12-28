@@ -158,7 +158,7 @@ export function RuleLock({record,path,reload}:{record:ContextRecord;path:string;
   async function toggle(){
     setBusy(true); setProblem('');
     try {
-      await getJson(path+'/context/rule-lock',{body:{id:record.id,version:record.version,locked:!locked,sequence:record.ruleLock?.history.length ?? 0}});
+      await getJson(path+'/context/rule-lock',{body:{id:record.id,version:record.version,locked:!locked}});
       reload();
     } catch(e){ setProblem(errorText(e)); }
     finally { setBusy(false); }
@@ -326,6 +326,8 @@ function Decision({revision:r, endpoint, data, blocked, saved, children}:{
   const [error,setError] = useState('');
   const [typed,setTyped] = useState('');
   const [note,setNote] = useState('');
+  // When this review was opened, kept with the decision as the review time (UTC).
+  const [openedAt] = useState(()=>new Date().toISOString());
   const reviewer = useReviewer(r.review_by);
   async function decide(form:HTMLFormElement, accept:boolean) {
     if (accept && !typedPhrase(typed,data.phrase)) return setError(instruction(data.phrase));
@@ -335,7 +337,7 @@ function Decision({revision:r, endpoint, data, blocked, saved, children}:{
     setBusy(true); setError('');
     try {
       await getJson(endpoint+'/decide', {
-        body: {id:data.id, revision:r.revision, fingerprint:r.fingerprint, accept, email, name:name ?? null, confirm:accept ? typed : '', note:note.trim()},
+        body: {id:data.id, revision:r.revision, fingerprint:r.fingerprint, accept, email, name:name ?? null, confirm:accept ? typed : '', note:note.trim(), opened_at:openedAt},
         receiptCredential: data.credential_required ? String(new FormData(form).get('credential') ?? '').trim() : undefined,
       });
       reviewer.keep();
@@ -345,8 +347,8 @@ function Decision({revision:r, endpoint, data, blocked, saved, children}:{
   }
   return <form className="pr-decide" onSubmit={e=>{e.preventDefault();void decide(e.currentTarget,true);}}>
     <PhraseField phrase={data.phrase} value={typed} change={setTyped}/>
-    <label className="field">Note<textarea value={note} maxLength={2000} rows={2} onChange={e=>setNote(e.target.value)}/>
-      <span>Optional when you approve. Needed when you deny.</span></label>
+    <label className="field">Description<textarea value={note} maxLength={2000} rows={2} onChange={e=>setNote(e.target.value)}/>
+      <span>Optional when you approve. Needed when you deny. Kept with your decision, with your Git email and the times you opened and decided this review (UTC).</span></label>
     <ReviewerLine reviewer={reviewer}/>
     <OwnerToken required={data.credential_required}/>
     <small>{r.field === pathsField ? 'Approving changes which files are protected. It doesn’t allow any code edits.' :

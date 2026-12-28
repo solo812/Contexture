@@ -1,6 +1,7 @@
 // Shared record digests and the protected-file mapping. Only Node built-ins, so
 // CI can run a trusted copy of this file beside audit.mjs. Nothing is signed.
 import {createHash} from 'node:crypto';
+import {isDeepStrictEqual} from 'node:util';
 
 // Read the real history. Replacement refs and grafts can show Git a different
 // commit under the same name, and any command can create them.
@@ -17,12 +18,25 @@ const list=value=>typeof value==='string'?value.split('\n').map(tidy).filter(Boo
 const isFile=p=>!p.startsWith('/')&&!p.includes('://')&&p.split('/').every(s=>s&&s!=='.'&&s!=='..')&&
   p.split('/').at(-1).replace(/^\.+|\.+$/g,'').includes('.');
 
-// Preserve an older, deliberate file protection until the first owner toggle.
-// Malformed entries fail closed. The staged and deployment checks also report them.
-export function ruleLocked(record,lock){
-  if(!record)return false;
-  if(lock===undefined)return pathsOf(record).length>0;
-  return lock?.digest!==null || !Array.isArray(lock.history) || lock.history.at(-1)?.locked!==false;
+// A rule is locked when its own record says "Locked": "yes". Without that field, a rule
+// that names protected files is locked. The second argument is ignored: lock entries
+// in index.json are gone since 1.10.
+export function ruleLocked(record){
+  if(!record||record.kind!==undefined&&record.kind!=='business-rule'||record.generated===true)return false;
+  const value=record.fields?.Locked;
+  if(typeof value==='string'&&value.trim())return /^(?:yes|true|locked)$/i.test(value.trim());
+  return pathsOf(record).length>0;
+}
+
+// True when two versions of a rule differ only by its lock: the Locked field, the
+// version number and history entries about the lock.
+export function lockOnly(old,rule){
+  if(!old||!rule||ruleLocked(old)===ruleLocked(rule))return false;
+  const bare=({version,history,fields,...rest})=>{
+    const {Locked,...kept}=fields??{};
+    return {...rest,fields:kept,history:(history??[]).filter(e=>e?.field!=='Locked')};
+  };
+  return isDeepStrictEqual(bare(old),bare(rule));
 }
 
 // A protected rule covers the files an owner named plus every file listed as

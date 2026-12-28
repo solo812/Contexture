@@ -5,7 +5,7 @@ import {createHash,randomUUID} from 'node:crypto';
 import {existsSync,mkdirSync,readFileSync,readdirSync,realpathSync,renameSync,rmSync,statSync,writeFileSync} from 'node:fs';
 import {homedir} from 'node:os';
 import {basename,dirname,join,relative,resolve,sep} from 'node:path';
-import {isDeepStrictEqual,parseArgs} from 'node:util';
+import {parseArgs} from 'node:util';
 
 export const commands=['locks','unlock','lock','checks'];
 export const usage=`contexture locks [--product NAME] [--json]        list the locked rules
@@ -15,14 +15,10 @@ contexture lock RULE [--product NAME]            lock a rule again
 contexture checks off | on                       switch the agent checks off or on for this project
 Add --reason "why" to unlock or lock to keep a note in the history.`;
 
-// Keep in step with approve.mjs, signatures.mjs and protection.mjs in the plugin.
+// Keep in step with approve.mjs and signatures.mjs in the plugin.
 // tests/locks.test.mjs compares these copies with the originals.
 const unattended=env=>!!(env.CI||env.CLAUDECODE||env.CODEX_SANDBOX||env.CODEX_THREAD_ID||env.GEMINI_CLI);
-const stable=value=>Array.isArray(value)?'['+value.map(stable).join(',')+']':
-  value&&typeof value==='object'?'{'+Object.keys(value).sort((a,b)=>Buffer.compare(Buffer.from(a),Buffer.from(b)))
-    .map(k=>JSON.stringify(k)+':'+stable(value[k])).join(',')+'}':JSON.stringify(value);
 const sha=text=>createHash('sha256').update(text).digest('hex');
-export const digest=value=>sha(stable(value));
 const tidy=v=>v.replace(/^[ \t\r]+|[ \t\r]+$/g,'');
 const rows=value=>typeof value==='string'?value.split('\n').map(tidy).filter(Boolean):[];
 const isFile=p=>!p.startsWith('/')&&!p.includes('://')&&p.split('/').every(s=>s&&s!=='.'&&s!=='..')&&
@@ -34,10 +30,13 @@ export function pathsOf(record){
   const implementing=rows(record.fields['Implemented in']).map(row=>tidy(row.split(' · ')[0])).filter(isFile);
   return [...new Set([...named,...implementing])].filter(p=>!open.has(p));
 }
-function ruleLocked(record,lock){
-  if(!record)return false;
-  if(lock===undefined)return pathsOf(record).length>0;
-  return lock?.digest!==null||!Array.isArray(lock.history)||lock.history.at(-1)?.locked!==false;
+// A rule is locked when its record says "Locked": "yes". Without that field, a rule
+// that names protected files is locked.
+export function ruleLocked(record){
+  if(!record||record.kind!==undefined&&record.kind!=='business-rule'||record.generated===true)return false;
+  const value=record.fields?.Locked;
+  if(typeof value==='string'&&value.trim())return /^(?:yes|true|locked)$/i.test(value.trim());
+  return pathsOf(record).length>0;
 }
 
 const env={...Object.fromEntries(Object.entries(process.env).filter(([k])=>!k.startsWith('GIT_'))),
@@ -48,7 +47,6 @@ const attempt=(work,other)=>{try{return work()}catch{return other}};
 const config=()=>join(resolve(process.env.XDG_CONFIG_HOME||join(homedir(),'.config')),'contexture');
 const json=file=>JSON.parse(readFileSync(file,'utf8'));
 const committed=(root,path)=>attempt(()=>JSON.parse(git(root,['cat-file','blob','HEAD:'+path])),null);
-const indexOf=product=>'contexture/products/'+product+'/index.json';
 const folderOf=product=>'contexture/products/'+product+'/business-rules';
 
 // Replace a JSON file in one step. If someone saved it meanwhile, start from their version.
@@ -79,26 +77,21 @@ function load(root,only){
   const rules=[];
   for(const product of products){
     if(only&&product!==only)continue;
-    const folder=folderOf(product),index=join(root,indexOf(product));
+    const folder=folderOf(product);
     const names=new Set(attempt(()=>readdirSync(join(root,folder)),[]).filter(n=>n.endsWith('.json')));
     const heads=before(root,folder);
     for(const name of heads.keys())names.add(name);
     const store=join(state,sha('/api/v1/workspaces/'+manifest.repo+'/local-'+key+'/'+product),'private.json');
-    const prior=committed(root,indexOf(product))?.rule_locks??{};
-    // Conflict markers count as the last commit, the same way the agent check reads them.
-    const meta=attempt(()=>json(index),null),now=meta?.rule_locks??prior;
-    const choice=attempt(()=>json(store).rule_locks,null)??{};
     for(const name of [...names].sort()){
       const slug=name.slice(0,-5),id='business-rule:'+slug;
       if(!/^[A-Za-z0-9_-]+$/.test(slug))continue;
       const disk=attempt(()=>json(join(root,folder,name)),null),record=disk?.id===id?disk:null,old=heads.get(name);
       if(!record&&!old)continue;
-      // The same decision as lockState in protection.mjs.
-      const lock=now[id],chosen=lock!==undefined&&isDeepStrictEqual(lock,choice[id]);
-      const locked=ruleLocked(record??old,lock)||ruleLocked(old,prior[id])&&!chosen;
-      rules.push({product,id,key:slug,ruleId:String((record??old).fields?.['Rule ID']??'').trim(),title:(record??old).title??'',
-        file:folder+'/'+name,files:[...new Set([...pathsOf(record??old),...pathsOf(old)])],locked,
-        known:lock!==undefined||prior[id]!==undefined,record,lock,prior:prior[id],index,readable:!!meta,store});
+      const rule=record??old;
+      if(rule.kind!=='business-rule'||rule.generated===true)continue;
+      rules.push({product,id,key:slug,ruleId:String(rule.fields?.['Rule ID']??'').trim(),title:rule.title??'',
+        file:folder+'/'+name,files:pathsOf(rule),locked:ruleLocked(rule),
+        known:typeof rule.fields?.Locked==='string'||pathsOf(rule).length>0,record,store});
     }
   }
   return rules;
@@ -144,34 +137,29 @@ function covering(root,rules,text){
   return here.length?here:find(resolve(root,text));
 }
 
-const valid=history=>Array.isArray(history)&&history.every((e,i)=>typeof e?.locked==='boolean'&&
-  Number.isFinite(Date.parse(e.at))&&(!i||e.locked!==history[i-1].locked));
-// Write the choice in the guide, which Git keeps, and in this computer's private
-// record. The agent check believes an unlock only when both agree.
+// The choice lives in the rule's own record, with a line in its history like any edit.
+// A review that was waiting for this rule is closed.
 function toggle(root,rule,locked,reason){
-  const conflict=()=>Error(indexOf(rule.product)+' cannot be read. It may hold merge conflict markers. Fix that file and run this again, or run "contexture checks off" to work without the checks for now.');
-  if(!rule.readable)throw conflict();
-  const old=rule.prior?.history,mine=rule.lock?.history;
-  // Keep every committed entry. A damaged list starts again from the last commit.
-  const history=valid(mine)&&isDeepStrictEqual(mine.slice(0,old?.length??0),old??[])?[...mine]:valid(old)?[...old]:[];
-  if(history.at(-1)?.locked!==locked){
-    const by=attempt(()=>git(root,['config','--get','user.email']).toString().trim(),'');
-    history.push({at:new Date().toISOString(),locked,...(by?{by}:{}),...(reason?{reason}:{})});
-  }
-  const lock={digest:locked?digest(rule.record):null,history},id=rule.id;
-  mkdirSync(dirname(rule.store),{recursive:true,mode:0o700});
-  if(existsSync(rule.store)&&!attempt(()=>json(rule.store),null)){
-    const aside=rule.store+'.unreadable-'+Date.now();
-    renameSync(rule.store,aside);
-    console.log('This computer’s private review file could not be read. It was moved to '+aside+'.');
-  }
-  update(rule.store,value=>{
-    const next={...value,rule_locks:{...value?.rule_locks,[id]:lock}},reviews=value?.protections?.[id];
-    if(Array.isArray(reviews))next.protections={...value.protections,
-      [id]:reviews.map(row=>row?.state==='pending'?{...row,state:'superseded'}:row)};
-    return next;
-  },0o600);
-  update(rule.index,value=>({...value,rule_locks:{...value.rule_locks,[id]:lock}}),0o644);
+  const instead=' and run this again, or run "contexture checks off" to work without the checks for now.';
+  if(!existsSync(join(root,rule.file)))throw Error(rule.file+' was deleted. Put it back with "git restore --source=HEAD --staged --worktree -- '+rule.file+'"'+instead);
+  if(!rule.record)throw Error(rule.file+' cannot be read. It may hold merge conflict markers. Fix that file'+instead);
+  const by=attempt(()=>git(root,['config','--get','user.email']).toString().trim(),'');
+  update(join(root,rule.file),record=>{
+    const previous=String(record.fields?.Locked??''),value=locked?'yes':'no',fields={};
+    let placed=false;
+    for(const [name,text] of Object.entries(record.fields??{})){
+      if(name==='Locked')continue;
+      fields[name]=text;
+      if(name==='Protected paths'){fields.Locked=value;placed=true}
+    }
+    if(!placed)fields.Locked=value;
+    const entry={field:'Locked',previous,value,reason:reason||(locked?'Locked':'Unlocked')+' from the command line.',
+      actor:by||'Local owner',...(by?{email:by}:{}),at:new Date().toISOString()};
+    return {...record,fields,...(Number.isInteger(record.version)?{version:record.version+1}:{}),history:[entry,...(record.history??[])]};
+  },0o644);
+  if(!existsSync(rule.store)||!attempt(()=>json(rule.store),null)?.protections?.[rule.id])return;
+  update(rule.store,value=>({...value,protections:{...value.protections,
+    [rule.id]:value.protections[rule.id].map(row=>row?.state==='pending'?{...row,state:'superseded'}:row)}}),0o600);
 }
 
 function change(root,command,args){
@@ -198,7 +186,6 @@ function change(root,command,args){
   const done=[],every=values.product?load(root):rules;
   const twice=rule=>every.filter(r=>r.id===rule.id).length>1?' --product '+rule.product:'';
   for(const rule of chosen){
-    if(locking&&!rule.record)throw Error(rule.file+' is missing or cannot be read, so it cannot be locked. Restore the file and run this again.');
     if(rule.locked===locking){console.log(label(rule)+' is already '+(locking?'locked':'unlocked')+'.');continue}
     toggle(root,rule,locking,reason);
     done.push(rule);
@@ -207,10 +194,7 @@ function change(root,command,args){
       'Unlocked '+label(rule)+'. Agents can now edit '+files+' without a review. Undo: contexture lock '+rule.id+twice(rule));
   }
   if(!done.length)return;
-  const indexes=[...new Set(done.map(rule=>indexOf(rule.product)))];
-  console.log('Commit '+indexes.join(', ')+' with your work so the pull request shows this.');
-  if(existsSync(join(root,'contexture/business_protections.yaml')))
-    console.log('contexture/business_protections.yaml catches up at the next guide refresh.');
+  console.log('Commit '+several(done.map(rule=>rule.file))+' with your work so the pull request shows this.');
 }
 
 function list(root,args){

@@ -1,12 +1,13 @@
-// Portable release check. Use a trusted copy of this file and signatures.mjs in CI.
-// Every protected change needs a decision recorded in the same rule, for its exact
-// text. A history entry is text that anyone who can commit could write, so this
-// proves that a decision is recorded, not who made it. Review the commit for that.
+// Portable release check. Lists every change to a locked rule or its files, with the
+// approval recorded in the rule, if any. A locked rule is one whose record says
+// "Locked": "yes". A missing approval is a warning for the pull request's reviewer:
+// the command exits 0 unless --strict is given. A history entry is text anyone who can
+// commit could write, so this shows that a decision is recorded, not who made it.
 import {execFileSync} from 'node:child_process';
 import {isDeepStrictEqual,parseArgs} from 'node:util';
 import {createHash} from 'node:crypto';
 import {pathToFileURL} from 'node:url';
-import {digest,honest,pathsOf,ruleLocked} from './signatures.mjs';
+import {digest,honest,lockOnly,pathsOf,ruleLocked} from './signatures.mjs';
 
 const env={...process.env,...honest};
 
@@ -30,16 +31,6 @@ export function review(old,next,code){
     cursor.version++;
   }
   return isDeepStrictEqual(next,cursor);
-}
-
-// An owner may unlock a rule. The unlock is a new entry after the ones already
-// there. A removed lock or a rewritten history is not an owner's choice.
-function unlockedBy(prior,lock){
-  const before=prior?.history??[],all=lock?.history;
-  if(!Array.isArray(before)||!Array.isArray(all)||lock.digest!==null||all.length<=before.length||
-    !isDeepStrictEqual(all.slice(0,before.length),before)||
-    all.some((e,i)=>typeof e?.locked!=='boolean'||(i&&e.locked===all[i-1].locked)||!Number.isFinite(Date.parse(e.at))))return null;
-  return all.at(-1).locked===false?all.at(-1):null;
 }
 
 export function audit(root,base,head='HEAD'){
@@ -71,29 +62,18 @@ function evaluate(git,root,from,to,cache){
     .map(row=>row.split('\t')).filter(([,p])=>/^contexture\/products\/[\w-]+\/business-rules\/[\w-]+\.json$/.test(p));
   const current=new Set(files(to).map(([,p])=>p));
   const findings=[];
-  const indexes=new Map();
-  function locks(revision,product){
-    const path='contexture/products/'+product+'/index.json';
-    const key=revision+':'+path;
-    if(!indexes.has(key))indexes.set(key,json(revision,path)?.rule_locks??{});
-    return indexes.get(key);
-  }
   for(const [meta,file] of files(from)){
     const oid=meta.split(' ')[2];
     if(!cache.has(oid))cache.set(oid,JSON.parse(git('cat-file','blob',oid)));
     const old=cache.get(oid);
-    const product=file.split('/')[2];
-    const prior=locks(from,product)[old.id];
-    if(!ruleLocked(old,prior))continue;
-    const currentLock=locks(to,product)[old.id];
-    if((prior && !currentLock) || !ruleLocked(old,currentLock)){
-      const entry=unlockedBy(prior,currentLock);
-      if(entry){
-        findings.push({file,id:old.id,edits:pathsOf(old).filter(p=>changed.has(p)),recorded:true,unlock:currentLock,reviewer:entry.by??'the owner',at:entry.at,
-          note:(entry.by?'Unlocked from the command line.':'Unlocked in Contexture.')+(entry.reason?' Reason: '+entry.reason:'')});
-        continue;
-      }
-      findings.push({file,id:old.id,edits:[],recorded:false,reason:'A lock from the trusted version was removed.'});
+    if(!ruleLocked(old))continue;
+    const unlocked=current.has(file)&&changed.has(file)?JSON.parse(git('cat-file','blob',to+':'+file)):null;
+    // A person unlocked the rule in this commit. Work in the same commit counts as theirs.
+    if(unlocked&&!ruleLocked(unlocked)){
+      const entry=(unlocked.history??[]).find(e=>e?.field==='Locked');
+      findings.push({file,id:old.id,edits:pathsOf(old).filter(p=>changed.has(p)),recorded:true,unlocked:true,
+        reviewer:entry?.email??entry?.actor??'the owner',...(entry?.at?{at:entry.at}:{}),
+        note:'Unlocked'+(lockOnly(old,unlocked)?'':' and changed')+' in this commit.'+(entry?.reason?' Reason: '+entry.reason:'')});
       continue;
     }
     const paths=pathsOf(old);
@@ -120,9 +100,12 @@ function evaluate(git,root,from,to,cache){
   return findings;
 }
 if(process.argv[1]&&import.meta.url===pathToFileURL(process.argv[1]).href){
-  const {values:{root,base,head}}=parseArgs({options:{root:{type:'string',default:'.'},base:{type:'string'},head:{type:'string'}}});
+  const {values:{root,base,head,strict}}=parseArgs({options:{root:{type:'string',default:'.'},base:{type:'string'},head:{type:'string'},strict:{type:'boolean',default:false}}});
   if(!base)throw Error('Supply --base COMMIT and optionally --head COMMIT');
   const result=audit(root,base,head);
   console.log(JSON.stringify(result,null,2));
-  if(!result.ok)process.exitCode=2;
+  const open=result.findings.filter(f=>!f.recorded);
+  if(open.length)console.error('Warning: '+open.length+' change'+(open.length===1?'':'s')+' to locked rules without an approval: '+
+    [...new Set(open.map(f=>f.id))].join(', ')+'. Review them in the pull request.');
+  if(!result.ok&&strict)process.exitCode=2;
 }

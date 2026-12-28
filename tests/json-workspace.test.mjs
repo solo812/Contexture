@@ -953,7 +953,7 @@ test('owners can lock a written rule without signing a decision, preserving evid
   await read();
   apply({root});
   assert.equal((await read()).beforeCommit,'https://github.com/Example/Store/commit/'+published);
-  const toggle={id:rule.id,version:1,locked:true,sequence:0};
+  const toggle={id:rule.id,version:1,locked:true};
   const draft={id:rule.id,version:1,field:'Canonical text',value:'Members and guests.',reason:'Guest passes.'};
   const proposal=await request('/proposals',draft,agent);
   await request('/rule-lock',toggle,agent,403);
@@ -964,18 +964,27 @@ test('owners can lock a written rule without signing a decision, preserving evid
   const decision={id:proposal.id,accept:true,reason:'Confirm guest access.'};
   await request('/decide',decision,owner,409);
   assert.equal((await read()).ruleLock.locked,true);
-  assert.deepEqual(JSON.parse(readFileSync(join(root,name))),rule);
+  // The lock is the rule's own field, with a line in its history. Nothing else changed.
+  const locked=JSON.parse(readFileSync(join(root,name)));
+  const [first]=locked.history;
+  assert.deepEqual({...first,at:null},{field:'Locked',previous:'',value:'yes',reason:'Locked in Contexture.',actor:'Local owner',at:null});
+  assert.deepEqual({...locked,version:1,history:locked.history.slice(1),fields:{...locked.fields,Locked:undefined}},
+    {...rule,fields:{...rule.fields,Locked:undefined}});
+  assert.equal(locked.version,2);
+  assert.equal(JSON.parse(readFileSync(join(root,dir,'index.json'))).rule_locks,undefined);
   apply({root});
   git('add','contexture');
-  assert.deepEqual(check(root).stale.filter(i=>i.reason.includes('lock')),[]);
+  assert.equal(check(root).blocked,false,'a lock by itself needs no decision');
   git('commit','-qm','lock access');
-  writeFileSync(join(root,name),JSON.stringify({...rule,summary:'Everyone.'}));
+  writeFileSync(join(root,name),JSON.stringify({...locked,summary:'Everyone.'}));
   git('add',name);
-  assert(check(root).stale.some(i=>i.reason==='locked-rule-changed'));
-  writeFileSync(join(root,name),JSON.stringify(rule));
-  await request('/rule-lock',{...toggle,locked:false,sequence:1});
+  assert.equal(check(root).blocked,true,'a locked rule changed without a decision');
+  writeFileSync(join(root,name),JSON.stringify(locked));
+  git('add',name);
+  await request('/rule-lock',{...toggle,version:2,locked:false});
   assert.deepEqual((await read()).ruleLock.history.map(e=>e.locked),[true,false]);
-  assert.equal((await request('/decide',decision)).state,'accepted');
+  // The proposal was made before the lock changed the rule, so it needs a fresh one.
+  await request('/decide',decision,owner,409);
   assert.equal((await read()).beforeCommit,undefined);
 });
 
@@ -1072,9 +1081,13 @@ test('standalone rule citations reach readers and search without entering edits 
   assert.equal(saved.fields.Tests,'old.test.js');
   assert.deepEqual(saved.editable,rule.editable);
   assert.equal((await read()).fields['Implemented in'],source);
-  await request('/rule-lock',{id:rule.id,version:2,locked:true,sequence:0});
+  await request('/rule-lock',{id:rule.id,version:2,locked:true});
   assert.equal((await read()).fields['Implemented in'],'old.cs');
-  assert.deepEqual(JSON.parse(readFileSync(path)),saved);
+  // Only the lock and its history line were added to the file.
+  const locked=JSON.parse(readFileSync(path));
+  assert.deepEqual({...locked,version:saved.version,history:locked.history.slice(1),fields:{...locked.fields,Locked:undefined}},
+    {...saved,fields:{...saved.fields,Locked:undefined}});
+  assert.equal(locked.fields.Locked,'yes');
 });
 
 test('live detail files survive refresh, respect locks and never send image bytes in agent lookups',async t=>{

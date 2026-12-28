@@ -21,7 +21,7 @@
   },
   {
     "path": "src/api/protection.rs",
-    "digest": "73b7fc2c263015929a31166c9ca62011112b12be9c06381b7d22f6293bb82853"
+    "digest": "8a7d9f71b3858dcbcbb801a86c2f2b5c5528c0ccdc1cd8aa407ac2a5a3cd43c2"
   },
   {
     "path": "src/api/reviewer.rs",
@@ -29,7 +29,7 @@
   },
   {
     "path": "src/api/rule_lock.rs",
-    "digest": "0c38e14318838f4d354018079f72d71cea243fc884fba2dec143f2d2e864ca36"
+    "digest": "4f7bb06cff6f39d69c8d4498829224d52d462eedf228c84dbad45ed741126ba9"
   },
   {
     "path": "src/api/usage.rs",
@@ -61,7 +61,7 @@
   },
   {
     "path": "src/json/library.rs",
-    "digest": "ca1c0e72025d884be0562edf9a6186c05b5af105a32e2fa0361740c47774bbac"
+    "digest": "ec4f048949541d06247a5b55619feb20e7a548e2362b8968337964f5c55faba3"
   },
   {
     "path": "src/json/publication.rs",
@@ -73,7 +73,7 @@
   },
   {
     "path": "src/json/store.rs",
-    "digest": "9150042580650d60237caa54515c806a472a545eb61db7261b73225da2cb1975"
+    "digest": "250e3c4589be5d53e1f8cde684ad4fc59244adb9468a40d0144d89b3bb3bb21a"
   },
   {
     "path": "src/main.rs",

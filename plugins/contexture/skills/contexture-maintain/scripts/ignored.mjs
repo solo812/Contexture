@@ -16,7 +16,7 @@ const ignoreFile=/^(?:contexture\/(?:.+\/)?)?\.gitignore$/,exclude='.git/info/ex
 // in neither list. A product file that is not known to be rebuilt counts as written. So does
 // index.json, because it also keeps the history of rule locks.
 const generated=/^contexture\/(?:products\/[^/.][^/]*\/(?:reference|frontend|backend|documentation|tests)\.json|reference\/[^/.][^/]*\/[^/.][^/]*\.json|diagrams\/(?:solution\.html|index\.json|parts\/[^/.][^/]*\.js|product-[^/]+\.json))$/;
-const authored=/^contexture\/(?:(?:manifest|config|ontology)\.json|business_protections(?:_declined)?\.yaml|\d+\.\d+\/conversion_errors\/[^/.][^/]*\.json|products\/(?:[^/.][^/]*\/)+[^/.][^/]*\.(?:json|html)|inspector\/[^/.][^/]*\/inspector\.json)$/;
+const authored=/^contexture\/(?:(?:manifest|config|ontology)\.json|\d+\.\d+\/conversion_errors\/[^/.][^/]*\.json|products\/(?:[^/.][^/]*\/)+[^/.][^/]*\.(?:json|html)|inspector\/[^/.][^/]*\/inspector\.json)$/;
 const kindOf=path=>generated.test(path)?'generated':authored.test(path)?'authored':null;
 const protectedKinds=new Set(['authored','generated']);
 // The files on disk, and those every guide gets even if they are missing right now.
@@ -24,7 +24,7 @@ function guideFiles(root){
   const manifest=attempt(()=>localJson(root,'contexture/manifest.json'),null);
   if(manifest?.format!=='contexture/1'||!Array.isArray(manifest.products))return [];
   const list=(dir,recursive=false)=>attempt(()=>readdirSync(join(root,dir),{recursive}),[]).map(name=>dir+'/'+name.split(sep).join('/'));
-  return [...new Set(['contexture/manifest.json','contexture/business_protections.yaml','contexture/diagrams/solution.html','contexture/diagrams/index.json','contexture/diagrams/parts/guide-0.js',
+  return [...new Set(['contexture/manifest.json','contexture/diagrams/solution.html','contexture/diagrams/index.json','contexture/diagrams/parts/guide-0.js',
     ...manifest.products.flatMap(p=>['contexture/reference/'+p+'/index-0.json',...['index','reference','frontend','backend','documentation','tests'].map(name=>'contexture/products/'+p+'/'+name+'.json')]),
     ...list('contexture'),...list('contexture').filter(dir=>/^contexture\/\d+\.\d+$/.test(dir)).flatMap(dir=>list(dir+'/conversion_errors')),...list('contexture/products',true),...list('contexture/reference',true),...list('contexture/diagrams',true),...list('contexture/inspector').map(dir=>dir+'/inspector.json').filter(path=>attempt(()=>lstatSync(join(root,path),{throwIfNoEntry:false}),null))])].filter(path=>protectedKinds.has(kindOf(path)));
 }

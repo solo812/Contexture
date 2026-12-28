@@ -82,8 +82,8 @@ contexture.push(
 ]}
 ,{"path":"src/api/protection.rs",
 "functions":[
-["protection",1,"24derive 1serde 1pub 4derive 1serde 1pub 8serde 4derive 1serde 1pub 6serde 2serde 2serde 32pub 56d.record 2Err Missing 2library.generated_rule 1Ok 7.as_array 1.into_iter 1.flatten 1.map 3ids.extend lines 3records.iter 1.filter 1ids.contains id.as_str 2.as_array 1.is_some_and links.contains 2.map 1.collect 35pub 1State 1Extension 121pub 1State 1Extension 42pub 15pub 1State"]
-,["text",60,"1v.as_str .unwrap_or_default"]
+["protection",1,"24derive 1serde 1pub 4derive 1serde 1pub 8serde 4derive 1serde 1pub 6serde 2serde 2serde 3serde 32pub 56d.record 2Err Missing 2library.generated_rule 1Ok 7.as_array 1.into_iter 1.flatten 1.map 3ids.extend lines 3records.iter 1.filter 1ids.contains id.as_str 2.as_array 1.is_some_and links.contains 2.map 1.collect 35pub 1State 1Extension 121pub 1State 1Extension 42pub 15pub 1State"]
+,["text",63,"1v.as_str .unwrap_or_default"]
 ,["tidy",4,"1s.trim_matches"]
 ,["lines",3,"1s.split .map .filter s.is_empty .collect"]
 ,["phrase",7,"1text .trim 1?id.is_empty ?text 1?id.is_empty ?text 1format"]
@@ -109,7 +109,7 @@ contexture.push(
 ,["portal_only",40,"1?headers.contains_key 1credential_required 1headers.get .is_some_and 1headers.contains_key 2Err ApiError 3.into 3Ok"]
 ,["decide",15,""]
 ,["Path",2,""]
-,["Json",2,"2portal_only 1validated 1email.trim .to_owned name.clone 1person.check 1?note.len note.trim .is_empty 1Err Invalid .into .into 2headers.contains_key 1Ok Json 2rule 1.as_array .cloned .unwrap_or_default 1rows.last_mut .ok_or Missing 2Err Conflict 2phrase 1?plain 3Timestamp.now 2json person.called 1json 1json ?format identity.to_owned 2json confirm.split_whitespace .join 1json note.trim 1json at.to_string 1json 2text 1text 1?snapshot Err Conflict 1prepare 1d.archive 1.as_array .cloned .unwrap_or_default 1note.trim 1?note.is_empty ?text .to_owned format text 1json 4history.insert 1Value.Array 1json .as_i64 .unwrap_or_default 3covered 1files.iter .filter paths.contains 1.map 1paths.iter .filter sources.contains_key .cloned 1?missing.is_empty json 1json 1json 2digest settled d.file_form text .ok_or Conflict 2json state 1json state 1Some id.clone 1records.insert id.clone 2json 1?Some row.get 1json format 1missing.as_array .into_iter .flatten .filter_map .join 2Value.Array 1Ok"]
+,["Json",2,"2portal_only 1validated 1email.trim .to_owned name.clone 1person.check 1?note.len note.trim .is_empty 1Err Invalid .into .into 2headers.contains_key 1Ok Json 2rule 1.as_array .cloned .unwrap_or_default 1rows.last_mut .ok_or Missing 2Err Conflict 2phrase 1?plain 3Timestamp.now 2opened_at.as_deref .and_then .ok 1.filter .unwrap_or 2json person.called 1json 1json ?format identity.to_owned 2json confirm.split_whitespace .join 1json note.trim 1?note.trim .is_empty json note.trim 1json opened.to_string 1json at.to_string 1json 2text 1text 1?snapshot Err Conflict 1prepare 1d.archive 1.as_array .cloned .unwrap_or_default 1note.trim 1?note.is_empty ?text .to_owned format text 1json 6?Some row.get .filter v.is_string text.clone 1history.insert 1Value.Array 1json .as_i64 .unwrap_or_default 3covered 1files.iter .filter paths.contains 1.map 1paths.iter .filter sources.contains_key .cloned 1?missing.is_empty json 1json 1json 2digest settled d.file_form text .ok_or Conflict 2json state 1json state 1Some id.clone 1records.insert id.clone 2json 1?Some row.get 1json format 1missing.as_array .into_iter .flatten .filter_map .join 2Value.Array 1Ok"]
 ,["plain",19,"1Err Invalid format"]
 ]}
 ,{"path":"src/api/reviewer.rs",
@@ -121,10 +121,10 @@ contexture.push(
 ]}
 ,{"path":"src/api/rule_lock.rs",
 "functions":[
-["rule_lock",1,"15derive 1serde 1pub 7pub 1State"]
-,["change",24,""]
+["rule_lock",1,"15derive 1serde 1pub 4serde 1allow 5pub 1State"]
+,["change",27,""]
 ,["Path",2,""]
-,["Json",2,"2?headers.contains_key 1headers.get .is_some_and 1headers.contains_key 2Err ApiError .into 2Ok Json validated 2d.record 1library.generated_rule 2Err Conflict 2?meta.get .is_some_and locks.is_object 1Err Conflict 3.as_array .cloned .unwrap_or_default 1history.len 1d.rule_locked 2Err Conflict 3?Some ?hash serde_json.to_vec d.file_form .ok_or Conflict 4history.push json now 1d.archive 1json 1lock.clone 4?Some private.get_mut 1.and_then rows.get_mut .and_then 1.and_then rows.last_mut .filter 2json 2Ok json"]
+,["Json",2,"2?headers.contains_key 1headers.get .is_some_and 1headers.contains_key 2Err ApiError .into 2Ok Json validated 1id.clone 1d.record 1library.generated_rule 2Err Conflict 2d.rule_locked 1Err Conflict 3rule.clone 1.as_str .unwrap_or_default .to_owned 2json 1json 1.as_array .cloned .unwrap_or_default 1history.insert json 2now 1json 1d.archive 1records.insert id.clone 1Some id.clone 2?Some private.get_mut 1.and_then rows.get_mut .and_then 1.and_then rows.last_mut .filter 2json 2Ok json"]
 ]}
 ,{"path":"src/api/usage.rs",
 "functions":[

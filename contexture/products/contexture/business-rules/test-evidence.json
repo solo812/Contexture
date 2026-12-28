@@ -19,6 +19,7 @@
     "Scope": "feature:evidence",
     "Status": "Proposed baseline",
     "Protected paths": "src/studio/evidence.rs",
+    "Locked": "no",
     "Next verification": "Review the implementation and run tests/test-explanations.test.mjs"
   },
   "editable": [

@@ -37,17 +37,9 @@ Handle a change once as a whole. Do not edit a record after each file.
 4. **Review.** If the hooks ask for one, start a fresh agent that did not work on the change and have it run `node "$AGENT" review` and follow what that prints.
 5. Commit the code, the records and any approval together. Never use `--no-verify`.
 
-## Protected rules and lock suggestions
+## Locked rules
 
-`contexture/business_protections.yaml` lists the protected rules. Never edit it or `business_protections_declined.yaml` directly. Use `node "$AGENT" protections list`, `add`, `change` or `backfill`. Adding or covering more is allowed. If the command refuses to weaken an entry, show the user the link and wait. An entry with `"enforced": false` does not stop an edit yet, so say so.
-
-When a hook tells you to ask whether to lock some code:
-
-1. Ask that one question with the question tool of your client: `AskUserQuestion` in Claude Code, `request_user_input` in Codex if it is available, or a plain yes or no question in chat. Keep the wording. Ask at the end of a turn, never in the middle of work.
-2. Record what the user said with `node "$AGENT" protections answer --id ID --answer yes` or `--answer no`. Never answer for them. If they do not answer, record nothing and do not ask again.
-3. After a yes, follow the `next` text. If there is no rule yet, draft its record as a proposal and show the user the wording. Only the owner approves and locks it.
-
-If the user asks what else could be locked, run `node "$AGENT" protections suggest`.
+A rule is locked when its record says `"Locked": "yes"`. Without that field, a rule that lists files under `Protected paths` is locked. Never edit the `Locked` field yourself, and never run `contexture lock` or `contexture unlock`: only a person locks or unlocks a rule, in Contexture or in their own terminal. To change a locked rule or its files, show the user the review link the hook gives you and wait for their decision.
 
 ## Guide files and outside changes
 

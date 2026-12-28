@@ -33,7 +33,7 @@ test('an edit that would hide a guide file is refused, with the line and the fil
   const written=propose('.gitignore',base+'contexture/products/shop/business-rules/\n');
   refused(written,'business-rules/fee.json and 2 more written guide files','Nothing can rebuild them');assert.doesNotMatch(written.permissionDecisionReason,/Rebuilt guide files/);
   refused(propose('.gitignore',base+'contexture/\n'),'more written guide files, and ','more rebuilt guide files.','Nothing can rebuild them','Ask the user before changing');
-  for(const line of ['*.json','contexture/','contexture','/contexture/products/*/reference.json','**/diagrams/','business_protections.yaml'])
+  for(const line of ['*.json','contexture/','contexture','/contexture/products/*/reference.json','**/diagrams/'])
     refused(propose('.gitignore',base+line+'\n'),'Line 2 of .gitignore, "'+line+'"');
   // The index also keeps the rule locks, so it counts as written.
   refused(propose('.gitignore',base+'contexture/products/shop/index.json\n'),'index.json (written)');

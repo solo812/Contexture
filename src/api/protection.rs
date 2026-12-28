@@ -56,6 +56,9 @@ pub(super) struct Decision {
     confirm: String,
     #[serde(default)]
     note: String,
+    // When the person opened the review, in UTC, as their page saw it.
+    #[serde(default)]
+    opened_at: Option<String>,
 }
 
 fn text(v: &Value) -> &str {
@@ -415,6 +418,9 @@ pub(super) async fn decide(
             return Err(Invalid(format!("Type \"{wanted}\" to overwrite this locked protection.")));
         }
         let at = jiff::Timestamp::now();
+        // The page says when it was opened. Accept any earlier time, never a later one.
+        let opened = input.opened_at.as_deref().and_then(|t| t.parse::<jiff::Timestamp>().ok())
+            .filter(|t| *t <= at).unwrap_or(at);
         let identity = if input.accept {"Git user email, typed confirmation"} else {"Git user email"};
         row["reviewer"] = json!(person.called());
         row["email"] = json!(person.email);
@@ -422,7 +428,9 @@ pub(super) async fn decide(
         // Keep the sentence as the person typed it, with spacing tidied.
         if input.accept {row["confirmed"] = json!(input.confirm.split_whitespace().collect::<Vec<_>>().join(" "))}
         row["note"] = json!(input.note.trim());
-        row["reviewed_at"] = json!(at.to_string());
+        if !input.note.trim().is_empty() {row["description"] = json!(input.note.trim())}
+        row["reviewed_at"] = json!(opened.to_string());
+        row[if input.accept {"approved_at"} else {"denied_at"}] = json!(at.to_string());
         row["state"] = json!(if input.accept {"approved"} else {"denied"});
         if input.accept {
             let field = text(&row["field"]);
@@ -433,10 +441,13 @@ pub(super) async fn decide(
             let mut history = record["history"].as_array().cloned().unwrap_or_default();
             let note = input.note.trim();
             let reason = if note.is_empty() {text(&row["reason"]).to_owned()} else {format!("{} · {}",text(&row["reason"]),note)};
-            let event = json!({"actor":row["reviewer"],"email":row["email"],"at":row["reviewed_at"],"field":field,
+            let mut event = json!({"actor":row["reviewer"],"email":row["email"],"at":row["approved_at"],
+                "reviewed_at":row["reviewed_at"],"approved_at":row["approved_at"],"field":field,
                 "previous":row["before"],"value":value,"reason":reason,
                 "action":"approved","review_revision":input.revision,"fingerprint":input.fingerprint,
                 "base_digest":row["base_digest"],"identity":row["identity"],"confirmed":row["confirmed"],"implications":row["implications"]});
+            // Kept only when the person wrote one.
+            if let Some(text) = row.get("description").filter(|v| v.is_string()) {event["description"] = text.clone()}
             history.insert(0,event);
             next["history"] = Value::Array(history);
             next["version"] = json!(record["version"].as_i64().unwrap_or_default()+1);

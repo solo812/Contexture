@@ -33,7 +33,8 @@ pub enum StoreError {
 }
 use StoreError::*;
 fn invalid(err: anyhow::Error) -> StoreError {
-    Invalid(err.to_string())
+    // With its cause, for example "read …: No such file or directory".
+    Invalid(format!("{err:#}"))
 }
 pub fn now() -> String {
     jiff::Timestamp::now().to_string()
@@ -144,10 +145,24 @@ struct Manifest {
 }
 
 pub(crate) fn read(path: &Path) -> Result<Value> {
-    if !fs::symlink_metadata(path)?.is_file() {
-        return Err(Invalid("expected regular file".into()));
-    }
-    let bytes = crate::workspace::read_bounded(path, 64 * 1024 * 1024).map_err(invalid)?;
+    // Another program, such as Git's commit check, replaces a file by renaming a new
+    // copy over it. A shared folder in Docker on a Mac can show the name as missing
+    // for a moment, so look again before calling it an error.
+    let mut attempt = 0;
+    let bytes = loop {
+        if !fs::symlink_metadata(path)?.is_file() {
+            return Err(Invalid("expected regular file".into()));
+        }
+        match crate::workspace::read_bounded(path, 64 * 1024 * 1024) {
+            Ok(bytes) => break bytes,
+            Err(error) if attempt < 20 && error.root_cause().downcast_ref::<std::io::Error>()
+                .is_some_and(|e| e.kind() == std::io::ErrorKind::NotFound) => {
+                attempt += 1;
+                std::thread::sleep(std::time::Duration::from_millis(25));
+            }
+            Err(error) => return Err(invalid(error)),
+        }
+    };
     Ok(serde_json::from_slice(&bytes)?)
 }
 fn directory(path: &Path) -> Result<()> {
@@ -166,12 +181,15 @@ pub(crate) fn ensure_dir(path: &Path) -> Result<()> {
 }
 pub(crate) fn replace(path: &Path, value: &Value) -> Result<()> {
     let parent = path.parent().unwrap();
-    let mut file = tempfile::NamedTempFile::new_in(parent)?;
-    serde_json::to_writer_pretty(&mut file, value)?;
-    file.write_all(b"\n")?;
-    if file.as_file().metadata()?.len() > 64 * 1024 * 1024 {
+    // Built in memory and written in one go. Written piece by piece, a large file
+    // takes thousands of small writes, which is slow on a shared folder in Docker.
+    let mut bytes = serde_json::to_vec_pretty(value)?;
+    bytes.push(b'\n');
+    if bytes.len() > 64 * 1024 * 1024 {
         return Err(Invalid("JSON write exceeds the storage limit".into()));
     }
+    let mut file = tempfile::NamedTempFile::new_in(parent)?;
+    file.write_all(&bytes)?;
     file.as_file().sync_all()?;
     file.persist(path).map_err(|e| e.error)?;
     File::open(parent)?.sync_all()?;
@@ -210,16 +228,15 @@ pub struct Data {
     pub reference: Option<Arc<Reference>>,
     overlays: BTreeMap<String, Overlay>,
 }
-// A pre-toggle file mapping was an explicit protection. Preserve it only
-// until the owner makes a choice. Never infer a lock from a past proposal.
-fn rule_locked(meta: &Value, rule: &Value) -> bool {
-    if rule["kind"] != "business-rule" {
+// A rule is locked when its own record says "Locked": "yes". Without that field,
+// a rule that names protected files is locked. Keep in step with `ruleLocked` in
+// plugins/contexture/skills/contexture-maintain/scripts/signatures.mjs.
+pub(crate) fn rule_locked(rule: &Value) -> bool {
+    if rule["kind"] != "business-rule" || rule["generated"] == true {
         return false;
     }
-    let id = rule["id"].as_str().unwrap_or_default();
-    match meta["rule_locks"].get(id) {
-        Some(lock) => lock["history"].as_array().and_then(|rows| rows.last())
-            .and_then(|row| row["locked"].as_bool()).unwrap_or(true) || !lock["digest"].is_null(),
+    match rule["fields"]["Locked"].as_str().map(str::trim).filter(|v| !v.is_empty()) {
+        Some(value) => ["yes", "true", "locked"].iter().any(|word| value.eq_ignore_ascii_case(word)),
         None => crate::library::protected(rule),
     }
 }
@@ -331,7 +348,7 @@ impl Data {
         Ok(saved)
     }
     pub(crate) fn rule_locked(&self, rule: &Value) -> bool {
-        rule_locked(&self.meta, rule)
+        rule_locked(rule)
     }
     // Only project citations for readers. Writes, history and protection reviews
     // must always operate on the author's actual fields.
@@ -376,7 +393,6 @@ impl Data {
                 record.as_object_mut().unwrap().remove("beforeCommit");
                 let id = record["id"].as_str().unwrap_or_default();
                 let link = &self.review_base["links"][id];
-                let lock = &self.meta["rule_locks"][id];
                 if link["url"].is_string() && self.review_base["fingerprint"] == self.meta["fingerprint"]
                     && self.file_form(id, record).ok().flatten().is_some_and(|r|
                         link["fields"] == hash(serde_json::to_vec(&r["fields"]).unwrap()))
@@ -385,7 +401,12 @@ impl Data {
                 }
                 record.as_object_mut().unwrap().remove("ruleLock");
                 if record["generated"] != true {
-                    let history = lock["history"].as_array().cloned().unwrap_or_default();
+                    // Oldest first, as the portal shows it.
+                    let history = record["history"].as_array().into_iter().flatten().rev()
+                        .filter(|entry| entry["field"] == "Locked")
+                        .map(|entry| json!({"at":entry["at"],"locked":rule_locked(&json!({
+                            "kind":"business-rule","fields":{"Locked":entry["value"]}})),"by":entry["email"]}))
+                        .collect::<Vec<_>>();
                     record["ruleLock"] = json!({"locked":self.rule_locked(record),"history":history});
                     for field in ["Implemented in", "Tests"] {
                         if let Some(value) = self.rule_citation(record, field) {
@@ -510,6 +531,7 @@ impl Store {
         crate::ontology::team_constraints(&read(&path)?).map_err(Invalid)
     }
     pub fn with<T>(&self, scope: &Scope, action: impl FnOnce(&mut Data) -> Result<T>) -> Result<T> {
+        let started = std::time::Instant::now();
         let _guard = self
             .lock
             .lock()
@@ -546,21 +568,20 @@ impl Store {
                 other => break other?,
             }
         };
+        let loaded = started.elapsed();
         let before = data.files()?;
         let result = action(&mut data)?;
+        let acted = started.elapsed();
         let after = data.files()?;
         // An owner can edit an unlocked rule directly. A locked change must
         // come through a recorded decision, including in Studio.
-        for (path, row) in before.iter().chain(after.iter()) {
-            if before.get(path) == after.get(path) || !rule_locked(&before["index.json"],row) {
+        for (path, row) in before.iter() {
+            if after.get(path) == Some(row) || !rule_locked(row) {
                 continue;
             }
             let id = row["id"].as_str().unwrap_or_default();
             if data.protected_change.as_deref() != Some(id) {
                 return Err(Conflict("Open the locked rule to review changes."));
-            }
-            if !data.meta["rule_locks"][id]["digest"].is_null() {
-                data.meta["rule_locks"][id]["digest"] = json!(hash(serde_json::to_vec(&after[path])?));
             }
         }
         // Only owner-authorized library actions can mutate a rule. A receipt in
@@ -594,6 +615,12 @@ impl Store {
         }
         if wake {
             crate::tasks::wake();
+        }
+        // Say where a slow request spent its time, so it can be found and fixed.
+        let total = started.elapsed();
+        if total.as_millis() >= 500 {
+            eprintln!("Slow request for {}: waited and loaded {} ms, worked {} ms, saved {} ms",
+                scope.product, loaded.as_millis(), (acted - loaded).as_millis(), (total - acted).as_millis());
         }
         Ok(result)
     }

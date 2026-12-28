@@ -13,7 +13,7 @@
   },
   {
     "path": "distribution/cli/locks.mjs",
-    "digest": "78b2c58d1a1eb2ca32ec3da898b457de076bb6d956f05afacca288a75e6ab575"
+    "digest": "4029676cbc9ddc787e8824d17765cd0d8bfc4a782c3ef3e1120b4b8ca1126200"
   },
   {
     "path": "distribution/manage.mjs",
@@ -37,7 +37,7 @@
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/agent.mjs",
-    "digest": "283533b3f5fe4410a7573464bd33a1f2892cf46bb7ac2d1ecd383b577116c471"
+    "digest": "b4cc6f54ea9f71401fc62d5aa17d569b5b4fe0e693b44c3e3a08e380c002b5fe"
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/apply.mjs",
@@ -49,7 +49,7 @@
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/audit.mjs",
-    "digest": "68e6469c1be4410e4791c858478d3b33ee321db405cdd6a81894f34638a13a4a"
+    "digest": "f00e1178d8060ab20145f5106e2ee1f552711360efc6044253422a5486df18b4"
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/brief.mjs",
@@ -73,11 +73,11 @@
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/conversion.mjs",
-    "digest": "6f959359fce76b4f2ab3fe1ccd38828d84dfb171be0a3d32964c5b4d397f9b1a"
+    "digest": "d7aebda0fe2ecebe0d9b85c81c4568459f315e7366f261b0122b09dff4bbe676"
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/deployment.mjs",
-    "digest": "4be514d06e4894b0056d1ed7755783b377d4bd42fadfdbd94c2d58a370af7bbb"
+    "digest": "d427fadb017cd01c52c040255208d046be9eee85e1005dfc43eca569e5d80d9c"
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/diagrams.mjs",
@@ -101,7 +101,7 @@
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/handbook.mjs",
-    "digest": "7939aa577503e19bfef188d7fbbae89fbb54240e0c1134e7674f02a924be0122"
+    "digest": "0188eeef485782599304cde9390a68c55cd424a4d34d9477ed8bb933463ccc41"
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/health.mjs",
@@ -109,7 +109,7 @@
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/ignored.mjs",
-    "digest": "13f0096b6d852d0b5d025e68f0cc1562ee71ed8c7fe2bf3b1ee4ecce1d1f3da3"
+    "digest": "1245d5d3ca26e00c839c10d1e513695102c0c490930b50ed469b99f872445682"
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/legacy.mjs",
@@ -125,7 +125,7 @@
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/named.mjs",
-    "digest": "13ca09325e104750963c4755f6e0e809480d330f7ba8f86ccde4884e160c8eec"
+    "digest": "5486af94c6788c5f6052cddb2e9adda1dec03be9f5d12c3dc015da592fe5f19f"
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/old-passcodes.mjs",
@@ -141,7 +141,7 @@
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/outside.mjs",
-    "digest": "01e730cf96b64250b210b32fa81be0d37f19bc2e704df9f82ff8008407a70a7b"
+    "digest": "d078bf44914983e174fa593af5324be727fc469efda38475d2d4075a248b265e"
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/pages.mjs",
@@ -173,23 +173,15 @@
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/preflight.mjs",
-    "digest": "aa63eb7398abf3af083e86a25ff786173f086d91638b38716e98201ecbf7127e"
+    "digest": "d2ebca53b431d7732e062471f9862a19d539d9b7b559491e2f7fc7de5e346a53"
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/product-audit.mjs",
-    "digest": "e23651800fb0265431496fcc6ee0bfdc377943297f7a8e6c5cd6f79f6bd89c80"
-  },
-  {
-    "path": "plugins/contexture/skills/contexture-maintain/scripts/protection-list.mjs",
-    "digest": "0921026e6fd2ce4515030d7c615475f74f4c5c6f814f1e6c4976a15b3c79e3b7"
+    "digest": "7d2bdb7ad4d66a037e52641c01c6294a8e96a1058575c24456546e9ac3ffdd31"
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/protection.mjs",
-    "digest": "82411865208c7706797b1b483e90a447f9a06020f96c8da932b35db65c68bba6"
-  },
-  {
-    "path": "plugins/contexture/skills/contexture-maintain/scripts/protections.mjs",
-    "digest": "03d39f89720f749ef156d2a4da2518596d061af325b6e340e1451e8febb08bfd"
+    "digest": "b99dea70bc13ab3aa3fbd73a05d307ee530ca3de5cebc8e66001fa8045248e8e"
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/reference-parts.mjs",
@@ -209,7 +201,7 @@
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/signatures.mjs",
-    "digest": "db2f177c0de59e15828f1be2aee1523f6491d480a5fbff468675771e017b2198"
+    "digest": "7ac706b3ae7e00977744f77b5e9770c085400777101711361d0cefe532cf1fdc"
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/solution-files.mjs",
@@ -226,10 +218,6 @@
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/solution.css",
     "digest": "969b0a5e6b760089765499faf1d07065d02c2f149e029f49d0581e9693c782bc"
-  },
-  {
-    "path": "plugins/contexture/skills/contexture-maintain/scripts/suggestions.mjs",
-    "digest": "4eeb76b9a615f470e1d512eeecaf5415eea16e4a90c61ef2bcac5430461bb651"
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/test-explanations.mjs",
@@ -249,7 +237,7 @@
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/upkeep.mjs",
-    "digest": "bd426a7689d53a052fc947f2c5739df69fb50906253a48896e6c40378eaad7d2"
+    "digest": "276d0ef833e1596465e959fbedad5b81981f792e0d285facea58e130294c9852"
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/usage.mjs",
@@ -357,7 +345,7 @@
   },
   {
     "path": "web/src/change-warning.tsx",
-    "digest": "45a06e5c6ef8336e24a9d0dcb6aa21d9df3a7c2cdbb2b14bea682e15716fc999"
+    "digest": "71e398b36664734e34e5ead4c0e4355834750a189d9843c5bc9d8d4f3b516f88"
   },
   {
     "path": "web/src/components.tsx",
@@ -485,7 +473,7 @@
   },
   {
     "path": "web/src/protection.tsx",
-    "digest": "a58284c548f719361c04c1b5221710859c75973ad197cca636f7a56b5b903c81"
+    "digest": "f8fc478200f3ac463b8495c40be5f4fdabfb2918be769f19f3aeb61768732b43"
   },
   {
     "path": "web/src/publication.tsx",

@@ -310,26 +310,19 @@ test('an approval written by hand is undone, and a list of approvers from an ear
 });
 
 test('the owner’s lock decides what needs approval, not only the list of protected files',t=>{
-  const {root,write,text,git,denied}=fixture(t),index='contexture/products/shop/index.json',id='business-rule:pay';
-  const read=path=>JSON.parse(text(path)),at='2026-12-17T01:00:00Z';
-  const lock=rows=>write(index,{...read(index),rule_locks:rows});
-  const scope=createHash('sha256').update('/api/v1/workspaces/demo/local-'+createHash('sha256').update(root).digest('hex').slice(0,24)+'/shop').digest('hex');
-  const unlocked={digest:null,history:[{at,locked:true},{at,locked:false}]};
-  assert(denied('Edit',{file_path:source}));
-  // Anyone can write this file. Without the owner's own choice beside it, the rule stays locked.
-  lock({[id]:unlocked});
-  assert(denied('Edit',{file_path:source}),'an index edited by hand unlocks nothing');
-  // The service keeps the same choice outside the checkout.
-  write('../state/'+scope+'/private.json',{rule_locks:{[id]:unlocked}});
+  const {write,text,git,denied}=fixture(t);
+  const read=path=>JSON.parse(text(path)),set=value=>{const r=read(rule);write(rule,{...r,fields:{...r.fields,Locked:value}})};
+  assert(denied('Edit',{file_path:source}),'a rule that lists files is locked by default');
+  // The person unlocked it, in Contexture or with contexture unlock.
+  set('no');
   assert.equal(denied('Edit',{file_path:source}),false);
   assert.equal(denied('Edit',{file_path:rule}),false);
-  // Once committed, teammates without that private copy follow it too.
+  // Once committed, teammates follow it too.
   git('add','.');git('commit','-qm','Unlock');
-  rmSync(join(root,'../state'),{recursive:true});
   assert.equal(denied('Edit',{file_path:source}),false);
   // A locked rule that lists no files still needs a decision for its own wording.
-  const bare=read(rule);delete bare.fields['Protected paths'];write(rule,bare);
-  lock({[id]:{digest:digest(bare),history:[...unlocked.history,{at,locked:true}]}});
+  const bare=read(rule);delete bare.fields['Protected paths'];bare.fields.Locked='yes';write(rule,bare);
+  git('add','.');git('commit','-qm','Lock the wording');
   assert(denied('Edit',{file_path:rule}));
   assert.equal(denied('Edit',{file_path:source}),false);
 });

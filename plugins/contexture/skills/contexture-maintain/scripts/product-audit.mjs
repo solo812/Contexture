@@ -370,7 +370,7 @@ function inspect(root,manifest,product,previous){
   // The final reconciliation covers things the parser cannot infer, including
   // missing entry points, exclusions, indirect consumers and live authorities.
   const catalog=load('catalog');
-  const fingerprint=digestOf([scope,layers,skipped,providers,authored,reference,work,inspector,migration,catalog,usage,savedIndex?.rule_locks,...(team.length?[team]:[])]);
+  const fingerprint=digestOf([scope,layers,skipped,providers,authored,reference,work,inspector,migration,catalog,usage,...(team.length?[team]:[])]);
   add({id:'scope',kind:'scope',area:'Whole product',workbook:!!manifest.agent?.workbooks?.[product],
     catalog:!!catalog},fingerprint);
   unique(checks,c=>c.id);

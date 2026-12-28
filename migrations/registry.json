@@ -262,7 +262,7 @@
         "transforms": [
           "share-conversion-errors",
           "erase-passcodes",
-          "list-protections",
+          "remove-old-locks",
           "split-generated-files"
         ]
       },
@@ -278,7 +278,7 @@
         "transforms": [
           "share-conversion-errors",
           "erase-passcodes",
-          "list-protections",
+          "remove-old-locks",
           "split-generated-files"
         ]
       },

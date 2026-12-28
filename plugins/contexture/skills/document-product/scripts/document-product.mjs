@@ -15,7 +15,7 @@ import {documents} from '../../contexture-maintain/scripts/legacy.mjs';
 import {expireClaims} from '../../contexture-maintain/scripts/trace.mjs';
 import {describeCoverage,guide,readReference} from '../../contexture-maintain/scripts/reference.mjs';
 import {codedTitle} from '../../contexture-maintain/scripts/organization.mjs';
-import {ruleLocked} from '../../contexture-maintain/scripts/signatures.mjs';
+import {pathsOf,ruleLocked} from '../../contexture-maintain/scripts/signatures.mjs';
 
 const layers=['backend','frontend','tests','documentation','provider'];
 const priority=['review','partial','pending'];
@@ -53,12 +53,11 @@ function migrationWork(root,product,manifest){
   const pending=(read(join(dir,'migration-tasks.json'))??[]).filter(t=>applies(t,manifest));
   if(!pending.some(t=>t.action==='drop-and-regenerate'))return pending;
   const records=new Map(guide(root,product).records.map(r=>[r.id,r]));
-  const locks=read(join(dir,'index.json'))?.rule_locks;
   return pending.map(task=>{
     if(task.action!=='drop-and-regenerate')return task;
     const r=records.get(task.entity);
     if(!r||/^(retired|archived|draft|deleted)$/i.test(String(r.fields.Lifecycle??'').trim()))return {...task,source:'unavailable'};
-    const source=r.generated?'source-page':r.kind==='business-rule'&&ruleLocked(r,locks?.[r.id])?'protected':'record';
+    const source=r.generated?'source-page':r.kind==='business-rule'&&(ruleLocked(r)||pathsOf(r).length>0)?'protected':'record';
     return {...task,source,recordVersion:r.version,draft:Object.fromEntries(task.fields.map(f=>[f,'']))};
   });
 }

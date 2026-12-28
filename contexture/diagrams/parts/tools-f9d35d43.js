@@ -88,7 +88,7 @@ contexture.push(
 ]}
 ,{"path":"tools/rebuild.mjs",
 "module":true,"imports":["tools/hosting","plugins/contexture/skills/contexture-maintain/scripts/health","plugins/contexture/skills/setup/scripts/upgrade","tools/guide-pages"],"functions":[
-["rebuild",1,"13realpathSync fileURLToPath URL 228join 260pathToFileURL resolve 1rebuild argv.slice ?console.error"]
+["rebuild",1,"13realpathSync fileURLToPath URL 257join 260pathToFileURL resolve 1rebuild argv.slice ?console.error"]
 ,["text",16,"readFileSync"]
 ,["json",1,"JSON.parse text"]
 ,["requireThat",1,"?Error"]
@@ -102,11 +102,11 @@ contexture.push(
 ,["client",16,"1existsSync .filter 1.find spawnSync 1requireThat name.toUpperCase"]
 ,["siblingMarketplace",7,"1output .split 1trees.some 1?line.startsWith 1createHash .update line.slice .digest .slice 1join homedir 1json join"]
 ,["installCodex",10,"1basename 2JSON.parse output marketplaces.find 3?requireThat ?siblingMarketplace 1run 2run 2?run 4JSON.parse output 1JSON.parse output 1requireThat installed.some"]
-,["installPlugins",22,"2?paths.push installCodex 1?paths.push installClaude 1join 2files 1requireThat readFileSync join .equals readFileSync join 4console.log .filter .join 2join 1doctorReport 1basename 1console.log 1console.warn"]
-,["installClaude",24,"1basename 3marketplace 2requireThat siblingMarketplace 1run 2output .split 3.find 3find 2installed 1?run 1run 1?installed run 1installed marketplace 2console.log 1join 2requireThat"]
+,["installPlugins",22,"2?paths.push installCodex 1?paths.push installClaude 1join 2files 1requireThat readFileSync join .equals readFileSync join 4console.log .filter .join 3writeFileSync join JSON.stringify .filter 2join 1doctorReport 1basename 1console.log 1console.warn"]
+,["installClaude",27,"1basename 4.find 1Boolean find Boolean find 1marketplace 7requireThat siblingMarketplace 2JSON.parse output 1.filter .map 1lost.join 1?run 1run 6run 2?run 1String .split 5?console.warn 2output .split 5find 2installed 1?run 1run 1?installed run 1installed marketplace 2console.log 1join 2requireThat"]
 ,["marketplace",3,"JSON.parse output .find"]
-,["find",8,"JSON.parse output"]
-,["installed",5,"find"]
+,["find",1,"JSON.parse output"]
+,["installed",38,"find"]
 ,["verifyMarketplaces",14,"1json join 1json join 1json join 2requireThat 1entry entry 1entry entry 1entry"]
 ,["entry",4,".find"]
 ,["packagePlugins",7,"1join 1join 1copy join join 2join 1writeFileSync JSON.stringify .json 3copy join join 1writeFileSync join JSON.stringify"]
@@ -131,19 +131,19 @@ contexture.push(
 ["self",1,"16realpathSync fileURLToPath URL 1join 1argv.slice 5Error 1args.join 1execFileSync 1console.log JSON.stringify JSON.parse 2Error 1args.map 1path.startsWith path.includes path.split .some Error 3guard 1console.log JSON.stringify 3guide records.filter .sort id.localeCompare 1console.log .join 3archiveOnBump 1syncGuidePages 1apply 1JSON.parse execFileSync 1console.log JSON.stringify 2syncGuidePages 1synchronize 1realpathSync mkdtempSync join tmpdir 2join 1cpSync join 1apply 1Error JSON.stringify 1guide 1Set rows.map 1Set .flatMap 1JSON.parse readFileSync join .map 2?ids.has Error 2JSON.parse 1Error 2?inventory.has links.includes 1Error 1readFileSync join .split 1?lines.slice .join .trim 1Error 3pathsOf 1?inventory.has Error 2analyze readTeam 1findings.filter 1?Error broken.map .join 2?ids.has Error 2console.log count count 1count count 3join existsSync labIssue 1?console.warn 1rmSync 1Error"]
 ,["count",80,"rows.filter"]
 ]}
-,{"path":"tools/watch-codex.mjs",
+,{"path":"tools/watch-plugins.mjs",
 "module":true,"imports":["tools/rebuild"],"functions":[
-["watch-codex",1,"11fileURLToPath 1dirname dirname 1join 1join 83pathToFileURL realpathSync 1main ?console.error"]
+["watch-plugins",1,"11fileURLToPath 1dirname dirname 1join 1join 101pathToFileURL realpathSync 1main ?console.error"]
 ,["read",15,"readFileSync .trim"]
 ,["log",1,"console.log Date .toISOString"]
 ,["onSave",4,"3clearTimeout 3&inspect 2&install 2&?report"]
 ,["active",14,"1?Number.isSafeInteger 1execFileSync String .trim .endsWith"]
-,["main",5,"1validateHost join 1createHash .update .digest .slice 1join homedir 1join 1join 1join 1join 2pid 1console.log active 2?active process.kill 3.includes Error 1?active log 1?existsSync Error 2?rmSync 1openSync 3closeSync 1child.unref 1pid *wait 1?active ?pid Error 1console.log pid 5existsSync 3branch 14writeFileSync String 2process.on process.exit 1onSave installed pluginInfo read 1watch 1watch changed 1log 1changed"]
+,["main",5,"1validateHost join 1createHash .update .digest .slice 1join homedir 1join 1join 1join 1join 2pid 1console.log active 2?active process.kill 3.includes Error 1?active log 1?existsSync Error 2?rmSync 2join 1?existsSync 1Number read 2?Number.isSafeInteger execFileSync String .trim .endsWith 1process.kill 1console.log 3?rmSync 2openSync 3closeSync 1child.unref 1pid *wait 1?active ?pid Error 1console.log pid 4join 6existsSync 3branch 15writeFileSync String 2process.on process.exit 1onSave installed pluginInfo read 1watch 1watch changed 1log 1changed"]
 ,["pid",8,"existsSync Number read"]
-,["installed",22,"JSON.parse read"]
-,["branch",4,"execFileSync .trim"]
-,["install",2,"1JSON.parse execFileSync 1?branch installed.some 1Error 2?installed 1join 1args.unshift 1execFileSync args.slice 2?installed Error 1log"]
-,["Handle exit",14,"?pid rmSync",{"kind":"Worker","topic":"exit"}]
+,["installed",36,"1JSON.parse read .every .includes"]
+,["branch",7,"execFileSync .trim"]
+,["install",2,"1JSON.parse execFileSync 1?branch installed.some 1Error 2?installed 2join 1args.unshift 1execFileSync args.slice 2?installed Error 1log"]
+,["Handle exit",15,"?pid rmSync",{"kind":"Worker","topic":"exit"}]
 ]}
 ]
 )

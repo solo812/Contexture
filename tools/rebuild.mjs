@@ -173,6 +173,9 @@ export function installPlugins(host,bundle,version,{codex,claude}){
     }
   }
   console.log('Verified '+[codex&&'Codex',claude&&'Claude'].filter(Boolean).join(' and ')+' plugin files for '+version);
+  // The receipt arrives with the files. This marker names only clients that loaded them,
+  // so the watcher retries a client that failed or was left out.
+  writeFileSync(join(bundle,'verified.json'),JSON.stringify({version,clients:[codex&&'codex',claude&&'claude'].filter(Boolean)})+'\n');
   if(codex){
     const script=join(paths[0],'skills/contexture-maintain/scripts/agent.mjs');
     const report=doctorReport(host,script,{...process.env,CONTEXTURE_CODEX_BIN:codex,
@@ -189,18 +192,44 @@ export function installClaude(host,bundle,version,claude){
   const market=basename(bundle)==='release-marketplace'?'contexture-release':'contexture-local';
   const id='contexture@'+market;
   const marketplace=()=>JSON.parse(output(claude,['plugin','marketplace','list','--json'],host)).find(m=>m.name===market);
+  const find=scope=>JSON.parse(output(claude,['plugin','list','--json'],host))
+    .find(p=>p.id===id&&p.scope===scope&&(scope==='user'||p.projectPath===host));
+  const userWide=Boolean(find('user')),hadLocal=Boolean(find('local'));
   const current=marketplace();
-  if(current?.path!==bundle){
-    requireThat(!current||siblingMarketplace(host,current.path),'Another checkout owns the Claude marketplace');
-    run(claude,['plugin','marketplace','add',bundle],host);
+  if(current?.source!=='directory'||current.path!==bundle){
+    // A GitHub or copied marketplace under this name would serve Claude different
+    // files from Codex. Another checkout's local build still needs its owner.
+    // Removing a marketplace uninstalls its plugin in every project, so only a source
+    // that is not a local folder is removed. A sibling worktree's folder is repointed.
+    const foreign=current&&current.source!=='directory';
+    requireThat(!current||foreign||siblingMarketplace(host,current.path),'Another checkout owns the Claude marketplace');
+    // Project installs elsewhere go with the old marketplace. Name them so nobody is surprised.
+    const lost=foreign?JSON.parse(output(claude,['plugin','list','--json'],host))
+      .filter(p=>p.id===id&&p.scope!=='user'&&p.projectPath&&p.projectPath!==host).map(p=>p.projectPath):[];
+    const lostText=lost.length?'Claude removed Contexture from '+lost.join(', ')+' with the old marketplace. Rebuild from each checkout to reinstall it.':'';
+    if(foreign)run(claude,['plugin','marketplace','remove',market],host);
+    try{run(claude,['plugin','marketplace','add',bundle],host)}
+    catch(error){
+      // Put back what was removed: the old marketplace and this checkout's plugin.
+      const previous=current?.repo||current?.url;
+      if(foreign&&previous){
+        try{
+          run(claude,['plugin','marketplace','add',previous],host);
+          // Only an install that was there before is put back.
+          if(userWide||hadLocal)run(claude,['plugin','install',id,'--scope',userWide?'user':'local'],host);
+        }catch(restore){error.message+='\nClaude could not restore the previous plugin: '+String(restore.message).split('\n')[0]}
+      }else if(foreign)error.message+='\nClaude\'s previous '+market+' marketplace has no address to add back. Rebuild to install Contexture again.';
+      if(lostText)error.message+='\n'+lostText;
+      throw error;
+    }
+    if(lostText)console.warn(lostText);
   }
   const [own,shared]=output('git',['rev-parse','--path-format=absolute','--git-dir','--git-common-dir'],host).split('\n');
   const linked=own!==shared;
-  const find=scope=>JSON.parse(output(claude,['plugin','list','--json'],host))
-    .find(p=>p.id===id&&p.scope===scope&&(scope==='user'||p.projectPath===host));
   // A released plugin serves every project, so the next clone can offer its own setup.
-  // It stays quiet in projects without Contexture. Source builds stay with their checkout.
-  const scope=market==='contexture-release'&&!find('local')?'user':'local';
+  // It stays quiet in projects without Contexture. Source builds stay with their checkout
+  // unless Claude already loads this plugin everywhere, like Codex does.
+  const scope=(market==='contexture-release'||userWide)&&!find('local')?'user':'local';
   const installed=()=>find(scope);
   const prior=installed();
   if(!prior)run(claude,['plugin','install',id,'--scope',scope],host);

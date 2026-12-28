@@ -250,8 +250,8 @@ test('a batch gives an agent what it needs to decide, and session start asks for
   assert.equal(item.evidence.sha256,sha('// Rule: SHOP-FEE\nexport function placeOrder(a) {\n  return a;\n}\n'));
   assert.match(next,/Never write, reword or approve a rule/);
   const start=event('SessionStart');
-  assert.match(start.systemMessage,/^Contexture: 3 source files have no guide record\.$/m);
-  assert.match(start.hookSpecificOutput.additionalContext,/3 source files have no guide record, 1 of them is only named by a rule\. Start one background subagent/);
+  assert.match(start.systemMessage,/^Contexture guide backlog: 3 source files without a guide record\. Nothing is broken/m);
+  assert.match(start.hookSpecificOutput.additionalContext,/3 source files have no guide record, 1 of them is only named by a rule\. This is backlog: mention it once and start only when the user asks\./);
   agent('pin');agent('set-aside',...open(),'--reason','Sample code for this test only.');
   assert.doesNotMatch(event('SessionStart').hookSpecificOutput.additionalContext,/no guide record/);
   assert.equal(agent('gaps','--batch','5').items.length,0);

@@ -356,8 +356,8 @@ export function sessionNote(root,manifest,snapshots){
   for(const [path,digest] of digests){const state=judge(found,path,digest);if(state.state==='open'){open++;if(state.named_by)named++}}
   if(!open)return null;
   const count=many(open,'source file')+(open===1?' has':' have')+' no guide record';
-  return {user:'Contexture: '+count+'.',agent:count+(named?', '+many(named,'of them is','of them are')+' only named by a rule':'')+'. Start one background subagent for this now, without holding up the user’s task. Have it '+
-    (named?'run '+command+'pin once, then ':'')+'run '+command+'gaps --batch 10, follow what that prints, and repeat.'};
+  return {user:'Contexture: '+count+'.',backlog:many(open,'source file')+' without a guide record',agent:count+(named?', '+many(named,'of them is','of them are')+' only named by a rule':'')+'. This is backlog: mention it once and start only when the user asks. Then '+
+    (named?'run '+command+'pin once, '+'then ':'')+'run '+command+'gaps --batch 10, follow what that prints, and repeat.'};
 }
 
 // Callers and tests by file, from the code map. Building the map reads every source file,

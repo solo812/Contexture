@@ -73,7 +73,10 @@ test('every session starts with the records that are already out of date, until 
   // The refreshed index matches the code. The record still does not.
   for(const session_id of ['one','two']){
     const start=event('SessionStart',{session_id});
-    assert.match(start.systemMessage,/1 guide record is out of date/);
+    // The person sees the backlog once, with what to ask for. The agent hears it every time.
+    if(session_id==='one')assert.match(start.systemMessage,/^Contexture guide backlog: 1 guide record out of date\. Nothing is broken.*"work through the Contexture backlog"/m);
+    else assert.doesNotMatch(start.systemMessage??'',/backlog/);
+    assert.match(start.hookSpecificOutput.additionalContext,/work through the Contexture backlog, go in this order/);
     assert.match(start.hookSpecificOutput.additionalContext,/shop operation:pay \(source changed\)/);
     assert.doesNotMatch(start.hookSpecificOutput.additionalContext,/operation:ship/);
   }
@@ -83,6 +86,10 @@ test('every session starts with the records that are already out of date, until 
   correct('operation:pay','Charges two.');
   assert.doesNotMatch(event('SessionStart').hookSpecificOutput.additionalContext,/out of date/);
   assert.equal(read('contexture/products/shop/operations/pay.json').summary,'Charges two.');
+  // A backlog that comes back after reaching zero is shown again.
+  write(pay,'class Pay { void Run() { Charge(3); } }\n');
+  git('commit','-qam','Changed again outside an agent');
+  assert.match(event('SessionStart',{session_id:'three'}).systemMessage??'',/^Contexture guide backlog: 1 guide record out of date/m);
 });
 
 test('definite problems come before pages and the total is never cut',t=>{
@@ -91,7 +98,7 @@ test('definite problems come before pages and the total is never cut',t=>{
   write('contexture/inspector/shop/inspector.json',{routes:{'/pay':[{kind:'screen',id:'screen:pay',title:'Pay',review:{paths:['app/'],digest:'old'},decisions:[{key:'a',title:'A'}]}]}});
   write(pay,changed);
   const start=event('SessionStart'),text=start.hookSpecificOutput.additionalContext;
-  assert.match(start.systemMessage,/22 guide records are out of date/);
+  assert.match(start.systemMessage,/backlog: 22 guide records out of date/);
   assert.match(text,/22 guide records are out of date.*and 10 more/);
   assert.doesNotMatch(text,/screen:pay/);
 });
@@ -228,6 +235,42 @@ test('a session is not held for the edits or commands of another',t=>{
   assert.match(stop({session_id:'two',stop_hook_active:true}).reason,/operation:ship/);
 });
 
+test('a file another session’s command deleted is not reported to a session that also ran commands',t=>{
+  const {prompt,stop,shell}=project(t);
+  const pause=()=>Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,60);
+  prompt('one');prompt('two');
+  shell('true',{session:'one'});
+  pause();
+  shell('rm app/Ship.cs',{session:'two'});
+  pause();
+  const mine=stop({session_id:'one'});
+  assert.doesNotMatch(JSON.stringify(mine??{}),/Ship\.cs/);
+  assert.match(JSON.stringify(stop({session_id:'two'})),/Ship\.cs|operation:ship/);
+});
+
+test('a file another session removed with git rm or git mv is not reported here',t=>{
+  for(const command of ['git rm -q app/Ship.cs','git mv app/Ship.cs app/Moved.cs']){
+    const {prompt,stop,shell}=project(t);
+    const pause=()=>Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,60);
+    prompt('one');prompt('two');
+    shell('true',{session:'one'});
+    pause();
+    shell(command,{session:'two'});
+    assert.doesNotMatch(JSON.stringify(stop({session_id:'one'})??{}),/Ship\.cs|"block"/,command);
+  }
+});
+
+test('a session that deleted a file is still held after another session writes in the same folder',t=>{
+  const {prompt,stop,shell}=project(t);
+  const pause=()=>Atomics.wait(new Int32Array(new SharedArrayBuffer(4)),0,0,60);
+  prompt('one');prompt('two');
+  shell('rm app/Ship.cs',{session:'one'});
+  pause();
+  shell('touch app/other.txt',{session:'two'});
+  assert.equal(stop({session_id:'one'})?.decision,'block');
+  assert.doesNotMatch(JSON.stringify(stop({session_id:'two'})??{}),/"block"/);
+});
+
 test('an agent woken without a prompt is still held for its changes',t=>{
   const {edit,stop}=project(t);
   assert.equal(stop(),null);
@@ -291,6 +334,18 @@ test('a worktree follows its repository without a second opt-in, and keeps no fi
   assert.equal(readdirSync(join(env.XDG_CONFIG_HOME,'contexture/agents')).filter(n=>/^[a-f0-9]{64}\.json$/.test(n)).length,1);
   agent('disable');
   assert.match(event('SessionStart',at).systemMessage,/checks are off in this checkout/);
+});
+
+test('a worktree that shares the checkout still shows the person its guide backlog',t=>{
+  const {dir,root,git,write,event}=project(t);
+  write(pay,changed);
+  apply({root,product:'shop',workingTree:true});
+  git('commit','-qam','Changed outside an agent');
+  const tree=join(dir,'tree');
+  git('worktree','add','-q','-b','feature',tree);
+  const start=event('SessionStart',{cwd:tree,session_id:'tree'});
+  assert.match(start.systemMessage??'',/^Contexture guide backlog: 1 guide record out of date/m);
+  assert.match(start.hookSpecificOutput.additionalContext,/work through the Contexture backlog, go in this order/);
 });
 
 test('a worktree with a different scope says it is off and holds nobody',t=>{
@@ -396,7 +451,7 @@ test('one damaged record does not switch the checks off, and is named',t=>{
   const {root,write,event,prompt,edit,stop,correct,file}=project(t);
   for(const [i,text] of ['{"id":','null','{"id":"operation:x","evidence":[null]}','{"id":"operation:y","history":{}}'].entries())write('contexture/products/shop/operations/bad-'+i+'.json',text);
   const start=event('SessionStart');
-  assert.match(start.systemMessage,/4 guide records are out of date/);
+  assert.match(start.systemMessage,/backlog: 4 guide records out of date/);
   assert.match(start.hookSpecificOutput.additionalContext,/bad-0\.json" \(cannot be read\)/);
   assert.match(prompt(),/Follow host guidance/);
   assert(!held(stop()));

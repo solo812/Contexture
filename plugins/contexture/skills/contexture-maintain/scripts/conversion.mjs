@@ -68,7 +68,7 @@ const plural=(n,word)=>n.toLocaleString('en-US')+' '+word+(n===1?'':'s');
 // Nothing left means no message. A damaged queue is said, never thrown.
 export function conversionNotice(root,manifest=localJson(root,'contexture/manifest.json')){
   if(manifest?.format!=='contexture/1')return;
-  const user=[],agent=[],run='node "'+self+'"';
+  const user=[],agent=[],backlog=[],run='node "'+self+'"';
   const errors=openErrors(join(root,'contexture'));
   if(errors.length){
     const [first]=errors,where=[...new Set(errors.map(e=>'contexture/'+e.at+'/'+errorFolder+'/'))].join(' and ');
@@ -82,14 +82,15 @@ export function conversionNotice(root,manifest=localJson(root,'contexture/manife
       const back=[...new Set(tasks.filter(t=>t.rebuilt).map(t=>t.product))];
       const again=back.length?' The list for '+back.join(' and ')+' was missing, so the upgrade put back '+plural(tasks.filter(t=>t.rebuilt).length,'open task')+'.':'';
       const drafts=tasks.filter(t=>t.proposal).length,by=manifest.products.map(p=>[p,tasks.filter(t=>t.product===p).length]).filter(([,n])=>n).map(([p,n])=>p+' '+n.toLocaleString('en-US')).join(', ');
-      user.push('Contexture: '+plural(tasks.length,'upgrade task')+' still open ('+by+').'+(drafts?' '+plural(drafts,'draft')+' waiting for review.':'')+again);
+      backlog.push(plural(tasks.length,'upgrade task')+' ('+by+')'+(drafts?', '+plural(drafts,'draft')+' waiting for review':''));
+      if(again)user.push('Contexture:'+again);
       agent.push(plural(tasks.length,'upgrade task')+' still open ('+by+'). They cover what a script cannot do, such as fresh business wording. Offer to work on them when the user has time. They never block other work. Run '+run+' tasks to list them and complete from the same script to close the ones that are already done. Only if the user asks to keep the current wording, run accept --product NAME --kind business-rule. It closes them all at once except protected rules.'+again);
     }
   }catch(error){
     user.push('Contexture could not read the upgrade tasks ('+String(error.message).split('\n')[0].slice(0,160)+').');
     agent.push('A migration-tasks.json file cannot be read. Restore it from Git and tell the user.');
   }
-  return user.length?{user:user.join('\n'),agent:agent.join('\n')}:undefined;
+  return user.length||agent.length?{user:user.join('\n'),agent:agent.join('\n'),backlog}:undefined;
 }
 
 export function resolveError(root,id,{checked=false}={}){

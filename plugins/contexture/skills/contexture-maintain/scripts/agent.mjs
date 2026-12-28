@@ -1,6 +1,6 @@
 // Installed plugin entry point. Do not import or run code from the checkout.
 import {execFileSync} from 'node:child_process';
-import {existsSync,lstatSync,mkdirSync,readdirSync,readFileSync,realpathSync,rmSync,unlinkSync} from 'node:fs';
+import {existsSync,lstatSync,mkdirSync,readdirSync,readFileSync,realpathSync,rmSync,unlinkSync,writeFileSync} from 'node:fs';
 import {basename,dirname,join,relative,resolve,sep} from 'node:path';
 import {fileURLToPath} from 'node:url';
 import {parseArgs} from 'node:util';
@@ -297,7 +297,7 @@ function backlog(root,manifest,snapshots,full){
   rows.sort((a,b)=>mine.has(key(b))-mine.has(key(a)));
   const shown=rows.slice(0,full?12:4).map(r=>r.product+' '+label(r.id)+(full?' ('+r.kinds.join(', ')+')':''));
   const count=rows.length+' guide record'+(rows.length===1?' is':'s are')+' out of date with the code';
-  return {count,text:count+': '+shown.join(', ')+(rows.length>shown.length?' and '+(rows.length-shown.length)+' more':'')+'. '+
+  return {count,short:rows.length.toLocaleString('en-US')+' guide record'+(rows.length===1?'':'s')+' out of date',text:count+': '+shown.join(', ')+(rows.length>shown.length?' and '+(rows.length-shown.length)+' more':'')+'. '+
     (mine.size?mine.size+' of them '+(mine.size===1?'describes':'describe')+' code that is changed but not committed yet, so '+(mine.size===1?'it holds':'they hold')+' the commit that saves it. ':'')+
     (full?'Settle any that your task touches. Leave the rest, but tell the user the total and offer to work through them. '+settle+' ':'')+
     'Full list: node "'+script+'" outdated.'};
@@ -329,8 +329,9 @@ function hook(root,manifest,event,covered=false,capture){
     const both=mergesSince(root,manifest,null);
     const hand=byHand(root,privateDir(root,true)),open=openCount(root,manifest,seen);
     const result=context(name,[hand?.agent,instructions(manifest)+documentNotice(root,manifest),found,old.text,open?.agent,both].filter(Boolean).join('\n'));
-    const user=[hand?.user,old.count?'Contexture: '+old.count+'.':'',open?.user].filter(Boolean).join('\n');
-    if(user)result.systemMessage=user;
+    if(hand?.user)result.systemMessage=hand.user;
+    // Counts the user can act on are summed up once, below, with what to ask for.
+    result.backlog=[old.short,open?.backlog].filter(Boolean);
     return result;
   }
   if(!['UserPromptSubmit','Stop'].includes(name))return;
@@ -540,6 +541,20 @@ function openChanged(root,manifest,before,snapshots,claimed,dir,key){
     return note?.text;
   }catch{return ''}
 }
+// One plain line for the guide backlog, shown when its numbers change. Client apps may
+// style hook messages as warnings, so it says that nothing failed and how to start.
+function backlogNotice(root,counts){
+  const line=counts.join(' · ');
+  try{
+    const file=join(privateDir(root,true),'backlog-shown.json');
+    // An empty backlog forgets the last line, so a returning count is shown again.
+    if(!line){rmSync(file,{force:true});return ''}
+    if(existsSync(file)&&read(file).line===line)return '';
+    writeFileSync(file,JSON.stringify({line})+'\n',{mode:0o600});
+  }catch{/* Show it again next time. */}
+  return line&&'Contexture guide backlog: '+line+'. Nothing is broken and your work is not blocked. To start on it, ask: "work through the Contexture backlog".';
+}
+const backlogWork='If the user asks to work through the Contexture backlog, go in this order and confirm before each batch: guide records out of date (node "'+script+'" outdated), then upgrade tasks (node "'+join(dirname(script),'conversion.mjs')+'" tasks), then source files without a guide record (node "'+script+'" gaps --batch 10). Say how many are left after each batch. Never approve or reword a protected rule.';
 const attemptState=root=>{try{return hookState(root)}catch{return ''}};
 function saidIn(dir,key){
   const file=join(dir,'said-'+key+'.json');
@@ -646,12 +661,12 @@ function keepBefore(event){
   for(const at of all){
     // Know where the branch was, so a merge in this command is recognized after it.
     try{if(!tracking(at.dir))track(at.root,at.manifest,at.dir)}catch{/* The next hook tries again. */}
-    try{arrive(at,event)}finally{noteCommand(at.dir,at.key,event)}
+    try{arrive(at,event)}finally{noteCommand(at.dir,at.key,event,false,at.root)}
     noteApproved(at);
   }
   // A command can change a checkout by path. From outside every checkout it can be any of them.
   const others=all.length?named(command,seen,event):watched;
-  for(const at of others)noteCommand(at.dir,at.key,event);
+  for(const at of others)noteCommand(at.dir,at.key,event,false,at.root);
   if(command.commits.length){
     // A worktree can sit inside the main folder. Judge each command where it runs.
     const denied=[],roots=new Map(command.folders.map(folder=>{try{return [folder,checkoutOf(folder,event)?.root]}catch{return [folder]}}));
@@ -672,7 +687,7 @@ function keepBefore(event){
     }
     if(denied.length){
       // The refused command never runs, so it explains no later change.
-      for(const at of [...all,...others])noteCommand(at.dir,at.key,event,true);
+      for(const at of [...all,...others])noteCommand(at.dir,at.key,event,true,at.root);
       for(const at of watched)rmSync(at.marker,{force:true});
       const here=existing(resolve(event.cwd||process.cwd()));
       return deny(event.hook_event_name,denied.map(({at,rows,merge,open,hand,hidden,loose})=>{
@@ -693,7 +708,7 @@ function keepAfter(event){
   if(!shellTools.has(event.tool_name))return;
   const command=commandOf(event),key=digestOf(String(event.session_id??'')),name=event.hook_event_name;
   const known=visited(key),{all}=checkouts(new Set([...command.folders,...known]),event),folders=new Set(checkouts(command.folders,event).all.map(at=>at.root)),reports=[];
-  for(const at of folders.size?[...all.filter(at=>folders.has(at.root)),...named(command,folders,event)]:all)noteCommand(at.dir,at.key,event,true);
+  for(const at of folders.size?[...all.filter(at=>folders.has(at.root)),...named(command,folders,event)]:all)noteCommand(at.dir,at.key,event,true,at.root);
   const marks=new Map(all.map(at=>[at.root,read(at.marker)])),began=Math.min(...[...marks.values()].map(m=>m?.at??Infinity));
   let problem;
   for(const at of all){
@@ -1032,6 +1047,9 @@ async function guideHook(action,values,event){
       result.systemMessage=[result.systemMessage,drift].filter(Boolean).join('\n');
       result.hookSpecificOutput.additionalContext+='\n'+drift+' Tell the user once and change nothing without their answer.';
     }
+    // Never pass the internal counts on to the client.
+    const counts=result?.backlog??[];
+    if(result)delete result.backlog;
     if(hookName==='SessionStart'&&!covered){
       const offer=await setupOffer(root,event);
       // A stopped or outdated service explains any failed workspace check.
@@ -1039,10 +1057,18 @@ async function guideHook(action,values,event){
       // Copies of pre-1.10 approval passcode registers on this computer go away.
       try{eraseOldPasscodes()}catch{/* Retried at the next session. */}
       const left=conversionNotice(root,manifest);
-      const user=[result.systemMessage,offer?.user,issue,left?.user].filter(Boolean).join('\n');
+      const summary=backlogNotice(root,[...counts,...left?.backlog??[]]);
+      const user=[result.systemMessage,offer?.user,issue,left?.user,summary].filter(Boolean).join('\n');
       if(user)result.systemMessage=user;
-      const added=[offer?.agent,issue,left?.agent].filter(Boolean).join('\n');
+      const added=[offer?.agent,issue,left?.agent,counts.length||left?.backlog?.length?backlogWork:''].filter(Boolean).join('\n');
       if(added)result.hookSpecificOutput.additionalContext+='\n'+added;
+    }else if(hookName==='SessionStart'&&result){
+      // A covered worktree has no setup of its own, but its person still sees the backlog.
+      let tasks=[];
+      try{tasks=conversionNotice(root,manifest)?.backlog??[]}catch{/* Counted again next session. */}
+      const summary=backlogNotice(root,[...counts,...tasks]);
+      if(summary)result.systemMessage=[result.systemMessage,summary].filter(Boolean).join('\n');
+      if((counts.length||tasks.length)&&result.hookSpecificOutput)result.hookSpecificOutput.additionalContext+='\n'+backlogWork;
     }
     if(result?.hookSpecificOutput)result.hookSpecificOutput.additionalContext+=
       '\nIf a check fails, diagnose it, safely fix what is within scope and verify the result. Report unresolved issues and ask only for decisions or permissions that are required. Never bypass protection, grant hook trust or treat missing evidence as a pass.';

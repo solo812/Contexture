@@ -181,7 +181,12 @@ function split(root,rows,claimed){
 // is not held for another's work. An unknown author counts as this session.
 const log=(dir,key)=>join(dir,'edits-'+key+'.jsonl');
 const append=(dir,key,rows)=>appendFileSync(log(dir,key),rows.map(row=>JSON.stringify(row)+'\n').join(''),{mode:0o600});
-export const noteCommand=(dir,key,event,done)=>append(dir,key,[{[done?'done':'run']:digestOf(event.tool_use_id??event.tool_input),at:Date.now()}]);
+// Tracked files missing before and after a command show what that command deleted.
+// A deleted file has no times of its own, so this is how its author is known.
+// `git rm` and `git mv` also take the file out of the index, so compare with HEAD as well.
+const missingNow=root=>root?attempt(()=>[...new Set([...names(root,'ls-files','-d','-z'),
+  ...names(root,'diff','-z','--name-only','--no-renames','--diff-filter=D','HEAD','--')])].slice(0,5000),undefined):undefined;
+export const noteCommand=(dir,key,event,done,root)=>append(dir,key,[{[done?'done':'run']:digestOf(event.tool_use_id??event.tool_input),at:Date.now(),missing:missingNow(root)}]);
 export const noteEnd=(dir,key)=>append(dir,key,[{end:true,at:Date.now()}]);
 export function noteEdits(dir,key,root,files){
   const rows=files.map(path=>{
@@ -196,14 +201,18 @@ function edited(dir,key,since){
   for(const name of readdirSync(dir)){
     const id=/^edits-([a-f0-9]{64})\.jsonl$/.exec(name)?.[1];
     if(!id)continue;
-    const own=id===key,paths=new Map(),runs=new Map();
+    const own=id===key,paths=new Map(),runs=new Map(),deleted=new Set();
     let order=[],ended=0;
     for(const line of attempt(()=>readFileSync(join(dir,name),'utf8'),'').split('\n')){
       const row=line&&attempt(()=>JSON.parse(line),null);
       if(!row||own&&row.at<since)continue;
       if(row.path&&row.at>=since)paths.set(row.path,Infinity);
-      else if(row.run){runs.set(row.run,{from:row.at,to:null,next:Infinity});for(const k of order)if(runs.get(k).next===Infinity)runs.get(k).next=row.at;order=[...order.filter(k=>k!==row.run),row.run].slice(-50)}
-      else if(row.done&&runs.has(row.done))runs.get(row.done).to=row.at;
+      else if(row.run){runs.set(row.run,{from:row.at,to:null,next:Infinity,missing:row.missing});for(const k of order)if(runs.get(k).next===Infinity)runs.get(k).next=row.at;order=[...order.filter(k=>k!==row.run),row.run].slice(-50)}
+      else if(row.done&&runs.has(row.done)){
+        const r=runs.get(row.done);
+        r.to=row.at;
+        if(row.at>=since&&r.missing&&row.missing){const was=new Set(r.missing);for(const path of row.missing)if(!was.has(path))deleted.add(path)}
+      }
       else if(row.end){
         ended=row.at;
         // A settled turn no longer explains later changes to the same files.
@@ -214,7 +223,7 @@ function edited(dir,key,since){
     // A refused or cancelled command never reports back. It wrote nothing here.
     // Another session's may still be running, until that session starts the next.
     const spans=[...runs.values()].map(r=>[r.from,r.to??(own?r.from:r.next)]).filter(([,to])=>to>=since);
-    by.set(id,{paths,runs:spans,ended});
+    by.set(id,{paths,runs:spans,ended,deleted});
   }
   return by;
 }
@@ -308,8 +317,13 @@ function claims(root,{dir,key,before},incoming){
     const stat=others.length?statSync(join(root,path),{throwIfNoEntry:false}):undefined;
     if(others.some(o=>o.paths.has(path)&&(!stat||stat.mtimeMs<=o.paths.get(path)+slack)))return true;
     if(!others.some(o=>o.runs.length))return false;
-    // A deleted file has no times. Only a session that ran nothing is clearly not its author.
-    if(!stat)return !mine.runs.length;
+    // A deleted file has no times. A command that removed it says so in the journal.
+    // A deletion committed in the same command leaves no trace there. Then only a
+    // session that ran nothing is clearly not its author.
+    if(!stat){
+      if(mine.deleted?.has(path))return false;
+      return others.some(o=>o.deleted?.has(path))||!mine.runs.length;
+    }
     // Renames and copies can keep an old modification time.
     const times=[stat.mtimeMs,stat.ctimeMs];
     return !during(mine,times)&&others.some(o=>during(o,times));

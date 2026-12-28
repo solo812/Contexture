@@ -1,4 +1,4 @@
-// Opt-in local development watcher. A new release also updates enabled
+// Opt-in local development watcher for the shared Codex and Claude plugin. A new release also updates enabled
 // inspector packages and their existing development builds in the selected host.
 import {execFileSync,spawn} from 'node:child_process';
 import {createHash} from 'node:crypto';
@@ -43,8 +43,8 @@ async function main(action){
   const dir=join(homedir(),'.config/contexture/marketplaces',key);
   const market=join(dir,'marketplace');
   const receipt=join(market,'receipt.json');
-  const pidFile=join(dir,'watch-codex.pid');
-  const logFile=join(dir,'watch-codex.log');
+  const pidFile=join(dir,'watch-plugins.pid');
+  const logFile=join(dir,'watch-plugins.log');
   const pid=()=>existsSync(pidFile)?Number(read(pidFile)):0;
   const previous=pid();
   if(action==='status'){console.log(active(previous)?'Watching '+plugin+' · PID '+previous:'Stopped');return}
@@ -54,9 +54,21 @@ async function main(action){
   }
   if(!['start','run'].includes(action))throw Error('Use start, status or stop');
   if(active(previous)){log('Already watching '+plugin);return}
-  if(!existsSync(receipt))throw Error('Install the Codex plugin for this host first');
+  if(!existsSync(receipt))throw Error('Install the plugins for this host first with --plugins-only');
   if(action==='start'){
     if(previous)rmSync(pidFile,{force:true});
+    // Before the rename this watcher reloaded Codex alone. Stop one still running here.
+    const legacy=join(dir,'watch-codex.pid');
+    if(existsSync(legacy)){
+      const old=Number(read(legacy));
+      try{
+        if(Number.isSafeInteger(old)&&old>1&&execFileSync('ps',['-p',String(old),'-o','command='],{encoding:'utf8'}).trim().endsWith('watch-codex.mjs run')){
+          process.kill(old,'SIGTERM');
+          console.log('Stopped the Codex-only watcher · PID '+old);
+        }
+      }catch{}
+      rmSync(legacy,{force:true});
+    }
     const out=openSync(logFile,'a',0o600);
     const child=spawn(process.execPath,[script,'run'],{cwd:app,env:{...process.env,CONTEXTURE_HOST_ROOT:host},
       detached:true,stdio:['ignore',out,out]});
@@ -67,7 +79,12 @@ async function main(action){
     console.log('Watching '+plugin+' · PID '+pid()+' · '+logFile);
     return;
   }
-  const installed=()=>JSON.parse(read(receipt)).version;
+  // Only a build both clients loaded counts. A partial or one-client install reloads on the next save.
+  const verified=join(market,'verified.json');
+  const installed=()=>{
+    try{const v=JSON.parse(read(verified));return ['codex','claude'].every(c=>v.clients?.includes(c))?v.version:null}
+    catch{return null}
+  };
   const codex=process.env.CONTEXTURE_CODEX_BIN||(
     existsSync('/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex')
     ?'/Applications/ChatGPT.app/Contents/Resources/codex-cli/CodexCLI.app/Contents/MacOS/codex':'codex');
@@ -79,7 +96,8 @@ async function main(action){
       throw Error('Plugin disabled, branch changed or marketplace switched. Skipping reload.');
     }
     if(installed()!==next){
-      const args=[join(app,'contexture.rebuild.sh'),'--codex-only'];
+      // Codex and Claude reload together from one build, so neither keeps an older plugin.
+      const args=[join(app,'contexture.rebuild.sh'),'--plugins-only'];
       if(process.platform==='darwin')args.unshift('/usr/bin/lockf','/tmp/fdmaintain-heavy.lock');
       execFileSync(args[0],args.slice(1),{cwd:app,stdio:'inherit'});
     }

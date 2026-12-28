@@ -290,7 +290,7 @@ test('upgrade tasks are reported at session start, close one by one and then sta
   run(current,{entries});
   const manifest=read(join(data,'manifest.json')),tasks=openTasks(root,manifest);
   assert.deepEqual(tasks.map(t=>t.entity+' '+(t.field??t.fields)).sort(),['business-rule:fee Title,Canonical text','business-rule:refund Title,Canonical text','feature:gap summary','feature:old summary']);
-  assert.match(conversionNotice(root).user,/^Contexture: 4 upgrade tasks still open \(shop 4\)\.$/);
+  assert.deepEqual(conversionNotice(root).backlog,['4 upgrade tasks (shop 4)']);
   assert.equal(JSON.parse(node(helper,'tasks','--product','shop').stdout).open,4);
   assert.deepEqual([completeTasks(root,manifest).closed,openTasks(root,manifest).length],[0,4],'Nothing closes without proof');
   const id=entity=>tasks.find(t=>t.entity===entity).id;
@@ -348,7 +348,7 @@ test('a deleted task list comes back with the unfinished tasks only, also when t
   assert.deepEqual(back.filter(t=>t.version==='1.6').map(t=>t.entity).sort(),unfinished);
   assert(back.filter(t=>t.version==='1.6').every(t=>t.status==='pending'&&t.version==='1.6'));
   for(const task of original)assert.deepEqual(back.find(t=>t.id===task.id),{...task,rebuilt:true},'The same task keeps its ID');
-  assert.match(conversionNotice(root).user,/6 upgrade tasks still open \(shop 6\)\. The list for shop was missing, so the upgrade put back 6 open tasks\./);
+  assert.deepEqual(conversionNotice(root).backlog,['6 upgrade tasks (shop 6)']);assert.match(conversionNotice(root).user,/The list for shop was missing, so the upgrade put back 6 open tasks\./);
   assert.match(conversionNotice(root).agent,/The list for shop was missing/);
   const after=tree(data);
   assert.deepEqual(run().rebuilt,{});

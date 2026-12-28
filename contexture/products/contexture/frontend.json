@@ -17,7 +17,7 @@
   },
   {
     "path": "distribution/manage.mjs",
-    "digest": "d10267193011f2456f16049299019d0980622ac8d07efb20c34e5e43e262044f"
+    "digest": "cc0beb8a053e843e886c5dc79fd8fa1f2091a2c7c57a527ad40d73b8e7095fcb"
   },
   {
     "path": "distribution/mcp.cjs",
@@ -37,7 +37,7 @@
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/agent.mjs",
-    "digest": "b4cc6f54ea9f71401fc62d5aa17d569b5b4fe0e693b44c3e3a08e380c002b5fe"
+    "digest": "d6597a2c37eb2eb9411635910d8cd35a470435d4c82f00e684b038706a355286"
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/apply.mjs",
@@ -73,7 +73,7 @@
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/conversion.mjs",
-    "digest": "d7aebda0fe2ecebe0d9b85c81c4568459f315e7366f261b0122b09dff4bbe676"
+    "digest": "7cb9d8bb06be56fa283160536a84b3d46073158cc33f679e2e42824e202bc9cf"
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/deployment.mjs",
@@ -97,7 +97,7 @@
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/gaps.mjs",
-    "digest": "81ff570bca0016bf11ba0c0bc4b9e76303e32d03543286ff9810d8da7da0d5b1"
+    "digest": "c6ff7ee11d30e1669830b7c43c2a25d1843a1cd96955cf6b2811570d1aa1c8a3"
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/handbook.mjs",
@@ -237,7 +237,7 @@
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/upkeep.mjs",
-    "digest": "276d0ef833e1596465e959fbedad5b81981f792e0d285facea58e130294c9852"
+    "digest": "514451041dac3f12268aca503e986650fee937c4880e71072d9bdd2a8fbab301"
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/usage.mjs",
@@ -269,7 +269,7 @@
   },
   {
     "path": "tools/rebuild.mjs",
-    "digest": "ed0455961abe0ed586ce2e3fbe88f4e7a182fbdda87f75cac0e00f50e589215b"
+    "digest": "34789df6ec6cd22504cc94db8607be7546b4f4b56d65a238a90d91c23be4c0ee"
   },
   {
     "path": "tools/run.mjs",
@@ -280,8 +280,8 @@
     "digest": "2031a5451bcaa6161edc8bad759a5a130510ae99ef606ff481885b0a9f0a815e"
   },
   {
-    "path": "tools/watch-codex.mjs",
-    "digest": "7a04a72613b00fdf67bf8a2332b4509fa266fb93f9a2297161d4c75b884ddb09"
+    "path": "tools/watch-plugins.mjs",
+    "digest": "bef58c5f7e6c5d9139631234c4c30744de99b810e6df019d6ce524cba9f5ae8f"
   },
   {
     "path": "web/src/api.ts",

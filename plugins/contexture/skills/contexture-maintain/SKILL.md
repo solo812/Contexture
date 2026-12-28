@@ -51,7 +51,7 @@ If the hooks say a protected rule was changed outside an agent, tell the user fi
 
 Every source file needs a record that cites it, or a reason why it needs none. The hooks count the files that have neither at session start and name the ones you changed when you stop. They refuse a commit that contains one.
 
-1. When session start gives a count above zero, or Stop lists changed files, start **one** background subagent and continue with the user's task. Give it the absolute `AGENT` path, the checkout and the command from the message. Do not start a second one while the first is running. Without subagents, do the changed files yourself and offer to work through the rest.
+1. When Stop lists changed files, start **one** background subagent and continue with the user's task. Give it the absolute `AGENT` path, the checkout and the command from the message. Do not start a second one while the first is running. Without subagents, do the changed files yourself. A count at session start is backlog: mention it once and start on it only when the user asks, for example "work through the Contexture backlog".
 2. The subagent runs `node "$AGENT" gaps --batch 10`, or `gaps --changed --batch 10` for your own changes. If the message says that rules only name some files, it first runs `node "$AGENT" pin` once.
 3. For each file it reads the code and its callers, then records one of two outcomes:
    - Extend or write a record that says what the code does, with the printed `evidence` entry. In a large file name each open function in the record too.

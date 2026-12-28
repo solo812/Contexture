@@ -277,7 +277,7 @@
   },
   {
     "path": "tests/upgrade.test.mjs",
-    "digest": "e65f253495e03abf1de26399cfce12f9de38b6787def80b42ce9ce423fa9d770"
+    "digest": "522dcb12b37380e41de0262726407a0e91b4442e6114addb8c479b427b1b940a"
   },
   {
     "path": "tests/upkeep.test.mjs",

@@ -1,6 +1,6 @@
 {
   "format": "contexture/1",
-  "schemaVersion": "1.10",
+  "schemaVersion": "1.11",
   "repo": "contexture",
   "products": [
     "contexture"
@@ -21,5 +21,6 @@
       "Every request": "Read AGENTS.md and look up related Contexture records.",
       "Planning or coding": "Check protected paths, the applicable rule, open decisions and observed test outcomes before editing."
     }
-  }
+  },
+  "firstVersion": "1.4"
 }

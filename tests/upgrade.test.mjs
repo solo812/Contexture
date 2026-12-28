@@ -499,12 +499,14 @@ test('a release cannot ship without its upgrade step',t=>{
   const change=(edit,available)=>()=>{const entries=structuredClone(registry);edit(entries);validateSteps(entries.at(-1).to,entries,available)};
   assert.throws(()=>validateSteps('99.0'),/Release 99\.0 has no entry/);
   assert.throws(change(e=>e.splice(4,1)),/Missing or ambiguous/);
-  assert.throws(change(e=>{for(const s of ['up','down'])delete e.at(-1)[s].products.transforms},new Map()),/has no upgrade step yet/);
-  change(e=>{for(const s of ['up','down'])delete e.at(-1)[s].products.transforms;e.at(-1).changes='No format changed.'},new Map())();
-  assert.throws(change(e=>{e.at(-1).down.products.transforms=[]}),/must undo the same/);
+  // The newest release with steps, wherever later releases only say that nothing changed.
+  const stepped=e=>e.findLast(x=>x.up?.products?.transforms?.length);
+  assert.throws(change(e=>{delete e.at(-1).changes;for(const s of ['up','down'])delete e.at(-1)[s].products.transforms}),/has no upgrade step yet/);
+  change(e=>{for(const s of ['up','down'])delete e.at(-1)[s].products.transforms;e.at(-1).changes='No format changed.'})();
+  assert.throws(change(e=>{stepped(e).down.products.transforms=[]}),/must undo the same/);
   assert.throws(change(e=>{for(const s of ['up','down'])e.at(-1)[s].products.transforms=['nowhere']}),/has no file/);
   assert.throws(change(()=>{},new Map([...transforms,['forgotten',listSteps]])),/forgotten belongs to no release/);
-  assert.throws(change(e=>{for(const s of ['up','down'])e.at(-1)[s].products.transforms.push('half')},new Map([...transforms,['half',{...listSteps,down:undefined}]])),/needs a down function/);
+  assert.throws(change(e=>{for(const s of ['up','down'])stepped(e)[s].products.transforms.push('half')},new Map([...transforms,['half',{...listSteps,down:undefined}]])),/needs a down function/);
   // The version tool fills a new release with an empty step. That alone never passes.
   const root=mkdtempSync(join(tmpdir(),'ctx-bump-'));
   t.after(()=>rmSync(root,{recursive:true,force:true}));

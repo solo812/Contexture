@@ -1,6 +1,6 @@
 {
   "format": "contexture/1",
-  "schemaVersion": "1.10",
+  "schemaVersion": "1.11",
   "repo": "oceanside-realty",
   "products": [
     "node",

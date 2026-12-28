@@ -1,6 +1,6 @@
 {
   "format": "contexture/1",
-  "schemaVersion": "1.10",
+  "schemaVersion": "1.11",
   "repo": "fieldwork",
   "products": [
     "dispatch",
@@ -15,5 +15,6 @@
       "apps/billing",
       "packages/notifications"
     ]
-  }
+  },
+  "firstVersion": "0.14"
 }

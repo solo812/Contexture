@@ -1,6 +1,14 @@
 # Changelog
 
-## 1.10 (unreleased)
+## 1.11 (unreleased)
+
+- Codex and Claude Code use the same Contexture plugin build. A plugin refresh replaces a Claude marketplace of the same name from another source, such as the GitHub repository, with the project's local one. Projects whose Claude install goes with the old marketplace are named. If the switch fails, the old marketplace and plugin are put back.
+- The development watcher is now `tools/watch-plugins.mjs`. It reloads Codex and Claude together and retries until both have the new build. Starting it stops a watcher left from the old Codex-only `watch-codex.mjs`.
+- Session start shows the guide backlog as one line when its numbers change: guide records out of date, source files without a record and upgrade tasks. It says nothing is broken and what to ask to start. Agents mention the backlog once and start on it only when asked.
+- A file that another session's command deleted, with `rm`, `git rm` or `git mv`, is no longer reported to your session at the end of a turn.
+- An update no longer stops when the previous release's folder is missing. It stops the old service by its project name. If the new release fails after starting, the guide is restored and the service stays stopped, with the command to reinstall the previous release, rather than running the new release on the old guide.
+
+## 1.10
 
 - Get out of any lock from your own terminal with `contexture unlock RULE_OR_FILE`, `contexture unlock --all` or `contexture checks off`. No passcode, service or Docker is needed, and each command says how to undo it. Agents and builds cannot run them. A committed unlock appears in the pull request and passes the release check as the owner’s decision. See `docs/unlocking.md`.
 - Approvals are gentler. One lasts until the rule change is committed, and only a change to the rule itself asks again. Linked rules, file contents and scope no longer reopen a review. The confirmation sentence ignores case and spacing.

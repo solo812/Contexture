@@ -929,7 +929,7 @@ test('product map to protected review, revision, denial and exact browser approv
   assert.equal(new URLSearchParams(new URL(page.url()).hash.split('?')[1]).get('section'),'map');
 
   assert.deepEqual(errors,[]);
-  assert.equal(await page.evaluate(()=>localStorage.length+sessionStorage.length),0);
+  assert.deepEqual(await page.evaluate(()=>[Object.keys(localStorage),sessionStorage.length]),[['contexture.person'],0],'Only the remembered Git email is kept');
 });
 
 test('owners can lock a written rule without signing a decision, preserving evidence and prior proposals',async t=>{

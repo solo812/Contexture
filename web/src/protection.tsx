@@ -468,7 +468,7 @@ export function RuleReview({path, index, record, route, owner, navigate, reload,
           <Preview key={showing.fingerprint} revision={{...showing,related:withKinds(showing.related)}} route={route}
             beforeCommit={!history && showing.state==='pending' && !showing.stale ? record.beforeCommit : undefined}/>
           {review && (showing.state==='pending' && owner && locked ?
-            <Decision key={showing.fingerprint} revision={showing} endpoint={endpoint} data={data} blocked={blocked} saved={update}>{revise}</Decision> :
+            <Decision key={'decide-'+showing.fingerprint} revision={showing} endpoint={endpoint} data={data} blocked={blocked} saved={update}>{revise}</Decision> :
             <>{showing.state==='pending' && <p>An owner must confirm this revision.</p>}<div className="pr-actions">{revise}</div></>)}
         </div> : review && <div className="pr-preview">
           <h3>{data.paths.length ? 'File changes require approval' : 'No pending changes'}</h3>

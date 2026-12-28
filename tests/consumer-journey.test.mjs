@@ -272,7 +272,7 @@ test('Oceanside Realty buyer, stakeholder, coding agent and synthetic reviewer c
     assert.deepEqual(revisions.map(r=>r.state),['approved','denied','superseded']);
     assert.equal(readRule().summary,wording);
     const latest=readRule().history[0];
-    assert.equal(latest.actor,'Synthetic Oceanside Realty reviewer');
+    assert.equal(latest.actor,'reviewer@example.invalid','Without a Git name the decision is recorded under the typed email');
     assert(Number.isFinite(Date.parse(latest.at)));
     assert.equal(latest.review_revision,3);
     await page.getByRole('link',{name:'Contexture home'}).click();

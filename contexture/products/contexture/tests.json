@@ -37,7 +37,7 @@
   },
   {
     "path": "tests/consumer-journey.test.mjs",
-    "digest": "5471f4ffb434423472af095796345feee3d152db16beea14bf8c7ade68a9f021"
+    "digest": "be963ad7ff98a95d87cbff5c100024784f2329906b5c3da1c19a09032566ec6c"
   },
   {
     "path": "tests/context_site_test.py",
@@ -85,7 +85,7 @@
   },
   {
     "path": "tests/fixtures/decision.mjs",
-    "digest": "7618a52df08545dfb1565e9b1ec5cbe8f14efc8a544224eef586c88410adcc55"
+    "digest": "5c8b6dab78b340b78ba3071c4b5372c084a6200c674185f71c304387b42b64d2"
   },
   {
     "path": "tests/fixtures/inspector-0.14.1/contexture-blade.js",
@@ -133,7 +133,7 @@
   },
   {
     "path": "tests/json-workspace.test.mjs",
-    "digest": "e9ea9a96f609f3dd134a2c755f72604a96d3522e2cd6ebe6b544ed3fbaa7f40c"
+    "digest": "45be9851c96593c1404f9d3be1093d0600107e927a3aa006207f70d36cb7c14d"
   },
   {
     "path": "tests/legacy-cli.test.mjs",
@@ -273,7 +273,7 @@
   },
   {
     "path": "tests/up.test.mjs",
-    "digest": "47d23c1e41622efaf6a08adde2c87f953cae8cb59a520ad6640c075d8e77c271"
+    "digest": "ddfe6ede7ff48b5538f9564f104f84341734274c3769fe67f60e442380509200"
   },
   {
     "path": "tests/upgrade.test.mjs",

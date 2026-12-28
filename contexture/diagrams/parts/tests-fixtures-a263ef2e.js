@@ -21,7 +21,7 @@ contexture.push(
 ]}
 ,{"path":"tests/fixtures/decision.mjs",
 "test":true,"module":true,"functions":[
-["decideInPage",4,"1*page.getByLabel 1*sentence.waitFor 1*page.locator .filter .innerText 2*?page.getByLabel *.count *page.getByLabel *.fill 1*page.getByLabel .fill 1*?page.getByLabel .fill 1*?sentence.fill .exec .toUpperCase 2page.waitForResponse#1 r.request#1 .method#1 URL#1 r.url#1 pathname.endsWith#1 1page.getByRole#1 .click#1 2assert.ok response.ok"]
+["decideInPage",4,"1*page.getByLabel 1*sentence.waitFor 1*page.locator .filter .innerText 3page.getByRole 1*?field.count *field.fill 1*page.getByRole .fill 1*?page.getByLabel .fill 1*?sentence.fill .exec .toUpperCase 2page.waitForResponse#1 r.request#1 .method#1 URL#1 r.url#1 pathname.endsWith#1 1page.getByRole#1 .click#1 2assert.ok response.ok"]
 ]}
 ,{"path":"tests/fixtures/owner-model.mjs",
 "test":true,"module":true,"functions":[

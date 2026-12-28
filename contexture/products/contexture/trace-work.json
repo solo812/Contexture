@@ -435,7 +435,7 @@
         "web/src/workspace-tools.css",
         "web/src/workspace-tools.tsx"
       ],
-      "fingerprint": "3baa6e418caecb59f9c7390f30de9d29f289d23f197bf9c475c52ef47b15e02a",
+      "fingerprint": "de9d5409fb03f74fcae6bc2069b6920ecfe2923f02af8e153463a70b2105fca3",
       "state": "review",
       "history": []
     },
@@ -499,7 +499,7 @@
         "tests/fixtures/inspector-0.14.1/contexture-blade.js",
         "tests/fixtures/inspector/index.html"
       ],
-      "fingerprint": "f43924f37378d3a86ff91e103a922a23d355afd4168c883bb131dfc1d3dadc34",
+      "fingerprint": "f34b4003ab0051889d77136d34799cea9c01c88a626625145691e5d7d47851aa",
       "state": "review",
       "history": []
     },
@@ -533,7 +533,7 @@
         "tests/pages.test.mjs",
         "tests/pilot-scale.mjs"
       ],
-      "fingerprint": "4049ecc94a6fe81a42f20edb891c8847a76b10622027a4d0d9f5eabac24f880e",
+      "fingerprint": "33225d22319d5ee49827dc3162f10e8daf20ce780240bb2d730a99bc7db15814",
       "state": "review",
       "history": []
     },
@@ -567,7 +567,7 @@
         "tests/upkeep.test.mjs",
         "tests/usage-loop.test.mjs"
       ],
-      "fingerprint": "3df8390c5d0f3484320c0306e3d2b59819063f0c63baab952f9631db403b3c0c",
+      "fingerprint": "c233cc5c771d51b9f6a279af8bb5a9a328cef3a3c3db705a53f63a9131d3e90c",
       "state": "review",
       "history": []
     },

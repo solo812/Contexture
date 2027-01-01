@@ -253,3 +253,34 @@ console.log(JSON.stringify(items.map(({id,entity})=>prompt.includes('identify th
   assert.match(run('migrate',{},'1.7').stderr,/Review edited feature link/);
   assert.equal(read(edited).title,'Local edit');
 });
+
+test('packaged update stops and restarts the old release by name when its folder is gone',async t=>{
+  const {root,work,env,bin}=regenerationFixture(t);
+  const {stageBundle}=await import('../distribution/package.mjs');
+  const bundle=stageBundle(join(work,'release'));
+  const receipt=join(work,'receipt.json'),worktree='local-'+hash(root).slice(0,24);
+  save(receipt,{version:'1.5',application:'suite',project:'suite-contexture',worktree});
+  assert(!existsSync(join(root,'contexture/1.5')));
+  const tools=join(work,'tools'),calls=join(work,'docker.log');
+  mkdirSync(tools);
+  symlinkSync(process.execPath,join(tools,'node'));
+  symlinkSync(execFileSync('which',['git'],{encoding:'utf8'}).trim(),join(tools,'git'));
+  writeFileSync(join(tools,'docker'),'#!/bin/sh\necho "$PWD $*" >> '+JSON.stringify(calls)+'\nif [ "$1" = context ]; then echo unix:///fixture; fi\n',{mode:0o755});
+  const deploy=fail=>spawnSync(process.execPath,['--input-type=module','-e',`
+    import {deployRelease} from ${JSON.stringify(join(bundle,'distribution/manage.mjs'))};
+    globalThis.fetch=async()=>({ok:${!fail}});
+    await deployRelease({root:process.cwd(),bundle:${JSON.stringify(bundle)},command:'update',active:'1.5',receipt:${JSON.stringify(receipt)}});
+  `],{cwd:root,encoding:'utf8',env:{...env,PATH:tools,CONTEXTURE_CLAUDE_BIN:bin}});
+  const failure=deploy(true);
+  assert.notEqual(failure.status,0);
+  assert.match(failure.stderr,/Service failed at/);
+  assert.doesNotMatch(failure.stderr,/ENOENT/);
+  const log=readFileSync(calls,'utf8');
+  assert.match(log,/compose -p suite-contexture --env-file \/dev\/null stop\n/);
+  // The new images already ran on the restored guide, so nothing restarts them as the old release.
+  assert.doesNotMatch(log,/ start\n/);assert.match(failure.stderr,/guide was restored to 1\.5\. Its release folder is missing, so the service stays stopped/);
+  assert.equal(read(receipt).version,'1.5');
+  const ok=deploy(false);
+  assert.equal(ok.status,0,ok.stderr);
+  assert.equal(read(receipt).version,read(join(bundle,'manifest.json')).version);
+});

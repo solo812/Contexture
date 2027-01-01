@@ -14,11 +14,9 @@ contexture.push(
 ]}
 ,{"path":"distribution/manage.mjs",
 "module":true,"imports":["tools/hosting","tools/rebuild","plugins/contexture/skills/contexture-maintain/scripts/organization","plugins/contexture/skills/contexture-maintain/scripts/apply","plugins/contexture/skills/document-product/scripts/regenerate","migrations/recovery","migrations/engine","migrations/versions","migrations/transforms/share-conversion-errors","plugins/contexture/skills/contexture-maintain/scripts/conversion","plugins/contexture/skills/contexture-maintain/scripts/old-passcodes"],"functions":[
-["manage",1,"281pathToFileURL resolve 1realpathSync execFileSync .trim 1join dirname dirname fileURLToPath 1read join argv.slice 1.includes Error 1placement 1checkState 1join 1guideOrigin 2console.log JSON.stringify migrate 2*checkStopped 1join String Date.now 1*locked migrateHost 1?compare 1clearReleases 1clearPasscodes 2console.log steps.map"]
+["manage",1,"286pathToFileURL resolve 1realpathSync execFileSync .trim 1join dirname dirname fileURLToPath 1read join argv.slice 1.includes Error 1placement 1checkState 1join 1guideOrigin 2console.log JSON.stringify migrate 2*checkStopped 1join String Date.now 1*locked migrateHost 1?compare 1clearReleases 1clearPasscodes 2console.log steps.map"]
 ,["docker",19,"execFileSync .trim"]
-,["guideOrigin",7,"3git .split 2JSON.parse git 1version"]
-,["git",1,"execFileSync .trim"]
-,["migrateHost",9,"1?migrate 1migrate organize 1regenerateFields 1console.log 3reportProblems"]
+,["migrateHost",5,"1?migrate 1migrate organize 1regenerateFields 1console.log 3reportProblems"]
 ,["reportProblems",10,"1Object.entries console.log n.toLocaleString 3console.log 1?spawnSync 1console.warn 3console.warn"]
 ,["clearReleases",13,"2removeOlderReleases 1console.log removed.map .join 1console.warn 1?console.warn"]
 ,["clearPasscodes",9,"1?compare 2forget 1eraseOldPasscodes 1?console.warn"]
@@ -33,9 +31,10 @@ contexture.push(
 ,["plugin",1,"needsPlugin"]
 ,["checkState",41,"2Error"]
 ,["checkStopped",5,"1.includes *available 1Error"]
-,["deployRelease",5,"1join 1?lstatSync .isSymbolicLink Error 1read join 1version 1read 1compare 1Boolean Error 1join 2?existsSync join read join 1basename 2createInterface 1*prompt.question *basename .trim basename 1prompt.close 2name.toLowerCase .replace .replace 1Error 2placement 1Error 1checkState 2migrate guideOrigin 1console.log JSON.stringify 3*?checkStopped 2ownsProject 1repo.slice key.slice 1verifyProject 3?Number.isInteger Error 3reservedPorts 1reserved.has *available 2join 1join 1locked 1join String Date.now 1guideOrigin 1migrate 1compare Error 1Error 1?existsSync ?join readFileSync join .startsWith 1Error 2existsSync lstatSync .isDirectory readdirSync 1.includes 1read join names.some 1Error 1?cpSync 1mkdirSync 1String 1String process.getuid String process.getgid 3compose 1?compose 3migrateHost 1console.log 1compose 3*@fetch AbortSignal.timeout 1Error 3integrations 1?console.warn 2join 2save 1join 1?existsSync spawnSync writeFileSync 1existsSync join replace join join 1remember 1join 1mkdirSync dirname 1writeFileSync String 1join 1existsSync read existsSync join 1save 1save 1console.log 2?clearReleases 1clearPasscodes 4?compose 1result.restore 2?compose"]
+,["deployRelease",5,"1join 1?lstatSync .isSymbolicLink Error 1read join 1version 1read 1compare 1Boolean Error 1join 2?existsSync join read join 1basename 2createInterface 1*prompt.question *basename .trim basename 1prompt.close 2name.toLowerCase .replace .replace 1Error 2placement 1Error 1checkState 2migrate guideOrigin 1console.log JSON.stringify 3*?checkStopped 2ownsProject 1repo.slice key.slice 1verifyProject 3?Number.isInteger Error 3reservedPorts 1reserved.has *available 2join 1join 1locked 1join String Date.now 1guideOrigin 1migrate 1compare Error 1Error 1?existsSync ?join readFileSync join .startsWith 1Error 2existsSync lstatSync .isDirectory readdirSync 1.includes 1read join names.some 1Error 1?cpSync 1mkdirSync 1String 1String process.getuid String process.getgid 6existsSync join 4compose 1execFileSync 2compose 1?previous 3migrateHost 1console.log 2compose 3*@fetch AbortSignal.timeout 1Error 3integrations 1?console.warn 2join 2save 1join 1?existsSync spawnSync writeFileSync 1existsSync join replace join join 1remember 1join 1mkdirSync dirname 1writeFileSync String 1join 1existsSync read existsSync join 1save 1save 1console.log 2?clearReleases 1clearPasscodes 4?compose 1result.restore 6?previous 1String .split"]
 ,["compose",60,"execFileSync"]
-,["operate",71,"1read 1placement 2Error 1join join 1join 1join String Date.now 1String 1String process.getuid String process.getgid 3verifyProject 1read join 2.includes 1console.log 1compose 2compose 1migrate 1Error 2*@fetch AbortSignal.timeout 1Error 2console.log 3compose 2compose 1rmSync 1join rmSync 1console.log 3Error 2start 1compose 1locked 1join 1?read ?join 1Error 1docker 1?compose 3read join read join 1snapshot .stepFiles 1console.log 2restoreSnapshot 1migrate 1console.log 2?start 2compose undo 1?start"]
+,["previous",8,""]
+,["operate",80,"1read 1placement 2Error 1join join 1join 1join String Date.now 1String 1String process.getuid String process.getgid 3verifyProject 1read join 2.includes 1console.log 1compose 2compose 1migrate 1Error 2*@fetch AbortSignal.timeout 1Error 2console.log 3compose 2compose 1rmSync 1join rmSync 1console.log 3Error 2start 1compose 1locked 1join 1?read ?join 1Error 1docker 1?compose 3read join read join 1snapshot .stepFiles 1console.log 2restoreSnapshot 1migrate 1console.log 2?start 2compose undo 1?start"]
 ,["compose",10,"execFileSync"]
 ,["start",28,"compose"]
 ]}
@@ -63,14 +62,14 @@ contexture.push(
 ]}
 ,{"path":"distribution/version.mjs",
 "module":true,"imports":["migrations/engine"],"functions":[
-["version",1,"79synchronize process.cwd 3json 1version 1Map 7load .replace 1file.endsWith 2JSON.parse 1Error 1plan 3load 1?re.test Error 1plan text.replace 2json 1Object.entries 1.test Error 1createHash .update readFileSync join .digest 1Object.entries 1versions.includes 1versions.filter 4?releases.includes releases.push 2plan JSON.stringify 2profiles json 1plan JSON.stringify 1guideRoots planGuide 1Error changes.keys .join 1writeFileSync join 1changes.keys 3pathToFileURL 1.includes Error 1console.log synchronize process.cwd"]
+["version",1,"80synchronize process.cwd 3json 1version 1Map 7load .replace 1file.endsWith 2JSON.parse 1Error 1plan 3load 1?re.test Error 1plan text.replace 2json 1Object.entries 1.test Error 1createHash .update readFileSync join .digest 1Object.entries 1versions.includes 1versions.filter 4?releases.includes releases.push 2plan JSON.stringify 2profiles json 1plan JSON.stringify 1guideRoots planGuide 1Error changes.keys .join 1writeFileSync join 1changes.keys 3pathToFileURL 1.includes Error 1console.log synchronize process.cwd"]
 ,["profiles",8,"15fill 1result.push 3fill 1route 1route"]
 ,["fill",3,"1version version 1Error 1Error 4result.push identity identity"]
 ,["identity",6,""]
 ,["guideRoots",17,"10?existsSync ?join paths.push 1?existsSync ?join visit 1paths.sort"]
 ,["visit",2,"1readdirSync join 1?entry.isDirectory name.startsWith 1join 1existsSync join paths.push 1visit"]
-,["planGuide",13,"1join 1JSON.parse readFileSync join 1Error 3?existsSync ?join 1plan join JSON.stringify 3mkdtempSync join tmpdir 2join 1cpSync 1migrate join join 2join 1?existsSync readdirSync .some file.split .includes 1Error 1readdirSync 1?file.isFile 1relative join 1existsSync join 1?existsSync ?join Error join 1readFileSync join 1?updated.equals ?readFileSync join plan join 2rmSync"]
-,["load",31,"readFileSync join"]
+,["planGuide",13,"1join 1JSON.parse readFileSync join 1Error 3?existsSync ?join 1plan join JSON.stringify 3mkdtempSync join tmpdir 2join 1cpSync 2migrate join join guideOrigin folder.replaceAll 2join 1?existsSync readdirSync .some file.split .includes 1Error 1readdirSync 1?file.isFile 1relative join 1existsSync join 1?existsSync ?join Error join 1readFileSync join 1?updated.equals ?readFileSync join plan join 2rmSync"]
+,["load",32,"readFileSync join"]
 ,["json",1,"JSON.parse load"]
 ,["plan",4,"1?Buffer.isBuffer load changes.set"]
 ]}

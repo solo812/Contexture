@@ -250,6 +250,73 @@ else{s.calls.push(args);if(args.startsWith('plugin update'))s.plugins.find(p=>p.
   assert.throws(()=>installClaude(tree,bundle,'2.0.0',claude),/did not enable/);
 });
 
+test('Claude switches a GitHub marketplace to the local build Codex uses and keeps a user-wide install',async t=>{
+  const {installClaude}=await import('../tools/rebuild.mjs');
+  const {root}=fixture(t);
+  const base=realpathSync(mkdtempSync(join(tmpdir(),'contexture-shared-')));
+  t.after(()=>rmSync(base,{force:true,recursive:true}));
+  const bundle=join(base,'marketplace'),state=join(base,'state.json'),claude=join(base,'claude');
+  const id='contexture@contexture-local';
+  writeFileSync(state,JSON.stringify({calls:[],market:{name:'contexture-local',source:'github',repo:'owner/repo'},
+    plugins:[{id,scope:'user',enabled:true,version:'1.0.0',installPath:join(base,'github-cache')}]}));
+  writeFileSync(claude,'#!'+process.execPath+'\n'+`const fs=require('fs'),file=${JSON.stringify(state)},s=JSON.parse(fs.readFileSync(file)),a=process.argv.slice(2),args=a.join(' ');
+if(args==='plugin marketplace list --json')console.log(JSON.stringify(s.market?[s.market]:[]));
+else if(args==='plugin list --json')console.log(JSON.stringify(s.plugins));
+else{s.calls.push(args);
+if(args==='plugin marketplace remove contexture-local')s.market=null;
+if(a[2]==='add')s.market={name:'contexture-local',source:'directory',path:a[3]};
+if(a[1]==='update')Object.assign(s.plugins[0],{version:'2.0.0',installPath:${JSON.stringify(join(base,'local-cache'))}});
+fs.writeFileSync(file,JSON.stringify(s))}`,{mode:0o755});
+  assert.equal(installClaude(root,bundle,'2.0.0',claude),join(base,'local-cache'));
+  assert.deepEqual(JSON.parse(readFileSync(state)).calls,['plugin marketplace remove contexture-local',
+    'plugin marketplace add '+bundle,'plugin update '+id+' --scope user']);
+});
+
+test('a failed switch puts Claude back on its old marketplace and names projects that lost the plugin',async t=>{
+  const {installClaude}=await import('../tools/rebuild.mjs');
+  const {root}=fixture(t);
+  const base=realpathSync(mkdtempSync(join(tmpdir(),'contexture-restore-')));
+  t.after(()=>rmSync(base,{force:true,recursive:true}));
+  const bundle=join(base,'marketplace'),state=join(base,'state.json'),claude=join(base,'claude');
+  const id='contexture@contexture-local';
+  writeFileSync(state,JSON.stringify({calls:[],market:{name:'contexture-local',source:'github',repo:'owner/repo'},
+    plugins:[{id,scope:'user',enabled:true,version:'1.0.0'},{id,scope:'local',enabled:true,version:'1.0.0',projectPath:'/other/project'}]}));
+  writeFileSync(claude,'#!'+process.execPath+'\n'+`const fs=require('fs'),file=${JSON.stringify(state)},s=JSON.parse(fs.readFileSync(file)),a=process.argv.slice(2),args=a.join(' ');
+if(args==='plugin marketplace list --json')console.log(JSON.stringify(s.market?[s.market]:[]));
+else if(args==='plugin list --json')console.log(JSON.stringify(s.plugins));
+else{s.calls.push(args);fs.writeFileSync(file,JSON.stringify(s));
+if(args==='plugin marketplace add '+${JSON.stringify(bundle)}){console.error('cannot read marketplace');process.exit(1)}}`,{mode:0o755});
+  assert.throws(()=>installClaude(root,bundle,'2.0.0',claude),/removed Contexture from \/other\/project/);
+  assert.deepEqual(JSON.parse(readFileSync(state)).calls,['plugin marketplace remove contexture-local','plugin marketplace add '+bundle,
+    'plugin marketplace add owner/repo','plugin install '+id+' --scope user']);
+});
+
+test('Claude repoints a sibling worktree marketplace without uninstalling it elsewhere',async t=>{
+  const {installClaude}=await import('../tools/rebuild.mjs');
+  const {createHash}=await import('node:crypto');
+  const {root}=fixture(t);
+  const base=realpathSync(mkdtempSync(join(tmpdir(),'contexture-sibling-')));
+  const home=process.env.HOME;
+  t.after(()=>{process.env.HOME=home;rmSync(base,{force:true,recursive:true})});
+  process.env.HOME=join(base,'home');
+  const key=createHash('sha256').update(root).digest('hex').slice(0,24);
+  const sibling=join(base,'home/.config/contexture/marketplaces',key,'marketplace');
+  mkdirSync(sibling,{recursive:true});
+  writeFileSync(join(sibling,'receipt.json'),JSON.stringify({format:'contexture-runtime/1',version:'1.0.0'}));
+  const bundle=join(base,'marketplace'),state=join(base,'state.json'),claude=join(base,'claude');
+  const id='contexture@contexture-local';
+  writeFileSync(state,JSON.stringify({calls:[],market:{name:'contexture-local',source:'directory',path:sibling},
+    plugins:[{id,scope:'local',enabled:true,version:'1.0.0',projectPath:root,installPath:join(base,'cache')}]}));
+  writeFileSync(claude,'#!'+process.execPath+'\n'+`const fs=require('fs'),file=${JSON.stringify(state)},s=JSON.parse(fs.readFileSync(file)),a=process.argv.slice(2),args=a.join(' ');
+if(args==='plugin marketplace list --json')console.log(JSON.stringify([s.market]));
+else if(args==='plugin list --json')console.log(JSON.stringify(s.plugins));
+else{s.calls.push(args);if(a[2]==='add')s.market.path=a[3];if(a[1]==='update')s.plugins[0].version='2.0.0';fs.writeFileSync(file,JSON.stringify(s))}`,{mode:0o755});
+  installClaude(root,bundle,'2.0.0',claude);
+  const calls=JSON.parse(readFileSync(state)).calls;
+  assert.equal(calls[0],'plugin marketplace add '+bundle);
+  assert(!calls.some(c=>c.includes('marketplace remove')));
+});
+
 test('Docker package saves the named image, both marketplace definitions and runtime files',t=>{
   const {root}=fixture(t);
   const market=join(root,'market');
@@ -299,8 +366,8 @@ test('Compose starts the packaged app without building or pulling another image'
   assert.doesNotMatch(result,/remove-orphans|--volumes/);
 });
 
-test('Codex reload coalesces saves, ignores unchanged builds and retries after failures',async()=>{
-  const {onSave}=await import('../tools/watch-codex.mjs');
+test('Plugin reload coalesces saves, ignores unchanged builds and retries after failures',async()=>{
+  const {onSave}=await import('../tools/watch-plugins.mjs');
   const {setTimeout:wait}=await import('node:timers/promises');
   const installs=[],errors=[];
   let version='first',broken=true;

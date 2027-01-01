@@ -3,7 +3,7 @@
   "kind": "feature",
   "key": "integration",
   "title": "Coding clients",
-  "summary": "Load scoped rules for coding work. Deny unsupported edits in protected workspaces and report skipped checks. Flag manual source changes and overlapping source and guide edits before refreshing affected products. For a matching prompt, provide the relevant feature, governing rules and linked test expectations. Flag gaps and keep image bytes and owner-only records out of the prompt. Hold an agent until the guide records its own changes left out of date are corrected or confirmed with a reason. List older and incoming problems without holding it. Cover the worktrees of a registered checkout. After two branches change the same feature, hold the agent until it writes that record again from the merged source. Never ask a person to compare the versions. Judge a change as a whole. List every rule it affects before the first edit, update its records in one step and compare them once with the finished code. Find what a change affects from a map of calls across the front end and the back end. Keep the guide files a team commits out of every Git ignore file, however large they are, and say whether a hidden file is written or rebuilt. When a person commits without an agent, name the records the commit leaves out of date at once, refresh only what needs no judgment, and ask whether to update the rest, commit anyway or cancel. Report when the guide, the plugin and the local service are on different versions, and change none of them. List the source files, and the functions of large files, that no record describes. Have an agent describe each one or set it aside with a reason, and hold its commit while a changed file has neither. A person’s commit is never held for this. Store a hash for files that a rule only names, labelled as pinned and not reviewed.",
+  "summary": "Load scoped rules for coding work. Deny unsupported edits in protected workspaces and report skipped checks. Flag manual source changes and overlapping source and guide edits before refreshing affected products. For a matching prompt, provide the relevant feature, governing rules and linked test expectations. Flag gaps and keep image bytes and owner-only records out of the prompt. Hold an agent until the guide records its own changes left out of date are corrected or confirmed with a reason. List older and incoming problems without holding it. Cover the worktrees of a registered checkout. After two branches change the same feature, hold the agent until it writes that record again from the merged source. Never ask a person to compare the versions. Judge a change as a whole. List every rule it affects before the first edit, update its records in one step and compare them once with the finished code. Find what a change affects from a map of calls across the front end and the back end. Keep the guide files a team commits out of every Git ignore file, however large they are, and say whether a hidden file is written or rebuilt. When a person commits without an agent, name the records the commit leaves out of date at once, refresh only what needs no judgment, and ask whether to update the rest, commit anyway or cancel. Report when the guide, the plugin and the local service are on different versions, and change none of them. List the source files, and the functions of large files, that no record describes. Have an agent describe each one or set it aside with a reason, and hold its commit while a changed file has neither. A person’s commit is never held for this. Store a hash for files that a rule only names, labelled as pinned and not reviewed. At session start, show the person the guide backlog as one line when its numbers change: records out of date, files without a record and upgrade tasks. Say that nothing failed and what to ask for to start. An agent mentions the backlog once and starts on it only when asked. Report only a session's own changes. A deleted file belongs to the session whose command removed it, unless that same command also committed the deletion; then every session that ran commands is asked about it.",
   "source": "Repository",
   "row": 0,
   "links": [
@@ -14,14 +14,15 @@
   ],
   "fields": {
     "Title": "Coding clients",
-    "Description": "Load scoped rules for coding work. Deny unsupported edits in protected workspaces and report skipped checks. Flag manual source changes and overlapping source and guide edits before refreshing affected products. For a matching prompt, provide the relevant feature, governing rules and linked test expectations. Flag gaps and keep image bytes and owner-only records out of the prompt. Hold an agent until the guide records its own changes left out of date are corrected or confirmed with a reason. List older and incoming problems without holding it. Cover the worktrees of a registered checkout. After two branches change the same feature, hold the agent until it writes that record again from the merged source. Never ask a person to compare the versions. Judge a change as a whole. List every rule it affects before the first edit, update its records in one step and compare them once with the finished code. Find what a change affects from a map of calls across the front end and the back end. Keep the guide files a team commits out of every Git ignore file, however large they are, and say whether a hidden file is written or rebuilt. When a person commits without an agent, name the records the commit leaves out of date at once, refresh only what needs no judgment, and ask whether to update the rest, commit anyway or cancel. Report when the guide, the plugin and the local service are on different versions, and change none of them. List the source files, and the functions of large files, that no record describes. Have an agent describe each one or set it aside with a reason, and hold its commit while a changed file has neither. A person’s commit is never held for this. Store a hash for files that a rule only names, labelled as pinned and not reviewed.",
+    "Description": "Load scoped rules for coding work. Deny unsupported edits in protected workspaces and report skipped checks. Flag manual source changes and overlapping source and guide edits before refreshing affected products. For a matching prompt, provide the relevant feature, governing rules and linked test expectations. Flag gaps and keep image bytes and owner-only records out of the prompt. Hold an agent until the guide records its own changes left out of date are corrected or confirmed with a reason. List older and incoming problems without holding it. Cover the worktrees of a registered checkout. After two branches change the same feature, hold the agent until it writes that record again from the merged source. Never ask a person to compare the versions. Judge a change as a whole. List every rule it affects before the first edit, update its records in one step and compare them once with the finished code. Find what a change affects from a map of calls across the front end and the back end. Keep the guide files a team commits out of every Git ignore file, however large they are, and say whether a hidden file is written or rebuilt. When a person commits without an agent, name the records the commit leaves out of date at once, refresh only what needs no judgment, and ask whether to update the rest, commit anyway or cancel. Report when the guide, the plugin and the local service are on different versions, and change none of them. List the source files, and the functions of large files, that no record describes. Have an agent describe each one or set it aside with a reason, and hold its commit while a changed file has neither. A person’s commit is never held for this. Store a hash for files that a rule only names, labelled as pinned and not reviewed. At session start, show the person the guide backlog as one line when its numbers change: records out of date, files without a record and upgrade tasks. Say that nothing failed and what to ask for to start. An agent mentions the backlog once and starts on it only when asked. Report only a session's own changes. A deleted file belongs to the session whose command removed it, unless that same command also committed the deletion; then every session that ran commands is asked about it.",
     "Related records": "business-rule:pre-edit\ntest:verify-integration\ndecision:fingerprints\ndecision:commit-records",
     "Business area": "Coding clients",
     "Implemented in": "plugins/contexture/skills/contexture-maintain/scripts/agent.mjs\nplugins/contexture/skills/contexture-maintain/scripts/preflight.mjs\nplugins/contexture/skills/contexture-maintain/scripts/drift.mjs\nplugins/contexture/skills/contexture-maintain/scripts/directory.mjs\nplugins/contexture/skills/contexture-maintain/scripts/merge.mjs\nplugins/contexture/skills/contexture-maintain/scripts/brief.mjs\nsrc/json/library.rs\nsrc/mcp.rs\nplugins/contexture/skills/contexture-maintain/scripts/health.mjs\nplugins/contexture/skills/contexture-maintain/scripts/upkeep.mjs\nplugins/contexture/skills/contexture-maintain/scripts/commands.mjs\nplugins/contexture/skills/contexture-maintain/scripts/merged.mjs\nplugins/contexture/skills/contexture-maintain/scripts/change.mjs\nplugins/contexture/skills/contexture-maintain/scripts/codemap.mjs\nplugins/contexture/skills/contexture-maintain/scripts/solution-graph.mjs\nplugins/contexture/skills/contexture-maintain/scripts/ignored.mjs\nplugins/contexture/skills/contexture-maintain/scripts/commit-records.mjs\nplugins/contexture/skills/contexture-maintain/scripts/versions.mjs\nplugins/contexture/skills/contexture-maintain/scripts/gaps.mjs",
     "Tests": "tests/agent-hooks.test.mjs\ntests/command-gate.test.mjs\ntests/upkeep.test.mjs\ntests/merged.test.mjs\ntests/change.test.mjs\ntests/codemap.test.mjs\ntests/ignored.test.mjs\ntests/commit-records.test.mjs\ntests/gaps.test.mjs",
     "Offline guide": "docs/file-fingerprints.html",
     "Workbook guidance": "Removing workbook and trigger settings keeps client commands and protected edit checks running. A historical manifest can establish an older registration only if its full policy matches the saved hash and the current scope is unchanged. New directions require matching confirmation. A change to product scope still requires the owner.",
-    "Hook recovery": "Check Codex trust and local registration independently of hook execution. Diagnose service failures and scope changes. Repair a missing generated reference only with unchanged inputs and no tracked deletion."
+    "Hook recovery": "Check Codex trust and local registration independently of hook execution. Diagnose service failures and scope changes. Repair a missing generated reference only with unchanged inputs and no tracked deletion.",
+    "Functions": "ensure settings baseline guidanceNotice instructions context freshReview place startOf impact merges askOwner mergeReport way reviewMessage privateDir session documentNotice checkService doctor recoverReference backlog begin turnFile mergesSince hook byHand reportIgnored openCount openChanged run git names attempt guideFile isAncestor headOf holder cacheDir diskBytes reader quotes plain quoteKey quoteStates lost mark seal explaining explained startingPoint owed broken ownerHeld split log append noteCommand noteEnd noteEdits countable inside productOf mine lineCount add many deep folder shard entries write update pattern isPattern isRule start claims claimsAt pinsOf judge functionsOf coded said claimState brief build cacheFile backlogNotice missingNow"
   },
   "editable": [
     "Title",
@@ -30,6 +31,54 @@
   ],
   "title_field": "Title",
   "summary_field": "Description",
-  "version": 1,
-  "history": []
+  "version": 3,
+  "history": [
+    {
+      "field": "Evidence",
+      "previous": "Earlier source references",
+      "value": "Compared with the current source. The text did not need a change.",
+      "version": 3,
+      "at": "2026-12-28T06:32:22.852Z",
+      "actor": "Agent",
+      "action": "edit",
+      "reason": "Compared with agent.mjs session start: covered worktrees now include upgrade tasks in the backlog line, matching the record. upkeep.mjs claims() wording narrowed in the record: a deletion committed by the same command falls back to asking every session that ran commands.",
+      "checked": {
+        "plugins/contexture/skills/contexture-maintain/scripts/upkeep.mjs": "514451041dac3f12268aca503e986650fee937c4880e71072d9bdd2a8fbab301",
+        "plugins/contexture/skills/contexture-maintain/scripts/gaps.mjs": "c6ff7ee11d30e1669830b7c43c2a25d1843a1cd96955cf6b2811570d1aa1c8a3",
+        "plugins/contexture/skills/contexture-maintain/scripts/agent.mjs": "d6597a2c37eb2eb9411635910d8cd35a470435d4c82f00e684b038706a355286"
+      }
+    },
+    {
+      "field": "Evidence",
+      "previous": "Earlier source references",
+      "value": "Compared with the current source. The text did not need a change.",
+      "version": 2,
+      "at": "2026-12-28T06:16:25.780Z",
+      "actor": "Agent",
+      "action": "edit",
+      "reason": "Compared with upkeep.mjs missingNow, noteCommand and claims: each command records tracked files missing before and after it, now including git rm and git mv via a diff with HEAD, so 'a deleted file belongs to the session whose command removed it' is accurate. Backlog wording unchanged and matches agent.mjs and gaps.mjs.",
+      "checked": {
+        "plugins/contexture/skills/contexture-maintain/scripts/upkeep.mjs": "d790a6f00f8acd5f3d1bfbd680ee14db911d1fbbffc51d9caa153db61e0b7458",
+        "plugins/contexture/skills/contexture-maintain/scripts/gaps.mjs": "c6ff7ee11d30e1669830b7c43c2a25d1843a1cd96955cf6b2811570d1aa1c8a3",
+        "plugins/contexture/skills/contexture-maintain/scripts/agent.mjs": "a78baed0455f0882c77b6639f08b68e541da4ff4e6176ca5f99d5b64929225a3"
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "path": "plugins/contexture/skills/contexture-maintain/scripts/upkeep.mjs",
+      "role": "implementation",
+      "sha256": "514451041dac3f12268aca503e986650fee937c4880e71072d9bdd2a8fbab301"
+    },
+    {
+      "path": "plugins/contexture/skills/contexture-maintain/scripts/gaps.mjs",
+      "role": "implementation",
+      "sha256": "c6ff7ee11d30e1669830b7c43c2a25d1843a1cd96955cf6b2811570d1aa1c8a3"
+    },
+    {
+      "path": "plugins/contexture/skills/contexture-maintain/scripts/agent.mjs",
+      "role": "implementation",
+      "sha256": "d6597a2c37eb2eb9411635910d8cd35a470435d4c82f00e684b038706a355286"
+    }
+  ]
 }

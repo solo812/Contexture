@@ -4,7 +4,7 @@ import {join,relative} from 'node:path';
 import {pathToFileURL} from 'node:url';
 import {createHash} from 'node:crypto';
 import {tmpdir} from 'node:os';
-import {route,version,migrate} from '../migrations/engine.mjs';
+import {guideOrigin,route,version,migrate} from '../migrations/engine.mjs';
 
 export function profiles(entries,minimum,target){
   const result=[];
@@ -61,7 +61,8 @@ function planGuide(root,folder,target,entries,plan){
   try{
     const data=join(scratch,'guide');
     cpSync(dir,data,{recursive:true});
-    migrate({data,target,entries,worktree:'fixture',state:join(scratch,'state'),backup:join(scratch,'backup')});
+    // Record the release the guide first used from Git, not the one it is leaving.
+    migrate({data,target,entries,worktree:'fixture',state:join(scratch,'state'),backup:join(scratch,'backup'),origin:guideOrigin(root,folder.replaceAll('\\','/')+'/manifest.json')});
     // A release cannot silently discard archives, tasks or owner data during migration.
     const state=join(scratch,'state');
     if(existsSync(state)&&readdirSync(state,{recursive:true}).some(file=>file.split(/[\\/]/).includes('archive')))

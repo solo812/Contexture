@@ -11,7 +11,7 @@ import {organize} from '../plugins/contexture/skills/contexture-maintain/scripts
 import {save as saveLink} from '../plugins/contexture/skills/contexture-maintain/scripts/apply.mjs';
 import {regenerateFields} from '../plugins/contexture/skills/document-product/scripts/regenerate.mjs';
 import {forget,locked,snapshot,restoreSnapshot} from '../migrations/recovery.mjs';
-import {compare,migrate,read,save,stepFiles,version} from '../migrations/engine.mjs';
+import {compare,guideOrigin,migrate,read,save,stepFiles,version} from '../migrations/engine.mjs';
 import {removeOlderReleases} from '../migrations/versions.mjs';
 import {ignoreText} from '../migrations/transforms/share-conversion-errors.mjs';
 import {errorFolder} from '../plugins/contexture/skills/contexture-maintain/scripts/conversion.mjs';
@@ -22,18 +22,6 @@ const guide='contexture-developer-guide.md';
 // Run while the service is stopped, inside the migration snapshot and install lock.
 // Never dispatch during a preview, a software build or an integration-only reload.
 // Matching a version the team already migrated to never rewrites the shared guide.
-// The release a guide started with, from the first manifest Git knows. A shallow clone may know
-// only a later one. Then fewer old tasks come back, never too many.
-export function guideOrigin(root){
-  const git=(...args)=>execFileSync('git',['-C',root,...args],{encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim();
-  try{
-    const first=git('log','--diff-filter=A','--format=%H','--reverse','--','contexture/manifest.json').split('\n')[0];
-    if(!first)return;
-    const {format,schemaVersion='0.14'}=JSON.parse(git('show',first+':contexture/manifest.json'));
-    version(schemaVersion);
-    return format==='contexture/1'?schemaVersion:undefined;
-  }catch{return}
-}
 function migrateHost(root,options,authored=true){
   if(!authored)return migrate({...options,authored:false});
   const result=migrate({...options,onOrganize:(dir,product)=>organize(dir,product,saveLink),onRegenerate:work=>{
@@ -233,12 +221,23 @@ export async function deployRelease({root,bundle,command,active,receipt,team}){
       CONTEXTURE_UID:String(process.getuid()),CONTEXTURE_GID:String(process.getgid()),CONTEXTURE_STATE_DIR:plan.state};
     const compose=(folder,...args)=>execFileSync('docker',['compose','-p',project,'--env-file','/dev/null','-f','compose.yaml',...args],
       {cwd:folder,env,stdio:'inherit'});
+    // The old release folder can be gone, for example after a clean checkout. Its containers
+    // still carry the project name, so stop and restart them by name alone. Once the new
+    // release has started, those containers run the new images and cannot be restarted as the old one.
+    const folder=existsSync(join(old,'compose.yaml'));
+    // A Compose file named in the environment must not stand in for the missing one.
+    const {COMPOSE_FILE,COMPOSE_PATH_SEPARATOR,...byName}=env;
+    const previous=(action)=>folder
+      ?compose(old,...(action==='stop'?['stop']:['up','-d','--wait']))
+      :execFileSync('docker',['compose','-p',project,'--env-file','/dev/null',action],{env:byName,stdio:'inherit'});
+    let started=false;
     compose(dir,'pull');
-    if(active)compose(old,'stop');
+    if(active)previous('stop');
     let result;
     try{
       result=migrateHost(root,options,command!=='install'||preview.steps.length>0);
       console.log('Recovery snapshot '+backup);
+      started=true;
       compose(dir,'up','-d','--wait');
       const url='http://127.0.0.1:'+plan.port;
       for(const path of ['/','/health/ready']){
@@ -273,7 +272,13 @@ export async function deployRelease({root,bundle,command,active,receipt,team}){
         compose(dir,'stop');
         result.restore();
       }
-      if(active)compose(old,'up','-d','--wait');
+      if(active&&started&&!folder){
+        error.message+='\nThe guide was restored to '+active+'. Its release folder is missing, so the service stays stopped rather than run '+target+' on that guide. Reinstall it with npx @solo812/contexture@'+active+' install.';
+      }else if(active){
+        // A failed restart must not hide why the upgrade failed.
+        try{previous('start')}
+        catch(restart){error.message+='\nThe previous release '+active+' did not restart: '+String(restart.message).split('\n')[0]}
+      }
       throw error;
     }
   });

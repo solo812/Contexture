@@ -5,6 +5,7 @@ import {olderVersions,removeOlderBuilds} from './versions.mjs';
 import {errorFolder,errorId,openErrors,saveErrors} from '../plugins/contexture/skills/contexture-maintain/scripts/conversion.mjs';
 export {hash,read,save};
 import {isDeepStrictEqual} from 'node:util';
+import {execFileSync} from 'node:child_process';
 import {existsSync,readFileSync,readdirSync,cpSync,rmSync,lstatSync} from 'node:fs';
 import {join,dirname} from 'node:path';
 import {fileURLToPath} from 'node:url';
@@ -13,6 +14,19 @@ import {upgrade,assets,pluginVersion,syncInspectors} from '../plugins/contexture
 
 const here=dirname(fileURLToPath(import.meta.url));
 export const registry=read(join(here,'registry.json'));
+// The release a guide first used, from its first committed manifest. A manifest without a version predates versions and counts as 0.14.
+// A shallow clone may know only a later manifest. Then fewer old tasks come back, never too many.
+export function guideOrigin(root,manifest='contexture/manifest.json'){
+  const git=(...args)=>execFileSync('git',['-C',root,...args],{encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim();
+  try{
+    const first=git('log','--diff-filter=A','--format=%H','--reverse','--',manifest).split('\n')[0];
+    if(!first)return;
+    const {format,schemaVersion='0.14'}=JSON.parse(git('show',first+':'+manifest));
+    version(schemaVersion);
+    return format==='contexture/1'?schemaVersion:undefined;
+  }catch{return}
+}
+
 export function version(s){
   if(typeof s!=='string'||!/^(0|[1-9]\d*)\.(0|[1-9]\d*)$/.test(s)||!s.split('.').every(n=>Number.isSafeInteger(+n)))
     throw Error('Expected major.minor, got '+s);

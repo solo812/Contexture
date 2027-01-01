@@ -109,7 +109,7 @@
   },
   {
     "path": "tests/gaps.test.mjs",
-    "digest": "6cf9c16b3b09c0b5039d8be5b2ce541e88845eb51b926343b6708bd4870ea569"
+    "digest": "281a6615c822deb51abbdb6c4fb0bae75d1950579e23d99ffc4160aaa1d7f02d"
   },
   {
     "path": "tests/generated-files.test.mjs",
@@ -137,7 +137,7 @@
   },
   {
     "path": "tests/legacy-cli.test.mjs",
-    "digest": "15a636eb68fea3f5c3d2c016a310550195d04aa29a2a421987ed2eb30aa48e73"
+    "digest": "87ef5dc5011f1ece154175122259ed4760d88211b9e1fed74f6dfa69b353fcea"
   },
   {
     "path": "tests/legacy-migration.test.mjs",
@@ -225,7 +225,7 @@
   },
   {
     "path": "tests/rebuild.test.mjs",
-    "digest": "61c8b737ecf1491b3d2d784dc557def3c5d46769744cc66cd7d082ff2c417b9c"
+    "digest": "8dd039925c06b422da459cd7fee260d97b9cda982b827840bff2c18cf0f06fb0"
   },
   {
     "path": "tests/reference.test.mjs",
@@ -277,11 +277,11 @@
   },
   {
     "path": "tests/upgrade.test.mjs",
-    "digest": "262ab058371b53afe43c0051955445c13a855c16977726c718f2766636b41e89"
+    "digest": "522dcb12b37380e41de0262726407a0e91b4442e6114addb8c479b427b1b940a"
   },
   {
     "path": "tests/upkeep.test.mjs",
-    "digest": "97469a67b357e5b816ed5d9b97ffce84adccb90344d4cd0f30ef7bad7b13e33a"
+    "digest": "587d70a5b1e022896c2c7207f526d300cd15ffe6fab8205cbb442715d0813895"
   },
   {
     "path": "tests/usage-loop.test.mjs",
@@ -297,7 +297,7 @@
   },
   {
     "path": "tests/version.test.mjs",
-    "digest": "11d7ab81ba9fb173e89ceb1b0afa80cb0b249e55f1e71cad145017cad1c0f2e4"
+    "digest": "aadeba3701b767beccdf7ac1c9f3ca944f0e92109e7a1d81d9ce0478c367b060"
   },
   {
     "path": "tests/workbook_release_test.py",

@@ -287,5 +287,30 @@
       },
       "inspector": "preserve"
     }
+  },
+  {
+    "from": "1.10",
+    "to": "1.11",
+    "changes": "No guide file format changes. New files are private local state outside the guide.",
+    "up": {
+      "products": {
+        "rename": {},
+        "analyze": []
+      },
+      "private": {
+        "rename": {}
+      },
+      "inspector": "preserve"
+    },
+    "down": {
+      "products": {
+        "rename": {},
+        "analyze": []
+      },
+      "private": {
+        "rename": {}
+      },
+      "inspector": "preserve"
+    }
   }
 ]

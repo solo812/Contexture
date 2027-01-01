@@ -3,7 +3,7 @@
   "kind": "feature",
   "key": "delivery",
   "title": "Distribution and upgrade",
-  "summary": "Keep software, inspector, project guides and migration profiles compatible across upgrades. Bundle the scripts needed to create and refresh a workspace with the native CLI. On upgrade, queue business titles for code-like names. Organize feature folders with links to each rule and optional detail document. Keep shared rules authoritative in one place. Refresh enabled inspectors and their static development builds from the packaged release while preserving each product’s map and local edits. An upgrade runs each release step in order, can rewrite guide files and removes the files of older versions. What it cannot convert is saved for the team with the reason, and the rest carries on. The step to 1.10 erases old approval passcodes and keeps past decisions. A deleted task list comes back with the unfinished work only. A person can accept existing wording in bulk, except for protected rules.",
+  "summary": "Keep software, inspector, project guides and migration profiles compatible across upgrades. Bundle the scripts needed to create and refresh a workspace with the native CLI. On upgrade, queue business titles for code-like names. Organize feature folders with links to each rule and optional detail document. Keep shared rules authoritative in one place. Refresh enabled inspectors and their static development builds from the packaged release while preserving each product’s map and local edits. An upgrade runs each release step in order, can rewrite guide files and removes the files of older versions. A missing older release folder does not block an upgrade: the previous service is still stopped first and restarted if the new one fails before it starts. If the new release already started, the restored guide is never served by the new release: the service stays stopped and the person is told how to reinstall the previous release. What it cannot convert is saved for the team with the reason, and the rest carries on. The step to 1.10 erases old approval passcodes and keeps past decisions. A deleted task list comes back with the unfinished work only. A person can accept existing wording in bulk, except for protected rules. Codex and Claude load the same plugin build from the host's local marketplace. A plugin refresh, or the development watcher, updates both together. A build counts as loaded only after both clients verify it, so a failed or one-client install is retried. A Claude marketplace of the same name from another source is replaced so the two clients cannot drift apart.",
   "source": "Repository",
   "row": 0,
   "links": [
@@ -12,12 +12,13 @@
   ],
   "fields": {
     "Title": "Distribution and upgrade",
-    "Description": "Keep software, inspector, project guides and migration profiles compatible across upgrades. Bundle the scripts needed to create and refresh a workspace with the native CLI. On upgrade, queue business titles for code-like names. Organize feature folders with links to each rule and optional detail document. Keep shared rules authoritative in one place. Refresh enabled inspectors and their static development builds from the packaged release while preserving each product’s map and local edits. An upgrade runs each release step in order, can rewrite guide files and removes the files of older versions. What it cannot convert is saved for the team with the reason, and the rest carries on. The step to 1.10 erases old approval passcodes and keeps past decisions. A deleted task list comes back with the unfinished work only. A person can accept existing wording in bulk, except for protected rules.",
+    "Description": "Keep software, inspector, project guides and migration profiles compatible across upgrades. Bundle the scripts needed to create and refresh a workspace with the native CLI. On upgrade, queue business titles for code-like names. Organize feature folders with links to each rule and optional detail document. Keep shared rules authoritative in one place. Refresh enabled inspectors and their static development builds from the packaged release while preserving each product’s map and local edits. An upgrade runs each release step in order, can rewrite guide files and removes the files of older versions. A missing older release folder does not block an upgrade: the previous service is still stopped first and restarted if the new one fails before it starts. If the new release already started, the restored guide is never served by the new release: the service stays stopped and the person is told how to reinstall the previous release. What it cannot convert is saved for the team with the reason, and the rest carries on. The step to 1.10 erases old approval passcodes and keeps past decisions. A deleted task list comes back with the unfinished work only. A person can accept existing wording in bulk, except for protected rules. Codex and Claude load the same plugin build from the host's local marketplace. A plugin refresh, or the development watcher, updates both together. A build counts as loaded only after both clients verify it, so a failed or one-client install is retried. A Claude marketplace of the same name from another source is replaced so the two clients cannot drift apart.",
     "Related records": "business-rule:model-version\ntest:verify-delivery",
     "Business area": "Distribution and upgrade",
     "Publication": "One main workflow runs the shared checks before deploying Pages. Only pushes containing software changes start the package and image release.",
-    "Implemented in": "distribution/version.mjs\ndistribution/cli/cli.mjs\nsrc/main.rs\nsrc/json/store.rs\n.github/workflows/release.yml\n.github/workflows/docs.yml\nweb/docs/releases.mjs\ndistribution/manage.mjs\nmigrations/engine.mjs\nmigrations/registry.json\nplugins/contexture/skills/contexture-maintain/scripts/organization.mjs\nplugins/contexture/skills/document-product/scripts/regenerate.mjs\ntools/rebuild.mjs\nplugins/contexture/skills/setup/scripts/upgrade.mjs\nplugins/contexture/skills/setup/inspector/build.mjs\nplugins/contexture/skills/contexture-maintain/scripts/release.mjs\nplugins/contexture/skills/contexture-maintain/scripts/apply.mjs\nmigrations/transforms.mjs\nmigrations/versions.mjs\nmigrations/recovery.mjs\nmigrations/transforms/erase-passcodes.mjs\nmigrations/transforms/share-conversion-errors.mjs\nplugins/contexture/skills/contexture-maintain/scripts/conversion.mjs\nplugins/contexture/skills/contexture-maintain/scripts/old-passcodes.mjs\nmigrations/tasks.mjs",
-    "Tests": "tests/version.test.mjs\ntests/json-workspace.test.mjs\ntests/onboarding.test.mjs\ntests/docs-versions.test.mjs\ntests/legacy-cli.test.mjs\ntests/rebuild.test.mjs\ntests/legacy-migration.test.mjs\ntests/upgrade.test.mjs"
+    "Implemented in": "distribution/version.mjs\ndistribution/cli/cli.mjs\nsrc/main.rs\nsrc/json/store.rs\n.github/workflows/release.yml\n.github/workflows/docs.yml\nweb/docs/releases.mjs\ndistribution/manage.mjs\nmigrations/engine.mjs\nmigrations/registry.json\nplugins/contexture/skills/contexture-maintain/scripts/organization.mjs\nplugins/contexture/skills/document-product/scripts/regenerate.mjs\ntools/rebuild.mjs\nplugins/contexture/skills/setup/scripts/upgrade.mjs\nplugins/contexture/skills/setup/inspector/build.mjs\nplugins/contexture/skills/contexture-maintain/scripts/release.mjs\nplugins/contexture/skills/contexture-maintain/scripts/apply.mjs\nmigrations/transforms.mjs\nmigrations/versions.mjs\nmigrations/recovery.mjs\nmigrations/transforms/erase-passcodes.mjs\nmigrations/transforms/share-conversion-errors.mjs\nplugins/contexture/skills/contexture-maintain/scripts/conversion.mjs\nplugins/contexture/skills/contexture-maintain/scripts/old-passcodes.mjs\nmigrations/tasks.mjs\ntools/watch-plugins.mjs",
+    "Tests": "tests/version.test.mjs\ntests/json-workspace.test.mjs\ntests/onboarding.test.mjs\ntests/docs-versions.test.mjs\ntests/legacy-cli.test.mjs\ntests/rebuild.test.mjs\ntests/legacy-migration.test.mjs\ntests/upgrade.test.mjs",
+    "Functions": "docker migrateHost reportProblems clearReleases clearPasscodes available reservedPorts replace geminiExtension needsPlugin integrations checkState checkStopped deployRelease operate text json requireThat run output files pluginInfo copy installFile validateHost client siblingMarketplace installCodex installPlugins installClaude verifyMarketplaces packagePlugins stagePackage stopNative launch managedDirectory swap refreshInspector inspectors read log onSave active main sha folders disk errorId openErrors prune saveErrors later gone queueOf openTasks plural conversionNotice resolveError completeTasks acceptWording profiles guideRoots planGuide synchronize"
   },
   "editable": [
     "Title",
@@ -26,6 +27,115 @@
   ],
   "title_field": "Title",
   "summary_field": "Description",
-  "version": 1,
-  "history": []
+  "version": 6,
+  "history": [
+    {
+      "field": "Evidence",
+      "previous": "Earlier source references",
+      "value": "Compared with the current source. The text did not need a change.",
+      "version": 6,
+      "at": "2027-01-01T00:50:55.575Z",
+      "actor": "Agent",
+      "action": "edit",
+      "reason": "The version bump now passes the guide's manifest path to Git with forward slashes, so the first-release lookup also works on Windows, and a stale comment moved from the installer to the migration engine. What the feature promises is unchanged.",
+      "checked": {
+        "distribution/manage.mjs": "b0393dd0770977bf92c725cd126bb846c77304f8bb638349c03bc23cbf68c856",
+        "tools/rebuild.mjs": "34789df6ec6cd22504cc94db8607be7546b4f4b56d65a238a90d91c23be4c0ee",
+        "tools/watch-plugins.mjs": "bef58c5f7e6c5d9139631234c4c30744de99b810e6df019d6ce524cba9f5ae8f",
+        "plugins/contexture/skills/contexture-maintain/scripts/conversion.mjs": "7cb9d8bb06be56fa283160536a84b3d46073158cc33f679e2e42824e202bc9cf",
+        "distribution/version.mjs": "7c27e5ba7ac959e1b8c94d82edbacea78320b4496d1934156c108604041da6f6"
+      }
+    },
+    {
+      "field": "Evidence",
+      "previous": "Earlier source references",
+      "value": "Compared with the current source. The text did not need a change.",
+      "version": 5,
+      "at": "2027-01-01T00:47:23.840Z",
+      "actor": "Agent",
+      "action": "edit",
+      "reason": "manage.mjs now imports guideOrigin from the migration engine instead of defining it, so upgrades still read the first committed manifest the same way. The description stays true; guideOrigin was removed from this feature's function list because it now belongs to the migration engine.",
+      "checked": {
+        "distribution/manage.mjs": "6a6f1cbc9562ac69a473e1667e9c0a0b76431b55ccd5bd1ed05c7b6b3d725f84",
+        "tools/rebuild.mjs": "34789df6ec6cd22504cc94db8607be7546b4f4b56d65a238a90d91c23be4c0ee",
+        "tools/watch-plugins.mjs": "bef58c5f7e6c5d9139631234c4c30744de99b810e6df019d6ce524cba9f5ae8f",
+        "plugins/contexture/skills/contexture-maintain/scripts/conversion.mjs": "7cb9d8bb06be56fa283160536a84b3d46073158cc33f679e2e42824e202bc9cf"
+      }
+    },
+    {
+      "field": "Evidence",
+      "previous": "Earlier source references",
+      "value": "Compared with the current source. The text did not need a change.",
+      "version": 4,
+      "at": "2026-12-28T06:32:22.437Z",
+      "actor": "Agent",
+      "action": "edit",
+      "reason": "Compared with distribution/manage.mjs and tools/rebuild.mjs: stopping and restarting the previous release by project name now ignores an exported COMPOSE_FILE, and a failed Claude switch reinstalls the plugin only where it was installed. The record's claims about restart, stopped service and the shared install still hold.",
+      "checked": {
+        "distribution/manage.mjs": "cc0beb8a053e843e886c5dc79fd8fa1f2091a2c7c57a527ad40d73b8e7095fcb",
+        "tools/rebuild.mjs": "34789df6ec6cd22504cc94db8607be7546b4f4b56d65a238a90d91c23be4c0ee",
+        "tools/watch-plugins.mjs": "bef58c5f7e6c5d9139631234c4c30744de99b810e6df019d6ce524cba9f5ae8f",
+        "plugins/contexture/skills/contexture-maintain/scripts/conversion.mjs": "7cb9d8bb06be56fa283160536a84b3d46073158cc33f679e2e42824e202bc9cf"
+      }
+    },
+    {
+      "field": "Evidence",
+      "previous": "Earlier source references",
+      "value": "Compared with the current source. The text did not need a change.",
+      "version": 3,
+      "at": "2026-12-28T06:16:25.560Z",
+      "actor": "Agent",
+      "action": "edit",
+      "reason": "Compared with tools/rebuild.mjs installClaude: a same-named Claude marketplace from another source is still replaced so both clients load one build. A failed switch now restores the old marketplace and plugin and names projects whose install went with it; the record's claim is unchanged.",
+      "checked": {
+        "distribution/manage.mjs": "b2f170f24cd5dd3b52108606b08d5a5f7a28d4c3a9f0622d05711da626fd6f7f",
+        "tools/rebuild.mjs": "86fb1072d0206c41e6f21a4f621bfbcd7a5b674616b7d1209a3852857589079e",
+        "tools/watch-plugins.mjs": "bef58c5f7e6c5d9139631234c4c30744de99b810e6df019d6ce524cba9f5ae8f",
+        "plugins/contexture/skills/contexture-maintain/scripts/conversion.mjs": "7cb9d8bb06be56fa283160536a84b3d46073158cc33f679e2e42824e202bc9cf"
+      }
+    },
+    {
+      "field": "Evidence",
+      "previous": "Earlier source references",
+      "value": "Compared with the current source. The text did not need a change.",
+      "version": 2,
+      "at": "2026-12-28T06:05:01.816Z",
+      "actor": "Agent",
+      "action": "edit",
+      "reason": "Compared with tools/rebuild.mjs installClaude and installPlugins: a Claude marketplace from another source is still replaced so both clients load one build, and a build counts as loaded only after both clients verify it. The new restore after a failed switch and the warning naming other projects' removed installs keep that claim true; no wording change needed.",
+      "checked": {
+        "distribution/manage.mjs": "b2f170f24cd5dd3b52108606b08d5a5f7a28d4c3a9f0622d05711da626fd6f7f",
+        "tools/rebuild.mjs": "d0de95eba9609c3ad85a0f862d2a70f22a9e771993ad2323d6a07b555af2b5ee",
+        "tools/watch-plugins.mjs": "bef58c5f7e6c5d9139631234c4c30744de99b810e6df019d6ce524cba9f5ae8f",
+        "plugins/contexture/skills/contexture-maintain/scripts/conversion.mjs": "7cb9d8bb06be56fa283160536a84b3d46073158cc33f679e2e42824e202bc9cf"
+      }
+    }
+  ],
+  "evidence": [
+    {
+      "path": "distribution/manage.mjs",
+      "role": "implementation",
+      "sha256": "b0393dd0770977bf92c725cd126bb846c77304f8bb638349c03bc23cbf68c856"
+    },
+    {
+      "path": "tools/rebuild.mjs",
+      "role": "implementation",
+      "sha256": "34789df6ec6cd22504cc94db8607be7546b4f4b56d65a238a90d91c23be4c0ee"
+    },
+    {
+      "path": "tools/watch-plugins.mjs",
+      "role": "implementation",
+      "sha256": "bef58c5f7e6c5d9139631234c4c30744de99b810e6df019d6ce524cba9f5ae8f"
+    },
+    {
+      "path": "plugins/contexture/skills/contexture-maintain/scripts/conversion.mjs",
+      "role": "implementation",
+      "sha256": "7cb9d8bb06be56fa283160536a84b3d46073158cc33f679e2e42824e202bc9cf"
+    },
+    {
+      "path": "distribution/version.mjs",
+      "role": "implementation",
+      "sha256": "7c27e5ba7ac959e1b8c94d82edbacea78320b4496d1934156c108604041da6f6"
+    }
+  ]
 }

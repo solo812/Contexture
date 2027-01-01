@@ -14,7 +14,7 @@
 
 ## Reload the local integration
 
-- After each change to the Contexture plugin, reload it in the authorized consuming checkout. With the local watcher enabled, verify the new installed build matches the current source. If it is stopped or behind, run `CONTEXTURE_HOST_ROOT=/absolute/host ./contexture.rebuild.sh --codex-only` and verify the installed version, enabled status and skill files before handoff. Use the host's heavy-command lock where required. Keep the generated guide in sync as described above.
+- After each change to the Contexture plugin, reload it in the authorized consuming checkout. With the local watcher enabled, verify the new installed build matches the current source. Codex and Claude must run the same build. If the watcher is stopped or behind, run `CONTEXTURE_HOST_ROOT=/absolute/host ./contexture.rebuild.sh --plugins-only`. Before handoff, verify the installed version, enabled status and skill files in both clients. Use the host's heavy-command lock where required. Keep the generated guide in sync as described above.
 - Do not launch documentation, write product records or change a decision merely to test installation. Verify the installed entry point from the host with `--inspect` and exercise the write path in a fixture.
 
 ## Work on Contexture through its own guide

@@ -252,7 +252,7 @@
         "distribution/published.mjs",
         "distribution/version.mjs"
       ],
-      "fingerprint": "ac978874c0fef5427e9d4860f420fb774228a9e4b89abf521eae0ed49666d060",
+      "fingerprint": "4d8567bbb7eb1ccc115f0984fa9d8e397b4cc40a33ea6d365a22e8905f97d358",
       "state": "review",
       "history": []
     },
@@ -581,7 +581,7 @@
         "tests/version.test.mjs",
         "tests/workbook_release_test.py"
       ],
-      "fingerprint": "fdabdca1cc0f8d60e5d5bb087e58633490ea5830770516b5e62110440ae509c1",
+      "fingerprint": "4f2ff75926b9fc0abb0e5fc8452cc1af0586afd88dd7613839f4e8d84f29f7f5",
       "state": "review",
       "history": []
     },

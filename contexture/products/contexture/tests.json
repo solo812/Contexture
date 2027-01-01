@@ -297,7 +297,7 @@
   },
   {
     "path": "tests/version.test.mjs",
-    "digest": "11d7ab81ba9fb173e89ceb1b0afa80cb0b249e55f1e71cad145017cad1c0f2e4"
+    "digest": "aadeba3701b767beccdf7ac1c9f3ca944f0e92109e7a1d81d9ce0478c367b060"
   },
   {
     "path": "tests/workbook_release_test.py",

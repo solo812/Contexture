@@ -17,7 +17,7 @@
   },
   {
     "path": "distribution/manage.mjs",
-    "digest": "cc0beb8a053e843e886c5dc79fd8fa1f2091a2c7c57a527ad40d73b8e7095fcb"
+    "digest": "b0393dd0770977bf92c725cd126bb846c77304f8bb638349c03bc23cbf68c856"
   },
   {
     "path": "distribution/mcp.cjs",
@@ -33,7 +33,7 @@
   },
   {
     "path": "distribution/version.mjs",
-    "digest": "8a95c0c3e6280e52bb39095d2c5a1c0ddf87390ac392fcf719c40c94d36b28ed"
+    "digest": "7c27e5ba7ac959e1b8c94d82edbacea78320b4496d1934156c108604041da6f6"
   },
   {
     "path": "plugins/contexture/skills/contexture-maintain/scripts/agent.mjs",

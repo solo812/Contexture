@@ -11,7 +11,7 @@ import {organize} from '../plugins/contexture/skills/contexture-maintain/scripts
 import {save as saveLink} from '../plugins/contexture/skills/contexture-maintain/scripts/apply.mjs';
 import {regenerateFields} from '../plugins/contexture/skills/document-product/scripts/regenerate.mjs';
 import {forget,locked,snapshot,restoreSnapshot} from '../migrations/recovery.mjs';
-import {compare,migrate,read,save,stepFiles,version} from '../migrations/engine.mjs';
+import {compare,guideOrigin,migrate,read,save,stepFiles,version} from '../migrations/engine.mjs';
 import {removeOlderReleases} from '../migrations/versions.mjs';
 import {ignoreText} from '../migrations/transforms/share-conversion-errors.mjs';
 import {errorFolder} from '../plugins/contexture/skills/contexture-maintain/scripts/conversion.mjs';
@@ -22,18 +22,6 @@ const guide='contexture-developer-guide.md';
 // Run while the service is stopped, inside the migration snapshot and install lock.
 // Never dispatch during a preview, a software build or an integration-only reload.
 // Matching a version the team already migrated to never rewrites the shared guide.
-// The release a guide started with, from the first manifest Git knows. A shallow clone may know
-// only a later one. Then fewer old tasks come back, never too many.
-export function guideOrigin(root){
-  const git=(...args)=>execFileSync('git',['-C',root,...args],{encoding:'utf8',stdio:['ignore','pipe','ignore']}).trim();
-  try{
-    const first=git('log','--diff-filter=A','--format=%H','--reverse','--','contexture/manifest.json').split('\n')[0];
-    if(!first)return;
-    const {format,schemaVersion='0.14'}=JSON.parse(git('show',first+':contexture/manifest.json'));
-    version(schemaVersion);
-    return format==='contexture/1'?schemaVersion:undefined;
-  }catch{return}
-}
 function migrateHost(root,options,authored=true){
   if(!authored)return migrate({...options,authored:false});
   const result=migrate({...options,onOrganize:(dir,product)=>organize(dir,product,saveLink),onRegenerate:work=>{

@@ -14,11 +14,9 @@ contexture.push(
 ]}
 ,{"path":"distribution/manage.mjs",
 "module":true,"imports":["tools/hosting","tools/rebuild","plugins/contexture/skills/contexture-maintain/scripts/organization","plugins/contexture/skills/contexture-maintain/scripts/apply","plugins/contexture/skills/document-product/scripts/regenerate","migrations/recovery","migrations/engine","migrations/versions","migrations/transforms/share-conversion-errors","plugins/contexture/skills/contexture-maintain/scripts/conversion","plugins/contexture/skills/contexture-maintain/scripts/old-passcodes"],"functions":[
-["manage",1,"298pathToFileURL resolve 1realpathSync execFileSync .trim 1join dirname dirname fileURLToPath 1read join argv.slice 1.includes Error 1placement 1checkState 1join 1guideOrigin 2console.log JSON.stringify migrate 2*checkStopped 1join String Date.now 1*locked migrateHost 1?compare 1clearReleases 1clearPasscodes 2console.log steps.map"]
+["manage",1,"286pathToFileURL resolve 1realpathSync execFileSync .trim 1join dirname dirname fileURLToPath 1read join argv.slice 1.includes Error 1placement 1checkState 1join 1guideOrigin 2console.log JSON.stringify migrate 2*checkStopped 1join String Date.now 1*locked migrateHost 1?compare 1clearReleases 1clearPasscodes 2console.log steps.map"]
 ,["docker",19,"execFileSync .trim"]
-,["guideOrigin",7,"3git .split 2JSON.parse git 1version"]
-,["git",1,"execFileSync .trim"]
-,["migrateHost",9,"1?migrate 1migrate organize 1regenerateFields 1console.log 3reportProblems"]
+,["migrateHost",5,"1?migrate 1migrate organize 1regenerateFields 1console.log 3reportProblems"]
 ,["reportProblems",10,"1Object.entries console.log n.toLocaleString 3console.log 1?spawnSync 1console.warn 3console.warn"]
 ,["clearReleases",13,"2removeOlderReleases 1console.log removed.map .join 1console.warn 1?console.warn"]
 ,["clearPasscodes",9,"1?compare 2forget 1eraseOldPasscodes 1?console.warn"]
@@ -64,14 +62,14 @@ contexture.push(
 ]}
 ,{"path":"distribution/version.mjs",
 "module":true,"imports":["migrations/engine"],"functions":[
-["version",1,"79synchronize process.cwd 3json 1version 1Map 7load .replace 1file.endsWith 2JSON.parse 1Error 1plan 3load 1?re.test Error 1plan text.replace 2json 1Object.entries 1.test Error 1createHash .update readFileSync join .digest 1Object.entries 1versions.includes 1versions.filter 4?releases.includes releases.push 2plan JSON.stringify 2profiles json 1plan JSON.stringify 1guideRoots planGuide 1Error changes.keys .join 1writeFileSync join 1changes.keys 3pathToFileURL 1.includes Error 1console.log synchronize process.cwd"]
+["version",1,"80synchronize process.cwd 3json 1version 1Map 7load .replace 1file.endsWith 2JSON.parse 1Error 1plan 3load 1?re.test Error 1plan text.replace 2json 1Object.entries 1.test Error 1createHash .update readFileSync join .digest 1Object.entries 1versions.includes 1versions.filter 4?releases.includes releases.push 2plan JSON.stringify 2profiles json 1plan JSON.stringify 1guideRoots planGuide 1Error changes.keys .join 1writeFileSync join 1changes.keys 3pathToFileURL 1.includes Error 1console.log synchronize process.cwd"]
 ,["profiles",8,"15fill 1result.push 3fill 1route 1route"]
 ,["fill",3,"1version version 1Error 1Error 4result.push identity identity"]
 ,["identity",6,""]
 ,["guideRoots",17,"10?existsSync ?join paths.push 1?existsSync ?join visit 1paths.sort"]
 ,["visit",2,"1readdirSync join 1?entry.isDirectory name.startsWith 1join 1existsSync join paths.push 1visit"]
-,["planGuide",13,"1join 1JSON.parse readFileSync join 1Error 3?existsSync ?join 1plan join JSON.stringify 3mkdtempSync join tmpdir 2join 1cpSync 1migrate join join 2join 1?existsSync readdirSync .some file.split .includes 1Error 1readdirSync 1?file.isFile 1relative join 1existsSync join 1?existsSync ?join Error join 1readFileSync join 1?updated.equals ?readFileSync join plan join 2rmSync"]
-,["load",31,"readFileSync join"]
+,["planGuide",13,"1join 1JSON.parse readFileSync join 1Error 3?existsSync ?join 1plan join JSON.stringify 3mkdtempSync join tmpdir 2join 1cpSync 2migrate join join guideOrigin folder.replaceAll 2join 1?existsSync readdirSync .some file.split .includes 1Error 1readdirSync 1?file.isFile 1relative join 1existsSync join 1?existsSync ?join Error join 1readFileSync join 1?updated.equals ?readFileSync join plan join 2rmSync"]
+,["load",32,"readFileSync join"]
 ,["json",1,"JSON.parse load"]
 ,["plan",4,"1?Buffer.isBuffer load changes.set"]
 ]}

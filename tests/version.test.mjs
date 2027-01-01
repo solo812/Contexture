@@ -2,6 +2,7 @@ import test from 'node:test';
 import assert from 'node:assert/strict';
 import {copyFileSync,cpSync,mkdirSync,mkdtempSync,readFileSync,rmSync,writeFileSync} from 'node:fs';
 import {join,dirname} from 'node:path';
+import {execFileSync} from 'node:child_process';
 import {tmpdir} from 'node:os';
 import {profiles,synchronize} from '../distribution/version.mjs';
 import {requireNewer,checkPublished} from '../distribution/published.mjs';
@@ -48,6 +49,40 @@ test('editing just manifest.json sets every release version and preserves depend
   const entries=json('migrations/registry.json');
   assert.equal(route(manifest.version,next,entries).length,1);
   assert.equal(route(next,manifest.version,entries).length,1);
+});
+
+test('a bump records the release each guide first used from Git, not the one it leaves',t=>{
+  const root=mkdtempSync(join(tmpdir(),'ctx-first-'));
+  t.after(()=>rmSync(root,{recursive:true,force:true}));
+  const plugin='plugins/contexture',guides=['contexture','examples/monorepo/contexture'];
+  for(const file of ['distribution/cli/package.json','web/package.json','web/package-lock.json',plugin+'/.claude-plugin/plugin.json',
+    plugin+'/.codex-plugin/plugin.json',plugin+'/gemini-extension.json','Cargo.toml','Cargo.lock','migrations/registry.json','manifest.json']){
+    mkdirSync(dirname(join(root,file)),{recursive:true});
+    copyFileSync(file,join(root,file));
+  }
+  cpSync(plugin+'/skills/setup/inspector',join(root,plugin+'/skills/setup/inspector'),{recursive:true});
+  cpSync('examples/real-estate/contexture',join(root,'examples/real-estate/contexture'),{recursive:true});
+  const git=(...args)=>execFileSync('git',['-C',root,'-c','user.name=Fixture','-c','user.email=fixture@example.test',...args],{stdio:'ignore'});
+  git('init','-q');
+  // First commits: the self guide started at 1.4 and the sample before versions existed.
+  const [self,sample]=guides.map(name=>read(name+'/manifest.json'));
+  for(const [name,manifest] of [[guides[0],{...self,schemaVersion:'1.4'}],[guides[1],(({schemaVersion,...rest})=>rest)(sample)]]){
+    mkdirSync(join(root,name),{recursive:true});
+    writeFileSync(join(root,name,'manifest.json'),JSON.stringify(manifest));
+  }
+  git('add','-A');git('commit','-qm','first guides');
+  // Today's guides without firstVersion, so only Git can say where they started.
+  for(const name of guides){
+    cpSync(name,join(root,name),{recursive:true});
+    const {firstVersion,...rest}=read(join(root,name,'manifest.json'));
+    writeFileSync(join(root,name,'manifest.json'),JSON.stringify(rest,null,2)+'\n');
+  }
+  git('add','-A');git('commit','-qm','current guides');
+  const manifest=read('manifest.json'),[major,minor]=manifest.version.split('.').map(Number);
+  writeFileSync(join(root,'manifest.json'),JSON.stringify({...manifest,version:major+'.'+(minor+1)}));
+  synchronize(root,true);
+  assert.equal(read(join(root,'contexture/manifest.json')).firstVersion,'1.4');
+  assert.equal(read(join(root,'examples/monorepo/contexture/manifest.json')).firstVersion,'0.14');
 });
 
 test('unchanged minors are reversible and major boundaries require explicit profiles',()=>{

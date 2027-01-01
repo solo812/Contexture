@@ -639,7 +639,7 @@ No record changes. Each closed task stores `accepted` with the Git email, the ti
 
 Some finished work leaves no trace in the record, so its task returns: a rewrite closed with unchanged wording, fields rewritten in separate edits, and wording accepted in bulk. Deleting the list deletes that acceptance. A rule added after the upgrade is asked for as well, because a record does not say when it was created. If a record cannot be read, the rebuild waits until it is repaired. Tasks that were just put back are not sent to a model until the next upgrade.
 
-`firstVersion` in `contexture/manifest.json` is the oldest release the guide is known to have used. An upgrade sets it from the first manifest in Git. A guide that started later is never asked for older tasks. Without a committed manifest or `firstVersion`, for example in a shallow clone, Contexture cannot tell which steps were passed and puts nothing back for them.
+`firstVersion` in `contexture/manifest.json` is the oldest release the guide is known to have used. An upgrade, and the release version bump with `node distribution/version.mjs --write`, sets it from the first manifest in Git. A guide that started later is never asked for older tasks. Without a committed manifest or `firstVersion`, for example in a shallow clone, Contexture cannot tell which steps were passed and puts nothing back for them.
 
 ### Write an upgrade step
 
